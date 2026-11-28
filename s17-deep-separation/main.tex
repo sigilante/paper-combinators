@@ -1,0 +1,315 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{tikz}
+
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
+\definecolor{treehl}{HTML}{E8760C}
+\definecolor{stubgray}{HTML}{8A8A8A}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\conv}{=_\beta}
+\newcommand{\nconv}{\neq_\beta}
+\newcommand{\sz}[1]{\lvert#1\rvert}
+\newcommand{\hole}{\square}
+\newcommand{\sep}{\mathrm{sep}}
+\newcommand{\C}{\ensuremath{^\dagger}}
+
+\title[Separation Beyond Size]{Two $\bm S$-Terms of Sizes 10 and 14 Whose Prefixes First Differ at Depth 17}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\begin{document}
+\begin{abstract}
+Two closed terms built from the combinator $S$ separate at depth $d$ if $d$ is the least depth at
+which their prefixes $\pi_d$ differ; $\pi_d$ is the depth-$d$ prefix of the infinitary normal form
+with the head $S$ of each head normal form kept. An exhaustive search shows that every
+non-convertible pair of size at most $13$ separates by depth $\max(|t|,|u|)-1$, and we prove this
+bound for normal forms. A bound of this kind would decide convertibility. We show that it fails. A
+term $t$ of size $10$ and a term $u$ of size $14$ have the same prefixes $\pi_d$ to depth $16$ and
+different prefixes at depth $17$, so they are not convertible; their infinitary normal forms first
+differ at depth $18$. Their trees first differ at two nodes of depth $16$, where $t$ has a head normal
+form and $u$ has none. We certify ``no head normal form'' with a finite invariant, the block of the
+term, and the direction of its correctness that we use is mechanized in Lean~4. Wrapping the pair in
+$S\,[\,]$ gives, for every $n\ge14$, a non-convertible pair of size at most $n$ that separates at depth
+$n+3$. A computable bound on separation depth is equivalent to Lock~1 (the converse of ``convertible
+terms have equal prefixes'') together with decidable tree equality. Lock~1 and such a bound remain
+open.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, infinitary normal form, separation, word problem}
+\maketitle
+
+\section{Introduction}
+
+Let $\Ter$ be the set of closed terms built from $S$ by application, with $S\,a\,b\,c\to a\,c\,(b\,c)$,
+convertibility $\conv$, and size $\sz t$, the number of occurrences of $S$. Each $t\in\Ter$ has an
+infinitary normal form $t^\infty$~\citep{waldmann-thesis,s3}. Its depth-$d$ prefix is computable from the
+prefix $\pi_d(t)$ defined in~\citep{s5,s6}. Convertible terms have the same prefixes. Lock~1 is the
+converse: if $\pi_d(t)=\pi_d(u)$ for every $d$, then $t\conv u$~\citep{s13,s15}. It is open.
+
+The \emph{separation depth} $\sep(t,u)$ is the least $d$ with $\pi_d(t)\ne\pi_d(u)$, or $\infty$ if
+there is none. Let $D(n)$ be the largest $\sep(t,u)$ over pairs with $t\nconv u$ and
+$\sz t,\sz u\le n$. If $D(n)\le n-1$ for every $n$, then $t\conv u$ iff $\pi_{n-1}(t)=\pi_{n-1}(u)$ with
+$n=\max(\sz t,\sz u)$, and since $\pi_d$ is computable~\citep[Prop.~9]{s3}, \citep[Theorem~1]{s6}, the
+word problem for $S$~\citep{s4} would be decidable. The bound holds for normal forms
+(Theorem~\ref{thm:nf}), and an exhaustive computation found $D(n)=n-1$ for $2\le n\le13$
+(Section~\ref{sec:context}). We show that it fails at $n=14$.
+
+\begin{theorem}\label{thm:main}
+Let
+\begin{align*}
+t&=S\,(S\,(S\,S))\,(S\,S)\,(S\,S)\,S\,S,\\
+u&=S\,(S\,(S\,S))\,(S\,S)\,(S\,S\,(S\,S\,(S\,S\,S)))\,S,
+\end{align*}
+of sizes $10$ and $14$. Then $\pi_{16}(t)=\pi_{16}(u)$ and $\pi_{17}(t)\ne\pi_{17}(u)$. Hence
+$t\nconv u$, $t^\infty\ne u^\infty$, and $\sep(t,u)=17$.
+\end{theorem}
+
+So $\sep(t,u)=17$ exceeds $\max(\sz t,\sz u)-1=13$ by four and $\sz t=10$ by seven. Wrapping gives
+$D(n)\ge n+3$ for all $n\ge14$ (Corollary~\ref{cor:wrap}). The proof is a finite computation. Its only
+mechanized step is that a term of block $\bot$ (Section~\ref{sec:prefix}) has no head normal form; the
+rest rests on the computation and on results of~\citep{s6}. Figure~\ref{fig:pair} shows the two terms
+and their prefixes $\pi_{17}$.
+
+We mark computed facts with~\C: they rest on exhaustive enumeration by programs, and were checked by an
+independent reimplementation except where Section~\ref{sec:context} says otherwise.
+
+\begin{figure}[tb]\centering
+{\small (a)}\par\smallskip
+\input{fig_terms}
+\par\bigskip
+{\small (b)}\par\smallskip
+\input{fig_spiral}
+\caption{(a) The terms $t$ and $u$, drawn as in \emph{Dance of the Starlings}~\citep[p.~73]{dots}:
+application nodes are unmarked, green edges lead to function parts, blue edges to arguments, and red
+dots are occurrences of $S$. (b) The prefixes $\pi_{17}(t)$ and $\pi_{17}(u)$, pruned, drawn the same way;
+edges shrink and turn (green left, blue right), so the left spine winds inward with its teeth $\tau_k$ as
+blue spokes, and distances are not depths. Thick edges lead to the nodes (i) and (ii) at depth $16$
+where the trees first differ (orange rings). Grey circles are subtrees not drawn, equal on both sides;
+grey squares are holes. At each ring the node of $t$ is an hnf, drawn with its head $S$ (red) and
+holes, and the node of $u$ has two holes; the red dot beside each ring, on both sides, is the head
+$S$ of the parent. Generated and checked by \texttt{spiral\_fig.py}.}
+\label{fig:pair}
+\end{figure}
+
+\section{Prefixes and labelled trees}\label{sec:prefix}
+
+We follow~\citep{s6}. Every $t\in\Ter$ is $S\,u_1\cdots u_m$ for a unique $m\ge0$; the $u_i$ are its
+items, and $t$ is a head normal form (hnf) iff $m\le2$. If $m\ge3$, the head step is
+$t\to u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$, and the head run of $t$ is its sequence of head reducts. A
+frame with $m\ge3$ is \emph{stable} if $f=S\,u_1\cdots u_{m-1}$ has no hnf; we write it $f\,w$. The
+head run of every term reaches an hnf or a stable frame~\citep{s1,s3}. Let
+$\pi_0(t)=\pi_{-1}(t)=\hole$, a hole, and let $\pi_{d+1}(t)$ be
+\[
+S,\quad S\,\pi_d(a),\quad S\,\pi_{d-1}(a)\,\pi_d(b)\quad\text{or}\quad \pi_d(f)\,\pi_d(w),
+\]
+according as the head run of $t$ first reaches $S$, $S\,a$, $S\,a\,b$ or a stable frame $f\,w$.
+
+The same data give a labelled tree $T(t)$. Its root is labelled $K_0$, $K_1$, $K_2$ or $K_B$ in the four
+cases. A $K_1$ node has the child $a$ one level down; a $K_2$ node has $a$ two levels down and $b$ one
+level down; a $K_B$ node has $f$ and $w$ one level down. A path is a word over $f,w,a,b$. The
+\emph{left spine} of a node is the path $f^k$ below it, and the $w$-children along it are its
+\emph{teeth}.
+
+\begin{lemma}\label{lem:labels}
+$\pi_d(t)=\pi_d(u)$ iff $T(t)$ and $T(u)$ carry the same labels at all nodes of depth at most $d-1$.
+Hence $\sep(t,u)$ is one more than the least depth of a node where the labels differ.
+\end{lemma}
+
+\begin{proof}
+By induction on $d$, with the clauses above. For $d\ge1$, $\pi_d(t)$ determines the label of the root:
+it is $S$, $S\,\cdot$, $(S\,\cdot)\,\cdot$ or $\cdot\,\cdot$ with left part not headed by $S$. For $K_B$
+the left part is $\pi_{d-1}(f)$, and since $f$ has no hnf it is a hole or again of the fourth shape, so
+the four shapes are distinct. Given equal roots, the clauses reduce $\pi_d$ to $\pi_{d-1}$ or
+$\pi_{d-2}$ of the children, which sit one or two levels down.
+\end{proof}
+
+\begin{lemma}\label{lem:inv}
+If $t\conv t'$, then $\pi_d(t)=\pi_d(t')$ for every $d$.
+\end{lemma}
+
+\begin{proof}
+The proof of~\citep[Lemma~4]{s6} shows that $t$ and $t'$ reach hnfs of the same length, or stable
+frames, whose corresponding items are convertible. Induction on $d$ finishes the proof. (That a reduct
+$f^*\,w^*$ of a stable frame is again stable needs no block argument: if $f^*$ had an hnf, so would $f$.)
+\end{proof}
+
+The depth-$d$ prefix of $t^\infty$ is $\pi_d(t)$ with every node at depth $d$ replaced by a
+hole~\citep[Def.~1]{s5}; conversely, $\pi_d(t)$ is determined by the depth-$(d+2)$ prefix. So
+$t^\infty=u^\infty$ iff $\sep(t,u)=\infty$~\citep[\S1]{s6}. This is tree equality,
+$t\approx u$~\citep{s13}. This identification is not mechanized.
+
+\paragraph{Blocks, and certifying a run.} Let $\mathcal B$ be the 38-element block model
+of~\citep{s1}: a model of the $S$-law, with operation $\star$, in which $S$ has block $0$ and an
+element $\bot$ is absorbing. The \emph{block} of a term is its value in $\mathcal B$; it is invariant
+under reduction (\texttt{HnfS.fold\_wsteps} in \texttt{lean-ski}~\citep{leanski}). A term of block
+$\bot$ has no hnf. This is the easy direction of the head-normal-form theorem~\citep{s1}, mechanized as
+\texttt{HnfS.no\_hnf\_of\_bot}.
+
+A program that computes $\pi_d$ must decide, at each frame on a head run, whether its prefix
+$S\,u_1\cdots u_{m-1}$ has an hnf. Ours stops a run at the first frame whose prefix has block $\bot$;
+by \texttt{HnfS.no\_hnf\_of\_bot}, that frame is stable. Every run the program meets ends at an hnf or
+at a $\bot$ prefix. No earlier frame was stable, and this needs no further theorem. Suppose an earlier
+prefix $P$ had no hnf. Then every later frame is $P'\,w$, with $P'$ a head reduct of $P$ and $w$ the
+same last item. Since $P'$ has no hnf, the frame has at least four items, so it is not an hnf. The
+block of $P'$ equals that of $P$, which is not $\bot$. So the run could stop at neither an hnf nor a
+$\bot$ prefix, a contradiction. The hard direction of the head-normal-form theorem, that a block other
+than $\bot$ gives an hnf, is not used.
+
+\section{The pair}\label{sec:pair}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Both terms have block $36=\bot$, so both roots are labelled $K_B$. We compute $T(t)$ and $T(u)$ to depth
+$16$ with the certified runs above: $85{,}906$ nodes on each side. Their labels agree at every node of
+depth at most $15$ and differ at exactly two nodes of depth at most $16$, both at depth $16$:
+\begin{enumerate}
+\item[(i)] path $f^{10}w^4a$: ten steps $f$ down the left spine, then four $w$-steps to a tooth, then
+$a$, the first item of a $K_2$ node at depth $14$. On the side of $t$ the node is the hnf $H_1$
+($K_2$) below.
+\item[(ii)] path $f^{14}wa$: fourteen steps $f$, one step $w$, then the item of a $K_1$ node at depth
+$15$. On the side of $t$ the node is the hnf $H_2$ ($K_1$) below.
+\end{enumerate}
+On the side of $u$, both nodes are the same term $V$, of size $22$:
+\begin{align*}
+H_1&=S\,(S\,S\,(S\,S)\,(S\,S\,(S\,S\,(S\,S)))\,S)\,S,\\
+H_2&=S\,(S\,(S\,S\,(S\,S)\,(S\,S\,(S\,S\,(S\,S)))\,S)\,S),\\
+V&=S\,S\,(S\,S\,S)\,\bigl(S\,S\,(S\,S\,(S\,S\,S))\,(S\,S\,(S\,S\,(S\,S\,(S\,S\,S))))\bigr)\,S.
+\end{align*} Its block, from the table of~\citep{s1}, is
+\begin{align*}
+&0\star0=1\ (S\,S),\quad 1\star0=3\ (S\,S\,S),\quad 1\star3=12\ (S\,S\,(S\,S\,S)),\\
+&1\star12=12\ (S\,S\,(S\,S\,(S\,S\,S))\text{ and }S\,S\,(S\,S\,(S\,S\,(S\,S\,S)))),\\
+&12\star12=25,\quad 12\star25=31\ (S\,S\,(S\,S\,S)\,(\cdots)),\quad 31\star0=36=\bot.
+\end{align*}
+So $V$ has no hnf, by \texttt{HnfS.no\_hnf\_of\_bot}, and is labelled $K_B$; the nodes of $t$ are
+labelled $K_2$ and $K_1$. By Lemma~\ref{lem:labels}, $\sep(t,u)=17$. By Lemma~\ref{lem:inv},
+$t\nconv u$, and $t^\infty\ne u^\infty$ by the identification of $\pi_d$ with prefixes of $t^\infty$.
+\end{proof}
+
+In $\pi_{17}$ both nodes carry $\pi_1$: on the side of $u$ it is $\pi_1(V)=\hole\,\hole$, and on the
+side of $t$ it is $(S\,\hole)\,\hole$ at (i) and $S\,\hole$ at (ii). In the prefixes of $t^\infty$
+of~\citep{s3}, which cut these $S$'s, the first difference is at depth $18$: the depth-$17$ prefixes of
+$t^\infty$ and $u^\infty$ are equal.
+
+\begin{corollary}\label{cor:wrap}
+$\sep(S\,a,S\,b)=\sep(a,b)+1$ and $\sep(S\,a\,S,S\,b\,S)=\sep(a,b)+2$ for all $a,b$. Hence, for every
+$n\ge14$, the terms $S^{n-14}\,u$ and $S^{n-14}\,t$, where $S^k\,x=S\,(S\,(\cdots(S\,x)))$, have sizes
+$n$ and $n-4$, are not convertible, and have separation depth $n+3$. So $D(n)\ge n+3$ for $n\ge14$.
+\end{corollary}
+
+\begin{proof}
+$S\,a$ and $S\,a\,S$ are hnfs, so $\pi_{d+1}(S\,a)=S\,\pi_d(a)$ and
+$\pi_{d+1}(S\,a\,S)=S\,\pi_{d-1}(a)\,\pi_d(S)$. Non-convertibility follows from Lemma~\ref{lem:inv}.
+\end{proof}
+
+We found no obvious family containing this pair. We have $t=X\,(S\,S)\,S\,S$ and
+$u=X\,N\,S$, with $X=S\,(S\,(S\,S))\,(S\,S)$ and $N=S\,S\,(S\,S\,(S\,S\,S))$, the normal form of the left comb of seven $S$'s.
+Replacing $N$ by the left comb of $k$ $S$'s gives separation depths from $t$ of
+$3,6,4,6,17,\allowbreak5,5,5,5,5$ for $k=3,\dots,12$ (checked by \texttt{check\_sep.py}). The depth
+comes from the left spine: along a spine of nodes with no hnf, descending costs no size.
+
+\section{Context}\label{sec:context}
+
+\subsection*{Normal forms}
+For a normal form $v$, $T(v)$ is $v$ itself, with labels $K_0,K_1,K_2$ only.
+
+\begin{theorem}\label{thm:nf}
+If $v\ne v'$ are normal forms, then $\sep(v,v')\le\min(\sz v,\sz{v'})$ and
+$\sep(v,v')\le\max(\sz v,\sz{v'})-1$.
+\end{theorem}
+
+\begin{proof}
+Call $\delta+1+m$ the \emph{cost} of a node $q$ of $v$ at depth $\delta$ with label $K_m$. Then
+$\sz v$ is at least the cost of $q$. Indeed $\sz q\ge1+m$, and each level on the path to $q$ costs at
+least one occurrence of $S$: a $K_1$ step to $a$ costs $1$, a $K_2$ step to $b$ costs $\sz{S\,a}\ge2$,
+and a $K_2$ step to $a$ costs $1+\sz b\ge2$ for two levels. At the least differing node the labels are
+$K_m\ne K_{m'}$, so both sides have size $\ge\delta+1$ and the side with the larger index has size
+$\ge\delta+2$. With $\sep=\delta+1$ (Lemma~\ref{lem:labels}) the bound follows.
+\end{proof}
+
+\begin{proposition}\label{prop:fib}
+For $n\ge2$, the unordered pairs of normal forms with $\max(\sz v,\sz{v'})=n$ and $\sep(v,v')=n-1$ are
+exactly the pairs $C[S]$, $C[S\,S]$, where $C$ is a composition of the contexts $S\,[\,]$ and
+$S\,[\,]\,S$ of total depth $n-2$. There are $F(n-1)$ of them, $F$ the Fibonacci numbers with $F(1)=F(2)=1$.
+\end{proposition}
+
+\begin{proof}
+With $\sep=n-1$ we have $\delta=n-2$, and each side has size at most $n=\delta+2$, so both indices are
+at most $1$; hence they are $1$ and $0$. On the $K_1$ side the bound of Theorem~\ref{thm:nf} is tight:
+$q=S\,S$, and each level costs exactly one, so each step is $K_1\to a$ or $K_2\to a$ with $b=S$. The
+labels of the other side agree above depth $\delta$, so its off-path items $b$ are $S$ too. The
+contexts are the compositions of $n-2$ into parts $1$ and $2$, and each such pair separates at depth
+$n-1$.
+\end{proof}
+
+The count $F(n-1)$ matches the computed number of extremal normal-form pairs for $n\le14$\C. Normal
+forms can be larger than their terms, so Theorem~\ref{thm:nf} does not transfer to normalizing terms.
+Among the normalizing terms of size at most $13$ whose normal form has depth below $16$, some have
+normal forms whose largest cost exceeds the size of the term by up to $6$\C; for example
+$S\,S\,S\,(S\,(S\,S))\,S$ has size $7$ and a normal form of size $41$ and largest cost $11$.
+
+\subsection*{Sizes up to 13}
+All $290{,}512$ closed $S$-terms of size at most $13$ fall into $98{,}345$ classes of $\pi_{16}$. Every
+pair in a class has a common reduct, found by a search for the least size of a common reduct that is
+exhaustive up to that size, so these classes are the conversion classes\C. Moreover $D(n)=n-1$ for
+$2\le n\le13$\C. The lower bound $D(n)\ge n-1$ holds for all $n$, by the pair $S^{n-2}\,S$,
+$S^{n-2}\,(S\,S)$. The largest least common reduct size of a convertible pair of size at most $n$
+exceeds $n$ by $2,4,6,8$ for $n=10,\dots,13$\C, consistent with the theorem of~\citep{s4} that no
+bound $\max(\sz t,\sz u)+c$ exists.
+
+\subsection*{Size 14}
+There are $1{,}033{,}412$ closed $S$-terms of size at most $14$, in $321{,}276$ classes of $\pi_{16}$\C.
+No pair has $\pi_{13}$ equal and $\pi_{16}$ different, so pairs that differ in $\pi_{16}$ separate by
+depth $13$. Of the $167{,}801$ classes of $\pi_{16}$ with at least two members, at least one of size
+$14$, exactly one splits at a greater depth: the class of $t$, whose $45$ members fall into $37$ and $8$
+at depth $17$. The $8$ are $X\,N\,S$, with $N$ running through the size-$7$ terms with head $S\,S$ and
+normal form $S\,S\,(S\,S\,(S\,S\,S))$; $u$ is one of them. The $37$ are joined to $t$, and the $8$
+pairwise, by common reducts\C. Every other class of $\pi_{16}$ is a single conversion class, by common
+reducts\C. So every pair of size at most $14$ with equal $\pi_{17}$ is convertible: there are no
+candidate counterexamples to Lock~1 at this size, and $D(14)=17$\C. The largest least common reduct
+size found is $43$, for a pair of sizes $13$ and $14$\C. This is a lower bound only, since the search
+joined each class's least member with each member of size $14$, not all pairs.
+
+\subsection*{What a bound would give}
+A non-convertible pair has finite $\sep$ unless it is tree-equal, and there are finitely many pairs of
+size at most $n$; so $D(n)$ is finite for every $n$ iff Lock~1 holds. If $D\le g$ for a computable $g$,
+then $t\conv u$ iff $\pi_{g(n)}(t)=\pi_{g(n)}(u)$ with $n=\max(\sz t,\sz u)$, which decides
+convertibility and, by Lock~1, tree equality; conversely, under Lock~1 a decision procedure for tree
+equality computes $D(n)$, by computing the finite $\sep$ of each pair that is not tree-equal. Both
+directions use that $\pi_d$ is computable~\citep[Prop.~9]{s3}, \citep[Theorem~1]{s6}, which rests on the
+hard direction of the head-normal-form theorem~\citep{s1}, a hypothesis in Lean
+(\texttt{HnfS.q10\_of\_soundness}). So Theorem~\ref{thm:main} refutes the bound $D(n)\le n-1$ and
+leaves both Lock~1 and a computable bound on $D$ open.
+
+\section*{Data availability}
+\sloppy
+The script \texttt{check\_sep.py}, in the directory of this paper, is plain Python~3 with its own head
+reducer and a copy of the block table of~\citep{s1} (\texttt{blockTable} in \texttt{Ski/HnfS.lean}). It
+rechecks every statement about $t$ and $u$ in Section~\ref{sec:pair}; its header lists the checks. The script \texttt{spiral\_fig.py} draws
+Figure~\ref{fig:pair} from the same computation, reads the emitted drawing back, and checks that each
+picture in panel (b) is a pruning of $\pi_{17}$ and that the grey circles stand for equal subtrees on
+both sides. The census of Section~\ref{sec:context} was run with the authors' research scripts. Its
+class counts were reproduced by an independent implementation; the joins were not, apart from spot
+checks, among them the least join $43$. The lemmas \texttt{HnfS.no\_hnf\_of\_bot} and
+\texttt{HnfS.fold\_wsteps} are in \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}), version
+1.25.0, module \texttt{Ski/HnfS.lean}, and in the axiom gate \texttt{Ski/Audit.lean} (only
+\texttt{propext} and \texttt{Quot.sound}). Nothing else in this note is mechanized.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

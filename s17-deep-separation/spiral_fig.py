@@ -12,7 +12,7 @@ root's left spine (to depth 16) or on the path to a node where t and u differ; a
 as a grey circle.  A hole of pi_17 is a small grey square.  The script checks that the drawing, with each
 grey circle replaced by the subtree it stands for, is pi_17(t) (resp. pi_17(u)) exactly.
 """
-import sys, os, math
+import sys, os, math, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_sep as C
 
@@ -28,6 +28,7 @@ class Fig:
     def __init__(self):
         self.edges, self.leaves, self.holes, self.stubs, self.labels, self.rings = [], [], [], [], [], []
         self.inside = set()   # points drawn at or below a ring
+        self.stubval = {}     # T-path of a grey circle -> the pi subtree it stands for
 
 
 def pt(p):
@@ -48,6 +49,7 @@ def draw(F, x, d, path, p, ang, ln):
         return '?'
     if path not in KEEP:
         F.stubs.append(p)
+        F.stubval[path] = C.pi(x, d)
         return C.pi(x, d)
     if path in (P1, P2):
         F.rings.append((p, ang, '(i)' if path == P1 else '(ii)'))
@@ -112,7 +114,7 @@ def picture(F, name):
     return '\n'.join(out)
 
 
-def term_picture(x, ln=0.9, th=math.radians(35), r=0.82):
+def term_picture(x, ln=0.75, th=math.radians(35), r=0.82):
     """The term x itself (not its tree) in the same convention, as in the murmuration figures."""
     E, Lv = [], []
 
@@ -130,13 +132,53 @@ def term_picture(x, ln=0.9, th=math.radians(35), r=0.82):
     return '\n'.join(out)
 
 
+NUM = r'\((-?[0-9.]+),(-?[0-9.]+)\)'
+
+
+def parse_back(pic):
+    """Read an emitted tikzpicture back into a tree: ('app', l, r), 'S', '?' or ('stub', app-path)."""
+    P = lambda a, b: (round(float(a), 3), round(float(b), 3))
+    E = {}
+    for m in re.finditer(r'\\draw\[(treegreen|treeblue),line width=[0-9.]+pt\]' + NUM + '--' + NUM, pic):
+        k = 'L' if m.group(1) == 'treegreen' else 'R'
+        p, q = P(m.group(2), m.group(3)), P(m.group(4), m.group(5))
+        assert k not in E.setdefault(p, {}), ('two edges of one colour from', p)
+        E[p][k] = q
+    stubs = {P(*m.groups()) for m in re.finditer(r'\\draw\[stubgray[^\]]*\]' + NUM + ' circle', pic)}
+    holes = {P(*m.groups()) for m in re.finditer(r'\\fill\[stubgray\]' + NUM + r' \+\+', pic)}
+    leaves = {P(*m.groups()) for m in re.finditer(r'\\fill\[treered\]' + NUM + ' circle', pic)}
+    targets = {q for e in E.values() for q in e.values()}
+    assert (set(E) | stubs | holes | leaves) - targets == {(0.0, 0.0)}   # one root, every other point has a parent
+
+    def tree(p, path):
+        kinds = [p in E, p in stubs, p in holes, p in leaves]
+        assert sum(kinds) == 1, (p, kinds)
+        if p in E:
+            assert set(E[p]) == {'L', 'R'}, p
+            return ('app', tree(E[p]['L'], path + 'L'), tree(E[p]['R'], path + 'R'))
+        if p in stubs:
+            return ('stub', path)
+        return '?' if p in holes else 'S'
+    return tree((0.0, 0.0), '')
+
+
+def pruning_of(Dr, P, stubs):
+    """Dr is a pruning of the hash-consed prefix P; collect the subtree of P under each stub."""
+    if Dr[0] == 'stub':
+        stubs[Dr[1]] = P
+        return True
+    if Dr in ('S', '?'):
+        return Dr == P
+    return P not in ('S', '?') and pruning_of(Dr[1], C.PN[P][0], stubs) and pruning_of(Dr[2], C.PN[P][1], stubs)
+
+
 def main():
     t = C.parse('S (S (S S)) (S S) (S S) S S')
     u = C.parse('S (S (S S)) (S S) (S S (S S (S S S))) S')
     pics, shapes = [], []
     for x, name in ((t, 't'), (u, 'u')):
         F = Fig()
-        v = draw(F, x, D, '', (0.0, 0.0), math.radians(90), 1.55)
+        v = draw(F, x, D, '', (0.0, 0.0), math.radians(90), 1.3)
         assert v == C.pi(x, D), name          # the drawing denotes pi_17 exactly
         pics.append(picture(F, name))
         shapes.append(F)
@@ -145,6 +187,7 @@ def main():
     Ft, Fu = shapes
     # the two drawings coincide except inside the two rings
     assert Ft.rings == Fu.rings and len(Ft.rings) == 2
+    assert Ft.stubval == Fu.stubval      # every grey circle stands for the same subtree on both sides
     out = lambda F, xs, key: sorted(x for x in xs if key(x) not in F.inside)
     assert out(Ft, Ft.edges, lambda e: e[0]) == out(Fu, Fu.edges, lambda e: e[0])
     assert out(Ft, Ft.stubs, lambda p: p) == out(Fu, Fu.stubs, lambda p: p)
@@ -164,6 +207,17 @@ def main():
         fh.write('\\begin{minipage}[b]{0.49\\textwidth}\\centering\n%s\n\n$t$\n\\end{minipage}\\hfill\n' % term_picture(t))
         fh.write('\\begin{minipage}[b]{0.49\\textwidth}\\centering\n%s\n\n$u$\n\\end{minipage}\n' % term_picture(u))
     print('wrote fig_terms.tex')
+
+    # read the emitted file back: each picture is a pruning of pi_17, and the grey circles stand for equal subtrees
+    pics_back = re.findall(r'\\begin\{tikzpicture\}(.*?)\\end\{tikzpicture\}', open(os.path.join(here, 'fig_spiral.tex')).read(), re.S)
+    assert len(pics_back) == 2
+    sub = []
+    for pic, x in zip(pics_back, (t, u)):
+        s = {}
+        assert pruning_of(parse_back(pic), C.pi(x, D), s)
+        sub.append(s)
+    assert sub[0] == sub[1] and len(sub[0]) == 18
+    print('fig_spiral.tex parsed back: both pictures are prunings of pi_17; the 18 grey circles stand for equal subtrees')
 
 
 if __name__ == '__main__':

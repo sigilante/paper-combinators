@@ -1,11 +1,20 @@
-"""check_sep.py: the finite computation of S17 ("Two S-Terms of Sizes 10 and 14 That Separate Only at Depth 17").
+"""check_sep.py: the finite computation of S17 ("Two S-Terms of Sizes 10 and 14 Whose Prefixes First Differ at Depth 17").
 Pure Python 3, no imports beyond sys.  Every check is an assertion; the script prints what it checked.
 
 It recomputes, with its own head reducer and the 38-block table of S1 (copied below from
 lean-ski, Ski/HnfS.lean, `blockTable`), the prefixes pi_d of the two terms
     t = S (S (S S)) (S S) (S S) S S                 (size 10)
     u = S (S (S S)) (S S) (S S (S S (S S S))) S     (size 14)
-and checks pi_d(t) = pi_d(u) for d <= 16 and pi_17(t) != pi_17(u).
+and checks:
+  - the table: 38 x 38, the S-law, bot absorbing, and S a, S a b never of block bot;
+  - pi_d(t) = pi_d(u) for d <= 16 and pi_17(t) != pi_17(u), so sep(t, u) = 17;
+  - the prefixes of t^inf in the sense of S3 (pi_d cut to depth d, S5 Def. 1): equal for d <= 17, different at 18;
+  - the head runs: t reaches its first stable frame after 16 head steps (7 items), u after 9 steps (6 items);
+  - the labelled trees T(t), T(u) to depth 16: the differing nodes are exactly (i) f^10 w^4 a and (ii) f^14 w a,
+    both at depth 16, with the t-side hnfs and the u-side term V stated in the paper;
+  - the block chain of V: 12, 12, 12, 25, 31, 36 = bot;
+  - wrapping: sep(S^k t, S^k u) = 17 + k for k <= 4 and sep(S t S, S u S) = 19;
+  - the comb variants: sep(t, X (S^k) S) for k = 3..12, with X = S (S (S S)) (S S) and S^k the left comb.
 
 Prefixes follow S6, Section 2: pi_0 = pi_{-1} = hole, and pi_{d+1}(t) is S, S pi_d(a), S pi_{d-1}(a) pi_d(b)
 or pi_d(f) pi_d(w), according as the head run of t reaches S, S a, S a b or the stable frame f w first.
@@ -180,6 +189,21 @@ def pi(t, d):
     return v
 
 
+def cut(P, k):
+    """Replace every node at depth k of the prefix tree P by a hole (S5, Def. 1)."""
+    if k == 0:
+        return '?'
+    if P in ('S', '?'):
+        return P
+    a, b = PN[P]
+    return pnode(cut(a, k - 1), cut(b, k - 1))
+
+
+def nf(t, d):
+    """The depth-d prefix of t^inf in the sense of S3: pi_d(t) cut to depth d."""
+    return cut(pi(t, d), d)
+
+
 def sep(t, u, cap=40):
     for d in range(1, cap + 1):
         if pi(t, d) != pi(u, d):
@@ -232,6 +256,10 @@ def main():
         assert pi(t, d) == pi(u, d), d
     assert pi(t, 17) != pi(u, 17)
     assert sep(t, u) == 17
+    for d in range(1, 18):
+        assert nf(t, d) == nf(u, d), d
+    assert nf(t, 18) != nf(u, 18)
+    print('prefixes of t^inf (pi_d cut to depth d): equal for d <= 17, different at d = 18')
     run(t); run(u)
     assert STEPS[t] == (16, 7) and STEPS[u] == (9, 6)
     print('head runs: t reaches its first stable frame after 16 steps (7 items), u after 9 steps (6 items)')

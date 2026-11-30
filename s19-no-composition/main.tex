@@ -37,22 +37,19 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Let $t$ be a closed term built from the combinator $S$, and apply it to fresh variables. We show
-that no reduct of $t\,x\,y\,z\,w_1\cdots w_m$, at any address, contains $x\,(y\,z)$, $x\,z\,y$ or
-$y\,x$. So pure $S$ can neither compose two of its inputs nor reverse their order, even when the
-result may carry any amount of junk. The statement about order is known in substance: it is the
-invariant of hereditary right-maximal terms from the study of the basis $BB'IW$, which we transfer to
-weak reduction of pure $S$. The statement about composition appears to be new, and that invariant
-cannot give it, since $B$ is itself hereditary right-maximal. It follows from an invariant of four
-clauses, the main one saying that along every spine an application item contains every variable of
-every earlier item; it holds for any sequence of variables, repeated or not. With three explicit
-terms that realize the identity, this shows that among $I$, $B$, $C$ and $T$ pure $S$ realizes only
-$I$, even up to junk. From the known invariant we also derive that $C$ is not definable from $S$, $B$
-and $I$, even up to junk, so $\{S,B,I\}$ is not $\lambda I$-complete. Both invariants and the
-statements about $B$, $C$ and $T$ are mechanized in Lean~4 with no axioms beyond propositional
-extensionality and quotient soundness. All of this concerns inputs that are fresh variables. Closed
-data can escape both invariants, so the results say nothing, either way, about whether pure $S$ is
-universal.
+Let $t$ be a closed term built from $S$ and apply it to fresh variables $x<y<z<w_1<\dots<w_m$. No
+reduct of $t\,x\,y\,z\,w_1\cdots w_m$ contains $x\,(y\,z)$, $x\,z\,y$ or $y\,x$ as a subterm. So pure
+$S$ can neither compose two of its inputs nor reverse their order, even when the result carries any
+amount of junk. The composition half appears to be new. It follows from an invariant of four
+clauses: along every spine, an application item contains every variable of every earlier item. The
+order half is the known invariant of hereditary right-maximal terms, transferred here to weak
+reduction of pure $S$; it cannot give the composition half, because $B$ is itself hereditary
+right-maximal. Among $I$, $B$, $C$ and $T$, pure $S$ therefore realizes only $I$, which it realizes
+up to tail junk with $0$, $1$ and $2$ spare arguments. Both invariants, and the statements that no
+reduct contains these subterms, are mechanized in Lean~4 with no axioms beyond propositional
+extensionality and quotient soundness; the readings as realization statements, and the results for
+$I$, are proved on paper and checked by a script. The inputs are fresh variables. Closed data can
+escape both invariants, so the paper leaves open whether pure $S$ is universal.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, $\lambda I$-calculus, definability, hereditary right-maximal terms}
@@ -60,53 +57,45 @@ universal.
 
 \section{Introduction}
 
+Pure $S$ cannot compose its inputs. If $t$ is closed and $\vec y$ is any sequence of variables, no
+reduct of $t\,\vec y$ contains a node $v\,a$ in which a variable $v$ is applied to an application $a$
+that does not contain $v$ (Theorem~\ref{thm:W}). In particular no reduct contains $x\,(y\,z)$
+(Corollary~\ref{cor:noB}). The proof is one induction on an invariant of four clauses. The main
+clause, \cl{W}, says that along every spine an application item contains every variable of every
+earlier item. The order half, for $C$ and $T$, is the known hereditary right-maximal invariant
+(\S\ref{sec:ord}).
+
 The combinator $S$, with $S\,a\,b\,c\to a\,c\,(b\,c)$, never erases an argument, so a closed term
-built from $S$ alone can define only $\lambda I$-terms. Which ones? Exact definability of the
-identity $I$, the composition $B$, the permutator $C$ or the swap $T$ fails for a trivial reason:
-a step never lowers the number of leaves, so $t\,x\,\vec w$ never reduces to the shorter $x\,\vec w$.
-The natural question is therefore about definability up to junk. May $t\,\vec x\,\vec w$ reduce to the
-intended result followed by extra arguments $J_1\cdots J_r$ (Definition~\ref{def:junk}), or contain
-the intended result somewhere?
+built from $S$ alone can define only $\lambda I$-terms. Exact definability of the identity $I$, the
+composition $B$, the permutator $C$ or the swap $T$ fails for a trivial reason: a step never lowers
+the number of leaves, so $t\,x\,\vec w$ never reduces to the shorter $x\,\vec w$. The question is
+therefore about definability up to junk. May $t\,\vec x\,\vec w$ reduce to the intended result followed
+by extra arguments $J_1\cdots J_r$ (Definition~\ref{def:junk}), or contain the intended result
+somewhere? For $B$, Theorem~\ref{thm:W} says no. For $C$ and $T$ the answer is also no, by an order
+invariant: along every spine of every reduct of $t\,x_1\cdots x_n$ the largest variable never
+decreases (Lemma~\ref{thm:ord}). This is the defining property of the \emph{hereditary right-maximal}
+(HRM) terms of Trigg, Hindley and Bunder~\citep{thb94}, which $\beta$-reduction
+preserves~\citep[Property~2.4]{bdfs04}; we transfer it to weak reduction of pure $S$. It cannot give
+Theorem~\ref{thm:W}, since $B$ is itself HRM and $\{S,B\}$ defines it. For $I$ the answer is yes:
+$S\,S\,S\,x\,w\red x\,w\,(S\,x\,w)$. So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$
+(Theorem~\ref{thm:class}), which it realizes up to tail junk with $0$, $1$ and $2$ spare arguments;
+whether it does so with three or more is open.
 
-For $I$ the answer is yes: $S\,S\,S\,x\,w\red x\,w\,(S\,x\,w)$. For $C$ and $T$ it is no, by an order
-invariant. Along every spine of every reduct of $t\,x_1\cdots x_n$ the largest variable never
-decreases (Theorem~\ref{thm:ord}), so no reduct contains $P\,z\,y$ or $y\,x$ with $x<y<z$. This invariant
-is not new. It is the defining property of the \emph{hereditary right-maximal} (HRM) terms, introduced by
-Trigg, Hindley and Bunder~\citep{thb94} in the study of the basis $BB'IW$ and the logic of ticket
-entailment; Broda, Damas, Finger and Silva e Silva~\citep[Def.~2.2, Prop.~2.3,
-Property~2.4]{bdfs04} and Padovani~\citep[\S1]{padovani13} prove that it is preserved by
-$\beta$-reduction. Our contribution on this side is the transfer to weak reduction of pure $S$, a
-three-line proof of it, and its mechanization. The impossibility of $C$ and $T$, even up to junk,
-then follows at once (Corollary~\ref{cor:noC}). So does a fact we did not find stated: $C$ is not
-definable from $S$, $B$ and $I$, even up to junk, so $\{S,B,I\}$ is not $\lambda I$-complete
-(Corollary~\ref{cor:sbi}).
+Theorem~\ref{thm:W} appears to be new. The nearest results we know belong to the same family of
+reduction invariants. Craig's theorem that a combination of proper combinators without a compositive
+effect has none~\citep[Thm.~3.2]{broda-damas} does not apply, because $S$ has one. The sets of
+$S$-terms whose right spine ends in a variable, and their applicative products of two and three
+factors, are closed under reduction~\citep[Prop.~25]{dots}, a result of Visser and van Oostrom that
+bounds the number of variables an $S$-term can consume by three~\citep[Thm.~22]{dots}; it is a shape
+invariant and says nothing about which variables an item contains.
 
-For $B$ the order invariant is silent, since $B$ is itself HRM and $\{S,B\}$ defines it. Our main
-result is that pure $S$ nevertheless cannot compose its inputs: for every sequence of variables
-$\vec y$ and every closed $t$, no reduct of $t\,\vec y$ contains a node $v\,a$ in which the variable $v$
-is applied to an application $a$ that does not contain $v$ (Theorem~\ref{thm:W}). In particular no
-reduct contains $x\,(y\,z)$, at any address (Corollary~\ref{cor:noB}). The proof is one induction on an
-invariant of four clauses. The main clause, (W), says that along every spine an application item
-contains every variable of every earlier item. Together, the two invariants give a classification
-(Theorem~\ref{thm:class}): among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$, which it realizes
-with $0$, $1$ and $2$ spare arguments.
+A further consequence, which we did not find stated, is that $C$ is not definable from $S$, $B$ and
+$I$, even up to junk (Appendix~\ref{app:sbi}); the exact form is immediate from the HRM
+literature~\citep[Prop.~2.3]{bdfs04}.
 
-The limitation is real and we state it plainly (\S\ref{sec:scope}). Every result here is about a
-closed term applied to fresh variables. When the inputs are closed data, or a function is stored in
-the term instead of passed to it, both invariants can be escaped. For a closed $D$,
-$S\,(S\,D)\,y\,z\red D\,(y\,z)\,(z\,(y\,z))$, which composes $D$ with $y$ up to junk. So the results
-neither prove nor refute that pure $S$ is universal.
-
-\emph{Assumptions and status.} Theorem~\ref{thm:ord}, Corollary~\ref{cor:noC},
-Lemma~\ref{lem:cp}, Theorem~\ref{thm:W} and Corollary~\ref{cor:noB} are mechanized in the module
-\texttt{Ski/Routing.lean} of \texttt{lean-ski}~\citep{leanski}, version 1.27.0, whose axiom gate admits
-only \texttt{propext} and \texttt{Quot.sound}. Lean states them as ``no subterm of a reduct has the
-form~$\dots$''; reading these as statements about realization (Definition~\ref{def:junk}) is
-immediate and not mechanized. Corollary~\ref{cor:sbi} is proved on paper from the cited Property~2.4
-of~\citep{bdfs04}. Remark~\ref{rem:colour} and Theorem~\ref{thm:class}(a) are proved on paper, and
-Theorem~\ref{thm:class}(a) is also checked by a script. Facts marked~\comp\ are computed by that
-script (Data availability). The paper proofs are finite inductions and case analyses, with no
-classical steps.
+Every result here is about a closed term applied to fresh variables. When the inputs are closed
+data, or a function is stored in the term instead of passed to it, both invariants can be escaped
+(\S\ref{sec:scope}). So the results neither prove nor refute that pure $S$ is universal.
 
 \section{Terms, spines and junk}
 
@@ -136,111 +125,23 @@ arguments up to tail junk} if
 \[
 t\,\vec x\,\vec w\ \red\ X\langle\vec x\rangle\,\vec w\,J_1\cdots J_r
 \]
-for some $r\ge0$ and terms $J_1,\dots,J_r$, and $t$ \emph{realizes $X$ up to junk anywhere} if, for
-some $m$, some reduct of $t\,\vec x\,\vec w$ contains $X\langle\vec x\rangle$ as a subterm.
+for some $r\ge0$ and terms $J_1,\dots,J_r$. For $X\in\{B,C,T\}$, $t$ \emph{realizes $X$ up to junk
+anywhere} if, for some $m$, some reduct of $t\,\vec x\,\vec w$ contains $X\langle\vec x\rangle$ as a
+subterm.
 \end{definition}
 
-Tail junk implies junk anywhere. Positive results below use the stronger reading and negative results
-the weaker one. With $r=0$ realization is exact, and it is impossible: $t\,\vec x\,\vec w$ has more
+Tail junk implies junk anywhere. Junk anywhere is not defined for $I$, since every closed $t$ would
+realize it: $x$ is a subterm of $t\,x$. So the positive results, which concern $I$, use tail junk, and
+the negative results, which concern $B$, $C$ and $T$, are proved for junk anywhere and therefore hold
+for tail junk too. With $r=0$ realization is exact, and it is impossible: $t\,\vec x\,\vec w$ has more
 leaves than $X\langle\vec x\rangle\,\vec w$ (Lemma~\ref{lem:v}; \lean{PureSBasics.Open.no\_rel\_I},
-\lean{\dots\_B}, \lean{\dots\_C}, \lean{\dots\_T}). In the tail reading the result is a
-variable-headed term, so its first $k'+m$ items, where $k'$ is the number of items of
-$X\langle\vec x\rangle$, are fixed for good; the junk is whatever trails them.
-
-\section{Order: the hereditary right-maximal invariant}\label{sec:ord}
-
-\begin{theorem}[ORD]\label{thm:ord}
-Let $t$ be closed and $y_1\le\dots\le y_n$ variables. At every application node $f\,a$ of every reduct
-of $t\,y_1\cdots y_n$, $\mu(f)\le\mu(a)$. Hence along every spine $h\,u_1\cdots u_r$ of every subterm,
-$\mu(h)\le\mu(u_1)\le\dots\le\mu(u_r)$.
-\end{theorem}
-
-\begin{proof}
-The node condition holds in $t\,\vec y$: inside $t$ both sides are $-\infty$, and at the node
-$(t\,y_1\cdots y_{i-1})\,y_i$ the left side is at most $y_{i-1}\le y_i$. Suppose it holds in $u$ and
-$u\to u'$ at a redex $S\,a\,b\,c$. Nodes inside $a$, $b$ and $c$ are unchanged, and a node above the
-redex keeps the variables of both its children (Lemma~\ref{lem:v}). Three nodes are new. The old node
-$(S\,a\,b)\,c$ gives $\mu(a),\mu(b)\le\mu(c)$, so $(a\,c)$ and $(b\,c)$ satisfy the condition, and so does
-$(a\,c)\,(b\,c)$, since $\mu(a\,c)=\mu(c)=\mu(b\,c)$. For the spine form, apply the node condition to
-$(h\,u_1\cdots u_{i-1})\,u_i$, whose left side has $\mu\ge\mu(h),\mu(u_{i-1})$.
-\end{proof}
-
-\noindent Lean: \lean{Routing.ord} (the node form, for a list sorted by $\le$) and
-\lean{Routing.no\_order\_break} (the spine form).
-
-\emph{Credit.} Theorem~\ref{thm:ord} is the hereditary right-maximal invariant. For a sequence
-$\tilde x=x_1\prec\dots\prec x_n$, Broda et al.~\citep[Def.~2.1--2.2]{bdfs04} let $\Ind_{\tilde x}(P)$
-be the $\prec$-largest $x_i$ free in $P$, or $\bot$ if there is none, and put an application $P\,Q$ in
-$\HRM_{\tilde x}$ when $P,Q\in\HRM_{\tilde x}$ and $\Ind_{\tilde x}(P)\preceq\Ind_{\tilde x}(Q)$;
-$\lambda y.P\in\HRM_{\tilde x}$ when $P\in\HRM_{\tilde xy}$ and $y$ is free in $P$; and every variable is
-in $\HRM_{\tilde x}$. On applicative terms the application clause is our node condition, with closed
-material at $\bot$. They show that the closed HRM terms are exactly the $\lambda$-terms definable from
-$B$, $B'$, $I$ and $W$~\citep[Prop.~2.3]{bdfs04}, crediting~\citep{thb94}, and that $\beta$-reduction
-preserves them~\citep[Property~2.4]{bdfs04}; Padovani~\citep[Def.~1.1, Lemma~1.6]{padovani13} gives the
-same definition and a subject-reduction lemma, and notes that $\lambda yz.z\,y$ is not HRM in either
-order of $y$ and $z$. We have read~\citep{bdfs04} and~\citep{padovani13}; of Trigg, Hindley and
-Bunder~\citep{thb94} and of Bunder~\citep{bunder96}, to whom Padovani attributes his definition, we have
-read only the abstracts, and we cite them through~\citep{bdfs04,padovani13}. We claim as ours only
-the statement for weak reduction of pure $S$, its proof above and its mechanization.
-
-\begin{corollary}[no $C$, no $T$]\label{cor:noC}
-Let $t$ be closed and $x<y<z<w_1<\dots<w_m$. No reduct of $t\,x\,y\,z\,\vec w$ contains a subterm
-$P\,z\,y$, for any $P$, and no reduct of $t\,x\,y\,\vec w$ contains $y\,x$; more generally, no reduct
-of $t\,\vec y$ ($\vec y$ sorted) contains $y\,q$ with every variable of $q$ below the variable $y$. So no
-closed $t$ realizes $C$ or $T$ up to junk anywhere.
-\end{corollary}
-
-\begin{proof}
-At the node $(P\,z)\,y$, $\mu(P\,z)\ge z>y$; at the node $y\,q$, $\mu(y)=y>\mu(q)$. Both contradict
-Theorem~\ref{thm:ord}.
-\end{proof}
-
-{\raggedright\noindent Lean: \lean{Routing.no\_C}, \lean{Routing.no\_junk\_C}, \lean{Routing.no\_T}, \lean{Routing.no\_T\_var}.\par}
-
-The exact forms (no closed $\{B,B',I,W\}$-term defines $C$ or $T$) are immediate from the HRM
-literature. The junk forms take one more line there, because HRM is hereditary. The same line gives
-the following, which we did not find stated.
-
-\begin{corollary}\label{cor:sbi}
-Let $M$ be a closed term built from $S$, $B$ and $I$, with $B\,a\,b\,c\to a\,(b\,c)$ and $I\,a\to a$, and
-let $x<y<z<w_1<\dots<w_m$. No reduct of $M\,x\,y\,z\,\vec w$ contains a subterm $P\,z\,y$. Hence $C$ is
-not definable from $S$, $B$ and $I$, even up to junk anywhere, and $\{S,B,I\}$ is not
-$\lambda I$-complete.
-\end{corollary}
-
-\begin{proof}
-Translate combinatory terms into $\lambda$-terms by $\tr S=\lambda abc.\,a\,c\,(b\,c)$,
-$\tr B=\lambda abc.\,a\,(b\,c)$, $\tr I=\lambda a.\,a$, $\tr{P\,Q}=\tr P\,\tr Q$, and variables to
-themselves. A weak step $u\to v$ gives $\tr u\red_\beta\tr v$. Each of $\tr S$, $\tr B$, $\tr I$ lies in
-$\HRM_{\tilde x}$ for every $\tilde x$: in $a\,c\,(b\,c)$ and $a\,(b\,c)$, with $a\prec b\prec c$
-appended to $\tilde x$, every application has a left index at most $c$ and a right index $c$, and each
-abstracted variable occurs in its body. An application of closed members is a member, since a closed
-term has index $\bot$. So $\tr M\in\HRM_{\tilde x}$, and with $\tilde x=x\,y\,z\,\vec w$ the applications
-to $x,y,z,\vec w$ add indices in increasing order. Hence the closed term
-$N=\lambda x\,y\,z\,\vec w.\,\tr{M\,x\,y\,z\,\vec w}$ is HRM. If $M\,x\,y\,z\,\vec w\red v$, then
-$N\red_\beta\lambda x\,y\,z\,\vec w.\,\tr v$, which is HRM by Property~2.4 and Prop.~2.3
-of~\citep{bdfs04}; by the abstraction clause, $\tr v\in\HRM_{x y z\vec w}$. The path from the root of
-$v$ to a subterm $P\,z\,y$ passes only through application nodes, and the application clause requires
-both children to be HRM, so $\tr P\,z\,y\in\HRM_{xyz\vec w}$, which fails at its root node since
-$\Ind(\tr P\,z)\succeq z\succ y$. Finally, if $M\,x\,y\,z=x\,z\,y$, then $M\,x\,y\,z\red x\,z\,y$ by the
-Church--Rosser property, since $x\,z\,y$ is normal; so $M$ would contain $P\,z\,y$ in a reduct. The
-$\lambda I$-term $\lambda xyz.\,x\,z\,y$ is therefore not $\{S,B,I\}$-definable.
-\end{proof}
-
-\begin{remark}[labelled leaves; pencil only]\label{rem:colour}
-The proof of Theorem~\ref{thm:ord} never uses that the leaves of $t$ are unlabelled. Give each leaf
-of a term a label from a linear order, let $\mu$ be the largest label, and suppose $\mu(f)\le\mu(a)$
-at every node; then the same three lines show that this holds in every reduct, since the leaf $S$ of
-the redex disappears. Label the leaves of $T=t\,D_1\cdots D_n$, with $t$ and the $D_i$ closed, by $0$
-in $t$ and by $i$ in $D_i$. The condition holds in $T$, so in every finite reduct of $T$ a subterm
-containing material of $D_j$ is never applied to an argument built only from $t,D_1,\dots,D_{j-1}$.
-This is the HRM argument on labelled leaves. We have not mechanized it, and it concerns subterms of
-finite reducts, not the infinite trees that a non-normalizing $T$ approaches.
-\end{remark}
+\lean{\dots\_B}, \lean{\dots\_C}, \lean{\dots\_T}). Under tail junk the result is variable-headed, and
+the junk is whatever follows its first $k'+m$ items, where $k'$ is the number of items of
+$X\langle\vec x\rangle$.
 
 \section{Composition: Theorem W}\label{sec:W}
 
-From here on, $\vec y=y_1\cdots y_n$ is any finite sequence of variables, repeated or in any order.
+In this section $\vec y=y_1\cdots y_n$ is any finite sequence of variables, repeated or in any order.
 
 \begin{lemma}[closed prefix]\label{lem:cp}
 Let $t$ be closed. At every node $f\,a$ of every reduct of $t\,\vec y$, if $a$ is closed then $f$ is
@@ -285,8 +186,10 @@ every earlier item, and \cl{N} that no reduct contains a node $v\,a$ with $v$ a 
 and $v\notin\var(a)$.
 \end{theorem}
 
-\noindent Lean: \lean{Routing.theorem\_W}, \lean{Routing.nob}; the invariant is \lean{Routing.Good},
-with the closed-prefix condition as a fifth clause, and hungry is \lean{Routing.Hungry}.
+\noindent Lean: \lean{Routing.theorem\_W} (clause \cl{W}) and \lean{Routing.nob} (clause \cl{N}).
+All four clauses, with the closed-prefix condition as a fifth, form the node invariant
+\lean{Routing.Good}, which \lean{Routing.good\_reach} establishes at every node of every reduct;
+hungry is \lean{Routing.Hungry}.
 
 \begin{lemma}\label{lem:mono}
 If every node of $e$ satisfies Lemma~\ref{lem:cp} and $e\to e'$, then $e'$ is compound if $e$ is, and
@@ -308,7 +211,8 @@ hungry it is compound and $b$ is hungry. So $b$ or $c$ is hungry, and so is $e$.
 $e'$ is a $v$-node or has a list of length at least $3$, and is not hungry.
 \end{proof}
 
-\noindent Lean: \lean{Routing.mono}.
+\noindent Lean: \lean{Routing.mono}, under the stronger hypothesis that every node of $e$ satisfies
+the full invariant \lean{Routing.Good}, which is how the proof of Theorem~\ref{thm:W} uses it.
 
 \begin{proof}[Proof of Theorem~\ref{thm:W}]
 The clauses of $s$ imply those of each non-closed compound left prefix of $s$, whose list is a prefix
@@ -323,7 +227,7 @@ of its list, which keeps its variables and its compoundness and does not become 
 (Lemmas~\ref{lem:v} and~\ref{lem:mono}); the clauses read only these data. The maximal subterms
 inside $a$, $b$, $c$ and the $r_i$ are unchanged. It remains to check $\sigma'$ and the new item
 $b\,c$. If $b$ is non-closed, $b\,c$ is a $v$-node with list $(c)$ when $b$ is a variable; otherwise it
-has the kind of $b$ and the list $\ell_b,c$, where $\ell_b$ is the list of $b$. By
+is an $S$-node or a $v$-node as $b$ is, with list $\ell_b,c$, where $\ell_b$ is the list of $b$. By
 Lemma~\ref{lem:cp}, the closed ones among $a,b,c$ form a prefix, giving four cases. If $a,b,c$ are all
 closed, the list of $\sigma'$ is that of $\sigma$ and $b\,c$ is closed.
 
@@ -337,29 +241,34 @@ is compound then so is $c$, by the old \cl{Q}. For $F$: if $b$ is a variable, \c
 old \cl{W} for $(b,c)$. Otherwise the new pairs of \cl{W} are $(e,c)$ with $e$ in $\ell_b$, covered by
 $\var(e)\subseteq\var(b)\subseteq\var(c)$ when $c$ is compound; \cl{N} concerns the first item, which
 is unchanged; and the new instances of \cl{Q} and \cl{E} have $c$ in position $2$ or $3$, and $c$ is
-compound. For $\sigma'$: \cl{W} holds since $\var(c)\subseteq\var(F)$ and every compound $r_j$
-contains $\var(b)\cup\var(c)$; \cl{Q} holds since $F$ is compound. \cl{E}: if $r_1$ is a variable, the
-old \cl{E} makes $b$ and $c$ not hungry. If $F$ were hungry, it would be an $S$-node with list
-$(q,c)$, $b$ having list $(q)$, and $q$ or $c$ hungry; but $b$ is not hungry, so $q$ is a variable,
-and $c$ is not hungry either.
+compound.
+
+For $\sigma'$: \cl{W} holds since $\var(c)\subseteq\var(F)$ and every compound $r_j$ contains
+$\var(b)\cup\var(c)$; \cl{Q} holds since $F$ is compound. \cl{E}: if $r_1$ is a variable, the old
+\cl{E} makes $b$ and $c$ not hungry. If $F$ were hungry, it would be an $S$-node with list $(q,c)$, $b$
+having list $(q)$, and $q$ or $c$ hungry; but $b$ is not hungry, so $q$ is a variable, and $c$ is not
+hungry either.
 
 \emph{$a$ not closed.} The old list is $(a,b,c,\vec r)$; if $a$ is compound then so is $b$, by the old
-\cl{Q}. Let $G=b\,c$. For $G$: if $b$ is a variable, \cl{N} is the old \cl{W} for $(b,c)$; otherwise
-\cl{W} and \cl{N} hold as for $F$ above. A new instance of \cl{Q} arises only when $\ell_b=(q)$: if $q$
-is compound then $b$ is hungry, and the old \cl{E} makes $c$ not a variable. A new instance of \cl{E}
-arises only when $\ell_b=(q_1,q_2)$ and $c$ is a variable: then the old \cl{E} makes $b$ not hungry,
-so neither $q_i$ is. For $\sigma'$: if $a$ is a variable $v$, $\sigma'$ is a $v$-node with list
-$(c,G,\vec r)$, and \cl{N} is the old \cl{W} for $(a,c)$. Otherwise $\sigma'$ has the kind of $a$ and the
-list $\ell_a,c,G,\vec r$, and \cl{N}, if $a$ is a $v$-node, concerns the first item of $a$. In both
-cases \cl{W} holds: pairs inside $\ell_a$ hold in $a$; an element of $\ell_a$ has its
-variables in $\var(a)$, which lies in $\var(c)$ when $c$ is compound and always in
-$\var(b)\subseteq\var(G)$, since $b$ is compound; $\var(c)\subseteq\var(G)$; and each compound $r_j$
-contains $\var(a)\cup\var(b)\cup\var(c)$ (the elements of $\ell_a$ are absent when $a$ is a
-variable). For \cl{Q} and \cl{E}
-let $a$ be an $S$-node with $\ell_a=(l_1,\dots,l_p)$. If $p\ge3$, the first three elements are those of
-$a$. If $p=2$, \cl{Q} holds in $a$, and if $c$ is a variable, the old \cl{E} makes $a$ not hungry, so
-neither $l_i$ is. If $p=1$, the list begins $(l_1,c,G)$: if $l_1$ is compound then $a$ is hungry and the
-old \cl{E} makes $c$ compound, which is \cl{Q}; \cl{E} is vacuous because $G$ is compound.
+\cl{Q}. Let $G=b\,c$.
+
+For $G$: if $b$ is a variable, \cl{N} is the old \cl{W} for $(b,c)$; otherwise \cl{W} and \cl{N} hold
+as for $F$ above. A new instance of \cl{Q} arises only when $\ell_b=(q)$: if $q$ is compound then $b$
+is hungry, and the old \cl{E} makes $c$ not a variable. A new instance of \cl{E} arises only when
+$\ell_b=(q_1,q_2)$ and $c$ is a variable: then the old \cl{E} makes $b$ not hungry, so neither $q_i$ is.
+
+For $\sigma'$: if $a$ is a variable $v$, $\sigma'$ is a $v$-node with list $(c,G,\vec r)$, and \cl{N}
+is the old \cl{W} for $(a,c)$. Otherwise $\sigma'$ is an $S$-node or a $v$-node as $a$ is, with list
+$\ell_a,c,G,\vec r$, and \cl{N}, if $a$ is a $v$-node, concerns the first item of $a$. In both cases
+\cl{W} holds: pairs inside $\ell_a$ hold in $a$; an element of $\ell_a$ has its variables in
+$\var(a)$, which lies in $\var(c)$ when $c$ is compound and always in $\var(b)\subseteq\var(G)$,
+since $b$ is compound; $\var(c)\subseteq\var(G)$; and each compound $r_j$ contains
+$\var(a)\cup\var(b)\cup\var(c)$ (the elements of $\ell_a$ are absent when $a$ is a variable). For
+\cl{Q} and \cl{E} let $a$ be an $S$-node with $\ell_a=(l_1,\dots,l_p)$. If $p\ge3$, the first three
+elements are those of $a$. If $p=2$, \cl{Q} holds in $a$, and if $c$ is a variable, the old \cl{E}
+makes $a$ not hungry, so neither $l_i$ is. If $p=1$, the list begins $(l_1,c,G)$: if $l_1$ is
+compound then $a$ is hungry and the old \cl{E} makes $c$ compound, which is \cl{Q}; \cl{E} is vacuous
+because $G$ is compound.
 \end{proof}
 
 \begin{corollary}[no $B$]\label{cor:noB}
@@ -375,21 +284,78 @@ $x\,(y\,z)$ is a $v$-node whose first item is compound and does not contain $x$,
 \noindent Lean: \lean{Routing.no\_B}.
 
 \begin{remark}\label{rem:W}
-(i) The reason is visible in the rule. The step $S\,a\,b\,c\to a\,c\,(b\,c)$ hands $c$ to $a$ before it
-hands $b\,c$ over; so a function variable meets an application only after it has received the
-variables that the application is built from. \emph{Junk} cannot relieve this. A composition with junk
-inside, $x\,(y\,J)$, needs $x\in\var(J)$, so $y$ is fed an argument that contains $x$: it consumes $J$,
-which is no longer junk.
+(i) The reason is the order of arguments in the rule. The step $S\,a\,b\,c\to a\,c\,(b\,c)$ hands $c$ to
+$a$ before it hands $b\,c$ over; so a function variable meets an application only after it has
+received the variables that the application is built from. \emph{Junk} cannot relieve this. A
+composition with junk inside, $x\,(y\,J)$, needs $x\in\var(J)$, so $y$ is fed an argument that
+contains $x$: it consumes $J$, which is no longer junk.
 
 (ii) Clause \cl{E} is needed. The term $S\,x\,(S\,(x\,x))\,y$ satisfies \cl{W}, \cl{N} and \cl{Q} at
 every subterm, but its only step yields $x\,y\,(S\,(x\,x)\,y)$, and $S\,(x\,x)\,y$ violates \cl{Q}. It
 violates \cl{E} itself: its third argument $y$ is a variable and its second, $S\,(x\,x)$, is hungry.
 
-(iii) Corollary~\ref{cor:noB} does not follow from Theorem~\ref{thm:ord} or from the HRM invariant:
-the term $\lambda xyz.\,x\,(y\,z)$ is HRM~\citep[p.~5]{padovani13}, and for $x<y<z$ the term
-$x\,(y\,z)$ satisfies the node condition of Theorem~\ref{thm:ord}. Theorem~\ref{thm:W} is specific to $S$:
-the step $B\,x\,y\,z\to x\,(y\,z)$ breaks \cl{N}.
+(iii) Corollary~\ref{cor:noB} does not follow from the order invariant of \S\ref{sec:ord} or from the
+HRM invariant: the term $\lambda xyz.\,x\,(y\,z)$ is HRM~\citep[p.~5]{padovani13}, and for $x<y<z$ the
+term $x\,(y\,z)$ satisfies the node condition of Lemma~\ref{thm:ord}. Theorem~\ref{thm:W} is specific
+to $S$: the step $B\,x\,y\,z\to x\,(y\,z)$ breaks \cl{N}.
 \end{remark}
+
+\section{Order: the hereditary right-maximal invariant}\label{sec:ord}
+
+\begin{lemma}[ORD]\label{thm:ord}
+Let $t$ be closed and $y_1\le\dots\le y_n$ variables. At every application node $f\,a$ of every reduct
+of $t\,y_1\cdots y_n$, $\mu(f)\le\mu(a)$. Hence along every spine $h\,u_1\cdots u_r$ of every subterm,
+$\mu(h)\le\mu(u_1)\le\dots\le\mu(u_r)$.
+\end{lemma}
+
+\begin{proof}
+The node condition holds in $t\,\vec y$: inside $t$ both sides are $-\infty$, and at the node
+$(t\,y_1\cdots y_{i-1})\,y_i$ the left side is at most $y_{i-1}\le y_i$. Suppose it holds in $u$ and
+$u\to u'$ at a redex $S\,a\,b\,c$. Nodes inside $a$, $b$ and $c$ are unchanged, and a node above the
+redex keeps the variables of both its children (Lemma~\ref{lem:v}). Three nodes are new. The old node
+$(S\,a\,b)\,c$ gives $\mu(a),\mu(b)\le\mu(c)$, so $(a\,c)$ and $(b\,c)$ satisfy the condition, and so does
+$(a\,c)\,(b\,c)$, since $\mu(a\,c)=\mu(c)=\mu(b\,c)$. For the spine form, apply the node condition to
+$(h\,u_1\cdots u_{i-1})\,u_i$, whose left side has $\mu\ge\mu(h),\mu(u_{i-1})$.
+\end{proof}
+
+\noindent Lean: \lean{Routing.ord} (the node form, for a list sorted by $\le$) and
+\lean{Routing.no\_order\_break} (the spine form for items); the head case $\mu(h)\le\mu(u_1)$ is
+\lean{Routing.ord} at the node $h\,u_1$.
+
+\emph{Credit.} Lemma~\ref{thm:ord} is the hereditary right-maximal invariant. For a sequence
+$\tilde x=x_1\prec\dots\prec x_n$, Broda et al.~\citep[Def.~2.1--2.2]{bdfs04} let $\Ind_{\tilde x}(P)$
+be the $\prec$-largest $x_i$ free in $P$, or $\bot$ if there is none, and put an application $P\,Q$ in
+$\HRM_{\tilde x}$ when $P,Q\in\HRM_{\tilde x}$ and $\Ind_{\tilde x}(P)\preceq\Ind_{\tilde x}(Q)$;
+$\lambda y.P\in\HRM_{\tilde x}$ when $P\in\HRM_{\tilde xy}$ and $y$ is free in $P$; and every variable is
+in $\HRM_{\tilde x}$. On applicative terms the application clause is our node condition, with closed
+material at $\bot$. They show that the closed HRM terms are exactly the $\lambda$-terms definable from
+$B$, $B'$, $I$ and $W$~\citep[Prop.~2.3]{bdfs04}, crediting~\citep{thb94}, and that $\beta$-reduction
+preserves them~\citep[Property~2.4]{bdfs04}. Padovani~\citep[Def.~1.1, Lemma~1.6(2)--(3)]{padovani13}
+gives an equivalent formulation with a global variable order and a subject-reduction argument for
+typed HRM terms, up to renaming of bound variables, and notes that $\lambda yz.z\,y$ is not HRM in
+either order of $y$ and $z$. We have read~\citep{bdfs04} and~\citep{padovani13}; of Trigg, Hindley and
+Bunder~\citep{thb94} and of Bunder~\citep{bunder96}, to whom Padovani attributes his definition, we have
+read only the abstracts, and we cite them through~\citep{bdfs04,padovani13}. We claim as ours only
+the statement for weak reduction of pure $S$, its proof above and its mechanization.
+
+\begin{corollary}[no $C$, no $T$]\label{cor:noC}
+Let $t$ be closed and $x<y<z<w_1<\dots<w_m$. No reduct of $t\,x\,y\,z\,\vec w$ contains a subterm
+$P\,z\,y$, for any $P$, and no reduct of $t\,x\,y\,\vec w$ contains $y\,x$; more generally, no reduct
+of $t\,\vec y$ ($\vec y$ sorted) contains $y\,q$ with every variable of $q$ below the variable $y$. So no
+closed $t$ realizes $C$ or $T$ up to junk anywhere.
+\end{corollary}
+
+\begin{proof}
+At the node $(P\,z)\,y$, $\mu(P\,z)\ge z>y$; at the node $y\,q$, $\mu(y)=y>\mu(q)$. Both contradict
+Lemma~\ref{thm:ord}.
+\end{proof}
+
+{\raggedright\noindent Lean: \lean{Routing.no\_C}, \lean{Routing.no\_junk\_C}, \lean{Routing.no\_T}, \lean{Routing.no\_T\_var}.\par}
+
+The exact forms (no closed $\{B,B',I,W\}$-term defines $C$ or $T$) are immediate from the HRM
+literature. The junk forms take one more line there, because HRM is hereditary. The same proof
+extends to the basis $\{S,B,I\}$ (Corollary~\ref{cor:sbi}, Appendix~\ref{app:sbi}) and to terms with
+labelled leaves (Remark~\ref{rem:colour}, Appendix~\ref{app:colour}).
 
 \section{Which of \texorpdfstring{$I$, $B$, $C$, $T$}{I, B, C, T} pure \texorpdfstring{$S$}{S} realizes}\label{sec:class}
 
@@ -404,28 +370,21 @@ S\,(S\,S)\,x\,w_1\,w_2&\hred S\,S\,w_1\,(x\,w_1)\,w_2\hred S\,(x\,w_1)\,(w_1\,(x
 \end{align*}
 (b) No closed $t$ realizes $B$, $C$ or $T$ up to junk anywhere, with any number of spare arguments.
 
-\noindent So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$, in either reading of junk.
+\noindent So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$.
 \end{theorem}
 
 \begin{proof}
 (a) The displayed head runs. (b) Corollaries~\ref{cor:noC} and~\ref{cor:noB}.
 \end{proof}
 
-What is proved about $I$ is existence with $m\in\{0,1,2\}$. For $m\ge3$ we have only a computation.
-Among the $290{,}512$ closed terms of size at most $13$, no term whose head run on
-$x\,w_1\cdots w_m$ reaches a head normal form within $300$ steps realizes $I$ up to tail junk with
-$m=3$, $4$ or $5$, while $72{,}741$ do with $m=0$, $48{,}818$ with $m=1$, and only $S\,(S\,S)$ with
-$m=2$\comp. The computation is censored: for each $n\ge2$, $118{,}408$ of these terms reach no head
-normal form on $n$ variables within the cap, and such a term realizes $I$ up to tail junk only if its
-head run reaches one later. We do not claim that no term realizes $I$ with three or more spare
-arguments.
+We do not claim that no closed term realizes $I$ with three or more spare arguments; a census of
+small terms finds none (Appendix~\ref{app:census}).
 
 \section{Scope: fresh variables and laundering}\label{sec:scope}
 
-Theorems~\ref{thm:ord} and~\ref{thm:W} describe a closed term applied to fresh variables. Read as a
-statement about computing, they say that pure $S$ cannot route its inputs as $B$, $C$ or $T$ would
-when every function to be applied, and every argument, arrives as an input. They say less than they
-might seem to.
+Lemma~\ref{thm:ord} and Theorem~\ref{thm:W} describe a closed term applied to fresh variables. Read as
+a statement about computing, they say that pure $S$ cannot route its inputs as $B$, $C$ or $T$ would
+when every function to be applied, and every argument, arrives as an input.
 
 \begin{example}\label{ex:stored}
 A function stored in the term escapes Theorem~\ref{thm:W}. For a closed $D$,
@@ -436,31 +395,100 @@ so $S\,(S\,D)$ composes the fixed $D$ with the input $y$, with the tail junk $z\
 $D$ is closed, and \cl{N} constrains only variable heads.
 \end{example}
 
-Closed data likewise escape Theorem~\ref{thm:ord}. The reducts of $t\,D_1\cdots D_n$ are not instances
+Closed data likewise escape Lemma~\ref{thm:ord}. The reducts of $t\,D_1\cdots D_n$ are not instances
 of reducts of $t\,x_1\cdots x_n$, since the $D_i$ act on one another. Remark~\ref{rem:colour} keeps an
 order law for closed data, but it constrains only where the largest label sits along a spine, not
 what is computed. A datum $D_1$ can be applied to material that already contains $D_2$, and do its work
 there; it is then never clean material placed after $D_2$, and the law is satisfied. We call this
-\emph{laundering}. Encodings of computation pass closed data and store their functions, so neither
-theorem decides whether pure $S$ is universal, in either direction.
+\emph{laundering}. Standard encodings of computation pass closed data and store their functions, so
+neither invariant decides whether pure $S$ is universal, in either direction.
 
 \section*{Data availability}
 The Lean module \texttt{Ski/Routing.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
-version 1.27.0, mechanizes Theorem~\ref{thm:ord} in node form, Corollary~\ref{cor:noC}, Lemma~\ref{lem:cp},
-Lemma~\ref{lem:mono} and Theorem~\ref{thm:W}, the last as the node invariant \lean{Routing.Good} with
-the closed-prefix condition as an extra clause, and Corollary~\ref{cor:noB}. Its terms are
-\lean{PureSBasics.Open.VTerm} with variables numbered by $\mathbb N$, and a step is
-\lean{PureSBasics.Open.VStep}, the $S$-rule at any position. The axiom gate \texttt{Ski/Audit.lean}
-admits only \texttt{propext} and \texttt{Quot.sound} and pins the statements. Not mechanized:
-Definition~\ref{def:junk} and the readings of the theorems as realization statements,
-Corollary~\ref{cor:sbi}, Remark~\ref{rem:colour} and Theorem~\ref{thm:class}(a).
+version 1.27.0, mechanizes Lemma~\ref{thm:ord} in node form, Corollary~\ref{cor:noC},
+Lemma~\ref{lem:cp}, Lemma~\ref{lem:mono} (under the full invariant, as noted after it),
+Theorem~\ref{thm:W} and Corollary~\ref{cor:noB}. Theorem~\ref{thm:W} is mechanized as the node
+invariant \lean{Routing.Good}, with the closed-prefix condition as a fifth clause, which
+\lean{Routing.good\_reach} establishes at every node of every reduct; clauses \cl{W} and \cl{N} are
+also exported as \lean{Routing.theorem\_W} and \lean{Routing.nob}. Lean states the results as ``no
+subterm of a reduct has the form~$\dots$''. Its terms are \lean{PureSBasics.Open.VTerm} with variables
+numbered by $\mathbb N$, and a step is \lean{PureSBasics.Open.VStep}, the $S$-rule at any position.
+The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound} for every
+declaration of the module, and pins the statements of \lean{ord}, \lean{no\_order\_break},
+\lean{no\_C}, \lean{no\_junk\_C}, \lean{no\_T}, \lean{no\_T\_var}, \lean{shape}, \lean{shape\_item},
+\lean{theorem\_W}, \lean{nob} and \lean{no\_B}. Not mechanized: Definition~\ref{def:junk} and the
+readings of the results as realization statements, Theorem~\ref{thm:class}(a),
+Corollary~\ref{cor:sbi} and Remark~\ref{rem:colour}. The paper proofs are finite inductions and case
+analyses, with no classical steps.
 
-The script \texttt{census.py}, in the directory of this paper, is plain Python~3. It checks the three
-head runs of Theorem~\ref{thm:class}(a) literally, and for every closed term of size at most a bound
-(here $13$) and every $n\le6$ it head-reduces the term applied to $n$ variables, for at most $300$ head
-steps, and records which of $I$, $B$, $C$, $T$ it realizes up to tail junk with $n-k$ spare arguments.
-Every target item has at most two leaves, so by Lemma~\ref{lem:v} the test is literal equality of
-items. The \texttt{README.md} beside it gives the command, the scope and the log.
+The script \texttt{census.py}, in the directory of this paper, is plain Python~3; it checks the three
+head runs of Theorem~\ref{thm:class}(a) literally and computes the census of
+Appendix~\ref{app:census}. The \texttt{README.md} beside it gives the command, the scope and the log.
+
+\appendix
+
+\section{The basis \texorpdfstring{$\{S,B,I\}$}{\{S,B,I\}}}\label{app:sbi}
+
+Here terms are built from $S$, $B$, $I$ and variables, and weak reduction takes the steps
+$S\,a\,b\,c\to a\,c\,(b\,c)$, $B\,a\,b\,c\to a\,(b\,c)$ and $I\,a\to a$ at any position. It is
+orthogonal, so it has the Church--Rosser property.
+
+\begin{corollary}\label{cor:sbi}
+Let $M$ be a closed $\{S,B,I\}$-term and $x<y<z<w_1<\dots<w_m$. No reduct of $M\,x\,y\,z\,\vec w$
+contains a subterm $P\,z\,y$. Hence $C$ is not definable from $S$, $B$ and $I$ in weak equality, even
+up to junk anywhere, and $\{S,B,I\}$ is not $\lambda I$-complete in this sense.
+\end{corollary}
+
+\begin{proof}
+We show that the node condition of Lemma~\ref{thm:ord}, $\mu(f)\le\mu(a)$ at every node $f\,a$ with
+closed material at $-\infty$, holds in every reduct of $M\,x\,y\,z\,\vec w$. It holds there, as in
+Lemma~\ref{thm:ord}. No rule erases or creates a variable, so Lemma~\ref{lem:v} holds for all three,
+and a node above the redex keeps the variables of both its children; nodes inside $a$, $b$ and $c$
+are unchanged. The $S$-step is handled by the proof of Lemma~\ref{thm:ord}. For a step
+$B\,a\,b\,c\to a\,(b\,c)$, the old node $(B\,a\,b)\,c$ gives $\mu(a),\mu(b)\le\mu(c)$, since $B$ is
+closed; so $b\,c$ satisfies the condition, and so does $a\,(b\,c)$, since $\mu(b\,c)=\mu(c)$. A step
+$I\,a\to a$ creates no node. A node $(P\,z)\,y$ would have $\mu(P\,z)\ge z>y$, against the condition.
+
+If $M$ realized $C$ exactly, $M\,x\,y\,z=x\,z\,y$, then $M\,x\,y\,z\red x\,z\,y$ by the Church--Rosser
+property, since $x\,z\,y$ is normal. That reduct contains $P\,z\,y$ with $P=x$. So the $\lambda I$-term
+$\lambda xyz.\,x\,z\,y$ is not $\{S,B,I\}$-definable.
+\end{proof}
+
+The exact form, for the $\lambda$-translations of $S$, $B$ and $I$ up to $\beta$-equality, is
+immediate from~\citep[Prop.~2.3]{bdfs04}: the translations of $S$, $B$ and $I$ are closed HRM terms
+and $\lambda xyz.\,x\,z\,y$ is not. Only the junk form is ours.
+
+\section{Labelled leaves}\label{app:colour}
+
+\begin{remark}[pencil only]\label{rem:colour}
+The proof of Lemma~\ref{thm:ord} never uses that the leaves of $t$ are unlabelled. Give each leaf of
+a term a label from a linear order, let $\mu(u)$ be the largest label in $u$, and suppose
+$\mu(f)\le\mu(a)$ at every node. Then this holds in every reduct. The three new nodes of a step are
+handled as in Lemma~\ref{thm:ord}. For the nodes above the redex, Lemma~\ref{lem:v} fails for labels,
+because the label of the contracted $S$ disappears; but the old node $(S\,a\,b)\,c$ gives
+$\mathrm{label}(S)\le\mu(c)$ as well as $\mu(a),\mu(b)\le\mu(c)$, so
+$\mu(S\,a\,b\,c)=\mu(c)=\mu(a\,c\,(b\,c))$, and every node above keeps both its $\mu$ values. Label the
+leaves of $T=t\,D_1\cdots D_n$, with $t$ and the $D_i$ closed, by $0$ in $t$ and by $i$ in $D_i$. The
+condition holds in $T$, so in every finite reduct of $T$ a subterm containing material of $D_j$ is
+never applied to an argument built only from $t,D_1,\dots,D_{j-1}$. This is the HRM argument on
+labelled leaves. We have not mechanized it, and it concerns subterms of finite reducts, not the
+infinite trees that a non-normalizing $T$ approaches.
+\end{remark}
+
+\section{The census for \texorpdfstring{$I$}{I}}\label{app:census}
+
+For every closed term of size (number of leaves) at most a bound, here $13$, and every $n\le6$,
+\texttt{census.py} head-reduces the term applied to $n$ variables, for at most $300$ head steps, and
+records which of $I$, $B$, $C$, $T$ it realizes up to tail junk with $n-k$ spare arguments. Every
+target item has at most two leaves, so by Lemma~\ref{lem:v} the test is literal equality of items.
+
+Among the $290{,}512$ closed terms of size at most $13$, no term whose head run on $x\,w_1\cdots w_m$
+reaches a head normal form within $300$ steps realizes $I$ up to tail junk with $m=3$, $4$ or $5$,
+while $72{,}741$ do with $m=0$, $48{,}818$ with $m=1$, and only $S\,(S\,S)$ with $m=2$\comp. No term
+realizes $B$, $C$ or $T$, as Corollaries~\ref{cor:noC} and~\ref{cor:noB} require\comp. The computation
+is censored: $86{,}436$ of these terms reach no head normal form on one variable within the cap, and
+$118{,}408$ on each $n$ from $2$ to $6$\comp; such a term realizes $I$ up to tail junk only if its head
+run reaches one later. Facts marked~\comp\ are computed by the script.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

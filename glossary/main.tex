@@ -241,7 +241,7 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$o$}{output map, model to trees}{S5, Thm.~2}{g:sym-o}
 \sym{$\sigma$}{normalizing terms of size $\le M$}{S8, \S3}{g:family}
 \sym{$t_k$, $u_k$}{convertible pairs with large joins}{S4, Thm.~4}{g:join-family}
-\sym{$\mu(u)$}{largest variable of $u$ ($-\infty$ if closed)}{S19, \S2}{g:ord}
+\sym{$\mu(u)$}{largest variable of $u$ in the fixed variable order ($-\infty$ if closed)}{S19, \S2}{g:ord}
 \hline
 \multicolumn{4}{@{}l}{\emph{Working labels (Part II)}}\\
 \sym{$\approx$}{equal infinitary normal forms; also $\conv$}{LOCK1-structure \S0}{g:wl-bad-pair}
@@ -791,9 +791,9 @@ describes it as contracting the redex at the head of the left spine.
 \end{entry}
 
 \begin{entry}{g:hrm}{hereditary right-maximal (HRM)}{2026-12-01}
-\src{S19, \S3, citing Broda--Damas--Finger--Silva e Silva (TCS 2004), Def.~2.2}
+\src{S19, \S4, citing Broda--Damas--Finger--Silva e Silva (TCS 2004), Def.~2.2}
 A $\lambda$-term in which, at every application $P\,Q$, the largest free variable of $P$ (in a fixed
-order, $\bot$ if none) is at most that of $Q$, and every abstraction binds a variable that occurs.
+order, $\bot$ if none, written $-\infty$ in S19) is at most that of $Q$, and every abstraction binds a variable that occurs.
 The closed HRM terms are those definable from $B$, $B'$, $I$, $W$, and $\beta$-reduction preserves
 them. On applicative terms the condition is ORD's node condition. \see{g:ord}
 \end{entry}
@@ -813,11 +813,11 @@ by $\bullet$. It is not the hole $[\,]$ of a context (\see{g:context}).
 \end{entry}
 
 \begin{entry}{g:hungry}{hungry}{2026-12-01}
-\src{S19, Def.~8}
+\src{S19, Def.~4}
 \lean{\texttt{Routing.Hungry}}
 An $S$-node whose list is $(a)$ with $a$ compound, or $(c_1,c_2)$ with $c_1$ or $c_2$ hungry; variables
-and $v$-nodes are never hungry. Clause (E) of Theorem~W keeps hungry terms out of the two places just
-before a variable argument, and no step makes a term hungry (S19, Lemma~10).
+and $v$-nodes are never hungry. Clause (E) of Theorem~W says that when the third item of an $S$-node's
+list is a variable, neither of the first two is hungry; no step makes a term hungry (S19, Lemma~6).
 \see{g:node-list}, \see{g:theorem-w}
 \end{entry}
 
@@ -938,9 +938,9 @@ infinite chain $q_n\hred S\,S\,q_{n+1}$. \lean{\texttt{Ncfp.lemma\_SS\_sz}, \tex
 \end{entry}
 
 \begin{entry}{g:node-list}{list of a node; $S$-node, $v$-node; closed prefix}{2026-12-01}
-\src{S19, Def.~8}
+\src{S19, Def.~4}
 For a non-closed compound subterm $s$ of a reduct of $t\,\vec y$: if its head is $S$, $s$ is an
-$S$-node, its closed items form a prefix (the closed prefix, by S19, Lemma~7) and its list is the
+$S$-node, its closed items form a prefix (the closed prefix, by S19, Lemma~3) and its list is the
 sequence of the remaining items; if its head is a variable $v$, $s$ is a $v$-node and its list is all
 its items. The clauses of Theorem~W are stated on lists. \see{g:theorem-w}
 \end{entry}
@@ -1086,13 +1086,14 @@ avoids the notes' phrase ``relative combinatory completeness'' (LOCK1-RELCOMP), 
 with relative partial combinatory algebras. \see{g:cancellation}, \see{g:leaf-count}
 \end{entry}
 
-\begin{entry}{g:ord}{ORD (Theorem); labelled leaves}{2026-12-01}
-\src{S19, Thm.~3, Rem.~6}
+\begin{entry}{g:ord}{ORD (Lemma); labelled leaves}{2026-12-01}
+\src{S19, Lemma~9; App.~B, Rem.~14}
 \lean{\texttt{Routing.ord}, \texttt{Routing.no\_order\_break}, \texttt{Routing.no\_C}, \texttt{Routing.no\_T}}
-Theorem. For closed $t$ and $y_1\le\dots\le y_n$, every node $f\,a$ of every reduct of $t\,\vec y$ has
+Lemma. For closed $t$ and $y_1\le\dots\le y_n$, every node $f\,a$ of every reduct of $t\,\vec y$ has
 $\mu(f)\le\mu(a)$, $\mu$ the largest variable; so no reduct contains $P\,z\,y$ or $y\,x$ with $x<y<z$
 (no $C$, no $T$, even up to junk). It is the HRM invariant transferred to weak reduction of pure $S$.
-With leaves labelled instead of variables the same proof holds (pencil only).
+With leaves labelled instead of variables the same proof holds (pencil only), and it extends to
+the basis $\{S,B,I\}$ (S19, App.~A).
 \see{g:hrm}, \see{g:junk}
 \end{entry}
 
@@ -1269,8 +1270,9 @@ the regular-language claim are not mechanized.
 For $X\in\{I,B,C,T\}$ and fresh $x_1<\dots<x_k<w_1<\dots<w_m$: closed $t$ realizes $X$ with $m$ spare
 arguments up to tail junk if $t\,\vec x\,\vec w\red X\langle\vec x\rangle\,\vec w\,J_1\cdots J_r$, and up
 to junk anywhere if some reduct of some $t\,\vec x\,\vec w$ contains $X\langle\vec x\rangle$. The notes
-call these readings D1 and (a weakening of) D2. Pure $S$ realizes only $I$ among the four, with
-$m=0,1,2$ (S19, Thm.~13). \see{g:spare-args}, \see{g:ord}, \see{g:theorem-w}
+call these readings D1 and (a weakening of) D2. Junk anywhere is used only for $B$, $C$, $T$: since $x$
+is a subterm of $t\,x$, every closed $t$ would realize $I$. Pure $S$ realizes only $I$ among the four,
+up to tail junk with $m=0,1,2$ (S19, Thm.~11); $m\ge3$ is open. \see{g:spare-args}, \see{g:ord}, \see{g:theorem-w}
 \end{entry}
 
 \begin{entry}{g:refill}{refill}{2026-11-26}
@@ -1673,8 +1675,8 @@ $SKI$ term $t$.
 \end{entry}
 
 \begin{entry}{g:theorem-w}{W, Theorem; NOB}{2026-12-01}
-\src{S19, Thm.~9, Cor.~11}
-\lean{\texttt{Routing.theorem\_W}, \texttt{Routing.nob}, \texttt{Routing.no\_B}, \texttt{Routing.Good}}
+\src{S19, Thm.~5, Cor.~7}
+\lean{\texttt{Routing.theorem\_W}, \texttt{Routing.nob}, \texttt{Routing.no\_B}, \texttt{Routing.Good}, \texttt{Routing.good\_reach}}
 Theorem. For closed $t$ and any sequence of variables $\vec y$, in every reduct of $t\,\vec y$ an
 application item contains every variable of every earlier item of its spine (W), and no variable is
 applied to an application not containing it (NOB); so no reduct contains $x\,(y\,z)$, and pure $S$

@@ -175,7 +175,7 @@ def main():
         print('  %s at m=%d: %d realizers%s' % (X, m, len(ts), ('; e.g. ' + ex) if ts else ''))
     for X in 'BCT':
         assert all(not found[(X, m)] for (Y, m) in found if Y == X), X
-    print('B, C, T: no realizer among decided terms (as Theorems 4 and 6 require)')
+    print('B, C, T: no realizer among decided terms (as Corollaries 7 and 10 of the paper require)')
     print('time %.1f s' % (time.time() - t0))
 
 

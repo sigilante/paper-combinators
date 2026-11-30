@@ -28,6 +28,6 @@ sizes 1..13: 290512 closed S-terms; head-step cap 300
   T at m=2: 0 realizers
   T at m=3: 0 realizers
   T at m=4: 0 realizers
-B, C, T: no realizer among decided terms (as Theorems 4 and 6 require)
-time 106.1 s
-GUARD peak 44 MB (exit 0)
+B, C, T: no realizer among decided terms (as Corollaries 7 and 10 of the paper require)
+time 105.7 s
+GUARD peak 43 MB (exit 0)

@@ -1,4 +1,5 @@
-"""check_wb.py: the finite computations of S18 ("The Head Run of the Smallest Non-Normalizing S-Term in Closed Form").
+"""check_wb.py: the finite computations of S18 ("The Head Run of the Smallest Non-Normalizing S-Term, and a Criterion
+for Freezing to Bounded Depth").  See README.md in this directory.
 Pure Python 3, no imports beyond sys and functools.  Every check is an assertion; the script prints what it checked.
 
 Run (from ~/Code/ski):  notes/checks/s4/gcert/guard.sh 1000 python3 -I <this dir>/check_wb.py [MOVES]
@@ -16,13 +17,13 @@ Checks, in order:
   (3) the three uniform lemmas (L-x), (L-0), (L-c) on the variable z, with every intermediate term as printed in
       the paper, every frame with at least three items, and every intermediate prefix reaching an hnf in at most
       two head steps; and the instantiations Y = x_{j+1}, S a z Y = e_j x_{j+1} (z = S x_j), Y = U_j (z = V_j),
-      Z = V_j (z = x_{j+1}), Z = W_j (z = U_j), literally, for j < 30;
+      Z = V_j (z = x_{j+1}), Z = Q_j (z = U_j; W in the code below), literally, for j < 30;
   (4) the prelude: the first 30 moves of the run of B take 80 head steps and end in the state x_0 (S x_0);
   (5) the phases: from move 31 on, every move of the raw run (first stable frames, computed by head reduction)
       equals Table 1 of the paper (tooth, new state, number of head steps), for MOVES moves; phase j starts at
       move j^2 + 9j + 30 and at head step j^2 + 22j + 80;
   (6) the tooth kinds: B (block bot), X (an hnf with an item of block bot), N (normal), for every tooth checked,
-      giving the word  prelude . prod_j B^{j+2} X B^{j+3} X B X N;
+      giving the word  prelude . prod_j B^{j+2} X B^{j+3} X B X N  (the paper writes kappa_bot, kappa_X, kappa_N);
   (7) the blocks: block(x_j) = 31 and the block of every tooth template, from the table alone;
   (8) |x_j| = 38 * 2^j - 14 for j < 200;
   (9) the freeze times m(W, d) of the parallel-outermost strategy for d <= 12 (Section 4 of the paper).

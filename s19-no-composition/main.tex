@@ -77,8 +77,9 @@ by extra arguments $J_1\cdots J_r$ (Definition~\ref{def:junk}), or contain the i
 somewhere? For $B$, Theorem~\ref{thm:W} says no. For $C$ and $T$ the answer is also no, by an order
 invariant: along every spine of every reduct of $t\,x_1\cdots x_n$ the largest variable never
 decreases (Lemma~\ref{thm:ord}). This is the defining property of the \emph{hereditary right-maximal}
-(HRM) terms of Trigg, Hindley and Bunder~\citep{thb94}, which $\beta$-reduction
-preserves~\citep[Property~2.4]{bdfs04}; we transfer it to weak reduction of pure $S$. It cannot give
+(HRM) terms, introduced for combinators by Trigg, Hindley and Bunder~\citep{thb94} and stated for
+$\lambda$-terms by Broda et al.~\citep[Def.~2.2]{bdfs04}, who show that $\beta$-reduction preserves
+them~\citep[Property~2.4]{bdfs04}; we transfer it to weak reduction of pure $S$. It cannot give
 Theorem~\ref{thm:W}, since $B$ is itself HRM and $\{S,B\}$ defines it. For $I$ the answer is yes:
 $S\,S\,S\,x\,w\red x\,w\,(S\,x\,w)$. So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$
 (Theorem~\ref{thm:class}). It realizes $I$ up to tail junk with $0$, $1$ and $2$ spare arguments,
@@ -470,7 +471,7 @@ a computable encoding of closed data, which is the sense left open here.
 
 \section*{Data availability}
 The Lean module \texttt{Ski/Routing.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
-version 1.27.0, mechanizes Lemma~\ref{thm:ord} in node form, Corollary~\ref{cor:noC},
+version 1.28.0, mechanizes Lemma~\ref{thm:ord} in node form, Corollary~\ref{cor:noC},
 Lemma~\ref{lem:cp}, Lemma~\ref{lem:mono} (under the full invariant, as noted after it),
 Theorem~\ref{thm:W} and Corollary~\ref{cor:noB}. Theorem~\ref{thm:W} is mechanized as the node
 invariant \lean{Routing.Good}, with the closed-prefix condition as a fifth clause, which
@@ -481,10 +482,12 @@ numbered by $\mathbb N$, and a step is \lean{PureSBasics.Open.VStep}, the $S$-ru
 The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound} for every
 declaration of the module, and pins the statements of \lean{ord}, \lean{no\_order\_break},
 \lean{no\_C}, \lean{no\_junk\_C}, \lean{no\_T}, \lean{no\_T\_var}, \lean{shape}, \lean{shape\_item},
-\lean{theorem\_W}, \lean{nob} and \lean{no\_B}. Not mechanized: Definition~\ref{def:junk} and the
+\lean{theorem\_W}, \lean{nob}, \lean{no\_B} and \lean{good\_reach}. Not mechanized: Definition~\ref{def:junk} and the
 readings of the results as realization statements, Theorem~\ref{thm:noI},
-Theorem~\ref{thm:class}(a), Example~\ref{ex:launder}, Corollary~\ref{cor:sbi} and
-Remark~\ref{rem:colour}. The paper proofs are finite inductions and case
+Theorem~\ref{thm:class}(a), Example~\ref{ex:launder} and Corollary~\ref{cor:sbi}. The module \texttt{Ski/ColourOrd.lean} of the same
+version mechanizes Remark~\ref{rem:colour} for labels in $\mathbb N$, for subterms of finite reducts
+(\lean{colour\_ord}, \lean{block\_ord}, \lean{block\_no\_passing}, and \lean{colour\_ord\_erase} and
+\lean{block\_ord\_erase} for unlabelled reducts), under the same gate, with these statements pinned. The paper proofs are finite inductions and case
 analyses, with no classical steps.
 
 The script \texttt{census.py}, in the directory of this paper, is plain Python~3; it checks the three
@@ -528,7 +531,7 @@ and $\lambda xyz.\,x\,z\,y$ is not. Only the junk form is ours.
 
 \section{Labelled leaves}\label{app:colour}
 
-\begin{remark}[pencil only]\label{rem:colour}
+\begin{remark}\label{rem:colour}
 The proof of Lemma~\ref{thm:ord} never uses that the leaves of $t$ are unlabelled. Give each leaf of
 a term a label from a linear order, let $\mu(u)$ be the largest label in $u$, and suppose
 $\mu(f)\le\mu(a)$ at every node. Then this holds in every reduct. The three new nodes of a step are
@@ -539,7 +542,8 @@ $\mu(S\,a\,b\,c)=\mu(c)=\mu(a\,c\,(b\,c))$, and every node above keeps both its 
 leaves of $T=t\,D_1\cdots D_n$, with $t$ and the $D_i$ closed, by $0$ in $t$ and by $i$ in $D_i$. The
 condition holds in $T$, so in every finite reduct of $T$ a subterm containing material of $D_j$ is
 never applied to an argument built only from $t,D_1,\dots,D_{j-1}$. This is the HRM argument on
-labelled leaves. We have not mechanized it, and it concerns subterms of finite reducts, not the
+labelled leaves. Lean mechanizes it for labels in $\mathbb N$ (\lean{ColourOrd.colour\_ord}; the block form
+as \lean{ColourOrd.block\_no\_passing}). It concerns subterms of finite reducts, not the
 infinite trees that a non-normalizing $T$ approaches.
 \end{remark}
 

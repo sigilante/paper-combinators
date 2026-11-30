@@ -1,0 +1,56 @@
+# S19: Pure S Cannot Compose Its Inputs
+
+`main.tex` is the paper; `make` builds `main.pdf` with latexmk. This file holds the details of the
+check that the paper moved out of its text.
+
+## Status of the claims
+
+| Claim | Status | Credit |
+|---|---|---|
+| Theorem 3 (ORD: the largest variable never decreases along a spine) | Lean (`Routing.ord`, `Routing.no_order_break`) | Known in substance as the hereditary right-maximal (HRM) invariant (Trigg-Hindley-Bunder 1994; Broda-Damas-Finger-Silva e Silva 2004, Def. 2.2, Prop. 2.3, Property 2.4; Padovani 2013). Ours: the transfer to weak reduction of pure S and the mechanization. |
+| Corollary 4 (no C, no T, even up to junk) | Lean (`Routing.no_C`, `no_junk_C`, `no_T`, `no_T_var`) | Exact forms immediate from HRM; junk forms one line further. Stated here. |
+| Corollary 5 (C not definable from S, B, I even up to junk; {S,B,I} not λI-complete) | Pencil, from Property 2.4 of Broda et al. 2004 | Derived here from HRM; not found stated. |
+| Remark 6 (labelled leaves) | Pencil only | The HRM argument on labelled leaves. |
+| Lemma 7 (closed prefix), Theorem 9 (W and NOB), Corollary 11 (no B) | Lean (`Routing.shape`, `Routing.theorem_W`, `Routing.nob`, `Routing.no_B`; invariant `Routing.Good`) | New as far as the literature check found; HRM cannot give it since B is HRM. |
+| Theorem 13(a) (I realized with m = 0, 1, 2) | Pencil, and checked by `census.py` | Ours. |
+| Theorem 13(b) (B, C, T never realized up to junk) | From Corollaries 4 and 11 (Lean) | Ours for B; C and T as above. |
+| No realizer of I with m >= 3 | Computed only, sizes <= 13, censored; not claimed | — |
+
+The Lean module is `Ski/Routing.lean` of lean-ski version 1.27.0, gated in `Ski/Audit.lean`
+(propext and Quot.sound only). Lean states the theorems as "no subterm of a reduct has the form ...";
+the reading as realization statements (Definition 2) is not mechanized.
+
+Of the HRM sources, Broda et al. 2004 and Padovani (arXiv:1106.1875v6) were read; Trigg-Hindley-Bunder
+1994 and Bunder 1996 only through their abstracts and the citations in those two papers.
+
+## census.py
+
+Plain Python 3, standard library only. Run it from this directory:
+
+    python3 -I census.py [MAXSIZE] [CAP]
+
+(defaults 11 and 300). The log `census-13.txt` is the run `census.py 13 300`: 290,512 terms, 106 s,
+peak 44 MB.
+
+What it does, in order (every check is an assertion):
+
+1. the three head runs of Theorem 13(a), term by term, with their step counts;
+2. positive and negative controls of the realization test for B, C, T and I on hand-written terms;
+3. for every closed S-term t of size at most MAXSIZE and every n = 1..6, the head run of
+   t v1 ... vn for at most CAP head steps. At a head normal form h F1 ... Fs (h a variable) it records,
+   for each X among I, B, C, T of arity k <= n, whether the hnf reads X<v1..vk> v(k+1) ... vn J1 ... Jr
+   with r >= 0, that is, realization up to tail junk with m = n - k spare arguments;
+4. it asserts that no term realizes B, C or T (a control: Corollaries 4 and 11 prove this).
+
+Why literal equality is the right test: every target item has at most two leaves, a step never lowers
+the leaf count and never creates or deletes a variable, so an item reduces to a target item only if it
+is that item; the items of a variable-headed term reduce independently; and by standardization a term
+reduces to a variable-headed term only if its head run reaches one.
+
+Results at MAXSIZE = 13, CAP = 300 (`census-13.txt`):
+
+- I: 72,741 realizers with m = 0, 48,818 with m = 1, one with m = 2 (S (S S)), none with m = 3, 4, 5;
+- B, C, T: none, at every m checked;
+- censored (no hnf within the cap): 86,436 terms on one variable, 118,408 on each n = 2..6.
+
+Scope: tail junk only; sizes <= 13; m <= 6 - k; terms not decided within the cap are not counted.

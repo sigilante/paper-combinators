@@ -137,7 +137,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -241,6 +241,7 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$o$}{output map, model to trees}{S5, Thm.~2}{g:sym-o}
 \sym{$\sigma$}{normalizing terms of size $\le M$}{S8, \S3}{g:family}
 \sym{$t_k$, $u_k$}{convertible pairs with large joins}{S4, Thm.~4}{g:join-family}
+\sym{$\mu(u)$}{largest variable of $u$ ($-\infty$ if closed)}{S19, \S2}{g:ord}
 \hline
 \multicolumn{4}{@{}l}{\emph{Working labels (Part II)}}\\
 \sym{$\approx$}{equal infinitary normal forms; also $\conv$}{LOCK1-structure \S0}{g:wl-bad-pair}
@@ -789,6 +790,14 @@ $t\to u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$, and $\hred$ is its reflexive--transi
 describes it as contracting the redex at the head of the left spine.
 \end{entry}
 
+\begin{entry}{g:hrm}{hereditary right-maximal (HRM)}{2026-12-01}
+\src{S19, \S3, citing Broda--Damas--Finger--Silva e Silva (TCS 2004), Def.~2.2}
+A $\lambda$-term in which, at every application $P\,Q$, the largest free variable of $P$ (in a fixed
+order, $\bot$ if none) is at most that of $Q$, and every abstraction binds a variable that occurs.
+The closed HRM terms are those definable from $B$, $B'$, $I$, $W$, and $\beta$-reduction preserves
+them. On applicative terms the condition is ORD's node condition. \see{g:ord}
+\end{entry}
+
 \begin{entry}{g:hnf}{head normal form (hnf)}{2026-11-26}
 \src{S1, \S2; used in every later paper}
 \lean{\texttt{HnfS.IsHnf}, \texttt{HnfS.HasHnf}}
@@ -801,6 +810,15 @@ reached \emph{the} hnf of $t$. The two readings agree (S11, Lemma~3(c)). \see{g:
 \src{S5, Def.~1}
 A leaf that marks a cut in a prefix tree; cutting a tree to depth $k$ replaces every node at depth $k$
 by $\bullet$. It is not the hole $[\,]$ of a context (\see{g:context}).
+\end{entry}
+
+\begin{entry}{g:hungry}{hungry}{2026-12-01}
+\src{S19, Def.~8}
+\lean{\texttt{Routing.Hungry}}
+An $S$-node whose list is $(a)$ with $a$ compound, or $(c_1,c_2)$ with $c_1$ or $c_2$ hungry; variables
+and $v$-nodes are never hungry. Clause (E) of Theorem~W keeps hungry terms out of the two places just
+before a variable argument, and no step makes a term hungry (S19, Lemma~10).
+\see{g:node-list}, \see{g:theorem-w}
 \end{entry}
 
 \begin{entry}{g:items}{items}{2026-11-26}
@@ -852,6 +870,14 @@ labelled term is accessible, so $N$-steps terminate (S7, Lemma~3).
 \lean{\texttt{Ncfp.lemma\_L}}
 The frame just before the hnf $h\ne t$ on the head run of $t$. It is always $S\,S\,y\,z$ (written
 $[S,y,z]$ in S8), and $h=S\,z\,(y\,z)$ (S8, Lemma~5(a); S9, Lemma~4(a)).
+\end{entry}
+
+\begin{entry}{g:laundering}{laundering}{2026-12-01}
+\src{S19, \S6}
+The escape of closed data from the order laws: a datum $D_1$ is applied to material that already
+contains a later datum $D_2$ and does its work there, so it never sits as clean material after $D_2$.
+It is why ORD and Theorem~W, which concern fresh-variable inputs, say nothing about whether pure $S$
+is universal. \see{g:ord}
 \end{entry}
 
 \begin{entry}{g:leaf-count}{leaf count (monotonicity)}{2026-11-28}
@@ -909,6 +935,14 @@ $\varphi=[S,c,S,\dots,S]$ and $y=c\,S\cdots S$, so $\sz{\varphi}=\sz{y}+2$. No i
 $y_i\hred[S,y_{i+1}]$. \lean{\texttt{Ncfp.lemma\_SS}, \texttt{Ncfp.cor\_SS1}}
 \sense{S9, Lemma~5} Lemma. If $\varphi\hred S\,S\,y$, then $\sz{\varphi}=\sz{y}+2$; so there is no
 infinite chain $q_n\hred S\,S\,q_{n+1}$. \lean{\texttt{Ncfp.lemma\_SS\_sz}, \texttt{Ncfp.ss\_bound}}
+\end{entry}
+
+\begin{entry}{g:node-list}{list of a node; $S$-node, $v$-node; closed prefix}{2026-12-01}
+\src{S19, Def.~8}
+For a non-closed compound subterm $s$ of a reduct of $t\,\vec y$: if its head is $S$, $s$ is an
+$S$-node, its closed items form a prefix (the closed prefix, by S19, Lemma~7) and its list is the
+sequence of the remaining items; if its head is a variable $v$, $s$ is a $v$-node and its list is all
+its items. The clauses of Theorem~W are stated on lists. \see{g:theorem-w}
 \end{entry}
 
 \begin{entry}{g:literal}{literal}{2026-11-26}
@@ -1050,6 +1084,16 @@ A requirement is on spare arguments if it holds for every number $r\ge0$ of fres
 $\vec w=w_1\cdots w_r$ appended to both sides, as in $t\,x\,\vec w\red x\,\vec w$ for the identity. S16
 avoids the notes' phrase ``relative combinatory completeness'' (LOCK1-RELCOMP), which could be confused
 with relative partial combinatory algebras. \see{g:cancellation}, \see{g:leaf-count}
+\end{entry}
+
+\begin{entry}{g:ord}{ORD (Theorem); labelled leaves}{2026-12-01}
+\src{S19, Thm.~3, Rem.~6}
+\lean{\texttt{Routing.ord}, \texttt{Routing.no\_order\_break}, \texttt{Routing.no\_C}, \texttt{Routing.no\_T}}
+Theorem. For closed $t$ and $y_1\le\dots\le y_n$, every node $f\,a$ of every reduct of $t\,\vec y$ has
+$\mu(f)\le\mu(a)$, $\mu$ the largest variable; so no reduct contains $P\,z\,y$ or $y\,x$ with $x<y<z$
+(no $C$, no $T$, even up to junk). It is the HRM invariant transferred to weak reduction of pure $S$.
+With leaves labelled instead of variables the same proof holds (pencil only).
+\see{g:hrm}, \see{g:junk}
 \end{entry}
 
 \begin{entry}{g:sym-P}{$P$, $P_k$, $\mathcal P$}{2026-11-26}
@@ -1218,6 +1262,15 @@ Corollary. For each $d$ and finite tree $P$, the terms with depth-$d$ prefix $P$
 language, and it is decidable whether some closed $S$-term has an infinitary normal form with that
 prefix. Lean has the decidability for the prefixes $\pi_d$; the reading as prefixes of $t^\infty$ and
 the regular-language claim are not mechanized.
+\end{entry}
+
+\begin{entry}{g:junk}{realizes up to junk (tail junk, junk anywhere)}{2026-12-01}
+\src{S19, Def.~2}
+For $X\in\{I,B,C,T\}$ and fresh $x_1<\dots<x_k<w_1<\dots<w_m$: closed $t$ realizes $X$ with $m$ spare
+arguments up to tail junk if $t\,\vec x\,\vec w\red X\langle\vec x\rangle\,\vec w\,J_1\cdots J_r$, and up
+to junk anywhere if some reduct of some $t\,\vec x\,\vec w$ contains $X\langle\vec x\rangle$. The notes
+call these readings D1 and (a weakening of) D2. Pure $S$ realizes only $I$ among the four, with
+$m=0,1,2$ (S19, Thm.~13). \see{g:spare-args}, \see{g:ord}, \see{g:theorem-w}
 \end{entry}
 
 \begin{entry}{g:refill}{refill}{2026-11-26}
@@ -1617,6 +1670,16 @@ $U_j\,U_m$ has no hnf.
 \lean{\texttt{SelfInterp.UQ}, \texttt{SelfInterp.UQ\_unquote}}
 The 43-atom closed $SKI$ term of~\citep{davis-si} with $\texttt{UQ}\,\langle t\rangle\red t$ for every
 $SKI$ term $t$.
+\end{entry}
+
+\begin{entry}{g:theorem-w}{W, Theorem; NOB}{2026-12-01}
+\src{S19, Thm.~9, Cor.~11}
+\lean{\texttt{Routing.theorem\_W}, \texttt{Routing.nob}, \texttt{Routing.no\_B}, \texttt{Routing.Good}}
+Theorem. For closed $t$ and any sequence of variables $\vec y$, in every reduct of $t\,\vec y$ an
+application item contains every variable of every earlier item of its spine (W), and no variable is
+applied to an application not containing it (NOB); so no reduct contains $x\,(y\,z)$, and pure $S$
+does not realize $B$ even up to junk. Proved with clauses (Q) and (E) on lists. Not the term
+$W=S\,S\,S\,(S\,S)\,S\,S$ of S18. \see{g:node-list}, \see{g:hungry}
 \end{entry}
 
 \begin{entry}{g:walk}{walk}{2026-11-26}

@@ -1,0 +1,33 @@
+witness  S (S S S) S m=0  ->  x (S x) (S x (S x))   (3 head steps)
+witness  S S S      m=1  ->  x y (S x y)   (2 head steps)
+witness  S (S S)    m=2  ->  x y z (y (x y) z)   (3 head steps)
+controls ok
+sizes 1..13: 290512 closed S-terms; head-step cap 300
+  n=1 variables: 86436 terms censored (no hnf within the cap)
+  n=2 variables: 118408 terms censored (no hnf within the cap)
+  n=3 variables: 118408 terms censored (no hnf within the cap)
+  n=4 variables: 118408 terms censored (no hnf within the cap)
+  n=5 variables: 118408 terms censored (no hnf within the cap)
+  n=6 variables: 118408 terms censored (no hnf within the cap)
+  B at m=0: 0 realizers
+  B at m=1: 0 realizers
+  B at m=2: 0 realizers
+  B at m=3: 0 realizers
+  C at m=0: 0 realizers
+  C at m=1: 0 realizers
+  C at m=2: 0 realizers
+  C at m=3: 0 realizers
+  I at m=0: 72741 realizers; e.g. S (S S S) S, S (S S S S) S, S (S S) S S S
+  I at m=1: 48818 realizers; e.g. S S S, S S S S, S S (S S)
+  I at m=2: 1 realizers; e.g. S (S S)
+  I at m=3: 0 realizers
+  I at m=4: 0 realizers
+  I at m=5: 0 realizers
+  T at m=0: 0 realizers
+  T at m=1: 0 realizers
+  T at m=2: 0 realizers
+  T at m=3: 0 realizers
+  T at m=4: 0 realizers
+B, C, T: no realizer among decided terms (as Theorems 4 and 6 require)
+time 106.1 s
+GUARD peak 44 MB (exit 0)

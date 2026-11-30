@@ -77,9 +77,10 @@ by extra arguments $J_1\cdots J_r$ (Definition~\ref{def:junk}), or contain the i
 somewhere? For $B$, Theorem~\ref{thm:W} says no. For $C$ and $T$ the answer is also no, by an order
 invariant: along every spine of every reduct of $t\,x_1\cdots x_n$ the largest variable never
 decreases (Lemma~\ref{thm:ord}). This is the defining property of the \emph{hereditary right-maximal}
-(HRM) terms, introduced for combinators by Trigg, Hindley and Bunder~\citep{thb94} and stated for
-$\lambda$-terms by Broda et al.~\citep[Def.~2.2]{bdfs04}, who show that $\beta$-reduction preserves
-them~\citep[Property~2.4]{bdfs04}; we transfer it to weak reduction of pure $S$. It cannot give
+(HRM) terms, defined for combinatory terms by Trigg, Hindley and Bunder~\citep[Def.~2.4]{thb94}, who credit
+Helman's 1977 Pittsburgh thesis with earlier characterisations of the same terms~\citep[pp.~406, 413]{thb94}, and extended to
+$\lambda$-terms by Bunder~\citep[\S8]{bunder96} and by Broda et al.~\citep[Def.~2.2]{bdfs04}, who show that
+$\beta$-reduction preserves them~\citep[Property~2.4]{bdfs04}; we transfer it to weak reduction of pure $S$. It cannot give
 Theorem~\ref{thm:W}, since $B$ is itself HRM and $\{S,B\}$ defines it. For $I$ the answer is yes:
 $S\,S\,S\,x\,w\red x\,w\,(S\,x\,w)$. So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$
 (Theorem~\ref{thm:class}). It realizes $I$ up to tail junk with $0$, $1$ and $2$ spare arguments,
@@ -340,12 +341,16 @@ $B$, $B'$, $I$ and $W$~\citep[Prop.~2.3]{bdfs04}, crediting~\citep{thb94}, and t
 preserves them~\citep[Property~2.4]{bdfs04}. Padovani~\citep[Def.~1.1, Lemma~1.6(2)--(3)]{padovani13}
 gives an equivalent formulation with a global variable order and a subject-reduction argument for
 typed HRM terms, up to renaming of bound variables, and notes that $\lambda yz.z\,y$ is not HRM in
-either order of $y$ and $z$. Bimb\'o~\citep{bimbo05} studies the types of $I$-free HRM terms in
-connection with ticket entailment. We have read~\citep{bdfs04} and~\citep{padovani13}; of Trigg,
-Hindley and Bunder~\citep{thb94}, of Bunder~\citep{bunder96}, to whom Padovani attributes his
-definition, and of Bimb\'o~\citep{bimbo05} we have read only the abstracts, and we cite the first two
-through~\citep{bdfs04,padovani13}. We claim as ours only the statement for weak reduction of pure
-$S$, its proof above and its mechanization.
+either order of $y$ and $z$. Bimb\'o~\citep{bimbo05} studies the types of $I$-free HRM terms in connection with ticket entailment and
+attributes the notion to Helman's 1977 thesis; Trigg, Hindley and Bunder credit that thesis with
+characterisations of the same abstractable terms and with their abstraction algorithm~\citep[pp.~406,
+413]{thb94}. Trigg, Hindley and Bunder also prove HRM closed under $\{B,B',I,W\}$-reduction and define
+$S$ in that basis~\citep[Lemma~3.2, Def.~3.4]{thb94}, so Lemma~\ref{thm:ord} for distinct variables also
+follows by simulating each $S$-step. We have read~\citep{bdfs04}, \citep{padovani13}, \citep{thb94},
+\citep{bunder96} and~\citep{bimbo05} in full; we have not seen Helman's thesis. His paper of the same year~\citep{helman77}, which we have read, concerns a
+different restriction, Belnap's strict ($\lambda I$-style) abstraction with pairing in the system $U$, and
+contains no variable order and no reduction result. We claim as ours only the
+statement for weak reduction of pure $S$, its direct proof above and its mechanization.
 
 \begin{corollary}[no $C$, no $T$]\label{cor:noC}
 Let $t$ be closed and $x<y<z<w_1<\dots<w_m$. No reduct of $t\,x\,y\,z\,\vec w$ contains a subterm
@@ -526,8 +531,9 @@ $\lambda xyz.\,x\,z\,y$ is not $\{S,B,I\}$-definable.
 \end{proof}
 
 The exact form, for the $\lambda$-translations of $S$, $B$ and $I$ up to $\beta$-equality, is
-immediate from~\citep[Prop.~2.3]{bdfs04}: the translations of $S$, $B$ and $I$ are closed HRM terms
-and $\lambda xyz.\,x\,z\,y$ is not. Only the junk form is ours.
+immediate from~\citep[Prop.~2.3]{bdfs04}, or from~\citep[Thm.~2.5(ii), Def.~3.4]{thb94}: the translations of
+$S$, $B$ and $I$ are closed HRM terms and $\lambda xyz.\,x\,z\,y$ is not. The junk form also follows
+from~\citep[Lemma~3.2]{thb94} by the same simulation; we claim only this statement and its proof.
 
 \section{Labelled leaves}\label{app:colour}
 

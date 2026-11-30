@@ -39,17 +39,21 @@
 \begin{abstract}
 Let $t$ be a closed term built from $S$ and apply it to fresh variables $x<y<z<w_1<\dots<w_m$. No
 reduct of $t\,x\,y\,z\,w_1\cdots w_m$ contains $x\,(y\,z)$, $x\,z\,y$ or $y\,x$ as a subterm. So pure
-$S$ can neither compose two of its inputs nor reverse their order, even when the result carries any
-amount of junk. The composition half appears to be new. It follows from an invariant of four
-clauses: along every spine, an application item contains every variable of every earlier item. The
-order half is the known invariant of hereditary right-maximal terms, transferred here to weak
-reduction of pure $S$; it cannot give the composition half, because $B$ is itself hereditary
-right-maximal. Among $I$, $B$, $C$ and $T$, pure $S$ therefore realizes only $I$, which it realizes
-up to tail junk with $0$, $1$ and $2$ spare arguments. Both invariants, and the statements that no
-reduct contains these subterms, are mechanized in Lean~4 with no axioms beyond propositional
-extensionality and quotient soundness; the readings as realization statements, and the results for
-$I$, are proved on paper and checked by a script. The inputs are fresh variables. Closed data can
-escape both invariants, so the paper leaves open whether pure $S$ is universal.
+$S$ can neither compose two of its inputs nor reverse their order, not even inside a larger term. The
+composition half appears to be new. It follows from an invariant of four clauses: along every spine,
+an application item contains every variable of every earlier item. The order half is the known
+invariant of hereditary right-maximal terms, transferred here to weak reduction of pure $S$; it
+cannot give the composition half, because $B$ is itself hereditary right-maximal. Among $I$, $B$,
+$C$ and $T$, pure $S$ therefore realizes only $I$. It realizes $I$ with junk after the result exactly
+when the number of spare arguments is $0$, $1$ or $2$; the bound is an immediate consequence of a
+theorem of Visser and van Oostrom that an $S$-term consumes at most three variables. Both
+invariants, and the statements that no reduct contains these subterms, are mechanized in Lean~4
+with no axioms beyond propositional extensionality and quotient soundness; the readings as
+realization statements, and the results for $I$, are proved on paper, and a script checks the
+positive cases. The inputs are fresh variables. Closed data can escape both invariants, so the paper
+leaves open whether pure $S$ is computationally universal, that is, whether it can simulate every
+computation under some encoding of data as closed terms. Vatan's negative answer to Wolfram's
+question concerns a different sense: that $K$, and even $I$, cannot be expressed by $S$ alone.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, $\lambda I$-calculus, definability, hereditary right-maximal terms}
@@ -78,16 +82,17 @@ decreases (Lemma~\ref{thm:ord}). This is the defining property of the \emph{here
 preserves~\citep[Property~2.4]{bdfs04}; we transfer it to weak reduction of pure $S$. It cannot give
 Theorem~\ref{thm:W}, since $B$ is itself HRM and $\{S,B\}$ defines it. For $I$ the answer is yes:
 $S\,S\,S\,x\,w\red x\,w\,(S\,x\,w)$. So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$
-(Theorem~\ref{thm:class}), which it realizes up to tail junk with $0$, $1$ and $2$ spare arguments;
-whether it does so with three or more is open.
+(Theorem~\ref{thm:class}). It realizes $I$ up to tail junk with $0$, $1$ and $2$ spare arguments,
+and with no more (Theorem~\ref{thm:noI}).
 
 Theorem~\ref{thm:W} appears to be new. The nearest results we know belong to the same family of
 reduction invariants. Craig's theorem that a combination of proper combinators without a compositive
 effect has none~\citep[Thm.~3.2]{broda-damas} does not apply, because $S$ has one. The sets of
 $S$-terms whose right spine ends in a variable, and their applicative products of two and three
-factors, are closed under reduction~\citep[Prop.~25]{dots}, a result of Visser and van Oostrom that
-bounds the number of variables an $S$-term can consume by three~\citep[Thm.~22]{dots}; it is a shape
-invariant and says nothing about which variables an item contains.
+factors, are closed under reduction~\citep[Prop.~25]{dots}. With this invariant Visser and van
+Oostrom bound the number of variables an $S$-term can consume by three~\citep[Thm.~22]{dots}, and
+Theorem~\ref{thm:noI} follows from it at once. It is a shape invariant and says nothing about which
+variables an item contains.
 
 A further consequence, which we did not find stated, is that $C$ is not definable from $S$, $B$ and
 $I$, even up to junk (Appendix~\ref{app:sbi}); the exact form is immediate from the HRM
@@ -95,7 +100,9 @@ literature~\citep[Prop.~2.3]{bdfs04}.
 
 Every result here is about a closed term applied to fresh variables. When the inputs are closed
 data, or a function is stored in the term instead of passed to it, both invariants can be escaped
-(\S\ref{sec:scope}). So the results neither prove nor refute that pure $S$ is universal.
+(\S\ref{sec:scope}). So the results neither prove nor refute that pure $S$ is computationally
+universal; \S\ref{sec:scope} says in which sense, and how this relates to Vatan's negative
+answer~\citep{vatan22}.
 
 \section{Terms, spines and junk}
 
@@ -286,9 +293,10 @@ $x\,(y\,z)$ is a $v$-node whose first item is compound and does not contain $x$,
 \begin{remark}\label{rem:W}
 (i) The reason is the order of arguments in the rule. The step $S\,a\,b\,c\to a\,c\,(b\,c)$ hands $c$ to
 $a$ before it hands $b\,c$ over; so a function variable meets an application only after it has
-received the variables that the application is built from. \emph{Junk} cannot relieve this. A
-composition with junk inside, $x\,(y\,J)$, needs $x\in\var(J)$, so $y$ is fed an argument that
-contains $x$: it consumes $J$, which is no longer junk.
+received the variables that the application is built from. \emph{Junk} cannot relieve this, even
+junk inside the result, a reading that Definition~\ref{def:junk} does not cover. A subterm
+$x\,(y\,J)$, for any term $J$ in place of $z$, needs $x\in\var(J)$ by \cl{N}, so $y$ is fed an
+argument that contains $x$: it consumes $J$, which is no longer junk.
 
 (ii) Clause \cl{E} is needed. The term $S\,x\,(S\,(x\,x))\,y$ satisfies \cl{W}, \cl{N} and \cl{Q} at
 every subterm, but its only step yields $x\,y\,(S\,(x\,x)\,y)$, and $S\,(x\,x)\,y$ violates \cl{Q}. It
@@ -333,10 +341,12 @@ $B$, $B'$, $I$ and $W$~\citep[Prop.~2.3]{bdfs04}, crediting~\citep{thb94}, and t
 preserves them~\citep[Property~2.4]{bdfs04}. Padovani~\citep[Def.~1.1, Lemma~1.6(2)--(3)]{padovani13}
 gives an equivalent formulation with a global variable order and a subject-reduction argument for
 typed HRM terms, up to renaming of bound variables, and notes that $\lambda yz.z\,y$ is not HRM in
-either order of $y$ and $z$. We have read~\citep{bdfs04} and~\citep{padovani13}; of Trigg, Hindley and
-Bunder~\citep{thb94} and of Bunder~\citep{bunder96}, to whom Padovani attributes his definition, we have
-read only the abstracts, and we cite them through~\citep{bdfs04,padovani13}. We claim as ours only
-the statement for weak reduction of pure $S$, its proof above and its mechanization.
+either order of $y$ and $z$. Bimb\'o~\citep{bimbo05} studies the types of $I$-free HRM terms in
+connection with ticket entailment. We have read~\citep{bdfs04} and~\citep{padovani13}; of Trigg,
+Hindley and Bunder~\citep{thb94}, of Bunder~\citep{bunder96}, to whom Padovani attributes his
+definition, and of Bimb\'o~\citep{bimbo05} we have read only the abstracts, and we cite the first two
+through~\citep{bdfs04,padovani13}. We claim as ours only the statement for weak reduction of pure
+$S$, its proof above and its mechanization.
 
 \begin{corollary}[no $C$, no $T$]\label{cor:noC}
 Let $t$ be closed and $x<y<z<w_1<\dots<w_m$. No reduct of $t\,x\,y\,z\,\vec w$ contains a subterm
@@ -359,6 +369,33 @@ labelled leaves (Remark~\ref{rem:colour}, Appendix~\ref{app:colour}).
 
 \section{Which of \texorpdfstring{$I$, $B$, $C$, $T$}{I, B, C, T} pure \texorpdfstring{$S$}{S} realizes}\label{sec:class}
 
+\begin{theorem}[no $I$ with three spare arguments]\label{thm:noI}
+Let $t$ be closed and $m\ge3$. Then $t$ does not realize $I$ with $m$ spare arguments up to tail junk.
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal T$ be the set of terms, built from $S$ and variables, whose right spine ends in a
+variable: every variable is in $\mathcal T$, and $s\,u\in\mathcal T$ whenever $u\in\mathcal
+T$~\citep[Def.~24]{dots}. Then $t\,x$, $w_1$ and $w_2$ lie in $\mathcal T$, so by~\citep[Prop.~25]{dots}
+every reduct of $N_0=t\,x\,w_1\,w_2$ has the form $P\,Q\,R$ with $P,Q,R\in\mathcal T$; and $P\ne S$,
+since $S\notin\mathcal T$.
+
+Every reduct of $N_0\,w_3\cdots w_m$ has the form $N\,w_3\cdots w_m$ with $N_0\red N$, by induction on
+the length of the reduction. The $w_j$ are variables, so a step of $N\,w_3\cdots w_m$ lies inside $N$
+unless its redex is $S\,a\,b\,w_j$ for some $j\ge3$, with $N\,w_3\cdots w_{j-1}=S\,a\,b$. Then $N$ is
+$S\,a\,b$, $S\,a$ or $S$, as $j=3$, $4$ or $5$, and no $N$ fits if $j\ge6$. But $N=P\,Q\,R$ has at
+least two items, so it is not $S\,a$ or $S$; and $N=S\,a\,b$ would force $P=S$.
+
+By Lemma~\ref{lem:v}, $\var(N)=\var(N_0)=\{x,w_1,w_2\}$. Suppose $t\,x\,\vec w\red
+x\,w_1\cdots w_m\,J_1\cdots J_r$. The reduct has fewer leaves than $t\,x\,\vec w$ if $r=0$ (Lemma~\ref{lem:v}), so $r\ge1$. The reduct equals
+$N\,w_3\cdots w_m$ for some such $N$, and by uniqueness of spines $N$ is the left prefix of
+$x\,w_1\cdots w_m\,J_1\cdots J_r$ with $r+2\ge3$ items. That prefix contains $w_3$, which is not in
+$\var(N)$.
+\end{proof}
+
+Theorem~\ref{thm:noI} is an immediate consequence of the proof of the Visser--van Oostrom
+theorem~\citep[Thm.~22, Prop.~25]{dots}; we claim only its reading as a realization statement.
+
 \begin{theorem}\label{thm:class}
 (a) $S\,(S\,S\,S)\,S$, $S\,S\,S$ and $S\,(S\,S)$ realize $I$ up to tail junk with $0$, $1$ and $2$ spare
 arguments, respectively:
@@ -368,17 +405,22 @@ S\,S\,S\,x\,w&\hred S\,x\,(S\,x)\,w\hred x\,w\,(S\,x\,w),\\
 S\,(S\,S)\,x\,w_1\,w_2&\hred S\,S\,w_1\,(x\,w_1)\,w_2\hred S\,(x\,w_1)\,(w_1\,(x\,w_1))\,w_2\\
 &\hred x\,w_1\,w_2\,(w_1\,(x\,w_1)\,w_2).
 \end{align*}
-(b) No closed $t$ realizes $B$, $C$ or $T$ up to junk anywhere, with any number of spare arguments.
+(b) No closed $t$ realizes $I$ up to tail junk with $3$ or more spare arguments.
 
-\noindent So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$.
+(c) No closed $t$ realizes $B$, $C$ or $T$ up to junk anywhere, with any number of spare arguments.
+
+\noindent So among $I$, $B$, $C$ and $T$, pure $S$ realizes only $I$, and it realizes $I$ up to tail
+junk exactly with $0$, $1$ or $2$ spare arguments.
 \end{theorem}
 
 \begin{proof}
-(a) The displayed head runs. (b) Corollaries~\ref{cor:noC} and~\ref{cor:noB}.
+(a) The displayed head runs. (b) Theorem~\ref{thm:noI}. (c) Corollaries~\ref{cor:noC}
+and~\ref{cor:noB}.
 \end{proof}
 
-We do not claim that no closed term realizes $I$ with three or more spare arguments; a census of
-small terms finds none (Appendix~\ref{app:census}).
+A census of small terms (Appendix~\ref{app:census}) is consistent with Theorem~\ref{thm:class}: it
+finds the realizers of (a), finds none with $3$, $4$ or $5$ spare arguments, and none for $B$, $C$
+or $T$.
 
 \section{Scope: fresh variables and laundering}\label{sec:scope}
 
@@ -400,8 +442,36 @@ of reducts of $t\,x_1\cdots x_n$, since the $D_i$ act on one another. Remark~\re
 order law for closed data, but it constrains only where the largest label sits along a spine, not
 what is computed. A datum $D_1$ can be applied to material that already contains $D_2$, and do its work
 there; it is then never clean material placed after $D_2$, and the law is satisfied. We call this
-\emph{laundering}. Standard encodings of computation pass closed data and store their functions, so
-neither invariant decides whether pure $S$ is universal, in either direction.
+\emph{laundering}.
+
+\begin{example}\label{ex:launder}
+Let $t=S\,S\,S$, let $D_1=S\,S\,S$ and let $D_2$ be any closed term. Then
+\begin{align*}
+S\,S\,S\,D_1\,D_2&\to S\,D_1\,(S\,D_1)\,D_2\to D_1\,D_2\,(S\,D_1\,D_2)=S\,S\,S\,D_2\,(S\,D_1\,D_2)\\
+&\to S\,D_2\,(S\,D_2)\,(S\,D_1\,D_2)\to D_2\,(S\,D_1\,D_2)\,(S\,D_2\,(S\,D_1\,D_2)).
+\end{align*}
+On fresh variables the same $t$ has only the reducts $S\,S\,S\,x\,y$, $S\,x\,(S\,x)\,y$ and
+$x\,y\,(S\,x\,y)$, whose heads are $S$ and $x$; by Lemma~\ref{thm:ord} no reduct has head $y$ and
+argument $x$. With data, the later datum $D_2$ reaches the head and is applied to material that
+contains $D_1$, the effect of $T$. The labelled law of Remark~\ref{rem:colour} still holds, because
+that material, $S\,D_1\,D_2$, contains $D_2$ as well: $D_1$ did its work on $D_2$ first.
+\end{example}
+
+\emph{In which sense universality is open.} Call pure $S$ \emph{computationally universal} if, for
+some encoding of the natural numbers by closed $S$-terms and some decoding of results that may ignore
+junk, every partial computable function is computed by a closed $S$-term applied to encoded
+arguments. Standard encodings of this kind pass closed data and store their functions, so neither
+invariant decides this question, in either direction.
+
+Vatan~\citep{vatan22} answers negatively the question ``Is the $S$ combinator on its own
+computation universal?'', which he quotes from Wolfram, in another sense. Working in Engeler's
+set-theoretic model of combinatory logic, he shows that no closed $S$-term $\Sigma$ satisfies
+$\Sigma\,x\red x$, and concludes that $K$ cannot be expressed by $S$ alone: $\{S\}$ is not a complete
+basis for combinators. In that sense the present paper agrees: it excludes exact $I$ by the leaf
+count of Lemma~\ref{lem:v}, and $t\,x\,y\red x$ is excluded because a step never deletes a
+variable. Neither
+his result nor ours concerns computation under an encoding of closed data, which is the sense we
+leave open.
 
 \section*{Data availability}
 The Lean module \texttt{Ski/Routing.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
@@ -417,8 +487,9 @@ The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{
 declaration of the module, and pins the statements of \lean{ord}, \lean{no\_order\_break},
 \lean{no\_C}, \lean{no\_junk\_C}, \lean{no\_T}, \lean{no\_T\_var}, \lean{shape}, \lean{shape\_item},
 \lean{theorem\_W}, \lean{nob} and \lean{no\_B}. Not mechanized: Definition~\ref{def:junk} and the
-readings of the results as realization statements, Theorem~\ref{thm:class}(a),
-Corollary~\ref{cor:sbi} and Remark~\ref{rem:colour}. The paper proofs are finite inductions and case
+readings of the results as realization statements, Theorem~\ref{thm:noI},
+Theorem~\ref{thm:class}(a), Example~\ref{ex:launder}, Corollary~\ref{cor:sbi} and
+Remark~\ref{rem:colour}. The paper proofs are finite inductions and case
 analyses, with no classical steps.
 
 The script \texttt{census.py}, in the directory of this paper, is plain Python~3; it checks the three
@@ -435,8 +506,10 @@ orthogonal, so it has the Church--Rosser property.
 
 \begin{corollary}\label{cor:sbi}
 Let $M$ be a closed $\{S,B,I\}$-term and $x<y<z<w_1<\dots<w_m$. No reduct of $M\,x\,y\,z\,\vec w$
-contains a subterm $P\,z\,y$. Hence $C$ is not definable from $S$, $B$ and $I$ in weak equality, even
-up to junk anywhere, and $\{S,B,I\}$ is not $\lambda I$-complete in this sense.
+contains a subterm $P\,z\,y$. Hence $C$ is not definable from $S$, $B$ and $I$ in weak equality, and
+$\{S,B,I\}$ is not $\lambda I$-complete in this sense. Nor does $M$ realize $C$ up to junk anywhere,
+read as in Definition~\ref{def:junk} with $\{S,B,I\}$-terms in place of $S$-terms: no reduct of
+$M\,x\,y\,z\,\vec w$ contains $x\,z\,y$.
 \end{corollary}
 
 \begin{proof}
@@ -479,16 +552,21 @@ infinite trees that a non-normalizing $T$ approaches.
 
 For every closed term of size (number of leaves) at most a bound, here $13$, and every $n\le6$,
 \texttt{census.py} head-reduces the term applied to $n$ variables, for at most $300$ head steps, and
-records which of $I$, $B$, $C$, $T$ it realizes up to tail junk with $n-k$ spare arguments. Every
-target item has at most two leaves, so by Lemma~\ref{lem:v} the test is literal equality of items.
+records which of $I$, $B$, $C$, $T$ it realizes up to tail junk with $n-k$ spare arguments. The test
+is exact for a term whose head run reaches a head normal form. By standardization, if a term reduces
+to $v\,F_1\cdots F_s$ with $v$ a variable, its head run reaches some $v\,G_1\cdots G_s$ with
+$G_i\red F_i$; the items of a variable-headed term reduce independently; and
+every target item has at most two leaves, so by Lemma~\ref{lem:v} an item reduces to a target item
+only if it is that item. The test is therefore literal equality of items.
 
-Among the $290{,}512$ closed terms of size at most $13$, no term whose head run on $x\,w_1\cdots w_m$
-reaches a head normal form within $300$ steps realizes $I$ up to tail junk with $m=3$, $4$ or $5$,
-while $72{,}741$ do with $m=0$, $48{,}818$ with $m=1$, and only $S\,(S\,S)$ with $m=2$\comp. No term
-realizes $B$, $C$ or $T$, as Corollaries~\ref{cor:noC} and~\ref{cor:noB} require\comp. The computation
-is censored: $86{,}436$ of these terms reach no head normal form on one variable within the cap, and
-$118{,}408$ on each $n$ from $2$ to $6$\comp; such a term realizes $I$ up to tail junk only if its head
-run reaches one later. Facts marked~\comp\ are computed by the script.
+The census proves nothing that Theorem~\ref{thm:class} does not; it checks the theorem and the test
+against each other. Among the $290{,}512$ closed terms of size at most $13$, $72{,}741$ realize $I$
+up to tail junk with $m=0$, $48{,}818$ with $m=1$, and only $S\,(S\,S)$ with $m=2$\comp. No term whose
+head run on $x\,w_1\cdots w_m$ reaches a head normal form within $300$ steps realizes $I$ with $m=3$,
+$4$ or $5$, as Theorem~\ref{thm:noI} requires\comp, and no term realizes $B$, $C$ or $T$, as
+Corollaries~\ref{cor:noC} and~\ref{cor:noB} require\comp. The computation is censored: $86{,}436$ of
+these terms reach no head normal form on one variable within the cap, and $118{,}408$ on each $n$
+from $2$ to $6$\comp. Facts marked~\comp\ are computed by the script.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

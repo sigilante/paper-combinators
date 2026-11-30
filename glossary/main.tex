@@ -876,8 +876,9 @@ $[S,y,z]$ in S8), and $h=S\,z\,(y\,z)$ (S8, Lemma~5(a); S9, Lemma~4(a)).
 \src{S19, \S6}
 The escape of closed data from the order laws: a datum $D_1$ is applied to material that already
 contains a later datum $D_2$ and does its work there, so it never sits as clean material after $D_2$.
+S19, Ex.~14: $S\,S\,S\,D_1\,D_2$ with $D_1=S\,S\,S$ reduces to $D_2$ applied to material containing $D_1$.
 It is why ORD and Theorem~W, which concern fresh-variable inputs, say nothing about whether pure $S$
-is universal. \see{g:ord}
+is computationally universal under an encoding of data. \see{g:ord}
 \end{entry}
 
 \begin{entry}{g:leaf-count}{leaf count (monotonicity)}{2026-11-28}
@@ -1087,7 +1088,7 @@ with relative partial combinatory algebras. \see{g:cancellation}, \see{g:leaf-co
 \end{entry}
 
 \begin{entry}{g:ord}{ORD (Lemma); labelled leaves}{2026-12-01}
-\src{S19, Lemma~9; App.~B, Rem.~14}
+\src{S19, Lemma~9; App.~B, Rem.~16}
 \lean{\texttt{Routing.ord}, \texttt{Routing.no\_order\_break}, \texttt{Routing.no\_C}, \texttt{Routing.no\_T}}
 Lemma. For closed $t$ and $y_1\le\dots\le y_n$, every node $f\,a$ of every reduct of $t\,\vec y$ has
 $\mu(f)\le\mu(a)$, $\mu$ the largest variable; so no reduct contains $P\,z\,y$ or $y\,x$ with $x<y<z$
@@ -1272,7 +1273,8 @@ arguments up to tail junk if $t\,\vec x\,\vec w\red X\langle\vec x\rangle\,\vec 
 to junk anywhere if some reduct of some $t\,\vec x\,\vec w$ contains $X\langle\vec x\rangle$. The notes
 call these readings D1 and (a weakening of) D2. Junk anywhere is used only for $B$, $C$, $T$: since $x$
 is a subterm of $t\,x$, every closed $t$ would realize $I$. Pure $S$ realizes only $I$ among the four,
-up to tail junk with $m=0,1,2$ (S19, Thm.~11); $m\ge3$ is open. \see{g:spare-args}, \see{g:ord}, \see{g:theorem-w}
+up to tail junk exactly with $m=0,1,2$ (S19, Thms.~11--12; $m\ge3$ is excluded by the Visser--van Oostrom
+bound on consumption, Dance of the Starlings, Thm.~22). \see{g:spare-args}, \see{g:ord}, \see{g:theorem-w}
 \end{entry}
 
 \begin{entry}{g:refill}{refill}{2026-11-26}

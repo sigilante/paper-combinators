@@ -11,11 +11,20 @@ check that the paper moved out of its text.
 | Lemma 6 (no step makes a term hungry) | Lean (`Routing.mono`), under the full invariant `Good` rather than the closed-prefix condition alone | Ours. |
 | Lemma 9 (ORD: the largest variable never decreases along a spine) | Lean (`Routing.ord`; `Routing.no_order_break` for items, the head case by `ord`) | Known in substance as the hereditary right-maximal (HRM) invariant (Trigg-Hindley-Bunder 1994; Broda-Damas-Finger-Silva e Silva 2004, Def. 2.2, Prop. 2.3, Property 2.4; Padovani 2013). Ours: the transfer to weak reduction of pure S and the mechanization. |
 | Corollary 10 (no C, no T, even up to junk anywhere) | Lean (`Routing.no_C`, `no_junk_C`, `no_T`, `no_T_var`) | Exact forms immediate from HRM; junk forms one line further. |
-| Theorem 11(a) (I realized up to tail junk with m = 0, 1, 2) | Pencil, and checked by `census.py` | Ours. |
-| Theorem 11(b) (B, C, T never realized, even up to junk anywhere) | From Corollaries 7 and 10 (Lean) | Ours for B; C and T as above. |
-| Corollary 13, App. A (C not definable from S, B, I in weak equality, even up to junk) | Pencil: Lemma 9's proof extended to the B and I steps | Exact form (β-equality of λ-translations) immediate from Broda et al. 2004, Prop. 2.3; the junk form is ours. |
-| Remark 14, App. B (labelled leaves) | Pencil only | The HRM argument on labelled leaves. |
-| No realizer of I with m >= 3 | Computed only (App. C), sizes <= 13, censored; not claimed | — |
+| Theorem 11 (no realizer of I up to tail junk with m >= 3) | Pencil | Immediate from the Visser-van Oostrom theorem as proved in Dance of the Starlings (Barendregt-Endrullis-Klop-Waldmann 2017, Thm. 22 via Prop. 25); ours only as a realization statement. |
+| Theorem 12(a) (I realized up to tail junk with m = 0, 1, 2) | Pencil, and checked by `census.py` | Ours. |
+| Theorem 12(b) (I not realized with m >= 3) | Theorem 11 (pencil); `census.py` finds no counterexample, a consistency check | As Theorem 11. |
+| Theorem 12(c) (B, C, T never realized, even up to junk anywhere) | From Corollaries 7 and 10 (Lean) | Ours for B; C and T as above. |
+| Example 14 (laundering: S S S applied to the data S S S and D2 puts D2 at the head) | Pencil, four steps checked by hand | Ours. |
+| Corollary 15, App. A (C not definable from S, B, I in weak equality, even up to junk) | Pencil: Lemma 9's proof extended to the B and I steps | Exact form (β-equality of λ-translations) immediate from Broda et al. 2004, Prop. 2.3; the junk form is ours. |
+| Remark 16, App. B (labelled leaves) | Pencil only | The HRM argument on labelled leaves. |
+
+So the classification of I is complete: realized up to tail junk exactly for m = 0, 1, 2.
+
+The paper leaves open whether pure S is computationally universal under some encoding of data as
+closed terms (§6). Vatan (arXiv:2210.12893) answers Wolfram's question negatively in another sense:
+no closed S-term satisfies Σ x ↠ x, so K is not expressible by S alone. The paper agrees with that
+sense and does not address it further.
 
 Junk anywhere is defined only for B, C and T: since x is a subterm of t x, every closed t
 would realize I. I is read with tail junk only.
@@ -27,7 +36,8 @@ The Lean module is `Ski/Routing.lean` of lean-ski version 1.27.0, gated in `Ski/
 the reading as realization statements (Definition 2) is not mechanized.
 
 Of the HRM sources, Broda et al. 2004 and Padovani (arXiv:1106.1875v6) were read; Trigg-Hindley-Bunder
-1994 and Bunder 1996 only through their abstracts and the citations in those two papers.
+1994 and Bunder 1996 only through their abstracts and the citations in those two papers, and Bimbó
+2005 (J. Philos. Logic 34, 607-620) only through its abstract. Vatan 2022 was read in full (arXiv v1).
 
 ## census.py
 
@@ -40,7 +50,7 @@ peak 43 MB.
 
 What it does, in order (every check is an assertion):
 
-1. the three head runs of Theorem 11(a), term by term, with their step counts;
+1. the three head runs of Theorem 12(a), term by term, with their step counts;
 2. positive and negative controls of the realization test for B, C, T and I on hand-written terms;
 3. for every closed S-term t of size at most MAXSIZE and every n = 1..6, the head run of
    t v1 ... vn for at most CAP head steps. At a head normal form h F1 ... Fs (h a variable) it records,
@@ -55,7 +65,8 @@ reduces to a variable-headed term only if its head run reaches one.
 
 Results at MAXSIZE = 13, CAP = 300 (`census-13.txt`):
 
-- I: 72,741 realizers with m = 0, 48,818 with m = 1, one with m = 2 (S (S S)), none with m = 3, 4, 5;
+- I: 72,741 realizers with m = 0, 48,818 with m = 1, one with m = 2 (S (S S)), none with m = 3, 4, 5
+  (consistent with Theorem 11, which proves there are none for any m >= 3);
 - B, C, T: none, at every m checked;
 - censored (no hnf within the cap): 86,436 terms on one variable, 118,408 on each n = 2..6.
 

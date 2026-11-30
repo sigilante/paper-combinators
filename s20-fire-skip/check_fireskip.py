@@ -12,19 +12,22 @@ Atom 0 is S; the other atoms are free variables (X, c, u, V, W), on which no ste
 Numbers refer to the paper (main.tex).
   1. Lemma 5 (opening): [tw7, S, X, c] with X, c free runs 7 steps to [b7, b8, c], with seats
      tw7, ..., tw2, S; and b7 = ((X b2) b4) b6, whose function part's function part is an application,
-     while that of F is the leaf S.
+     while that of F is the leaf S.  The eighth step has seat b7, headed by the free X, so it is not run
+     symbolically; instead args(b7) = args(X) ++ [b2, b4, b6] is checked for four concrete X.
   2. Lemma 6 (descent): args(P_j) ++ [u], u free, runs 2j steps to [tw7, S, Gs_j(u)] ++ ws_j(u), with
      seats A_{j-1}, P_{j-1}, ..., A_0, P_0, for j <= 12.
   3. Theorem 7 (one revolution): for every counter state with base P_k or A_k (k <= 6) and at most 3
-     G-layers G_j (j <= 5, in any order), with c free, the run of [tw7, S, X, c] takes exactly g(X)
-     steps to [tw7, S, next(X)] ++ tl(X, c), no seat is F, no later seat is tw7, and no frame of the
-     segment is shorter than the start minus 4 entries.
+     G-layers G_j (j <= 5, in any order), with c free and a free sentinel W below c, the run of
+     [tw7, S, X, c, W] takes exactly g(X) steps to [tw7, S, next(X)] ++ tl(X, c) ++ [W], no seat is F,
+     no later seat is tw7, and before every step at least three entries lie at or above c, so no step
+     reads below c (a step reads exactly the top three entries).
   4. The direct run of [tw8, tw8, S, V, W] (V, W free).  A revolution ends at the first frame after its
      start whose seat is tw7.  At revolution i the frame is [tw7, S, X_i, c_i] ++ ..., where X_i, decoded
      from the term, equals the closed form in binary (Theorem 10) and next(X_{i-1}); c_i is the head of
      tl(X_{i-1}, c_{i-1}); the length is g(X_i) = 9 + 2 v2(i+2), or 2m + 6 when i + 2 = 2^m; the number
      of steps before revolution n is 1 + 9n + 2(N - s2(N)) - 3 floor(log2 N), N = n + 1 (Corollary 11);
-     no seat is F; no seat contains V or W; each revolution pops only its window and c.
+     no seat is F; no seat contains V or W; before every step at least three entries lie at or above
+     c_i, so no step reads below c_i.
   5. The witness: t0 = S F S S S has seat F at step 0, its head reduct is F S (S S) S, and
      args(F S (S S) S) = [tw8, tw8, S, S S, S].
 """
@@ -268,7 +271,7 @@ def check_R():
     for X in (D, A(0), G(1), P(2)):
         bb = bseq(X)
         assert args(bb[7]) == args(X) + [bb[2], bb[4], bb[6]]
-    print('Lemma R: 7 symbolic steps with X, c free; seats tw7..tw2, S; b7 != F: ok')
+    print('Lemma R: 7 symbolic steps with X, c free; seats tw7..tw2, S; b7 != F; args(b7) for 4 concrete X: ok')
 
 
 def check_C(J=12):
@@ -304,21 +307,29 @@ def all_states(K=6, J=5, M=3):
 
 
 def check_T():
+    """The frame carries a sentinel tail [W] below c.  A step reads its window, the top three entries;
+    it reads nothing below c iff, before the step, at least three entries lie at or above c."""
     n = 0
+    margin = None
     for s in all_states():
         X = st_term(s)
-        fr = Frame([TW7, S, X, Cv])
-        low = len(fr.st) - 4
+        fr = Frame([TW7, S, X, Cv, Wv])
+        base_len = len(fr.st) - 4          # index of c in fr.st
+        assert fr.st[base_len] == Cv
         g = st_gap(s)
         for t in range(g):
+            m = len(fr.st) - base_len      # entries at or above c, before this step
+            margin = m if margin is None else min(margin, m)
+            assert m >= 3, ('Theorem T reads below c', s, t)
             x = fr.step()
             assert x != F, ('Theorem T seat F', s)
             assert t == 0 or x != TW7, ('Theorem T early tw7', s, t)
-            assert len(fr.st) >= low, ('Theorem T pops below c', s)
         e = fr.entries()
-        assert e == [TW7, S, st_term(st_next(s))] + st_tl(s, Cv), ('Theorem T', s)
+        assert e == [TW7, S, st_term(st_next(s))] + st_tl(s, Cv) + [Wv], ('Theorem T', s)
         n += 1
-    print('Theorem T: %d counter states (bases P_k, A_k, k <= 6; <= 3 layers G_j, j <= 5), c free: ok' % n)
+    print('Theorem T: %d counter states (bases P_k, A_k, k <= 6; <= 3 layers G_j, j <= 5), c free: ok'
+          % n)
+    print('  no step reads below c; least number of entries at or above c before a step: %d' % margin)
 
 
 def check_run(REVS, verbose=True):
@@ -334,6 +345,7 @@ def check_run(REVS, verbose=True):
     s_prev = None
     gaps = []
     states = []
+    margin = None
     for i in range(REVS):
         top = fr.top(4)
         assert top[:2] == [TW7, S], ('revolution frame', i)
@@ -345,14 +357,16 @@ def check_run(REVS, verbose=True):
         else:
             assert s == st_next(s_prev)
             assert top[3] == st_tl(s_prev, c_prev)[0], ('c_i', i)
-        base_len = len(fr.st) - 4
+        base_len = len(fr.st) - 4          # index of c_i in fr.st
         g = 0
         while True:
+            m = len(fr.st) - base_len      # entries at or above c_i, before this step
+            margin = m if margin is None else min(margin, m)
+            assert m >= 3, ('step reads below c_i', i, g)
             x = fr.step()
             g += 1
             assert x != F, ('seat F', steps)
             assert not contains_free(x), ('seat contains V or W', steps)
-            assert len(fr.st) >= base_len, ('popped below c', i)
             if fr.st[-1] == TW7:
                 break
         assert g == st_gap(s) == gap_law(i), ('gap', i, g, st_gap(s), gap_law(i))
@@ -366,6 +380,8 @@ def check_run(REVS, verbose=True):
     if verbose:
         print('direct run of [tw8, tw8, S, V, W]: %d revolutions, %d steps, frame length %d: ok'
               % (REVS, steps, len(fr.st)))
+        print('  no step reads below c_i; least number of entries at or above c_i before a step: %d'
+              % margin)
         print('  first gaps:', ' '.join(map(str, gaps[:30])))
     return states, gaps
 

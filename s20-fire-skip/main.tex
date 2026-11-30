@@ -61,14 +61,15 @@ every list $R$ of terms, the head run on the argument list $[\tw8,\tw8,S,V]\app 
 never halts. The run is a binary counter. It passes through revolution frames $[\tw7,S,X_i,c_i]$, and
 each $X_i$ is a nest $G_{j_1}(G_{j_2}(\cdots(G_{j_m}B)))$ over a base $B$; one revolution decrements
 the number $\sum 2^{j_r}$, and the base advances when the count reaches zero. Revolution $i$ takes
-$9+2\,v_2(i+2)$ head steps, or $2m+6$ when $i+2=2^m$. Since $S\,F\,S\,S\,S$ fires at its first step
-and its head reduct $F\,S\,(S\,S)\,S$ never fires, firing is not invariant under head steps; so no
-predicate invariant under head steps, such as membership of the value in a subset of a model of the
-$S$-law, and in particular no function of the $38$-element model of an earlier paper, recognizes the
-firing terms. The silence and eternity of the run, the one-revolution transition and the corollaries
-are mechanized in Lean~4 with an axiom gate that admits only \texttt{propext} and
-\texttt{Quot.sound}; the binary closed form is proved by hand and checked by a script. Whether firing
-is decidable stays open.
+$9+2\,v_2(i+2)$ head steps, where $v_2(n)$ is the exponent of $2$ in $n$, or $2m+6$ when $i+2=2^m$.
+The term $S\,F\,S\,S\,S$ fires at its first step, and its head reduct $F\,S\,(S\,S)\,S$ never fires.
+So firing is not invariant under head steps, and no predicate that is invariant recognizes the firing
+terms. Neither, in particular, does membership of the value in a subset of a model of the $S$-law,
+such as the $38$-element model of an earlier paper. Lean~4 mechanizes the silence and eternity of the
+run, the one-revolution transition, the failure of invariance, the statement for invariant predicates
+and the statement for the $38$-element model, with an axiom gate that admits only \texttt{propext} and
+\texttt{Quot.sound}. The binary closed form, the revolution lengths and the statement for general
+models are proved by hand, and a script checks the first two. Whether firing is decidable stays open.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, head reduction, firing, binary counter}
@@ -78,40 +79,36 @@ is decidable stays open.
 
 Let $\Ter$ be the set of closed terms built from $S$ by application, with $S\,a\,b\,c\to a\,c\,(b\,c)$.
 Whether $S$ alone is computationally universal is open~\citep{dots}, and the answer depends on what an
-observer is allowed to read off a term. The observations form a ladder. On the lowest rung,
-normalization is decidable~\citep{waldmann-thesis,waldmann-ic}, and so is having a head normal
-form~\citep{s1}. Higher rungs read convertibility~\citep{s4} and depth-bounded observations of a
-reduction orbit, which are decidable as well~\citep{s18}. The next rung reads an \emph{event} of the
-head run: whether the run ever places a fixed normal term, the marker $F=S\,\tw8\,\tw8$, in head
-position. Clocks~\citep{s10} use this event as their output. We write $\Fire$ for the set of terms
-whose head run fires.
+observer may read off a term. Several observations are decidable: normalization~\citep{waldmann-thesis,waldmann-ic},
+having a head normal form~\citep{s1}, convertibility~\citep{s4}, and depth-bounded observations of a
+reduction orbit~\citep{s18}. This note studies an \emph{event} of the head run. Let
+$F=S\,\tw8\,\tw8$. A head step \emph{fires} if its head redex is $S\,F\,y\,z$, that is, if the run
+reaches a term $S\,F\,y\,z\,u_4\cdots u_m$, with $F$ as the first argument of the head $S$. Clocks~\citep{s10}
+use this event as their output. We write $\Fire$ for the set of terms whose head run fires.
 
-$\Fire$ is semi-decidable: simulate the head run and compare each head with $F$. The first approach to
-deciding it that one tries is the one that works for head normal forms~\citep{s1}: evaluate the term
-in a finite model of the $S$-law and read the answer off its value. Any such method recognizes only
-sets closed under conversion. This note shows that $\Fire$ is not.
+$\Fire$ is semi-decidable: simulate the head run and compare the first argument of each head redex with $F$. Head normal forms are
+decided~\citep{s1} by evaluating the term in a finite model of the $S$-law and reading the answer off
+its value. That method recognizes only sets closed under conversion, and this note shows that $\Fire$
+is not one.
 
 \begin{theorem}\label{thm:intro}
 For every term $V$ and every finite list $R$ of terms, the head run of $S\,\tw8\,\tw8\,S\,V\,R$ never
 fires and never halts. Hence $S\,F\,S\,S\,S\in\Fire$ while its head reduct $F\,S\,(S\,S)\,S\notin\Fire$.
 \end{theorem}
 
-The run is a binary counter (Figure~\ref{fig:counter}), and Section~\ref{sec:closed} gives it in
-closed form. Section~\ref{sec:cor} draws the consequences for recognizers, and
-Section~\ref{sec:open} says what stays open.
+The run is a binary counter (Figure~\ref{fig:counter}).
 
-\emph{Assumptions and status.} Lemmas~\ref{lem:seats}--\ref{lem:C}, Theorems~\ref{thm:T}
-and~\ref{thm:main}, Corollary~\ref{cor:step} and the first claim of Corollary~\ref{cor:inv} are mechanized in the module
-\texttt{Ski/FireSkip.lean} of~\citep{leanski}, version~\leanver\ (forthcoming), from the frame
-calculus of~\citep{s10} (\texttt{Ski/S10Frame.lean}, \texttt{Ski/S10Closure.lean}).
-Corollary~\ref{cor:fold} uses the invariance of the block fold of~\citep{s1} under reduction, which
-is also in Lean. Every declaration of the module is in the axiom gate \texttt{Ski/Audit.lean}, which
-admits only \texttt{propext} and \texttt{Quot.sound}; there is no \texttt{sorry} and no
-\texttt{native\_decide}, and the kernel computations are \texttt{rfl} on runs of at most seven steps
-and on shape tests. Theorem~\ref{thm:closed}, Corollary~\ref{cor:gap}, Remark~\ref{rem:unif} beyond
-its Lean part, and the statement about general models in Corollary~\ref{cor:inv} are proved by hand,
-by constructive arguments. The script \texttt{check\_fireskip.py} computes the facts marked~\comp\
-(Data availability).
+\emph{Assumptions and status.} Lean mechanizes the frame-level content: Lemmas~\ref{lem:seats}--\ref{lem:C},
+Theorems~\ref{thm:T} and~\ref{thm:main}, and Corollaries~\ref{cor:step}, \ref{cor:inv} (first
+claim) and~\ref{cor:fold}, from the frame calculus of~\citep{s10}. Every declaration of the module is
+in an axiom gate that admits only \texttt{propext} and \texttt{Quot.sound}; there is no
+\texttt{sorry} and no \texttt{native\_decide}, and the kernel computes by \texttt{rfl} only runs of
+at most seven steps and checks of the form of a term (such as $b_7\ne F$). The following are proved
+by hand, without classical reasoning: Theorem~\ref{thm:closed}, Corollary~\ref{cor:gap},
+Remark~\ref{rem:unif} beyond its first nine steps, the statement about general models in
+Corollary~\ref{cor:inv}, the list of seats in Lemma~\ref{lem:R}, and the passage from frames to terms
+in Theorem~\ref{thm:intro}. Data availability gives the Lean names and says what the script
+\texttt{check\_fireskip.py} checks; the facts marked~\comp\ come from it.
 
 \section{Frames}\label{sec:frames}
 
@@ -158,7 +155,7 @@ J(i))$ for all $i$. Then $\kappa(0)$ is silent and eternal.
 
 \begin{proof}
 By strong induction on $n$, for all $i$ and $R$ the frame $\run_n(\kappa(i)\app R)$ is defined, has
-three entries and a seat other than $F$: if $n<p(i)$ the segment from $\kappa(i)$ says so, and
+at least three entries and a seat other than $F$: if $n<p(i)$ the segment from $\kappa(i)$ says so, and
 otherwise the run reaches $\kappa(i+1)\app J(i)\app R$ after $p(i)\ge1$ steps.
 \end{proof}
 
@@ -181,8 +178,9 @@ is $F$.
 \begin{proof}
 $F$ is $S$ applied to two items. $S$ has none, and $\tw n$ and $A_k$ have one. $P_0=S\,\tw7\,S$ has
 $\tw7\ne\tw8$. If $P_{k+1}=S\,A_k\,G_k$ were $F$, then $A_k=S\,P_k=\tw8=S\,\tw7$ and $P_k=\tw7$ would
-have one item, but every $P_k$ has two. In $b_7=((X\,b_2)\,b_4)\,b_6$ the function part of the
-function part is the application $X\,b_2$; in $F=(S\,\tw8)\,\tw8$ it is the leaf $S$.
+have one item, but every $P_k$ has two. Removing the last argument twice from $F=S\,\tw8\,\tw8$ leaves
+the leaf $S$, whereas removing it twice from $b_7=X\,b_2\,b_4\,b_6$ leaves the application $X\,b_2$.
+So $b_7\ne F$, whatever $X$ is.
 \end{proof}
 
 \begin{lemma}[opening]\label{lem:R}
@@ -214,6 +212,11 @@ hypothesis for $u'=G_j\,u$ finishes, carrying $u\,(G_j\,u)$ along.
 \end{proof}
 
 A \emph{counter term} is $G_{j_1}(G_{j_2}(\cdots(G_{j_m}B)))$ with $m\ge0$ and base $B\in\{P_k,A_k\}$.
+A counter term has exactly one of the forms $G_j\,Y$, $A_k$ and $P_k$, and its form determines $j$ or
+$k$ and $Y$: these forms have $3$, $1$ and $2$ items, and the size of $P_j$, $A_j$ and $G_j$ grows
+strictly with $j$. So the following table defines, for each counter term $X$ and term $c$, the next
+counter term $\nxt(X)$, the length $g(X)$ of the revolution, and the frame $\tl(X,c)$ it leaves below
+the next revolution frame.
 
 \begin{theorem}[one revolution]\label{thm:T}
 For every counter term $X$ and every $c$,
@@ -235,7 +238,8 @@ with $b_n$ formed from $X$. The counter terms are closed under $\nxt$.
 
 \begin{proof}
 Apply Lemma~\ref{lem:R}. If $X=G_j\,Y$, then $\args(X)=[P_j,S\,A_j,Y]$; one step with seat $P_j$ gives
-$\args(P_j)\app[Y,S\,A_j\,Y]$, followed by $[b_2,\dots]$, and Lemma~\ref{lem:C} with $u=Y$ finishes. If
+$\args(P_j)\app[Y,\,S\,A_j\,Y,\,b_2,\,b_4,\,b_6,\,c,\,b_8\,c]$, and Lemma~\ref{lem:C} with $u=Y$
+finishes. If
 $X=A_k$, then $\args(X)=[P_k]$; one step with seat $P_k$ on $[P_k,b_2,b_4]$ gives
 $\args(P_k)\app[b_4,b_2\,b_4]$, and $b_4=S\,A_k\,(A_k\,(S\,A_k))=P_{k+1}$, so Lemma~\ref{lem:C} with
 $u=P_{k+1}$ finishes. If $X=P_k$, Lemma~\ref{lem:C} applies directly with $u=b_2=S\,P_k=A_k$. The
@@ -247,23 +251,25 @@ For every term $V$ and every frame $R$, the frame $[\tw8,\tw8,S,V]\app R$ is sil
 \end{theorem}
 
 \begin{proof}
-The first step, with seat $\tw8$, gives $[\tw7,S,D,V]$. Let $X_0=P_0=D$, $c_0=V$, and given the
+The first step has seat $\tw8\ne F$ (Lemma~\ref{lem:seats}) and gives $[\tw7,S,D,V]$. Let $X_0=P_0=D$, $c_0=V$, and given the
 counter term $X_i$ let $X_{i+1}=\nxt(X_i)$, $c_{i+1}$ the head of $\tl(X_i,c_i)$ and $J(i)$ its rest.
 Theorem~\ref{thm:T} gives $\Quiet_{g(X_i)}(\kappa(i),\kappa(i+1)\app J(i))$ for
 $\kappa(i)=[\tw7,S,X_i,c_i]$, and $g(X_i)\ge8$. By Lemma~\ref{lem:loop}, $\kappa(0)$ is silent and
 eternal, and by the composition facts of Section~\ref{sec:frames} so is $[\tw8,\tw8,S,V]\app R$.
 \end{proof}
 
-Theorem~\ref{thm:intro} follows: $\args(S\,\tw8\,\tw8\,S\,V\,R)=[\tw8,\tw8,S,V]\app R$, and
+The Lean statement is stronger: there $V$ and $R$ range over the larger term type of the library,
+which also has $K$ and $I$. Theorem~\ref{thm:intro} follows by the correspondence of head runs and
+frame runs~\citep[Lemma~4]{s10}: $\args(S\,\tw8\,\tw8\,S\,V\,R)=[\tw8,\tw8,S,V]\app R$, and
 $\args(F\,S\,(S\,S)\,S)=[\tw8,\tw8,S,S\,S,S]$.
 
 \begin{remark}[uniformity]\label{rem:unif}
 $V$ enters the run once, as the third window entry of step $9$, and is never moved again: after nine
 steps the frame is $[\tw7,S,A_0,b_4]\app[b_6,V,b_8\,V]\app R$ with $b_n$ formed from $D$
-(\lean{skip\_deposit}), and by Theorem~\ref{thm:T} each later revolution acts only on its own window and $c_i$.
-These are free of $V$ and $R$: for $i\ge1$ the head of $\tl(X_{i-1},c_{i-1})$ is never $c_{i-1}$ itself, but a
-term built from $X_{i-1}$. So no seat contains $V$ or an entry of $R$, and the run does
-not depend on them.
+(\lean{skip\_deposit}), and by Theorem~\ref{thm:T} each later revolution reads only its own frame
+$[\tw7,S,X_i,c_i]$. For $i\ge1$ that frame is free of $V$ and $R$: $X_i$ is built from $S$ alone, and
+$c_i$, the head of $\tl(X_{i-1},c_{i-1})$, is never $c_{i-1}$ itself but a term built from $X_{i-1}$.
+So no seat contains $V$ or an entry of $R$, and the run does not depend on them.
 \end{remark}
 
 \begin{figure}[tb]\centering
@@ -272,9 +278,7 @@ not depend on them.
 green cell in row $G_j$ means that $G_j$ occurs in $X_i$; the band below names the base, $A_k$ or $P_k$
 (columns $0$ and $1$ are $P_0$ and $A_0$). Within each band the green cells count down in binary,
 lowest bit at the bottom, and the base advances when they run out. The bars above give the length
-$g(X_i)$ of each revolution, $9+2\,v_2(i+2)$ or $2m+6$ at $i+2=2^m$ (Corollary~\ref{cor:gap}). The
-script \texttt{counter\_fig.py} takes the states and lengths from the direct run, decoding each $X_i$
-from the term itself, and checks the drawing against them.}
+$g(X_i)$ of each revolution, $9+2\,v_2(i+2)$, or $2m+6$ when $i+2=2^m$ (Corollary~\ref{cor:gap}).}
 \label{fig:counter}
 \end{figure}
 
@@ -289,7 +293,7 @@ In both cases $0\le v<2^{k-1}$.
 \end{theorem}
 
 \begin{proof}
-Induction on $i$. If $v>0$, its lowest set bit $j=j_1$ is the outermost layer, $X=G_j\,Y$, and
+Induction on $i$. If $v>0$, the position $j=j_1$ of its lowest set bit is the index of the outermost layer, $X=G_j\,Y$, and
 $\nxt(X)=\Gs_j(Y)$ clears bit $j$ and sets bits $0,\dots,j-1$, again with the lowest bit outermost: it
 decrements $v$, keeping the base. In each segment, $v$ thus counts down to $0$. At $v=0$:
 $\nxt(A_{k-1})=\Gs_{k-1}(P_k)$ has $v=2^{k-1}-1$, which is the value at $i=3\cdot2^{k-1}-1$ in the second
@@ -307,9 +311,10 @@ head steps, where $s_2(N)$ is the number of ones in the binary expansion of $N$.
 \end{corollary}
 
 \begin{proof}
-In the first case of Theorem~\ref{thm:closed}, $i+2=3\cdot2^{k-1}-v$ with $0\le v<2^{k-1}$, so
-$v_2(i+2)$ is the lowest set bit of $v$ if $v>0$, and $k-1$ if $v=0$, where $g(A_{k-1})=9+2(k-1)$. In
-the second case $i+2=2^{k+1}-v$, so $v_2(i+2)$ is the lowest set bit of $v$ if $v>0$; if $v=0$, then
+If $v>0$, then $X_i=G_j\,Y$ with $j=v_2(v)$, the position of the lowest set bit of $v$, and
+$g(X_i)=9+2j$; since $v<2^{k-1}$, we have $j<k-1$. In the first case of Theorem~\ref{thm:closed},
+$i+2=3\cdot2^{k-1}-v$, so $v_2(i+2)=v_2(v)$ if $v>0$, and $v_2(i+2)=k-1$ if $v=0$, where
+$g(A_{k-1})=9+2(k-1)$. In the second case $i+2=2^{k+1}-v$, so $v_2(i+2)=v_2(v)$ if $v>0$; if $v=0$, then
 $i+2=2^{k+1}$ and $g(P_k)=8+2k=2(k+1)+6$. The case $i=0$ is $g(P_0)=8$ with $i+2=2^1$. Then
 $T(n)=1+\sum_{i<n}g(X_i)$ is $1+\sum_{q=2}^{N}(9+2\,v_2(q))$ less $3$ for each power of two in $[2,N]$,
 and $\sum_{q\le N}v_2(q)=N-s_2(N)$ by Legendre's formula.
@@ -333,18 +338,20 @@ Theorem~\ref{thm:main}, with $V=S\,S$ and $R=[S]$.
 \end{proof}
 
 \begin{corollary}\label{cor:inv}
-No predicate $\Pr$ on $\Ter$ with $\Pr(t)\Leftrightarrow\Pr(u)$ whenever $t\to_h u$ satisfies
-$\Pr(t)\Leftrightarrow t\in\Fire$ for all $t\in\Ter$. In particular, let $(M,\cdot,s)$ satisfy the
+If a predicate $\Pr$ on $\Ter$ satisfies $\Pr(t)\Leftrightarrow\Pr(u)$ whenever $t\to_h u$, then
+$\Pr(t)$ and $t\in\Fire$ differ for some $t\in\Ter$. In particular, let $(M,\cdot,s)$ satisfy the
 $S$-law $s\cdot a\cdot b\cdot c=(a\cdot c)\cdot(b\cdot c)$, and interpret $\sem S=s$,
-$\sem{t\,u}=\sem t\cdot\sem u$. Then no $U\subseteq M$ has $t\in\Fire\Leftrightarrow\sem t\in U$ for
-all $t\in\Ter$.
+$\sem{t\,u}=\sem t\cdot\sem u$. Then for every $U\subseteq M$ some $t\in\Ter$ has $\sem t\in U$ and
+$t\notin\Fire$, or $\sem t\notin U$ and $t\in\Fire$.
 \end{corollary}
 
 \begin{proof}
-Such a $\Pr$ would hold of $t_0$ and so of $t_1$, against Corollary~\ref{cor:step}. For the second
-claim, one instance of the $S$-law, multiplied on the right by $s$, gives $\sem{t_0}=\sem{t_1}$; the
-same holds for every head step, since a head step rewrites a left factor $S\,u_1\,u_2\,u_3$ of the term.
-So $\sem t\in U$ is such a $\Pr$.
+If $\Pr$ agreed with $\Fire$, it would hold of $t_0$, hence of $t_1$, and then $t_1\in\Fire$, against
+Corollary~\ref{cor:step}. For the second claim, let $t=S\,u_1\,u_2\,u_3\,u_4\cdots u_m\to_h
+t'=u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$. One instance of the $S$-law gives
+$\sem{S\,u_1\,u_2\,u_3}=\sem{u_1\,u_3\,(u_2\,u_3)}$, and multiplying both sides on the right by
+$\sem{u_4},\dots,\sem{u_m}$ gives $\sem t=\sem{t'}$. So $\sem t\in U$ is a predicate invariant under
+head steps, and the first claim applies.
 \end{proof}
 
 The paper~\citep{s1} decides head normal forms by a $38$-element model of the $S$-law: every
@@ -352,15 +359,15 @@ $t\in\Ter$ has a \emph{block} $\mathrm{fold}(t)\in\{0,\dots,37\}$, computed bott
 reduction.
 
 \begin{corollary}\label{cor:fold}
-No set $U$ of blocks has $t\in\Fire\Leftrightarrow\mathrm{fold}(t)\in U$ for all $t\in\Ter$.
+For every set $U$ of blocks, $\mathrm{fold}(t)\in U$ and $t\in\Fire$ differ for some $t\in\Ter$.
 \end{corollary}
 
 \begin{proof}
 The fold is invariant under head steps (\lean{HnfS.fold\_wsteps}); apply Corollary~\ref{cor:inv}.
 \end{proof}
 
-So a finite automaton that recognizes $\Fire$, if one exists, does not compute a value invariant under
-reduction; its states must see more of a term than any model of the $S$-law sees.
+So a finite tree automaton that recognizes $\Fire$, if one exists, does not compute a value invariant
+under head steps: it must separate $t_0$ from $t_1$, which every model of the $S$-law identifies.
 
 \section{What stays open}\label{sec:open}
 
@@ -371,20 +378,22 @@ answers; having a head normal form is decidable~\citep{s1}. So the question live
 that never halt. Third, by Corollary~\ref{cor:inv}, the route through finite models of the $S$-law is
 closed.
 
-The counter of Theorem~\ref{thm:main} carries unbounded state, but nothing reads it: no seat depends
-on $V$ (Remark~\ref{rem:unif}) and the run is the same for every tail. A proof that $\Fire$ is not
+The counter of Theorem~\ref{thm:main} carries unbounded state, but its firing does not depend on that
+state or on the input: the run never fires, and it is the same for every $V$ and every tail
+(Remark~\ref{rem:unif}). We expect, as a heuristic and not a theorem, that a proof that $\Fire$ is not
 regular would need a run whose firing depends on unbounded data, such as a comparison of two
-counters. We know of none. Conversely, Theorem~\ref{thm:main} covers only the continuations
+counters; we know of no such run. Theorem~\ref{thm:main} also covers only the continuations
 $[\tw8,\tw8,S,V]\app R$; we claim nothing about $[\tw8,\tw8,v,w]\app R$ with $v\ne S$.
 
 \section*{Data availability}
 The Lean module \texttt{Ski/FireSkip.lean} of \texttt{lean-ski}~\citep{leanski}
 (Lean~4~\citep{lean4}), version~\leanver\ (forthcoming), proves Lemma~\ref{lem:seats}
 (\lean{P\_ne\_F}, \lean{A\_ne\_F}, \lean{b7\_ne\_F} and the $\tw n$ cases), Lemma~\ref{lem:R}
-(\lean{rev}), Lemma~\ref{lem:C} (\lean{chain}), Theorem~\ref{thm:T} (\lean{trans}, \lean{tl\_ne\_nil}),
+(\lean{rev}), Lemma~\ref{lem:C} (\lean{chain}), Theorem~\ref{thm:T} (\lean{trans}, \lean{tl\_ne\_nil},
+over the type \lean{St} of counter terms),
 Theorem~\ref{thm:main} (\lean{skip\_silent\_eternal}), the first nine steps of
 Remark~\ref{rem:unif} (\lean{skip\_deposit}), Corollary~\ref{cor:step}
-(\lean{fire\_not\_step\_closed}), the first claim of Corollary~\ref{cor:inv}
+(\lean{fire\_not\_step\_closed}, with $\Fire$ as \lean{Fire}), the first claim of Corollary~\ref{cor:inv}
 (\lean{not\_step\_invariant}, stated for pure $S$-terms inside the larger term type of the library)
 and Corollary~\ref{cor:fold} (\lean{no\_fold\_recognizer}). Lemma~\ref{lem:loop} is
 \lean{S10.loop\_silent\_eternal}. The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext}
@@ -392,14 +401,20 @@ and \texttt{Quot.sound}. Lean does not prove Theorem~\ref{thm:closed}, Corollary
 statement about general models in Corollary~\ref{cor:inv}.
 
 The script \texttt{check\_fireskip.py}, in the directory of this paper, is plain Python~3. It runs
-Lemma~\ref{lem:R} on free variables $X,c$; Lemma~\ref{lem:C} on a free variable $u$ for $j\le12$;
-Theorem~\ref{thm:T}, with $c$ free, on all $3626$ counter terms with base $P_k$ or $A_k$ ($k\le6$) and
-at most three layers $G_j$ ($j\le5$, in any order); and the direct run of $[\tw8,\tw8,S,V,W]$ with
-$V,W$ free for $16382=2^{14}-2$ revolutions ($180138$ steps). On the direct run it checks, at every
-revolution, the frame, $X_i$ decoded from the term against Theorem~\ref{thm:closed}, $c_i$, the length
-against Corollary~\ref{cor:gap}, $T(n)$, that no seat is $F$ or contains $V$ or $W$, and that no
-revolution reaches below $c_i$. The facts marked~\comp\ are these. \texttt{counter\_fig.py} generates
-and checks Figure~\ref{fig:counter}. The \texttt{README.md} beside them says how to run both.
+the first seven steps of Lemma~\ref{lem:R} on free variables $X,c$, and checks the eighth, whose seat
+$b_7$ is headed by $X$, as $\args(b_7)=\args(X)\app[b_2,b_4,b_6]$ for four concrete $X$. It runs
+Lemma~\ref{lem:C} on a free variable $u$ for $j\le12$; Theorem~\ref{thm:T}, with $c$ free and a free
+entry below it, on all $3626$ counter terms with base $P_k$ or $A_k$ ($k\le6$) and at most three
+layers $G_j$ ($j\le5$, in any order); and the direct run of $[\tw8,\tw8,S,V,W]$ with $V,W$ free for
+$16382=2^{14}-2$ revolutions ($180138$ steps). On the direct run it checks, at every revolution, the
+revolution frame $[\tw7,S,X_i,c_i]$, $X_i$ decoded from the term against Theorem~\ref{thm:closed},
+$c_i$, the length against Corollary~\ref{cor:gap}, $T(n)$, and that no seat is $F$ or contains $V$
+or $W$. In the one-revolution check and on the direct run it also checks that before every step at
+least three entries lie at or above $c_i$, so that no step reads below $c_i$; the least such number
+is $3$, reached at the eighth step of each revolution, which reads $c_i$. The facts marked~\comp\ are
+these. \texttt{counter\_fig.py} takes the states and lengths of Figure~\ref{fig:counter} from the
+direct run, decoding each $X_i$ from the term itself, draws the figure and checks the drawing against
+them. The \texttt{README.md} beside the scripts says how to run both.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

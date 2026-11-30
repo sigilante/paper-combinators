@@ -11,13 +11,13 @@ check that the paper moved out of its text.
 | Lemma 6 (no step makes a term hungry) | Lean (`Routing.mono`), under the full invariant `Good` rather than the closed-prefix condition alone | Ours. |
 | Lemma 9 (ORD: the largest variable never decreases along a spine) | Lean (`Routing.ord`; `Routing.no_order_break` for items, the head case by `ord`) | Known in substance as the hereditary right-maximal (HRM) invariant (Trigg-Hindley-Bunder 1994; Broda-Damas-Finger-Silva e Silva 2004, Def. 2.2, Prop. 2.3, Property 2.4; Padovani 2013). Ours: the transfer to weak reduction of pure S and the mechanization. |
 | Corollary 10 (no C, no T, even up to junk anywhere) | Lean (`Routing.no_C`, `no_junk_C`, `no_T`, `no_T_var`) | Exact forms immediate from HRM; junk forms one line further. |
-| Theorem 11 (no realizer of I up to tail junk with m >= 3) | Pencil | Immediate from the Visser-van Oostrom theorem as proved in Dance of the Starlings (Barendregt-Endrullis-Klop-Waldmann 2017, Thm. 22 via Prop. 25); ours only as a realization statement. |
+| Theorem 11 (no realizer of I up to tail junk with m >= 3) | Pencil | Follows from the proof of the Visser-van Oostrom theorem in Dance of the Starlings (Barendregt-Endrullis-Klop-Waldmann 2017, Thm. 22 via Prop. 25); ours only as a realization statement. |
 | Theorem 12(a) (I realized up to tail junk with m = 0, 1, 2) | Pencil, and checked by `census.py` | Ours. |
 | Theorem 12(b) (I not realized with m >= 3) | Theorem 11 (pencil); `census.py` finds no counterexample, a consistency check | As Theorem 11. |
 | Theorem 12(c) (B, C, T never realized, even up to junk anywhere) | From Corollaries 7 and 10 (Lean) | Ours for B; C and T as above. |
 | Example 14 (laundering: S S S applied to the data S S S and D2 puts D2 at the head) | Pencil, four steps checked by hand | Ours. |
 | Corollary 15, App. A (C not definable from S, B, I in weak equality, even up to junk) | Pencil: Lemma 9's proof extended to the B and I steps | Exact form (β-equality of λ-translations) immediate from Broda et al. 2004, Prop. 2.3; the junk form is ours. |
-| Remark 16, App. B (labelled leaves) | Pencil only | The HRM argument on labelled leaves. |
+| Remark 16, App. B (labelled leaves) | Lean (`Ski/ColourOrd.lean`, v1.28.0), finite reducts, labels in N | The HRM argument on labelled leaves. |
 
 So the classification of I is complete: realized up to tail junk exactly for m = 0, 1, 2.
 
@@ -29,10 +29,10 @@ Exact I is excluded by the leaf count of Lemma 1.
 Junk anywhere is defined only for B, C and T: since x is a subterm of t x, every closed t
 would realize I. I is read with tail junk only.
 
-The Lean module is `Ski/Routing.lean` of lean-ski version 1.27.0, gated in `Ski/Audit.lean`
+The Lean modules are `Ski/Routing.lean` and `Ski/ColourOrd.lean` of lean-ski version 1.28.0, gated in `Ski/Audit.lean`
 (propext and Quot.sound only, for every declaration of the module), which pins the statements of `ord`,
 `no_order_break`, `no_C`, `no_junk_C`, `no_T`, `no_T_var`, `shape`, `shape_item`, `theorem_W`, `nob` and
-`no_B`; `good_reach`, `Good`, `Hungry` and `mono` are gated but not pinned. Lean states the theorems as "no subterm of a reduct has the form ...";
+`no_B` and (since 1.28.0) `good_reach`; `Good`, `Hungry` and `mono` are gated but not pinned. Lean states the theorems as "no subterm of a reduct has the form ...";
 the reading as realization statements (Definition 2) is not mechanized.
 
 Of the HRM sources, Broda et al. 2004 and Padovani (arXiv:1106.1875v6) were read; Trigg-Hindley-Bunder

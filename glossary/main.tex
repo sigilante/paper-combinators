@@ -19,6 +19,7 @@
 \newcommand{\conv}{=_\beta}
 \newcommand{\sz}[1]{\lvert#1\rvert}
 \newcommand{\rest}{\mathrm{rest}}
+\newcommand{\Fr}{\mathrm{Fr}}
 \newcommand{\nf}{\mathrm{nf}}
 \newcommand{\fold}{\mathrm{fold}}
 \newcommand{\pop}{\mathrm{pop}}
@@ -197,6 +198,7 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\rho$}{rank table on pairs of blocks}{S13, \S4}{g:theorem-f}
 \sym{$\mathrm{CT}(R)$, $\mathrm{CT}_X(p)$}{CT at one term; over basis $X$}{S15, Def.~1; S16, Def.~2}{g:ct}
 \sym{$\mathrm{Bad}(t,u)$}{bad set of a tree-equal pair}{S15, Def.~5}{g:lock1-ct-ntd}
+\sym{$\Fr(u,d)$}{$u$ frozen to depth $d$}{S18, Thm.~7}{g:frozen}
 \sym{$M\Downarrow_n N$, $M\Uparrow$}{whnf in $n$ steps; none}{SIM, \S1}{g:whnf}
 \sym{$\langle t\rangle$}{Scott encoding}{SIM, \S1}{g:scott-encoding}
 \sym{$A$}{$S\,S\,S$; hypothesis (A); a set}{S2, \S1; S4, \S4}{g:sym-A}
@@ -700,6 +702,16 @@ writes it $[u_1,\dots,u_m]$. \see{g:items}
 \src{S6, \S2}
 A head step is free if its first item $u_1$ is $S$ or of the form $S\,v$, and non-free otherwise. The
 two bounds on head reduction count non-free steps. \see{g:two-bounds}
+\end{entry}
+
+\begin{entry}{g:frozen}{frozen to depth $d$}{2026-11-30}
+\src{S18, Thm.~7}
+$\Fr(u,d)$: every application node $q$ of $u$ at depth less than $d$ has at most two items or a
+function part $u|_{q0}$ without an hnf. It is decidable through the block, and no reduction from a
+frozen term contracts a redex at depth less than $d$, so the depth-$d$ prefix and $\Fr(u,d)$ persist.
+Every round strategy, whose rounds are complete developments containing all outermost redexes,
+reaches a term frozen to depth $d$; the least such round is the freeze time $m_F(t,d)$. Not mechanized.
+\see{g:depth-prefix}, \see{g:fold}
 \end{entry}
 
 \begin{entry}{g:fuel-adequacy}{fuel adequacy}{2026-11-26}
@@ -1427,6 +1439,13 @@ would strengthen it.
 Theorem~\citep{terese}. If $t\red u$, then $t\hred t'\red u$ with every step from $t'$ to $u$
 internal, so $t'$ and $u$ have the same number of items and corresponding items reduce. S12 uses it
 through S11.
+\end{entry}
+
+\begin{entry}{g:stem}{stem}{2026-11-30}
+\src{S18, \S2}
+For a frame $S\,u_1\cdots u_m$ with $m\ge3$, the term $S\,u_1\cdots u_{m-1}$; the frame is $f\,w$ with
+$f$ the stem and $w=u_m$. The frame is stable iff its stem has no hnf, and the head steps that follow
+a stable frame are head steps of its stem. \see{g:stable-frame}, \see{g:frame}
 \end{entry}
 
 \begin{entry}{g:step-adequacy}{step adequacy}{2026-11-26}

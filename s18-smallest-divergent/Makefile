@@ -4,7 +4,10 @@ MAIN := main
 SRC  := $(MAIN).tex refs.bib fig_spiral.tex
 
 .PHONY: all watch clean distclean
-all: $(MAIN).pdf
+all: $(MAIN).pdf anc/reachability.pdf
+
+anc/reachability.pdf: anc/reachability.tex
+	cd anc && latexmk -pdf -interaction=nonstopmode -halt-on-error reachability.tex
 
 $(MAIN).pdf: $(SRC)
 	latexmk -pdf -interaction=nonstopmode -halt-on-error $(MAIN).tex
@@ -14,7 +17,8 @@ watch:
 
 clean:
 	latexmk -c $(MAIN).tex
+	cd anc && latexmk -c reachability.tex
 	command rm -f $(MAIN).bbl $(MAIN).run.xml
 
 distclean: clean
-	command rm -f $(MAIN).pdf
+	command rm -f $(MAIN).pdf anc/reachability.pdf

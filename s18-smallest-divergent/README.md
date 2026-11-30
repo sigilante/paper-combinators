@@ -1,6 +1,6 @@
 # S18: The Head Run of the Smallest Non-Normalizing S-Term, and a Criterion for Freezing to Bounded Depth
 
-`main.tex` is the paper; `make` builds `main.pdf` with latexmk. This file holds the data and the
+`main.tex` is the paper; `make` builds `main.pdf` and `anc/reachability.pdf` with latexmk. This file holds the data and the
 details of the checks that the paper moved out of its text.
 
 ## Scripts
@@ -72,6 +72,12 @@ The first is the eight head steps from `W` to `S A B`.
 ## Lean
 
 The Lean lemmas cited (`Phi.hasHnf_iff_head`, `HnfS.no_hnf_of_bot`, `HnfSound.sound`,
-`InfSN.not_weakInf`) are in lean-ski version 1.25.0 and in its axiom gate `Ski/Audit.lean`, which admits
-only `propext` and `Quot.sound`. The module `Ski/SmallestDivergent.lean` (version [TODO]) mechanizes the
-head runs and the block facts of Theorem 4; the paper's Data availability section states its scope.
+`InfSN.not_weakInf`) are in lean-ski version 1.26.0 and in its axiom gate `Ski/Audit.lean`, which admits
+only `propext` and `Quot.sound`. The module `Ski/SmallestDivergent.lean` (version 1.26.0) mechanizes the
+head runs, the block facts of Theorem 4 and Corollary 5 (`B_no_nf`, `SAB_no_nf`, `W_no_nf`); the paper's Data availability section states its scope.
+
+## Ancillary note
+
+`anc/reachability.tex` (built to `anc/reachability.pdf`) states the rational-reachability question,
+observers and traces, and the choice of Gross-Knuth reduction as the canonical strategy, so that the
+paper's Section 4 and Corollary 8 stand without unpublished sources.

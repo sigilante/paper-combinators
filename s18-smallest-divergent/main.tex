@@ -77,15 +77,14 @@ W=S\,S\,S\,(S\,S)\,S\,S
 \]
 has size $7$ and no normal form, while every term of size at most $6$ is normalizing; among the $132$
 terms of size $7$ only $W$ and $S\,(S\,S)\,S\,S\,S\,S$, which reduces to $W$ in one step, have no normal
-form\comp. The manuscript~\citep[Example ``The smallest divergent term'']{infinitary-ms} attributes the
-minimality of $W$ to~\citep{wolfram-book}, computes $W\twoheadrightarrow S\,A\,B$, and records that $B$
-appears not to have a head normal form (hnf) but that this was ``an empirical finding \dots, not a
-theorem''. Head reduction of $W$ stops after eight steps at
+form\comp. The minimality of $W$ is due to Wolfram~\citep{wolfram-nks}, and the script of the Data
+availability section confirms it. Head reduction of $W$ stops after eight steps at
 \[
 W\hred^8 S\,A\,B,\qquad A=S\,(S\,S)\,c,\quad B=c\,A,\quad c=S\,u\,S,\quad u=S\,(S\,S)\,S,
 \]
 where $A$ is normal, of size $9$, and $B$ has size $15$. So the divergence of $W$ lives in the head run
-of $B$. This note gives that run in closed form (Theorem~\ref{thm:wb}). That $B$ has no hnf already
+of $B$. This note gives that run in closed form (Theorem~\ref{thm:wb}). That $B$ has no head normal
+form (hnf) already
 follows from the head-normal-form theorem of~\citep{s1}, since $\blk(B)=\bot$\comp, where the
 \emph{block} $\blk(t)$ is a finite invariant of~\citep{s1} whose value $\bot$ certifies that $t$ has no
 hnf; Corollary~\ref{cor:nohnf} derives it again from the run, which shows what the run does. The run
@@ -98,18 +97,21 @@ redexes containing all outermost ones; Gross--Knuth reduction is an example. It 
 criterion for the term to be frozen to depth $d$, so that no later step acts at depth less than $d$.
 Every bounded-depth observation of the orbit is then eventually constant, with a limit and freeze time
 that are computable for computable strategies. For Gross--Knuth reduction this decides the
-depth-bounded instances of the reachability question that~\citep{dichotomy1-ms} takes from its
-companion paper (Corollary~\ref{cor:bounded}).
+depth-bounded instances of the rational-reachability question, which asks whether the orbit of a term
+meets a given rational tree language (Corollary~\ref{cor:bounded}); the ancillary
+note~\citep{anc-reach} states the question with its definitions.
 
 \emph{Assumptions and status.} Theorem~\ref{thm:wb} is proved by hand except for the prelude, a finite
 computation\comp; it uses Lemma~\ref{lem:lift} and, for the kinds, the easy direction of the
 head-normal-form theorem of~\citep{s1} with the block-table entries listed in its proof.
 Theorem~\ref{thm:freeze} rests on strong convergence~\citep[Theorem~6]{s3}, the head-normal-form
 theorem~\citep{s1}, and the finite developments theorem~\citep{terese}, so that every round is a finite
-reduction; its search terminates by Markov's principle. The head runs behind Theorem~\ref{thm:wb} and the block facts of
-Theorem~\ref{thm:wb}(c), including no-hnf for each $\kbot$ tooth, are mechanized in
-\texttt{Ski/SmallestDivergent.lean} of~\citep{leanski} (version \textbf{[TODO]}); the split into moves,
-the word of tooth kinds and Theorem~\ref{thm:freeze} are not. Facts marked~\comp\ are computed by the
+reduction; its search terminates by Markov's principle. The head runs behind Theorem~\ref{thm:wb},
+the block facts of Theorem~\ref{thm:wb}(c), including no-hnf for each $\kbot$ tooth, and
+Corollary~\ref{cor:nohnf} are mechanized in \texttt{Ski/SmallestDivergent.lean}
+of~\citep{leanski} (version 1.26.0); the split into moves (so neither the moves of
+Table~\ref{tab:phase} nor $M_j$), the kinds $\kX$ and $\kN$, the word of tooth kinds and
+Theorem~\ref{thm:freeze} are not. Facts marked~\comp\ are computed by the
 script \texttt{check\_wb.py} (Data availability).
 
 \begin{figure}[tb]\centering
@@ -153,8 +155,8 @@ $s_n\ge0$ head steps. This is the $n$-th \emph{move}; $P_n$ is its \emph{state} 
 \emph{tooth}. By Lemma~\ref{lem:lift}, $t\hred^{s_1+\dots+s_n}P_n\,\tau_n\cdots\tau_1$, and the
 arguments along the infinite left spine of the infinitary normal form $t^\infty$ are
 $\tau_1^\infty,\tau_2^\infty,\dots$, the infinitary normal forms of the teeth~\citep[Proposition~9(b)]{s3}.
-The ``spine machine'' of~\citep{dichotomy1-ms,infinitary-ms} is head reduction: it keeps the items of
-the current frame in a \emph{queue}, and the entries it never consumes are the teeth. A tooth has kind
+Head reduction can be run as a machine that keeps the items of the current frame in a \emph{queue};
+the entries it never consumes are the teeth. A tooth has kind
 $\kN$ if it has a normal form, $\kX$ if it has an hnf but no normal form, and $\kbot$ if it has no hnf.
 
 \section{The run of \texorpdfstring{$B$}{B}}\label{sec:run}
@@ -301,7 +303,7 @@ Church--Rosser theorem~\citep{terese}, a normal form of $W$ would also be one of
 \section{Freezing to a bounded depth}\label{sec:freeze}
 
 Positions are words over $\{0,1\}$ ($0$ for the function part, $1$ for the argument), and the depth of a
-position is its length, as in~\citep{s3,infinitary-ms}. For a term $u$ and a position $q$ of an
+position is its length, as in~\citep{s3}. For a term $u$ and a position $q$ of an
 application node, $u|_q$ is the subterm at $q$ and $\mathrm{ar}_u(q)$ the number of its items. The
 \emph{depth-$d$ prefix} $\pre_d(u)$ is the set of positions of depth at most $d$ with their labels
 ($S$ or application). A step at depth $e$ leaves $\pre_d$ unchanged if $e\ge d$.
@@ -393,16 +395,15 @@ proved by Markov's principle.
 By Theorem~\ref{thm:freeze}, check $F^m(t)\in L$ for $m\le m_F(t,d)$.
 \end{proof}
 
-The manuscript~\citep{dichotomy1-ms} recalls from its companion paper the question whether, for every
-rational tree language $L$, it is decidable that the orbit of a term under its canonical strategy meets
-$L$; its observers are functions of $\pre_d$ for a given $d$, and it takes the canonical strategy to be
-Gross--Knuth reduction, which we assume here. Under that assumption Corollary~\ref{cor:bounded} decides
-every depth-bounded instance. An ultimately constant word $\mu\,\gamma^\omega$ is morphic, with a
-presentation computable from $\mu$ and $\gamma$, so for Gross--Knuth reduction the hypothesis
-of~\citep{dichotomy1-ms} that depth-bounded traces are effectively morphic holds (termination again by
-Markov's principle). The conclusion of its prototype theorem for $W$, that every depth-bounded
-observation problem for $W$ is decidable, follows directly: a finite automaton accepts some prefix of
-$\mu\,\gamma^\omega$ iff it accepts one of length at most $\lvert\mu\rvert$ plus its number of states.
+The rational-reachability question~\citep{anc-reach} asks whether, for every rational tree language
+$L$, it is decidable that the orbit of a term under a canonical strategy meets $L$; an observer of
+depth $d$ is a function of $\pre_d$, and we take the canonical strategy to be Gross--Knuth reduction.
+Under that choice Corollary~\ref{cor:bounded} decides every depth-bounded instance. An ultimately
+constant word $\mu\,\gamma^\omega$ is morphic, with a presentation computable from $\mu$ and $\gamma$,
+so for Gross--Knuth reduction every depth-bounded trace is effectively morphic (termination again by
+Markov's principle). Every depth-bounded observation problem for $W$ is therefore decidable: a finite
+automaton accepts some prefix of $\mu\,\gamma^\omega$ iff it accepts one of length at most
+$\lvert\mu\rvert$ plus its number of states.
 The structure of Theorem~\ref{thm:wb} is not visible to such observers: the orbit converges to
 $W^\infty$ (as in the proof of~\citep[Theorem~7]{s3}), in which the $n$-th spine argument of
 $B^\infty$, $\tau_n^\infty$, sits at depth $n$ below $B$ (at position
@@ -415,16 +416,18 @@ Lemma~\ref{lem:three} on a variable $z$, and every move from $31$ to $5\times10^
 Table~\ref{tab:phase} with the kind of every tooth, and it prints the prelude and the freeze times of
 $W$ under parallel-outermost reduction for $d\le12$. \texttt{spiral\_fig.py} generates and checks
 Figure~\ref{fig:x}, and the \texttt{README.md} beside them says how to run both. The Lean lemmas cited are in \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
-version 1.25.0, and in its axiom gate \texttt{Ski/Audit.lean}, which admits only \texttt{propext} and
+version 1.26.0, and in its axiom gate \texttt{Ski/Audit.lean}, which admits only \texttt{propext} and
 \texttt{Quot.sound}. The module \texttt{Ski/SmallestDivergent.lean} of \texttt{lean-ski}, version
-\textbf{[TODO]}, mechanizes the three head runs of Lemma~\ref{lem:three} for every term $z$, the $80$
+1.26.0, mechanizes the three head runs of Lemma~\ref{lem:three} for every term $z$, the $80$
 head steps of the prelude, the phase recursion with the exact list of the $2j+10$ items each phase
 appends and $T_j=j^2+22j+80$, that $B$ has no hnf both from the run alone and from the block,
-and the block facts of Theorem~\ref{thm:wb}(c): the cited table entries, $\blk(x_j)=\blk(e_j)=31$, and
+that $B$, $S\,A\,B$ and $W$ have no normal form (\lean{B\_no\_nf}, \lean{SAB\_no\_nf},
+\lean{W\_no\_nf}), and the block facts of Theorem~\ref{thm:wb}(c): the cited table entries, $\blk(x_j)=\blk(e_j)=31$, and
 no-hnf for each of the seven $\kbot$ teeth of Table~\ref{tab:phase} ($Q_j$ is \texttt{Wj} in the Lean).
-It does not mechanize the split into moves and stable frames (hence neither the moves of
-Table~\ref{tab:phase} nor $M_j$), the kinds $\kX$ and $\kN$, the word of tooth kinds, or
-Theorem~\ref{thm:freeze}.
+It does not mechanize the split into moves (so neither the moves of Table~\ref{tab:phase} nor $M_j$),
+the kinds $\kX$ and $\kN$, the word of tooth kinds, or Theorem~\ref{thm:freeze}. The ancillary
+note~\citep{anc-reach}, \texttt{anc/reachability.pdf} in the directory of this paper, states the
+rational-reachability question and its definitions.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

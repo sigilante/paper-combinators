@@ -1,0 +1,429 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{tikz}
+
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
+\definecolor{treehl}{HTML}{E8760C}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\sz}[1]{\lvert#1\rvert}
+\newcommand{\hred}{\to_{h}}
+\newcommand{\C}{\ensuremath{^\dagger}}
+\newcommand{\blk}{b}
+\newcommand{\pre}{\mathrm{pre}}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\kB}{\mathsf B}
+\newcommand{\kX}{\mathsf X}
+\newcommand{\kN}{\mathsf N}
+
+\title[The Run of the Smallest Non-Normalizing $S$-Term]{The Head Run of the Smallest Non-Normalizing $\bm S$-Term in Closed Form}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The smallest closed term built from the combinator $S$ that has no normal form is
+$W=S\,S\,S\,(S\,S)\,S\,S$. It head-reduces in eight steps to $S\,A\,B$, where $A$ is normal and $B$
+has no head normal form. We give the head run of $B$ in closed form. After a prelude of $30$ moves
+and $80$ head steps, phase $j=0,1,2,\dots$ starts at move $j^2+9j+30$ in the state $x_j\,(S\,x_j)$,
+where $x_{j+1}=S\,x_j\,(S\,a\,(S\,x_j))$ for a fixed normal term $a$, so that
+$\sz{x_j}=38\cdot2^j-14$; each of its $2j+10$ moves is written out, and the kinds of the teeth that the
+run splits off form the word $(\text{prelude})\cdot\prod_{j\ge0}\kB^{j+2}\kX\kB^{j+3}\kX\kB\kX\kN$. The
+proof needs only three head runs of $1$, $5$ and $6$ steps, uniform in their argument, and the prelude;
+a script checks the closed form literally for $5\times10^5$ moves. Second, we give a criterion for an
+$S$-term to be frozen to depth $d$: every application node above depth $d$ has at most two items or a
+function part without a head normal form. It is sound for every reduction, it is reached along every
+strategy that contracts all outermost redexes in each round, and it is decidable. So every observation
+of such an orbit that reads a bounded depth is eventually constant, with a computable limit and freeze
+time; that the computation terminates is proved by Markov's principle.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, head normal form, infinitary normal form}
+\maketitle
+
+\section{Introduction}
+
+Let $\Ter$ be the set of closed terms built from $S$ by application, with $S\,a\,b\,c\to a\,c\,(b\,c)$
+and size $\sz t$, the number of occurrences of $S$. The term
+\[
+W=S\,S\,S\,(S\,S)\,S\,S
+\]
+has size $7$ and no normal form, while every term of size at most $6$ is normalizing; among the $132$
+terms of size $7$ only $W$ and $S\,(S\,S)\,S\,S\,S\,S$, which reduces to $W$ in one step, have no normal
+form\C. The manuscript~\citep[Example ``The smallest divergent term'']{infinitary-ms} attributes the
+minimality of $W$ to~\citep{wolfram-book}, computes $W\twoheadrightarrow S\,A\,B$, and records that $B$
+appears not to have a head normal form (hnf) but that this was ``an empirical finding \dots, not a
+theorem''. Head reduction of $W$ stops after eight steps at
+\[
+W\hred^8 S\,A\,B,\qquad A=S\,(S\,S)\,c,\quad B=c\,A,\quad c=S\,u\,S,\quad u=S\,(S\,S)\,S,
+\]
+where $A$ is normal, of size $9$, and $B$ has size $15$. So the divergence of $W$ lives in the head run
+of $B$. This note gives that run in closed form (Theorem~\ref{thm:wb}). Its main corollary,
+that $B$ has no hnf (Corollary~\ref{cor:nohnf}), settles the open point
+of~\citep{infinitary-ms}; it also follows from the head-normal-form theorem of~\citep{s1}, since the
+block of $B$ is $\bot$, and the point of the closed form is to show what the run does. The run is
+self-similar: the states of its phases are built from terms $x_j$ in which $x_{j-1}$ occurs twice
+(Figure~\ref{fig:x}).
+
+The second result (Theorem~\ref{thm:freeze}) concerns bounded-depth observations of an $S$-term's
+orbit under a round strategy such as Gross--Knuth reduction. It gives a decidable criterion for when the
+term is frozen to depth $d$, so that no later step acts above depth $d$. Every bounded-depth observation
+of the orbit is then eventually constant, with a computable limit and freeze time. This settles the
+depth-bounded fragment of the reachability question posed in~\citep{dichotomy1-ms}
+(Corollary~\ref{cor:bounded}), and shows that the counter of Theorem~\ref{thm:wb}, which lives at
+unbounded depth along the left spine, is invisible to such observations.
+
+\emph{Assumptions and status.} Theorem~\ref{thm:wb} is proved by hand, except the prelude (moves
+$1$--$30$), which is a finite computation\C, and its proof uses that a term whose head run never reaches
+an hnf has no hnf (\lean{Phi.hasHnf\_iff\_head} in~\citep{leanski}). The tooth kinds use the easy
+direction of the head-normal-form theorem, that block $\bot$ means no hnf
+(\lean{HnfS.no\_hnf\_of\_bot}), and a few entries of the block table. Theorem~\ref{thm:freeze} uses the
+strong convergence of infinite reductions~\citep[Theorem~6]{s3}, both directions of the
+head-normal-form theorem~\citep{s1} (\lean{HnfS.no\_hnf\_of\_bot}, \lean{HnfSound.sound}), and, for
+Gross--Knuth reduction, the finite developments theorem~\citep{terese}. The search in
+Theorem~\ref{thm:freeze}(iii) terminates by a classical argument (Markov's principle). The cited Lean
+statements are in the axiom gate of~\citep{leanski}; nothing new is mechanized here. Facts marked~\C\
+are computed by the script \texttt{check\_wb.py} (Data availability).
+
+\begin{figure}[tb]\centering
+\input{fig_spiral}
+\caption{The terms $x_0,\dots,x_3$ of the run of $B$ (sizes $24$, $62$, $138$, $290$), drawn as in
+\emph{Dance of the Starlings}~\citep[p.~73]{dots} and in~\citep{s17}: application nodes are unmarked,
+green edges lead to function parts, blue edges to arguments, and red dots are occurrences of $S$. Each
+edge turns left (green) or right (blue) and is shorter than its parent, so left spines wind inward;
+all panels have one scale. In $x_j$ the two occurrences of $x_{j-1}$ (of $a$, in $x_0$) have thick
+edges and an orange ring at their roots: $x_j=S\,x_{j-1}\,(S\,a\,(S\,x_{j-1}))$. Generated and
+checked by \texttt{spiral\_fig.py}.}
+\label{fig:x}
+\end{figure}
+
+\section{Head runs, moves and teeth}\label{sec:runs}
+
+Every $t\in\Ter$ is uniquely $S\,u_1\cdots u_m$; the $u_i$ are its items, and $t$ is an hnf iff
+$m\le2$. If $m\ge3$ the head step is $t\hred u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$; the head run of $t$
+is the sequence of its head reducts. We use the same notions for terms with a free variable $z$.
+
+\begin{lemma}\label{lem:lift}
+If $g$ has at least three items and $g\hred g'$, then $g\,w\hred g'\,w$ for every $w$. If the head run
+of $g$ never reaches an hnf, then $g$ has no hnf.
+\end{lemma}
+
+\begin{proof}
+The first claim holds because $g\,w$ has the items of $g$ followed by $w$. For the second, a closed
+$S$-term with an hnf head-reduces to one: \lean{Phi.hasHnf\_iff\_head} in~\citep{leanski}, or
+standardization~\citep{terese}.
+\end{proof}
+
+A \emph{frame} is a term with at least three items; it is \emph{stable} if its \emph{prefix}
+$S\,u_1\cdots u_{m-1}$ has no hnf, and we write it $f\,w$ with $f$ the prefix~\citep{s6,s17}. If $t$ has
+no hnf, its head run reaches a stable frame~\citep{s1,s3}. For such $t$ let $P_0=t$, and for $n\ge1$
+let $P_n\,\tau_n$ be the first stable frame on the head run of $P_{n-1}$, reached after $s_n\ge0$ head
+steps. This is the $n$-th \emph{move}; $P_n$ is its \emph{state} and $\tau_n$ its \emph{tooth}. By
+Lemma~\ref{lem:lift}, $t\hred^{s_1+\dots+s_n}P_n\,\tau_n\cdots\tau_1$, and the teeth are the arguments
+along the infinite left spine of the infinitary normal form of $t$~\citep{s3,s11}. The ``spine
+machine'' of~\citep{dichotomy1-ms,infinitary-ms} is head reduction, its queue is the list of items of
+the current frame, and its entries never consumed are the teeth. A tooth has kind $\kN$ if it has a
+normal form, $\kX$ if it has an hnf but no normal form, and $\kB$ if it has no hnf.
+
+\section{The run of \texorpdfstring{$B$}{B}}\label{sec:run}
+
+Let
+\begin{gather*}
+a=S\,(S\,A),\qquad x_0=S\,a\,(S\,a),\qquad e_j=S\,a\,(S\,x_j),\qquad x_{j+1}=S\,x_j\,e_j,\\
+V_j=x_{j+1}\,(S\,x_{j+1})\,(S\,x_{j+1}),\quad U_j=V_j\,(S\,a\,V_j),\quad W_j=U_j\,(S\,U_j)\,(S\,U_j).
+\end{gather*}
+So $x_{j+1}=C[x_j]$ for the context $C[y]=S\,y\,(S\,a\,(S\,y))$, which uses its hole twice.
+
+\begin{lemma}\label{lem:fam}
+Every $x_j$ and $e_j$ is normal, $\sz{x_j}=38\cdot2^j-14$, and $x_{j-1}$ occurs exactly twice in $x_j$.
+\end{lemma}
+
+\begin{proof}
+$A$ is normal, so $a$ and $x_0$ are; an hnf with normal items is normal, which gives the rest by
+induction. Since $\sz a=11$, we have $\sz{x_0}=24$, $\sz{e_j}=\sz{x_j}+13$ and
+$\sz{x_{j+1}}=2\sz{x_j}+14$. The two occurrences are the displayed ones; $x_{j-1}$ is too large to occur
+in $a$ or inside itself.
+\end{proof}
+
+\begin{lemma}[three head runs]\label{lem:three}
+For every term $z$, with $Y=z\,(S\,a\,z)$ and $Z=z\,(S\,z)\,(S\,z)$, the following are head runs.
+\begin{align*}
+\text{(L-x)}\quad x_{i+1}\,z&\hred x_i\,z\,(e_i\,z).\\[2pt]
+\text{(L-0)}\quad x_0\,z&\hred a\,z\,(S\,a\,z)\hred S\,A\,(S\,a\,z)\,Y\hred A\,Y\,(S\,a\,z\,Y)\\
+&\hred S\,S\,Y\,(c\,Y)\,(S\,a\,z\,Y)\hred S\,(c\,Y)\,(Y\,(c\,Y))\,(S\,a\,z\,Y)\\
+&\hred c\,Y\,(S\,a\,z\,Y)\,\bigl(Y\,(c\,Y)\,(S\,a\,z\,Y)\bigr).\\[2pt]
+\text{(L-c)}\quad c\,z&\hred u\,z\,(S\,z)\hred S\,S\,z\,(S\,z)\,(S\,z)\hred S\,(S\,z)\,(z\,(S\,z))\,(S\,z)\\
+&\hred S\,z\,(S\,z)\,Z\hred z\,Z\,(S\,z\,Z).
+\end{align*}
+Every term in these runs except the last has at least three items, and its prefix reaches an hnf in at
+most two head steps.
+\end{lemma}
+
+\begin{proof}
+Each step is an instance of the rule; recall $x_{i+1}=S\,x_i\,e_i$, $a=S\,(S\,A)$, $A=S\,(S\,S)\,c$,
+$c=S\,u\,S$ and $u=S\,(S\,S)\,S$. The prefixes are $x_{i+1}$, $x_0$, $a\,z$, $S\,A\,(S\,a\,z)$,
+$S\,(c\,Y)\,(Y\,(c\,Y))$, $c$, $S\,z\,(S\,z)$, which are hnfs, and $A\,Y$, $S\,S\,Y\,(c\,Y)$, $u\,z$,
+$S\,S\,z\,(S\,z)$, which reach hnfs by
+\begin{gather*}
+A\,Y\hred S\,S\,Y\,(c\,Y)\hred S\,(c\,Y)\,(Y\,(c\,Y)),\\
+u\,z\hred S\,S\,z\,(S\,z)\hred S\,(S\,z)\,(z\,(S\,z)).
+\end{gather*}
+None of this depends on $z$; \texttt{check\_wb.py} repeats the computation with $z$ a variable.
+\end{proof}
+
+With $z=S\,x_j$ we get $Y=S\,x_j\,e_j=x_{j+1}$ and $S\,a\,z\,Y=e_j\,x_{j+1}$; with $z=V_j$ we get
+$Y=U_j$. In (L-c), $z=x_{j+1}$ gives $Z=V_j$ and $z=U_j$ gives $Z=W_j$.
+
+\begin{table}[tb]
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rllrcl@{}}
+\toprule
+row & tooth $\tau_n$ & state $P_n$ & steps & kind & by\\
+\midrule
+1 & $e_i\,(S\,x)$ & $x_i\,(S\,x)$ & $1$ & $\kB$ & (L-x), $i=j-1,\dots,0$\\
+2 & $x'\,(c\,x')\,(e\,x')$ & $c\,x'\,(e\,x')$ & $6$ & $\kB$ & (L-0), $z=S\,x$\\
+3 & $e\,x'$ & $c\,x'$ & $0$ & $\kB$ & \\
+4 & $S\,x'\,V$ & $x'\,V$ & $5$ & $\kX$ & (L-c), $z=x'$\\
+5 & $e_i\,V$ & $x_i\,V$ & $1$ & $\kB$ & (L-x), $i=j,\dots,0$\\
+6 & $U\,(c\,U)\,(S\,a\,V\,U)$ & $c\,U\,(S\,a\,V\,U)$ & $6$ & $\kB$ & (L-0), $z=V$\\
+7 & $S\,a\,V\,U$ & $c\,U$ & $0$ & $\kB$ & \\
+8 & $S\,U\,W$ & $U\,W$ & $5$ & $\kX$ & (L-c), $z=U$\\
+9 & $W$ & $U$ & $0$ & $\kB$ & \\
+10 & $S\,a\,V$ & $V$ & $0$ & $\kX$ & \\
+11 & $S\,x'$ & $x'\,(S\,x')$ & $0$ & $\kN$ & \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The moves of phase $j$, which starts in the state $x\,(S\,x)$. Here $x=x_j$, $x'=x_{j+1}$,
+$e=e_j$, $V=V_j$, $U=U_j$, $W=W_j$. Rows $1$ and $5$ stand for $j$ and $j+1$ moves; the phase has
+$2j+10$ moves and $2j+23$ head steps, and ends in the state $x'\,(S\,x')$.}
+\label{tab:phase}
+\end{table}
+
+\begin{theorem}\label{thm:wb}
+Let $M_j=j^2+9j+30$ and $T_j=j^2+22j+80$. The run of $B$ is as follows.
+\begin{enumerate}
+\item[(a)] \emph{Prelude.}\C\ The first $30$ moves take $80$ head steps in all, and
+$P_{30}=x_0\,(S\,x_0)$. The step counts $s_1,\dots,s_{30}$ and the kinds of $\tau_1,\dots,\tau_{30}$
+are, in groups of ten,
+\begin{gather*}
+8,0,5,0,3,0,9,0,5,5;\quad 0,5,0,0,4,0,10,0,5,0;\quad 0,5,0,5,6,0,5,0,0,0;\\
+\kB\kX\kX\kB\kB\kN\kB\kB\kX\kB\;\;\kB\kX\kB\kB\kB\kN\kB\kB\kX\kB\;\;\kX\kB\kN\kX\kB\kB\kX\kB\kX\kN.
+\end{gather*}
+In particular $\tau_6=S\,A$ and $\tau_{30}=S\,x_0$.
+\item[(b)] \emph{Phases.} For every $j\ge0$, $P_{M_j}=x_j\,(S\,x_j)$, the moves $M_j+1,\dots,M_{j+1}$ are
+the rows of Table~\ref{tab:phase} in order, and $M_{j+1}=M_j+2j+10$. After $T_j$ head steps $B$ has
+reached $x_j\,(S\,x_j)\,\tau_{M_j}\cdots\tau_1$, and each frame of the run is a term of
+Lemma~\ref{lem:three}, instantiated as in Table~\ref{tab:phase}, followed by the teeth so far.
+\item[(c)] \emph{Kinds.} The word of tooth kinds is
+\[(\text{prelude})\cdot\textstyle\prod_{j\ge0}\kB^{j+2}\,\kX\,\kB^{j+3}\,\kX\,\kB\,\kX\,\kN.\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{The run.} Call the rows of Table~\ref{tab:phase} and the $30$ moves of (a) the \emph{rows}. For
+each row we show that its old state head-reduces to its new state applied to its tooth, in the listed
+number of steps, through terms with at least three items. For (a) this is computed\C. In phase $j$ the
+state $x_j\,(S\,x_j)$ goes through rows 1 by (L-x) with $z=S\,x_j$, arriving at $x_0\,(S\,x_j)$; row 2
+is (L-0) with $z=S\,x_j$ and the identities after Lemma~\ref{lem:three}; rows 3, 7, 9, 10 and 11 take
+no step and only read off the last item ($c\,x'\,(e\,x')$, $c\,U\,(S\,a\,V\,U)$, $U\,W$,
+$U=V\,(S\,a\,V)$ and $V=x'\,(S\,x')\,(S\,x')$); row 4 is (L-c) with $z=x'$, rows 5 are (L-x) with $z=V$,
+row 6 is (L-0) with $z=V$, and row 8 is (L-c) with $z=U$. By the first part of Lemma~\ref{lem:lift}
+the rows compose: from any state, the head run passes through the later rows, with the teeth of the
+intermediate rows appended. Rows exist for all later moves, and phase $j$ has $2j+23>0$ steps, so the
+head run of every state $P_n$, including $P_0=B$, is infinite and never reaches an hnf. By the second
+part of Lemma~\ref{lem:lift} no state has an hnf.
+
+\emph{The moves.} The last frame of each row is $P_n\,\tau_n$ with $P_n$ a state, so it is stable.
+The earlier frames of a row are unstable: in a phase they are the terms of Lemma~\ref{lem:three} other
+than the last, whose prefixes reach hnfs; in the prelude each earlier prefix reaches an hnf\C. So each
+row is the corresponding move. Counting rows and steps gives $2j+10$ moves and $2j+23$ steps per phase,
+whence $M_{j+1}-M_j=2j+10$ and $T_{j+1}-T_j=2j+23$, with $M_0=30$ and $T_0=80$ from (a).
+
+\emph{The kinds.} Write $\blk$ for the block of~\citep{s1} and $\beta$ for its table, with $\blk(S)=0$
+and $\bot=36$ absorbing on the left. We use the entries
+\begin{gather*}
+\beta(0,27)=\beta(0,30)=\beta(0,31)=27,\\
+\beta(27,27)=\beta(27,31)=\beta(27,\bot)=31,\qquad\beta(25,31)=\bot,
+\end{gather*}
+and that row $31$ of $\beta$ is constant $\bot$. Since $\blk(A)=30$ and $\blk(c)=25$, we have
+$\blk(a)=27$ and $\blk(x_0)=\beta(\beta(0,27),27)=31$; if $\blk(x_j)=31$, then
+$\blk(e_j)=\beta(27,27)=31$ and $\blk(x_{j+1})=\beta(\beta(0,31),31)=31$. So every $x_i$ and $e_i$ has
+block $31$, and every term $x_i\,y$ or $e_i\,y$ has block $\bot$. This covers the teeth of rows 1, 2, 3
+and 5 and gives $\blk(V)=\blk(U)=\blk(W)=\bot$, which covers rows 6 and 9; row 7 has block
+$\beta(\beta(27,\bot),\bot)=\beta(31,\bot)=\bot$. These teeth have no hnf by \lean{HnfS.no\_hnf\_of\_bot}.
+The teeth $S\,x'\,V$, $S\,U\,W$ and $S\,a\,V$ of rows 4, 8 and 10 are hnfs with an item without hnf;
+every reduct of $S\,y\,w$ is $S\,y'\,w'$ with $y\twoheadrightarrow y'$, $w\twoheadrightarrow w'$, so they
+have no normal form. The tooth $S\,x'$ of row 11 is normal (Lemma~\ref{lem:fam}). Reading the kinds down
+Table~\ref{tab:phase} gives $\kB^{j}\kB\kB\,\kX\,\kB^{j+1}\kB\kB\,\kX\,\kB\,\kX\,\kN$. The prelude
+kinds are computed\C.
+\end{proof}
+
+The segmentation into moves uses no finite model: the cut frames are stable because their prefixes are
+states, whose runs are infinite. The block enters only in the kinds. The queue at head step $T_j$ has
+$M_j+3$ items, so its length grows at a rate tending to $1$ per head step, as observed
+in~\citep{infinitary-ms,dichotomy1-ms}, and the teeth of every earlier phase stay in it.
+
+\begin{corollary}\label{cor:nohnf}
+$B$ has no head normal form. Hence $B$, $S\,A\,B$ and $W$ have no normal form.
+\end{corollary}
+
+\begin{proof}
+The first part of the proof of Theorem~\ref{thm:wb} shows that the head run of $B$ is infinite; it uses
+Lemmas~\ref{lem:lift} and~\ref{lem:three} and the $80$ steps of the prelude. A term with a normal form
+has an hnf, and every reduct of $S\,A\,B$ is $S\,A'\,B'$ with $B\twoheadrightarrow B'$.
+\end{proof}
+
+This answers the question left open in~\citep[Example ``The smallest divergent term'']{infinitary-ms}.
+That manuscript's Open Question~1, whether having an hnf is decidable, is answered by the
+head-normal-form theorem of~\citep{s1}, which also gives Corollary~\ref{cor:nohnf} at once from
+$\blk(B)=\beta(25,30)=\bot$.
+
+\section{Freezing to a bounded depth}\label{sec:freeze}
+
+Positions are words over $\{0,1\}$ ($0$ for the function part, $1$ for the argument), and the depth of a
+position is its length, as in~\citep{s3,infinitary-ms}. For a term $u$ and a position $q$ of an
+application node, $u|_q$ is the subterm at $q$ and $\mathrm{ar}_u(q)$ the number of its items. The
+\emph{depth-$d$ prefix} $\pre_d(u)$ is the set of positions of depth at most $d$ with their labels
+($S$ or application). A step at depth $e$ leaves $\pre_d$ unchanged if $e\ge d$.
+
+A \emph{round strategy} $F$ maps $t$ to the result of a complete development of a set of redexes of $t$
+that contains every outermost redex of $t$. Contracting the outermost redexes in parallel is one;
+Gross--Knuth reduction, the complete development of all redexes, is another, and its rounds are finite by
+the finite developments theorem~\citep{terese}. The \emph{orbit} of $t$ is $t,F(t),F^2(t),\dots$. For a
+term $t$ with an hnf let $h(t)$ be the number of head steps to it.
+
+\begin{lemma}\label{lem:dom}
+Let $t$ have an hnf, and let $t\Rightarrow t'$ contract a set of pairwise disjoint redexes. Then $t'$
+has an hnf and $h(t')\le h(t)$; if the set contains the head redex, then $h(t')<h(t)$. In particular $h$
+does not increase along any reduction and drops at every head step.
+\end{lemma}
+
+\begin{proof}
+Induction on $h(t)$. If $t$ is an hnf, every redex of $t$ lies in an item and $t'$ is an hnf with as
+many items. Otherwise let $t=S\,u_1\,u_2\,u_3\,\vec r\hred t_1=u_1\,u_3\,(u_2\,u_3)\,\vec r$. If the head
+redex is in the set, the other redexes lie in $\vec r$, and $t_1\Rightarrow t'$ by the same redexes, so
+$h(t')\le h(t_1)<h(t)$ by induction. Otherwise every redex lies in an item, $t'=S\,u'_1\,u'_2\,u'_3\,\vec
+r'$ with $u_i\Rightarrow u'_i$ and $\vec r\Rightarrow\vec r'$, and $t'\hred t'_1=u'_1\,u'_3\,(u'_2\,u'_3)\,\vec
+r'$. The redexes of $u_1$, of the two copies of $u_3$, of $u_2$ and of $\vec r$ are pairwise disjoint in
+$t_1$ (a redex at the root of $u_1$ becomes the head redex of $t_1$), and $t_1\Rightarrow t'_1$. By
+induction $h(t'_1)\le h(t_1)$, so $h(t')\le 1+h(t_1)=h(t)$.
+\end{proof}
+
+\begin{theorem}\label{thm:freeze}
+Say that $u$ is \emph{frozen to depth $d$}, $\Fr(u,d)$, if every application node $q$ of $u$ at depth
+less than $d$ has $\mathrm{ar}_u(q)\le2$ or $u|_{q0}$ has no hnf. Let $F$ be a round strategy.
+\begin{enumerate}
+\item[(i)] \emph{Soundness.} If $\Fr(u,d)$, no reduction from $u$ contracts a redex at depth less than
+$d$; so every reduct $u'$ has $\pre_d(u')=\pre_d(u)$ and $\Fr(u',d)$.
+\item[(ii)] \emph{Completeness.} For all $t$ and $d$ some $m$ has $\Fr(F^m(t),d)$. The least such $m$,
+$m_F(t,d)$, is the least $m$ after which no round of the orbit contracts a redex at depth less than
+$d$.
+\item[(iii)] \emph{Decidability.} $\Fr(u,d)$ is decidable, so $m_F(t,d)$ is computable from $t$ and $d$
+by search, and $\pre_d(F^m(t))=\pre_d(F^{m_F(t,d)}(t))$ for all $m\ge m_F(t,d)$. The proof that the
+search terminates uses Markov's principle.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Let a reduction from $u$ first contract a redex at depth less than $d$ at position $q$, all
+earlier steps being at depth at least $d$. Those steps keep the positions of depth at most $d$ with
+their labels, so $q$ is an application node of $u$. If $\mathrm{ar}_u(q)\le2$, the leftmost path from
+$q$ ends at $S$ within two steps; no earlier step was on it (a redex there would have three items) or
+above $q$, so it is unchanged and $q$ is not a redex. Otherwise $u|_{q0}$ has no hnf, and the earlier
+steps reduced it only internally, so the current subterm at $q0$ has no hnf either; but it is
+$S\,a\,b$ if $q$ is a redex. The same argument shows that $\Fr$ persists.
+
+(ii) The rounds of the orbit concatenate to a reduction. If it is finite, the orbit reaches a normal
+form, which is frozen to every depth. Otherwise, by strong convergence~\citep[Theorem~6]{s3}, it has
+only finitely many steps at depth less than $d$, so some $M$ has no such step after round $M$. Then no
+$v=F^m(t)$ with $m\ge M$ has a redex at depth less than $d$: the outermost redex above it would be
+contracted in round $m+1$, at its own position. Suppose $q$, of depth less than $d$, has
+$\mathrm{ar}_v(q)\ge3$ and $v|_{q0}$ has an hnf. Then $\mathrm{ar}_v(q)\ge4$, as $q$ is not a redex. No
+later step is at $q$ or above it, since those positions have depth less than $d$, so the subterms $v_k$ at $q0$ of $F^{m+k}(t)$ form a reduction. While $v_k$ is
+not an hnf, its head redex has no redex above it (the nodes between $q0$ and it have more than three
+items, and those above $q$ are at depth less than $d$), so it is outermost and is contracted in the next
+round, at a moment when it is still the head redex of the subterm at $q0$. By Lemma~\ref{lem:dom},
+$h(v_{k+1})<h(v_k)$, so some $v_k$ is an hnf. The first head step that yields an hnf yields exactly two
+items, and later steps inside the items keep that number. So $\mathrm{ar}(q)=3$ in $F^{m+k}(t)$, and $q$
+is a redex at depth less than $d$, a contradiction. Hence $\Fr(F^m(t),d)$ for all $m\ge M$. Applying this
+with $M$ the least round after which no step lies above depth $d$, and using (i) for the converse, gives
+the characterization of $m_F(t,d)$.
+
+(iii) A term has finitely many nodes above depth $d$, and whether $u|_{q0}$ has an hnf is decided by its
+block~\citep{s1}: block $\bot$ means no hnf (\lean{HnfS.no\_hnf\_of\_bot}), any other block means an
+hnf (\lean{HnfSound.sound}). The rest is (i) and (ii). In Lean, \citep[Theorem~6]{s3} is proved in
+doubly negated form (\lean{InfSN.not\_weakInf}); extracting $M$ from it, and hence the termination of
+the search, is an instance of Markov's principle.
+\end{proof}
+
+\begin{corollary}\label{cor:bounded}
+Let $\omega$ be any function of $\pre_d$. For every round strategy $F$ and term $t$, the word
+$\omega(t)\,\omega(F(t))\,\omega(F^2(t))\cdots$ is constant from position $m_F(t,d)$ on. If $\omega$ is
+computable, the word is computable as a finite word followed by a constant one; and for every set $L$
+of terms that is a union of classes of $\pre_d$ and has decidable membership, it is decidable whether
+the orbit of $t$ meets $L$. Termination of these procedures is proved by Markov's principle.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:freeze}, check $F^m(t)\in L$ for $m\le m_F(t,d)$.
+\end{proof}
+
+The manuscript~\citep{dichotomy1-ms} asks, for every rational tree language $L$, whether it is
+decidable that the orbit of a term under its canonical strategy meets $L$; its observers are functions
+of $\pre_d$ for a given $d$, and it takes the canonical strategy to be Gross--Knuth reduction, which we
+assume here. Under that assumption Corollary~\ref{cor:bounded} decides every depth-bounded instance.
+An ultimately constant word is morphic, so the hypothesis of~\citep{dichotomy1-ms} that depth-bounded
+traces are effectively morphic holds, and so does the conclusion of its prototype theorem for $W$, that
+every depth-bounded observation problem for $W$ is decidable. The structure of Theorem~\ref{thm:wb} is
+not visible to such observers: the $n$-th tooth of $B$ sits at depth $n$ below $B$ (at position $0^{n-1}1$),
+so a depth-$d$ observer sees only the first $d$ teeth, and those only to bounded depth.
+
+For example, along the parallel-outermost strategy the freeze times of $W$ for $d=1,\dots,12$ are
+$8,16,16,21,21,24,28,33,37,38,43,47$\C. The first is the eight head steps from $W$ to $S\,A\,B$.
+
+\section*{Data availability}
+\sloppy
+The script \texttt{check\_wb.py}, in the directory of this paper, is plain Python~3 with its own head
+reducer and a copy of the block table of~\citep{s1} (\texttt{blockTable} in \texttt{Ski/HnfS.lean}),
+the same copy as in~\citep{s17}. It checks: the table; $W\hred^8S\,A\,B$, the sizes, and that among the
+$197$ closed terms of size at most $7$ exactly $W$ and $S\,(S\,S)\,S\,S\,S\,S$ have no normal form
+(all have an hnf); Lemma~\ref{lem:three} on a variable $z$, with its instances for $j<30$; the prelude
+of Theorem~\ref{thm:wb}(a) with its tooth kinds; every move from $31$ to $5\times10^5$ against
+Table~\ref{tab:phase}, by computing first stable frames on the raw run (phases $0$--$701$ and part of phase $702$; $509{,}184$ head steps), with
+$M_j$ and $T_j$ checked at each phase start), with the kind of every tooth; the blocks used in the proof
+of Theorem~\ref{thm:wb}(c); $\sz{x_j}=38\cdot2^j-14$ for $j<200$; and the freeze times above. In the
+raw run a frame counts as stable only if its prefix has block $\bot$, and as unstable only if head
+reduction of its prefix is seen to reach an hnf. The script \texttt{spiral\_fig.py} draws
+Figure~\ref{fig:x}, reads the drawing back, and checks that each picture is $x_j$ exactly, with rings at
+the two occurrences of $x_{j-1}$. The Lean lemmas \lean{Phi.hasHnf\_iff\_head},
+\lean{HnfS.no\_hnf\_of\_bot}, \lean{HnfSound.sound} and \lean{InfSN.not\_weakInf} are in
+\texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}), version 1.25.0, and in its axiom gate
+\texttt{Ski/Audit.lean} (only \texttt{propext} and \texttt{Quot.sound}). The block facts of
+Theorem~\ref{thm:wb}(c) and the runs of Lemma~\ref{lem:three} are being mechanized in
+\texttt{lean-ski}, version \textbf{[TODO]}. Nothing else in this note is mechanized.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

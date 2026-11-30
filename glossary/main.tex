@@ -558,7 +558,7 @@ of $Z\,W$ normalizes. \see{g:ct-counter}
 
 \begin{entry}{g:counter-term}{counter term}{2026-11-30}
 \src{S20, \S3}
-\lean{\texttt{FireSkip.St} (lean-ski 1.27.0, forthcoming)}
+\lean{\texttt{FireSkip.St} (lean-ski 1.27.0)}
 A term $G_{j_1}(G_{j_2}(\cdots(G_{j_m}B)))$ with base $B=P_k$ or $A_k$, where $P_0=\tw8\,S$,
 $A_k=S\,P_k$, $G_k=A_k\,(S\,A_k)$ and $P_{k+1}=S\,A_k\,G_k$. With the layers in increasing order it
 encodes the number $\sum_r2^{j_r}$, and one revolution of the run of $[\tw8,\tw8,S,V]\app R$
@@ -708,7 +708,7 @@ the term is $S\,F\,y\,z\cdots$. $\Fires_n(l)$ says that the frame after $n$ step
 and no earlier one does. \lean{\texttt{S10.FiresAt}}
 \sense{S20, Def.~2} $\mathrm{Fire}$ is the set of terms $t$ with $\Fires_n(\args(t))$ for some $n$.
 It is not closed under head steps: $S\,F\,S\,S\,S$ fires and its head reduct does not (S20, Cor.~12).
-\lean{\texttt{FireSkip.Fire} (lean-ski 1.27.0, forthcoming)} \see{g:seat}
+\lean{\texttt{FireSkip.Fire} (lean-ski 1.27.0)} \see{g:seat}
 \end{entry}
 
 \begin{entry}{g:fold}{fold, block of a term, class of a term}{2026-11-26}
@@ -1262,7 +1262,7 @@ Then $\rest(t)$ again has no hnf, and the terms $\rest^n(t)$ are the states of $
 
 \begin{entry}{g:revolution-frame}{revolution frame}{2026-11-30}
 \src{S20, \S3}
-\lean{\texttt{FireSkip.trans} (lean-ski 1.27.0, forthcoming)}
+\lean{\texttt{FireSkip.trans} (lean-ski 1.27.0)}
 A frame $[\tw7,S,X,c]$ with $X$ a counter term. One revolution takes it in quiet steps to
 $[\tw7,S,\mathrm{next}(X)]\app\mathrm{tl}(X,c)$, where $\mathrm{tl}(X,c)$ is a nonempty frame left
 below the next revolution frame, and reads nothing below $c$. It takes $9+2j$ steps if $X=G_j\,Y$,

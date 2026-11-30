@@ -53,7 +53,7 @@ bars are exactly those states and lengths.
 
 ## Lean
 
-The module `Ski/FireSkip.lean` of lean-ski, version 1.27.0 (forthcoming), proves Lemmas 4-6,
+The module `Ski/FireSkip.lean` of lean-ski, version 1.27.0, proves Lemmas 4-6,
 Theorems 7 and 8, `skip_deposit` (Remark 9, first nine steps), Corollary 12, the first claim of
 Corollary 13 and Corollary 14. Its main theorems are `skip_silent_eternal`, `fire_not_step_closed`,
 `not_step_invariant` and `no_fold_recognizer`. Every declaration of the module is in the axiom gate

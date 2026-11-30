@@ -45,7 +45,7 @@ an application item contains every variable of every earlier item. The order hal
 invariant of hereditary right-maximal terms, transferred here to weak reduction of pure $S$; it
 cannot give the composition half, because $B$ is itself hereditary right-maximal. Among $I$, $B$,
 $C$ and $T$, pure $S$ therefore realizes only $I$. It realizes $I$ with junk after the result exactly
-when the number of spare arguments is $0$, $1$ or $2$; the bound is an immediate consequence of a
+when the number of spare arguments is $0$, $1$ or $2$; the bound follows from the proof of a
 theorem of Visser and van Oostrom that an $S$-term consumes at most three variables. Both
 invariants, and the statements that no reduct contains these subterms, are mechanized in Lean~4
 with no axioms beyond propositional extensionality and quotient soundness; the readings as
@@ -453,13 +453,13 @@ S\,S\,S\,D_1\,D_2&\to S\,D_1\,(S\,D_1)\,D_2\to D_1\,D_2\,(S\,D_1\,D_2)=S\,S\,S\,
 On fresh variables the same $t$ has only the reducts $S\,S\,S\,x\,y$, $S\,x\,(S\,x)\,y$ and
 $x\,y\,(S\,x\,y)$, whose heads are $S$ and $x$; by Lemma~\ref{thm:ord} no reduct has head $y$ and
 argument $x$. With data, the later datum $D_2$ reaches the head and is applied to material that
-contains $D_1$, the effect of $T$. The labelled law of Remark~\ref{rem:colour} still holds, because
+contains $D_1$. This is not the pattern that Lemma~\ref{thm:ord} forbids on variables (a later input applied to material free of it), since the argument $S\,D_1\,D_2$ also contains $D_2$; the escape is that these reducts are not instances of the fresh-variable ones, so $D_2$ acts on material built by $D_1$. The labelled law of Remark~\ref{rem:colour} still holds, because
 that material, $S\,D_1\,D_2$, contains $D_2$ as well: $D_1$ did its work on $D_2$ first.
 \end{example}
 
 \emph{In which sense universality is open.} Call pure $S$ \emph{computationally universal} if, for
-some encoding of the natural numbers by closed $S$-terms and some decoding of results that may ignore
-junk, every partial computable function is computed by a closed $S$-term applied to encoded
+some computable encoding of the natural numbers by closed $S$-terms and some decoding of results that may ignore
+junk and is computable from a finite part of the result (for instance a total computable function of a reduct or of a prefix of $t^\infty$), every partial computable function is computed by a closed $S$-term applied to encoded
 arguments. Standard encodings of this kind pass closed data and store their functions, so neither
 invariant decides this question, in either direction.
 

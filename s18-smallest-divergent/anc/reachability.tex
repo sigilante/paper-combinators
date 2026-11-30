@@ -1,0 +1,127 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{question}[proposition]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\pre}{\mathrm{pre}}
+
+\title[Depth-Bounded Rational Reachability: Definitions]{Depth-Bounded Rational Reachability for the
+Combinator $\bm S$: Definitions}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\date{\today}
+
+\raggedbottom
+\begin{document}
+\begin{abstract}
+This ancillary note to S18, \emph{The Head Run of a Smallest Non-Normalizing $S$-Term, and a
+Criterion for Freezing to Bounded Depth}, fixes the definitions behind its Section~4 and
+Corollary~8: the canonical strategy, observers of bounded depth and their traces, rational tree
+languages, the rational-reachability question, and morphic words. It states no new theorem; two small
+remarks supply routine facts.
+\end{abstract}
+\maketitle
+
+\section{Terms and prefixes}
+
+$\Ter$ is the set of closed terms built from $S$ by application, with the rule
+$S\,a\,b\,c\to a\,c\,(b\,c)$. A term is a finite binary tree whose leaves are labelled $S$ and whose
+inner nodes are applications. A \emph{position} is a word over $\{0,1\}$: the root is the empty word,
+and $q0$ and $q1$ are the function part and the argument of the application node at $q$. The
+\emph{depth} of a position is its length. The \emph{depth-$d$ prefix} $\pre_d(t)$ of a term $t$ is the
+set of positions of $t$ of depth at most $d$, each with its label ($S$ or application). For each $d$,
+$\pre_d$ takes only finitely many values.
+
+\section{The canonical strategy}
+
+A \emph{complete development} of a set $R$ of redexes of $t$ contracts the redexes of $R$ and their
+residuals until none is left; it is finite and its result depends only on $t$ and $R$ (the finite
+developments theorem). \emph{Gross--Knuth reduction} is the map $F_{\mathrm{GK}}$ that sends $t$ to the
+result of a complete development of the set of all redexes of $t$; it is computable. The \emph{orbit}
+of $t$ under a map $F$ is $t,F(t),F^2(t),\dots$.
+
+\begin{definition}
+In this note and in S18 the \emph{canonical strategy} is $F_{\mathrm{GK}}$.
+\end{definition}
+
+This is our choice. S18 proves its results for every \emph{round strategy} (computable, for its
+decidability claims), a map sending $t$ to the
+result of a complete development of a set of redexes of $t$ that contains every outermost redex of
+$t$; $F_{\mathrm{GK}}$ is one.
+
+\section{Observers and traces}
+
+\begin{definition}
+An \emph{observer of depth $d$} is a function $o$ on $\Ter$ such that $o(t)=o(t')$
+whenever $\pre_d(t)=\pre_d(t')$; equivalently, $o$ is a function of $\pre_d$. Its range is finite.
+The \emph{trace} of $t$ under $o$ and a strategy $F$ is the infinite word
+\[
+o(t)\,o(F(t))\,o(F^2(t))\cdots
+\]
+over the range of $o$. A trace is \emph{depth-bounded} if its observer has some finite depth.
+\end{definition}
+
+\section{Rational tree languages and the question}
+
+A set $L\subseteq\Ter$ is a \emph{rational tree language} if a finite deterministic bottom-up tree
+automaton recognizes it: there are a finite set $Q$, a state $s\in Q$ for the leaf $S$, a map
+$\delta\colon Q\times Q\to Q$ for application nodes, and a set $Q_F\subseteq Q$, such that $t\in L$ iff
+the state computed at the root of $t$ lies in $Q_F$. Membership in a rational tree language is
+decidable. Call $L$ \emph{depth-bounded} if for some $d$ it is a union of classes of the equivalence
+$\pre_d(t)=\pre_d(t')$.
+
+\begin{remark}
+Every depth-bounded $L$ is rational. Take as states the values of $\pre_d$: the state of a leaf is
+$\pre_d(S)$, and $\pre_d(u\,v)$ is determined by $\pre_d(u)$ and $\pre_d(v)$ (indeed by their parts of
+depth less than $d$). There are finitely many states, and $Q_F$ is the set of values of $\pre_d$ on members
+of $L$.
+\end{remark}
+
+\begin{question}[rational reachability]
+Is it decidable, given $t\in\Ter$ and a rational tree language $L$ presented by an automaton, whether the
+orbit of $t$ under the canonical strategy meets $L$, that is, whether $F_{\mathrm{GK}}^m(t)\in L$ for
+some $m$?
+\end{question}
+
+Its \emph{depth-bounded instances} are those in which $L$ comes with a $d$ such that $L$ is a union
+of classes of $\pre_d$. S18, Corollary~8, decides them, uniformly in $t$ and the given $d$. For
+every computable round strategy it also decides the instances whose $L$ is depth-bounded, given with
+its $d$, with decidable membership. The proof that the search terminates uses Markov's principle. We
+make no claim about the question for languages that are not depth-bounded.
+
+\section{Morphic words}
+
+A \emph{morphism} $\varphi$ on a finite alphabet $\Sigma$ maps each letter to a word over $\Sigma$. It
+is \emph{prolongable} at a letter $a$ if $\varphi(a)=a\,x$ with $x$ nonempty and $\varphi^n(x)$ is
+nonempty for every $n$; then $\varphi^n(a)$ converges to an infinite fixed point $\varphi^\omega(a)$.
+An infinite word is \emph{morphic} if it is $\tau(\varphi^\omega(a))$ for such $\varphi$, $a$ and a
+letter-to-letter map $\tau$; the triple $(\varphi,a,\tau)$ is a \emph{presentation}. A family of words
+is \emph{effectively morphic} if a presentation of each is computable from the data that defines it.
+
+\begin{remark}
+Every ultimately constant word $\mu\,\gamma^\omega$, with $\mu=\mu_1\cdots\mu_k$ a finite word and
+$\gamma$ a letter, is morphic, with a presentation computable from $\mu$ and $\gamma$. If $k=0$, take
+$\Sigma=\{g\}$, $\varphi(g)=g\,g$, $a=g$ and $\tau(g)=\gamma$. If $k\ge1$, take
+$\Sigma=\{1,\dots,k,g\}$, $a=1$, $\varphi(g)=g$, $\tau(i)=\mu_i$ and $\tau(g)=\gamma$. On the other
+letters, if $k=1$ let $\varphi(1)=1\,g$; if $k\ge2$ let $\varphi(1)=1\,2$, $\varphi(i)=i+1$ for
+$2\le i<k$, and $\varphi(k)=g$. Then $\varphi^\omega(1)=1\,2\cdots k\,g\,g\cdots$, and
+$\tau$ maps it to $\mu\,\gamma^\omega$.
+\end{remark}
+
+S18 shows that every trace under a computable round strategy and a computable observer of bounded
+depth has the form
+$\mu\,\gamma^\omega$ with $\mu$ and $\gamma$ computable (termination by Markov's principle), so these traces are
+effectively morphic.
+
+\end{document}

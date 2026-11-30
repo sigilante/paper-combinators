@@ -33,6 +33,10 @@
 \newcommand{\Bk}{\mathfrak B}
 \newcommand{\sqs}{\sqsubseteq}
 \newcommand{\psq}{\sqsubset}
+\newcommand{\tw}[1]{\mathsf{tw}_{#1}}
+\newcommand{\args}{\mathrm{args}}
+\newcommand{\app}{\mathbin{+\!\!+}}
+\newcommand{\Fires}{\mathrm{Fires}}
 
 %% ---------------------------------------------------------------------------------------------
 %% HOW TO ADD AN ENTRY
@@ -137,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -169,6 +173,7 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$h(t)$}{hnf reached by head reduction}{S2, \S2}{g:sym-h}
 \sym{$\operatorname{fr}(t)$}{spine (list of items) of $t$}{S1, \S2}{g:spine}
 \sym{$[u_1,\dots,u_m]$}{the frame $S\,u_1\cdots u_m$}{S8, \S1}{g:frame}
+\sym{$\Fires_n$, $\mathrm{Fire}$}{first firing after $n$ steps; firing terms}{S10, Def.~2; S20, Def.~2}{g:firing}
 \sym{$S^m\,t$}{$m$ nested copies of $S$}{S12, \S1}{g:sym-Sm}
 \sym{$\tau_n(t)$}{$n$-th tooth}{S11, \S1}{g:tooth}
 \sym{$\rest(t)$}{function part of first stable frame}{S11, \S1}{g:rest}
@@ -554,6 +559,16 @@ A run of a term $p$ with a state $\rest^e(p)\conv Z\,W$ for some $(Z,W)\in\Gc$ s
 of $Z\,W$ normalizes. \see{g:ct-counter}
 \end{entry}
 
+\begin{entry}{g:counter-term}{counter term}{2026-11-30}
+\src{S20, \S3}
+\lean{\texttt{FireSkip.St} (lean-ski 1.27.0)}
+A term $G_{j_1}(G_{j_2}(\cdots(G_{j_m}B)))$ with base $B=P_k$ or $A_k$, where $P_0=\tw8\,S$,
+$A_k=S\,P_k$, $G_k=A_k\,(S\,A_k)$ and $P_{k+1}=S\,A_k\,G_k$. With the layers in increasing order it
+encodes the number $\sum_r2^{j_r}$, and one revolution of the run of $[\tw8,\tw8,S,V]\app R$
+(S20, Thm.~8) decrements it.
+\see{g:revolution-frame}
+\end{entry}
+
 \begin{entry}{g:cr}{(CR) (Church--Rosser)}{2026-11-26}
 \src{S11, \S2; S12, \S1}
 \lean{\texttt{church\_rosser}}
@@ -622,6 +637,13 @@ refill is in $\Gc$. With S12, Lemma~7 and Thm.~2 it would give CT against every 
 normalize; the notes call it R2 (\see{g:wl-r2}).
 \end{entry}
 
+\begin{entry}{g:eternal}{eternal}{2026-11-30}
+\src{S10, Def.~2}
+\lean{\texttt{S10.Eternal}}
+A frame is eternal if every frame on its run is defined and has at least three entries, so the
+run never halts. A clock member that does not fire must be silent and eternal. \see{g:silent}
+\end{entry}
+
 \begin{entry}{g:exposed-move}{exposed move}{2026-11-26}
 \src{S11, \S1}
 Move $n$ of $t$ is exposed if (i) it is of kind (B), (ii) at least one head step reaches the last hnf
@@ -683,6 +705,15 @@ Lemma. For each $s$, the reducts of $t$ of size at most $s$ form a finite set co
 $s$, since size never decreases along a reduction.
 \end{entry}
 
+\begin{entry}{g:firing}{firing, $\Fires_n$, $\mathrm{Fire}$}{2026-11-30}
+\sense{S10, \S1 and Def.~2} A head step fires if its seat is the marker $F=S\,\tw8\,\tw8$, that is, if
+the term is $S\,F\,y\,z\cdots$. $\Fires_n(l)$ says that the frame after $n$ steps from $l$ has seat $F$
+and no earlier one does. \lean{\texttt{S10.FiresAt}}
+\sense{S20, Def.~2} $\mathrm{Fire}$ is the set of terms $t$ with $\Fires_n(\args(t))$ for some $n$.
+It is not closed under head steps: $S\,F\,S\,S\,S$ fires and its head reduct does not (S20, Cor.~12).
+\lean{\texttt{FireSkip.Fire} (lean-ski 1.27.0)} \see{g:seat}
+\end{entry}
+
 \begin{entry}{g:fold}{fold, block of a term, class of a term}{2026-11-26}
 \sense{S1, \S2} The block of a term: $b(S)=0$, $b(u\,v)=\beta(b(u),b(v))$, a homomorphism into the
 block model that is invariant under reduction (S1, Lemma~3). S12, \S5 writes $\fold(t)$, with
@@ -693,10 +724,11 @@ reduction (S2, Lemma~5). \lean{\texttt{HnfProd.cls}, \texttt{HnfProd.wsteps\_cls
 $t\,u\mapsto\bar t\,\bar u$; convertible terms have equal folds. \lean{\texttt{D2.foldD}}
 \end{entry}
 
-\begin{entry}{g:frame}{frame}{2026-11-26}
+\begin{entry}{g:frame}{frame}{2026-11-30}
 \sense{S6, \S2; S8, \S1} The presentation $S\,u_1\cdots u_m$ of a term, whose $u_i$ are its items; S8
 writes it $[u_1,\dots,u_m]$. \see{g:items}
 \sense{S9, \S1; S11, \S1; S12, \S1} A term on the head run of a given term. \see{g:head-run}
+\sense{S10, \S2; S20, \S2} A finite list of terms; the head run of $t$ is the run of the frame $\args(t)$ under the step $[x,y,z]\app r\mapsto\args(x)\app[z,\,y\,z]\app r$. \see{g:seat}
 \end{entry}
 
 \begin{entry}{g:free-step}{free and non-free head step}{2026-11-26}
@@ -1297,6 +1329,16 @@ Then $\rest(t)$ again has no hnf, and the terms $\rest^n(t)$ are the states of $
 \see{g:tooth}, \see{g:state}
 \end{entry}
 
+\begin{entry}{g:revolution-frame}{revolution frame}{2026-11-30}
+\src{S20, \S3}
+\lean{\texttt{FireSkip.trans} (lean-ski 1.27.0)}
+A frame $[\tw7,S,X,c]$ with $X$ a counter term. One revolution takes it in quiet steps to
+$[\tw7,S,\mathrm{next}(X)]\app\mathrm{tl}(X,c)$, where $\mathrm{tl}(X,c)$ is a nonempty frame left
+below the next revolution frame, and reads nothing below $c$. It takes $9+2j$ steps if $X=G_j\,Y$,
+$9+2k$ if $X=A_k$, and $8+2k$ if $X=P_k$. After one step, the run of $[\tw8,\tw8,S,V]\app R$ is an
+endless chain of revolutions (S20, Thm.~8). \see{g:counter-term}
+\end{entry}
+
 \begin{entry}{g:right-comb}{right comb}{2026-11-26}
 \sense{S3, Lemma~5} One of the terms $S$, $S\,S$, $S\,(S\,S)$, \dots, whose set S3 writes $\mathcal P$;
 a term is a right comb iff its block is in $\{0,1,2,4,8,17\}$, and S1, \S4 calls the members of block
@@ -1388,6 +1430,12 @@ An encoding of $SKI$ terms that takes four continuations, one per constructor ($
 application), and applies its own. Encodings of distinct terms have no common reduct (SIM, \S3).
 \end{entry}
 
+\begin{entry}{g:seat}{seat}{2026-11-30}
+\src{S10, \S2}
+The first entry $x$ of a frame $[x,y,z]\app r$ with at least three entries; the step replaces the
+window by $\args(x)\app[z,\,y\,z]$. A step fires iff its seat is $F$. \see{g:firing}
+\end{entry}
+
 \begin{entry}{g:self-dead}{self-dead}{2026-11-26}
 \src{S12, \S3}
 \lean{\texttt{Lock1Tables.self\_dead}}
@@ -1409,6 +1457,12 @@ in $\Self$ is self-dead. \see{g:self-dead}
 A term $f\,w$ with $b(f)=\bot$ or with $f\,w$ an hnf. The prefix rule $\mathrm{NF}(d+1,t,P\cdot Q)$ splits $t$
 at a settled term reached by head reduction. S14 calls the pair $(f,w)$ stable; when $b(f)=\bot$ it is a
 stable frame. \see{g:depth-prefix}, \see{g:stable-frame}
+\end{entry}
+
+\begin{entry}{g:silent}{silent}{2026-11-30}
+\src{S10, Def.~2}
+\lean{\texttt{S10.Silent}}
+A frame is silent if no frame on its run has seat $F$. \see{g:eternal}, \see{g:revolution-frame}
 \end{entry}
 
 \begin{entry}{g:size}{size $\sz{t}$}{2026-11-26}

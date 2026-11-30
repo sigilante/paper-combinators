@@ -28,8 +28,8 @@ Combinator $\bm S$: Definitions}
 This ancillary note to S18, \emph{The Head Run of the Smallest Non-Normalizing $S$-Term, and a
 Criterion for Freezing to Bounded Depth}, fixes the definitions behind its Section~4 and
 Corollary~8: the canonical strategy, observers of bounded depth and their traces, rational tree
-languages, the rational-reachability question, and morphic words. It proves nothing new beyond two
-small remarks.
+languages, the rational-reachability question, and morphic words. It states no new theorem; two small
+remarks supply routine facts.
 \end{abstract}
 \maketitle
 
@@ -55,20 +55,21 @@ of $t$ under a map $F$ is $t,F(t),F^2(t),\dots$.
 In this note and in S18 the \emph{canonical strategy} is $F_{\mathrm{GK}}$.
 \end{definition}
 
-This is our choice. S18 proves its results for every \emph{round strategy}, a map sending $t$ to the
+This is our choice. S18 proves its results for every \emph{round strategy} (computable, for its
+decidability claims), a map sending $t$ to the
 result of a complete development of a set of redexes of $t$ that contains every outermost redex of
 $t$; $F_{\mathrm{GK}}$ is one.
 
 \section{Observers and traces}
 
 \begin{definition}
-An \emph{observer of depth $d$} is a function $\omega$ on $\Ter$ such that $\omega(t)=\omega(t')$
-whenever $\pre_d(t)=\pre_d(t')$; equivalently, $\omega$ is a function of $\pre_d$. Its range is finite.
-The \emph{trace} of $t$ under $\omega$ and a strategy $F$ is the infinite word
+An \emph{observer of depth $d$} is a function $o$ on $\Ter$ such that $o(t)=o(t')$
+whenever $\pre_d(t)=\pre_d(t')$; equivalently, $o$ is a function of $\pre_d$. Its range is finite.
+The \emph{trace} of $t$ under $o$ and a strategy $F$ is the infinite word
 \[
-\omega(t)\,\omega(F(t))\,\omega(F^2(t))\cdots
+o(t)\,o(F(t))\,o(F^2(t))\cdots
 \]
-over the range of $\omega$. A trace is \emph{depth-bounded} if its observer has some finite depth.
+over the range of $o$. A trace is \emph{depth-bounded} if its observer has some finite depth.
 \end{definition}
 
 \section{Rational tree languages and the question}
@@ -83,21 +84,21 @@ $\pre_d(t)=\pre_d(t')$.
 \begin{remark}
 Every depth-bounded $L$ is rational. Take as states the values of $\pre_d$: the state of a leaf is
 $\pre_d(S)$, and $\pre_d(u\,v)$ is determined by $\pre_d(u)$ and $\pre_d(v)$ (indeed by their parts of
-depth less than $d$). There are finitely many states, and $Q_F$ is the set of prefixes of members of
-$L$.
+depth less than $d$). There are finitely many states, and $Q_F$ is the set of values of $\pre_d$ on members
+of $L$.
 \end{remark}
 
 \begin{question}[rational reachability]
-Is it decidable, given $t\in\Ter$ and a rational tree language $L$ (by an automaton), whether the
+Is it decidable, given $t\in\Ter$ and a rational tree language $L$ presented by an automaton, whether the
 orbit of $t$ under the canonical strategy meets $L$, that is, whether $F_{\mathrm{GK}}^m(t)\in L$ for
 some $m$?
 \end{question}
 
 Its \emph{depth-bounded instances} are those in which $L$ comes with a $d$ such that $L$ is a union
-of classes of $\pre_d$. S18, Corollary~8, decides
-them (and more generally those for every computable round strategy and every depth-bounded $L$ with
-decidable membership); the proof that its search terminates uses Markov's principle. We make no claim
-about the question for languages that are not depth-bounded.
+of classes of $\pre_d$. S18, Corollary~8, decides them, uniformly in $t$ and the given $d$. For
+every computable round strategy it also decides the instances whose $L$ is depth-bounded, given with
+its $d$, with decidable membership. The proof that the search terminates uses Markov's principle. We
+make no claim about the question for languages that are not depth-bounded.
 
 \section{Morphic words}
 
@@ -109,11 +110,12 @@ letter-to-letter map $\tau$; the triple $(\varphi,a,\tau)$ is a \emph{presentati
 is \emph{effectively morphic} if a presentation of each is computable from the data that defines it.
 
 \begin{remark}
-Every ultimately constant word $\mu\,\gamma^\omega$, with $\mu=\mu_1\cdots\mu_k$, is morphic, with a
-presentation computable from $\mu$ and $\gamma$. If $k=0$, take $\Sigma=\{g\}$, $\varphi(g)=g\,g$ and
-$\tau(g)=\gamma$. If $k\ge1$, take $\Sigma=\{1,\dots,k,g\}$, $\varphi(1)=1\,2$ if $k\ge2$ and
-$\varphi(1)=1\,g$ if $k=1$, $\varphi(i)=i+1$ for $2\le i<k$, $\varphi(k)=g$ if $k\ge2$, $\varphi(g)=g$,
-$a=1$, $\tau(i)=\mu_i$ and $\tau(g)=\gamma$. Then $\varphi^\omega(1)=1\,2\cdots k\,g\,g\cdots$, and
+Every ultimately constant word $\mu\,\gamma^\omega$, with $\mu=\mu_1\cdots\mu_k$ a finite word and
+$\gamma$ a letter, is morphic, with a presentation computable from $\mu$ and $\gamma$. If $k=0$, take
+$\Sigma=\{g\}$, $\varphi(g)=g\,g$, $a=g$ and $\tau(g)=\gamma$. If $k\ge1$, take
+$\Sigma=\{1,\dots,k,g\}$, $a=1$, $\varphi(g)=g$, $\tau(i)=\mu_i$ and $\tau(g)=\gamma$. On the other
+letters, if $k=1$ let $\varphi(1)=1\,g$; if $k\ge2$ let $\varphi(1)=1\,2$, $\varphi(i)=i+1$ for
+$2\le i<k$, and $\varphi(k)=g$. Then $\varphi^\omega(1)=1\,2\cdots k\,g\,g\cdots$, and
 $\tau$ maps it to $\mu\,\gamma^\omega$.
 \end{remark}
 

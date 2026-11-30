@@ -22,9 +22,9 @@ check that the paper moved out of its text.
 So the classification of I is complete: realized up to tail junk exactly for m = 0, 1, 2.
 
 The paper leaves open whether pure S is computationally universal under some encoding of data as
-closed terms (§6). Vatan (arXiv:2210.12893) answers Wolfram's question negatively in another sense:
-no closed S-term satisfies Σ x ↠ x, so K is not expressible by S alone. The paper agrees with that
-sense and does not address it further.
+closed terms (§6). That {S} is not a basis is a standard, different fact: S is a λI-combinator,
+conversion preserves free variables (Church 1941, §7, Thm. 7 XVII, p. 17), so K is not S-definable.
+Exact I is excluded by the leaf count of Lemma 1.
 
 Junk anywhere is defined only for B, C and T: since x is a subterm of t x, every closed t
 would realize I. I is read with tail junk only.
@@ -37,7 +37,7 @@ the reading as realization statements (Definition 2) is not mechanized.
 
 Of the HRM sources, Broda et al. 2004 and Padovani (arXiv:1106.1875v6) were read; Trigg-Hindley-Bunder
 1994 and Bunder 1996 only through their abstracts and the citations in those two papers, and Bimbó
-2005 (J. Philos. Logic 34, 607-620) only through its abstract. Vatan 2022 was read in full (arXiv v1).
+2005 (J. Philos. Logic 34, 607-620) only through its abstract. Church 1941 (§§4, 7, 17) was read in the archive.org OCR text.
 
 ## census.py
 

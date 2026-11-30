@@ -52,8 +52,7 @@ with no axioms beyond propositional extensionality and quotient soundness; the r
 realization statements, and the results for $I$, are proved on paper, and a script checks the
 positive cases. The inputs are fresh variables. Closed data can escape both invariants, so the paper
 leaves open whether pure $S$ is computationally universal, that is, whether it can simulate every
-computation under some encoding of data as closed terms. Vatan's negative answer to Wolfram's
-question concerns a different sense: that $K$, and even $I$, cannot be expressed by $S$ alone.
+computation under some encoding of data as closed terms.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, $\lambda I$-calculus, definability, hereditary right-maximal terms}
@@ -101,8 +100,7 @@ literature~\citep[Prop.~2.3]{bdfs04}.
 Every result here is about a closed term applied to fresh variables. When the inputs are closed
 data, or a function is stored in the term instead of passed to it, both invariants can be escaped
 (\S\ref{sec:scope}). So the results neither prove nor refute that pure $S$ is computationally
-universal; \S\ref{sec:scope} says in which sense, and how this relates to Vatan's negative
-answer~\citep{vatan22}.
+universal; \S\ref{sec:scope} says in which sense.
 
 \section{Terms, spines and junk}
 
@@ -463,15 +461,12 @@ junk and is computable from a finite part of the result (for instance a total co
 arguments. Standard encodings of this kind pass closed data and store their functions, so neither
 invariant decides this question, in either direction.
 
-Vatan~\citep{vatan22} answers negatively the question ``Is the $S$ combinator on its own
-computation universal?'', which he quotes from Wolfram, in another sense. Working in Engeler's
-set-theoretic model of combinatory logic, he shows that no closed $S$-term $\Sigma$ satisfies
-$\Sigma\,x\red x$, and concludes that $K$ cannot be expressed by $S$ alone: $\{S\}$ is not a complete
-basis for combinators. In that sense the present paper agrees: it excludes exact $I$ by the leaf
-count of Lemma~\ref{lem:v}, and $t\,x\,y\red x$ is excluded because a step never deletes a
-variable. Neither
-his result nor ours concerns computation under an encoding of closed data, which is the sense we
-leave open.
+That $\{S\}$ is not a basis is standard: $S$ is a $\lambda I$-combinator, and conversion in the
+$\lambda I$-calculus preserves free variables~\citep[\S7, Thm.~7~XVII, p.~17]{church41}, so no reduct
+of an $S$-term deletes a variable and $K$ is not $S$-definable (in Church's terms, the constancy
+function is definable only once the $\lambda I$ restriction is dropped~\citep[\S17, p.~58]{church41}).
+Exact $I$ is excluded by the leaf count of Lemma~\ref{lem:v}. Neither fact concerns computation under
+a computable encoding of closed data, which is the sense left open here.
 
 \section*{Data availability}
 The Lean module \texttt{Ski/Routing.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),

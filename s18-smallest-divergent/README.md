@@ -1,17 +1,18 @@
-# S18: The Head Run of the Smallest Non-Normalizing S-Term, and a Criterion for Freezing to Bounded Depth
+# S18: The Head Run of a Smallest Non-Normalizing S-Term, and a Criterion for Freezing to Bounded Depth
 
 `main.tex` is the paper; `make` builds `main.pdf` and `anc/reachability.pdf` with latexmk. This file holds the data and the
 details of the checks that the paper moved out of its text.
 
 ## Scripts
 
-Both scripts are plain Python 3 with no imports beyond the standard library. Run them from `~/Code/ski`
-under the memory guard:
+Both scripts are plain Python 3 with no imports beyond the standard library. Run them from this
+directory:
 
-    notes/checks/s4/gcert/guard.sh 1000 python3 -I <this dir>/check_wb.py [MOVES]
-    notes/checks/s4/gcert/guard.sh 1000 python3 -I <this dir>/spiral_fig.py
+    python3 -I check_wb.py [MOVES]
+    python3 -I spiral_fig.py
 
-`MOVES` (default 500000) is the number of moves of the run of B checked against Table 1.
+`MOVES` (default 500000) is the number of moves of the run of B checked against Table 1. The full run
+of 5 x 10^5 moves peaks near 600 MB of memory; a smaller `MOVES` needs less.
 
 ### check_wb.py
 

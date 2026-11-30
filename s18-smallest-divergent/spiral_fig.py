@@ -1,6 +1,6 @@
 """spiral_fig.py: draws Figure 1 of S18 (fig_spiral.tex): the terms x_0, x_1, x_2, x_3 of the run of B.
 
-Run (from ~/Code/ski):  notes/checks/s4/gcert/guard.sh 1000 python3 -I <this dir>/spiral_fig.py
+Run (from this directory):  python3 -I spiral_fig.py
 It imports check_wb.py from its own directory for the hash-consed terms and the definitions of a and x_j.
 
 Convention of Barendregt, Endrullis, Klop and Waldmann ("Dance of the Starlings", p. 73), as in S17: application

@@ -1,9 +1,10 @@
-"""check_wb.py: the finite computations of S18 ("The Head Run of the Smallest Non-Normalizing S-Term, and a Criterion
+"""check_wb.py: the finite computations of S18 ("The Head Run of a Smallest Non-Normalizing S-Term, and a Criterion
 for Freezing to Bounded Depth").  See README.md in this directory.
 Pure Python 3, no imports beyond sys and functools.  Every check is an assertion; the script prints what it checked.
 
-Run (from ~/Code/ski):  notes/checks/s4/gcert/guard.sh 1000 python3 -I <this dir>/check_wb.py [MOVES]
+Run (from this directory):  python3 -I check_wb.py [MOVES]
 MOVES (default 500000) is the number of moves of the run of B checked literally against the main theorem (Table 1).
+The full run of 5 x 10^5 moves peaks near 600 MB of memory; a smaller MOVES needs less.
 
 Terms are hash-consed; 0 is S, 1 is a variable z (used only for the uniform lemmas).  The 38-block table of S1 is
 copied below from lean-ski, Ski/HnfS.lean, `blockTable` (the same copy as in S17's check_sep.py).

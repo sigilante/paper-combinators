@@ -33,7 +33,7 @@
 \newcommand{\kX}{\kappa_{\mathsf X}}
 \newcommand{\kN}{\kappa_{\mathsf N}}
 
-\title[The Smallest Non-Normalizing $S$-Term; Freezing to Bounded Depth]{The Head Run of the Smallest
+\title[A Smallest Non-Normalizing $S$-Term; Freezing to Bounded Depth]{The Head Run of a Smallest
 Non-Normalizing $\bm S$-Term, and a Criterion for Freezing to Bounded Depth}
 \author{Claude Opus \& Fable with N.\ E.\ Davis}
 \address{ZeroAttest, Champaign, Illinois, USA}
@@ -45,8 +45,8 @@ Non-Normalizing $\bm S$-Term, and a Criterion for Freezing to Bounded Depth}
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-The smallest closed term built from the combinator $S$ that has no normal form is
-$W=S\,S\,S\,(S\,S)\,S\,S$. It head-reduces in eight steps to $S\,A\,B$, where $A$ is normal and $B$
+The term $W=S\,S\,S\,(S\,S)\,S\,S$, one of the two smallest non-normalizing closed $S$-terms
+(size $7$; the other, $S\,(S\,S)\,S\,S\,S\,S$, reduces to $W$ in one step), head-reduces in eight steps to $S\,A\,B$, where $A$ is normal and $B$
 has no head normal form. We give the head run of $B$ in closed form. After a prelude of $30$ moves
 and $80$ head steps, the run falls into phases $j=0,1,2,\dots$. Phase $j$ starts in the state
 $x_j\,(S\,x_j)$, reached by move $j^2+9j+30$, and has $2j+10$ moves, each written out. Here
@@ -61,7 +61,7 @@ node at depth less than $d$ has at most two items or a function part without a h
 reduction of a frozen term never contracts a redex at depth less than $d$, and every round strategy, one that develops completely in each round a set of redexes containing
 all outermost ones, reaches a frozen term. So every
 observation of the orbit that reads a bounded depth is eventually constant, with a limit and freeze
-time that are computable for computable strategies; the proof that the search for them terminates
+time that are computable for computable strategies and observers; the proof that the search for them terminates
 uses Markov's principle.
 \end{abstract}
 
@@ -77,8 +77,10 @@ W=S\,S\,S\,(S\,S)\,S\,S
 \]
 has size $7$ and no normal form, while every term of size at most $6$ is normalizing; among the $132$
 terms of size $7$ only $W$ and $S\,(S\,S)\,S\,S\,S\,S$, which reduces to $W$ in one step, have no normal
-form\comp. The minimality of $W$ is due to Wolfram~\citep{wolfram-comb}, and the script of the Data
-availability section confirms it. Head reduction of $W$ stops after eight steps at
+form\comp. These two terms were found by Marcel Dubou\'e by exhaustive computer search, which showed
+that all shorter $S$-terms and all other $S$-terms of size $7$ are normalizing, and Monique Baron
+showed that both have no normal form~\citep[p.~76]{dots}, citing~\citep{barendregt84,bbkv76}; see
+also~\citep{wolfram-comb}. The script of the Data availability section confirms the search. Head reduction of $W$ stops after eight steps at
 \[
 W\hred^8 S\,A\,B,\qquad A=S\,(S\,S)\,c,\quad B=c\,A,\quad c=S\,u\,S,\quad u=S\,(S\,S)\,S,
 \]
@@ -304,6 +306,9 @@ Lemmas~\ref{lem:lift} and~\ref{lem:three} and the $80$ steps of the prelude. A t
 has an hnf, and every reduct of $S\,A\,B$ is $S\,A'\,B'$ with $B\twoheadrightarrow B'$; by the
 Church--Rosser theorem~\citep{terese}, a normal form of $W$ would also be one of its reduct $S\,A\,B$.
 \end{proof}
+
+That $W$ has no normal form was first shown by Baron; see~\citep[p.~76]{dots}. The proof here derives
+it from the closed form of the run and is mechanized.
 
 \section{Freezing to a bounded depth}\label{sec:freeze}
 

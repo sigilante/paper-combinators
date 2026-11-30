@@ -80,8 +80,11 @@ models are proved by hand, and a script checks the first two. Whether firing is 
 Let $\Ter$ be the set of closed terms built from $S$ by application, with $S\,a\,b\,c\to a\,c\,(b\,c)$.
 Whether $S$ alone is computationally universal is open~\citep{dots}, and the answer depends on what an
 observer may read off a term. Several observations are decidable: normalization~\citep{waldmann-thesis,waldmann-ic},
-having a head normal form~\citep{s1}, convertibility~\citep{s4}, and depth-bounded observations of a
-reduction orbit~\citep{s18}. This note studies an \emph{event} of the head run. Let
+and having a head normal form~\citep{s1}. Convertibility is open; it is decidable if convertible
+terms have a common reduct of size bounded by a computable function of their sizes~\citep{s4}. For a
+computable round strategy, the depth-bounded observations of a reduction orbit are eventually constant
+with computable limits, found by a search whose termination uses Markov's principle~\citep{s18}
+(in preparation). This note studies an \emph{event} of the head run. Let
 $F=S\,\tw8\,\tw8$. A head step \emph{fires} if its head redex is $S\,F\,y\,z$, that is, if the run
 reaches a term $S\,F\,y\,z\,u_4\cdots u_m$, with $F$ as the first argument of the head $S$. Clocks~\citep{s10}
 use this event as their output. We write $\Fire$ for the set of terms whose head run fires.
@@ -102,12 +105,18 @@ The run is a binary counter (Figure~\ref{fig:counter}).
 Theorems~\ref{thm:T} and~\ref{thm:main}, and Corollaries~\ref{cor:step}, \ref{cor:inv} (first
 claim) and~\ref{cor:fold}, from the frame calculus of~\citep{s10}. Every declaration of the module is
 in an axiom gate that admits only \texttt{propext} and \texttt{Quot.sound}; there is no
-\texttt{sorry} and no \texttt{native\_decide}, and the kernel computes by \texttt{rfl} only runs of
-at most seven steps and checks of the form of a term (such as $b_7\ne F$). The following are proved
-by hand, without classical reasoning: Theorem~\ref{thm:closed}, Corollary~\ref{cor:gap},
-Remark~\ref{rem:unif} beyond its first nine steps, the statement about general models in
-Corollary~\ref{cor:inv}, the list of seats in Lemma~\ref{lem:R}, and the passage from frames to terms
-in Theorem~\ref{thm:intro}. Data availability gives the Lean names and says what the script
+\texttt{sorry} and no \texttt{native\_decide}. Within the module, the kernel computes by
+\texttt{rfl} only short runs and checks of the form of a term (such as $b_7\ne F$).
+Corollary~\ref{cor:fold} also uses the invariance of the fold, \lean{HnfS.fold\_wsteps}, from the
+library's mechanization of~\citep{s1}; its proof is an induction on reduction steps whose base facts
+are the closure and $S$-law tables of the $38$-element model, checked by kernel evaluation
+(\texttt{decide~+kernel}). The following are proved by hand, without classical reasoning:
+Theorem~\ref{thm:closed}, Corollary~\ref{cor:gap}, Remark~\ref{rem:unif} beyond its first nine steps,
+the statement about general models in Corollary~\ref{cor:inv}, the list of seats in
+Lemma~\ref{lem:R}, the unique decomposition of counter terms that defines $\nxt$ on terms (Lean
+works over the type \lean{St} of their representations), and the passage from frames to terms in
+Theorem~\ref{thm:intro}. The existential forms noted after Corollaries~\ref{cor:inv}
+and~\ref{cor:fold} use excluded middle and are not among these. Data availability gives the Lean names and says what the script
 \texttt{check\_fireskip.py} checks; the facts marked~\comp\ come from it.
 
 \section{Frames}\label{sec:frames}
@@ -320,7 +329,8 @@ $T(n)=1+\sum_{i<n}g(X_i)$ is $1+\sum_{q=2}^{N}(9+2\,v_2(q))$ less $3$ for each p
 and $\sum_{q\le N}v_2(q)=N-s_2(N)$ by Legendre's formula.
 \end{proof}
 
-So the lengths run $8,9,10,9,11,9,12,9,11,9,13,\dots$, and $T(n)=11n+O(\log n)$\comp.
+So the lengths run $8,9,10,9,11,9,12,9,11,9,13,\dots$; the formula for $T(n)$ is checked\comp\ for
+$1\le n\le2^{14}-2$, and $T(n)=11n+O(\log n)$ follows from it, since $0\le s_2(N)\le\log_2N+1$.
 
 \section{Consequences}\label{sec:cor}
 
@@ -339,32 +349,39 @@ Theorem~\ref{thm:main}, with $V=S\,S$ and $R=[S]$.
 
 \begin{corollary}\label{cor:inv}
 If a predicate $\Pr$ on $\Ter$ satisfies $\Pr(t)\Leftrightarrow\Pr(u)$ whenever $t\to_h u$, then
-$\Pr(t)$ and $t\in\Fire$ differ for some $t\in\Ter$. In particular, let $(M,\cdot,s)$ satisfy the
-$S$-law $s\cdot a\cdot b\cdot c=(a\cdot c)\cdot(b\cdot c)$, and interpret $\sem S=s$,
-$\sem{t\,u}=\sem t\cdot\sem u$. Then for every $U\subseteq M$ some $t\in\Ter$ has $\sem t\in U$ and
-$t\notin\Fire$, or $\sem t\notin U$ and $t\in\Fire$.
+it is not the case that $\Pr(t)\Leftrightarrow t\in\Fire$ for all $t\in\Ter$. In particular, let
+$(M,\cdot,s)$ satisfy the $S$-law $s\cdot a\cdot b\cdot c=(a\cdot c)\cdot(b\cdot c)$, and interpret
+$\sem S=s$, $\sem{t\,u}=\sem t\cdot\sem u$. Then for no $U\subseteq M$ is it the case that
+$\sem t\in U\Leftrightarrow t\in\Fire$ for all $t\in\Ter$.
 \end{corollary}
 
 \begin{proof}
-If $\Pr$ agreed with $\Fire$, it would hold of $t_0$, hence of $t_1$, and then $t_1\in\Fire$, against
-Corollary~\ref{cor:step}. For the second claim, let $t=S\,u_1\,u_2\,u_3\,u_4\cdots u_m\to_h
+If $\Pr$ agreed with $\Fire$ on all of $\Ter$, it would hold of $t_0$, hence of $t_1$, and then
+$t_1\in\Fire$, against Corollary~\ref{cor:step}. For the second claim, let $t=S\,u_1\,u_2\,u_3\,u_4\cdots u_m\to_h
 t'=u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$. One instance of the $S$-law gives
 $\sem{S\,u_1\,u_2\,u_3}=\sem{u_1\,u_3\,(u_2\,u_3)}$, and multiplying both sides on the right by
 $\sem{u_4},\dots,\sem{u_m}$ gives $\sem t=\sem{t'}$. So $\sem t\in U$ is a predicate invariant under
 head steps, and the first claim applies.
 \end{proof}
 
+Classically, the corollary gives a witness: $\Pr(t)$ and $t\in\Fire$ differ for $t=t_0$ or $t=t_1$.
+Choosing between them needs excluded middle on $\Pr(t_0)$, which the constructive statement avoids.
+
 The paper~\citep{s1} decides head normal forms by a $38$-element model of the $S$-law: every
 $t\in\Ter$ has a \emph{block} $\mathrm{fold}(t)\in\{0,\dots,37\}$, computed bottom-up and invariant under
 reduction.
 
 \begin{corollary}\label{cor:fold}
-For every set $U$ of blocks, $\mathrm{fold}(t)\in U$ and $t\in\Fire$ differ for some $t\in\Ter$.
+For no set $U$ of blocks is it the case that $\mathrm{fold}(t)\in U\Leftrightarrow t\in\Fire$ for
+all $t\in\Ter$.
 \end{corollary}
 
 \begin{proof}
 The fold is invariant under head steps (\lean{HnfS.fold\_wsteps}); apply Corollary~\ref{cor:inv}.
 \end{proof}
+
+As after Corollary~\ref{cor:inv}, excluded middle yields a $t\in\{t_0,t_1\}$ on which
+$\mathrm{fold}(t)\in U$ and $t\in\Fire$ differ.
 
 So a finite tree automaton that recognizes $\Fire$, if one exists, does not compute a value invariant
 under head steps: it must separate $t_0$ from $t_1$, which every model of the $S$-law identifies.

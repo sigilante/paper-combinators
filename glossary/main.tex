@@ -477,7 +477,7 @@ the heap into the stack, recur; the notes call the closure $\mathrm{CLOSE}_x$
 \src{S21, Def.~1; S19, App.~B, Rem.~16}
 \lean{\texttt{ColourOrd.block}}
 In $T=t\,D_1\cdots D_k$ with $t$ and the $D_j$ closed, a leaf has colour $0$ if it lies in $t$ and $j$
-if it lies in $D_j$; steps copy leaves with their colours. An \emph{intact copy} of $D_j$ is a subterm
+if it lies in $D_j$; steps copy leaves with their colours. An \emph{intact copy} of $D_j$ is a residual of the argument $D_j$ none of whose leaves has been contracted, a subterm
 equal to $D_j$ all of whose leaves have colour $j$. \see{g:firing}, \see{g:prefix-theorem}
 \end{entry}
 
@@ -792,10 +792,10 @@ The table $\gamma$ of the 39-class model and its rejecting class $\mathsf r=37$
 \end{entry}
 
 \begin{entry}{g:garden-of-eden}{Garden of Eden (S21)}{2026-12-01}
-\src{S21, Prop.~15}
+\src{S21, Prop.~17 (App.~B)}
 A term with no predecessor under the moves of a system. In S21 the term
 $x_2\,(x_2\,(S\,x_2)\,x_3)\,(x_1\,x_2\,x_3)\,x_4$ satisfies every node clause of S19 (CP, W, NOB, Q, E,
-ORD), yet the open system $\mathsf O$ breaks W from it in two openings; it has no predecessor, so it is
+ORD), yet the open system $\mathsf O$ breaks W from it in four moves, two openings and two steps; it has no predecessor, so it is
 unreachable, and no invariant built from those node clauses proves Law~H (pencil and computed).
 \see{g:law-h}
 \end{entry}
@@ -872,18 +872,18 @@ list is a variable, neither of the first two is hungry; no step makes a term hun
 \end{entry}
 
 \begin{entry}{g:inert-data}{inert data (Theorem GEN)}{2026-12-01}
-\src{S21, Thm.~6}
+\src{S21, Thm.~15 (App.~A)}
 Theorem (pencil). If $\Omega_1,\dots,\Omega_n$ are closed and have no hnf, then in every reduct of
 $t\,\Omega_1\cdots\Omega_n$ no redex has its $S$ leaf inside a copy of some $\Omega_i$ and its node
 outside it; with each copy replaced by $x_i$, steps inside copies vanish and the others are steps of
-$t\,x_1\cdots x_n$. So such data never fire and behave as variables. Called GEN in the notes.
+$t\,x_1\cdots x_n$. So such data never act on their surroundings: no redex crosses their boundary, though their internal steps contract their own $S$ leaves. They behave as variables. Called GEN in the notes.
 \see{g:prefix-theorem}
 \end{entry}
 
 \begin{entry}{g:intact-copy}{intact copy}{2026-12-01}
 \src{S21, Def.~1}
 \lean{\texttt{ColourOrd.paint}}
-A subterm of a reduct of $t\,D_1\cdots D_k$ that equals $D_j$ and has every leaf of colour $j$; in the
+A residual of the argument $D_j$ in a reduct of $t\,D_1\cdots D_k$ none of whose leaves has been contracted: a subterm that equals $D_j$ and has every leaf of colour $j$ (for an unfired colour, exactly such subterms); in the
 prefix theorem it plays the variable $x_j$. \see{g:colour}
 \end{entry}
 
@@ -918,7 +918,7 @@ $c\in\Kc$ (S12, Lemma~11). \see{g:wl-calK}
 \end{entry}
 
 \begin{entry}{g:l1}{L1 (per-occurrence law)}{2026-12-01}
-\src{S21, Def.~7, Prop.~8}
+\src{S21, Def.~6, Prop.~7}
 The law that, in a head run of $t\,D_1\cdots D_k$ with every not-yet-contracted copy of $D_j$ written as
 a box $x_j$ and opened one occurrence at a time, every node satisfies W and NOB. It is false:
 $t=S\,(S\,S)\,S$, $D_1=D_2=D_3=S$ reaches $S\,x_1\,x_3\,(x_2\,x_3)\cdots$ (W) and
@@ -963,7 +963,7 @@ It implies Law~M for head runs (S21, Prop.~11, pencil). \see{g:open-system}, \se
 \end{entry}
 
 \begin{entry}{g:law-m}{Law M; W$_0$, NOB$_0$}{2026-12-01}
-\src{S21, Conj.~9}
+\src{S21, Conj.~8}
 Conjecture (open). For closed $t$ and arguments $a_1,\dots,a_K$, each a variable or a closed term, every node
 $f\,a$ of every reduct of $t\,\vec a$ with $a$ not closed satisfies W and NOB (W$_0$, NOB$_0$: W and NOB
 with closed arguments exempt). It is the history-free form of the per-colour law: data some copy of
@@ -1196,8 +1196,8 @@ the basis $\{S,B,I\}$ (S19, App.~A).
 \end{entry}
 
 \begin{entry}{g:out-of-order}{out-of-order firing}{2026-12-01}
-\src{S21, \S5}
-A datum $D_j$ fires while some $D_i$, $i<j$, has not. The first such event of a run is a Routing event:
+\src{S21, \S4}
+A datum $D_j$ fires while some $D_i$, $i<j$, has not. In a head run, just before the first such event,
 by the prefix theorem the state is a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$ with head $x_j$,
 $j>m+1$. Smallest case: $t=S\,S$, $D=(S,\,S\,S,\,S)$. \see{g:prefix-theorem}, \see{g:law-m}
 \end{entry}
@@ -1277,7 +1277,7 @@ $\Ter$ modulo the syntactic congruence of the observable over $M_d$ (S6, Lemma~1
 Theorem. If $t\,D_1\cdots D_k\red u$ contracts only $S$ leaves of colour at most $m$ (no datum after
 $D_m$ has fired, internal steps included), then $u$ is a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$
 with each $x_j$ an intact copy of $D_j$; so CP, W, NOB and ORD hold for the unfired data. In-order
-computation on data is a closed program on untouched variable cells. \see{g:colour}, \see{g:theorem-w}
+computation on data is a closed program applied to untouched variables. \see{g:colour}, \see{g:theorem-w}
 \end{entry}
 
 \begin{entry}{g:product-state}{product state $\operatorname{st}(t)$}{2026-11-26}

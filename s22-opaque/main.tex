@@ -221,7 +221,7 @@ the genericity lemma~\citep[\S14.3]{barendregt84} or S21, Theorem~15~\citep{s21}
 placeholder, in the role played by the fresh variables of S19~\citep{s19} and S21.
 \end{remark}
 
-\emph{Non-vacuity.} Terms without hnf exist. By the block test (F2) the smallest have size $8$, and
+\emph{Non-vacuity.} Terms without hnf exist; Lean exhibits one, $U_0\,U_0$ (\lean{Opaque.exists\_pure\_no\_hnf}, from the block tables of~\citep{leanski}). By the block test (F2) the smallest have size $8$, and
 there are $15$ of them\comp, for example $S\,(S\,S)\,S\,S\,S\,S\,S$. The term $B$ of S18, the
 divergent part of $W=S\,S\,S\,(S\,S)\,S\,S$, has no hnf~\citep[Corollary~5]{s18}. And for every $V$,
 the term $F\,S\,V$ has no hnf, since its frame $[\tw8,\tw8,S,V]$ is eternal~\citep[Theorem~8]{s20}
@@ -446,7 +446,7 @@ statement of the Opaque Lemma for $S$.
 
 \section*{Data availability}\label{sec:data}
 The Lean module \texttt{Ski/Opaque.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
-version~\leanver\ (forthcoming), mechanizes Theorem~\ref{thm:opaque} (\lean{Opaque.opaque\_lemma};
+version~\leanver, mechanizes Theorem~\ref{thm:opaque} (\lean{Opaque.opaque\_lemma};
 frame form \lean{Opaque.fire\_frame}), Corollary~\ref{cor:nerode}(a) (\lean{Opaque.nerode}), fact (F3)
 (\lean{Opaque.eternal\_of\_no\_hnf}), fact (F1) in the form used (\lean{Opaque.fireM\_append}), the
 lockstep (\lean{Opaque.cstep\_fill}, \lean{Opaque.crun\_fill}), fact (F4) (\lean{Opaque.sub\_hasHnf},

@@ -1090,7 +1090,7 @@ Lemma~3(c). S9, \S4 lists the same fact among (M1)--(M3).
 \src{S22, Def.~2}
 A normal closed $S$-term $M$. A term $t$ fires at $M$, $\mathrm{Fire}_M(t)$, if some seat on its head
 run is $M$, that is, if the run reaches $S\,M\,y\,z\cdots$. For $M=F=S\,\tw8\,\tw8$ this is the firing of
-S10 and S20. \lean{\texttt{Opaque.Fire}, \texttt{Opaque.fire\_F\_iff} (lean-ski 1.30.0, forthcoming)}
+S10 and S20. \lean{\texttt{Opaque.Fire}, \texttt{Opaque.fire\_F\_iff} (lean-ski 1.30.0)}
 \see{g:firing}, \see{g:opaque-lemma}
 \end{entry}
 
@@ -1198,7 +1198,7 @@ $f\,w$. \see{g:lemma-conv}
 
 \begin{entry}{g:opaque-lemma}{Opaque Lemma}{2026-12-01}
 \src{S22, Thm.~4, Cor.~6}
-\lean{\texttt{Opaque.opaque\_lemma}, \texttt{Opaque.fire\_frame}, \texttt{Opaque.nerode} (lean-ski 1.30.0, forthcoming)}
+\lean{\texttt{Opaque.opaque\_lemma}, \texttt{Opaque.fire\_frame}, \texttt{Opaque.nerode} (lean-ski 1.30.0)}
 Lemma. For a marker $M$, a term $t$ without hnf and a context $C$ with any number of holes,
 $\mathrm{Fire}_M(C[t])\Leftrightarrow E_C\vee(H_C\wedge\mathrm{Fire}_M(t))$. So on terms without hnf,
 context equivalence for $\mathrm{Fire}_M$ is agreement on $\mathrm{Fire}_M$ (Lean), and has at most two

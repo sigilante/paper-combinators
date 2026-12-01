@@ -174,10 +174,10 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\operatorname{fr}(t)$}{spine (list of items) of $t$}{S1, \S2}{g:spine}
 \sym{$[u_1,\dots,u_m]$}{the frame $S\,u_1\cdots u_m$}{S8, \S1}{g:frame}
 \sym{$\Fires_n$, $\mathrm{Fire}$}{first firing after $n$ steps; firing terms}{S10, Def.~2; S20, Def.~2}{g:firing}
-\sym{$\mathrm{Fire}_M$}{firing at a marker $M$}{S22, Def.~2}{g:marker}
-\sym{$E_C$, $H_C$}{marker seated; $\omega$ reaches the head}{S22, Def.~3}{g:sym-EC}
+\sym{$\mathrm{Fire}_M$}{firing at a marker $M$}{S22, Def.~1}{g:marker}
+\sym{$E_C$, $H_C$}{marker seated; $\omega$ reaches the head}{S22, Def.~2}{g:sym-EC}
 \sym{$\mathrm{LF}_M$}{local firing before the stable root}{S22, Def.~7}{g:local-firing}
-\sym{$\Sigma$}{normal seats of the S20 counter}{S22, \S4.2}{g:sym-Sigma}
+\sym{$\Sigma$}{$\{S,\tw2,\dots,\tw8\}\cup\{P_k,A_k\}$, normal seats of the S20 counter}{S22, \S4.2}{g:sym-Sigma}
 \sym{$S^m\,t$}{$m$ nested copies of $S$}{S12, \S1}{g:sym-Sm}
 \sym{$\tau_n(t)$}{$n$-th tooth}{S11, \S1}{g:tooth}
 \sym{$\rest(t)$}{function part of first stable frame}{S11, \S1}{g:rest}
@@ -643,7 +643,7 @@ block $0$ is paid by the count of $S$ items, and block $17$ (towers) by $\tau$.
 \end{entry}
 
 \begin{entry}{g:sym-EC}{$E_C$, $H_C$}{2026-12-01}
-\src{S22, Def.~3}
+\src{S22, Def.~2}
 \lean{\texttt{Opaque.EC}, \texttt{Opaque.HC}}
 Two conditions read off the $\omega$-run of a context $C$, the head run of $C[\omega]$ with $\omega$ inert,
 stopped when $\omega$ reaches the head. $E_C$: some $\omega$-free seat equals the marker $M$. $H_C$:
@@ -1087,7 +1087,7 @@ Lemma~3(c). S9, \S4 lists the same fact among (M1)--(M3).
 \end{entry}
 
 \begin{entry}{g:marker}{marker, $\mathrm{Fire}_M$}{2026-12-01}
-\src{S22, Def.~2}
+\src{S22, Def.~1}
 A normal closed $S$-term $M$. A term $t$ fires at $M$, $\mathrm{Fire}_M(t)$, if some seat on its head
 run is $M$, that is, if the run reaches $S\,M\,y\,z\cdots$. For $M=F=S\,\tw8\,\tw8$ this is the firing of
 S10 and S20. \lean{\texttt{Opaque.Fire}, \texttt{Opaque.fire\_F\_iff} (lean-ski 1.30.0)}
@@ -1197,12 +1197,12 @@ $f\,w$. \see{g:lemma-conv}
 \end{entry}
 
 \begin{entry}{g:opaque-lemma}{Opaque Lemma}{2026-12-01}
-\src{S22, Thm.~4, Cor.~6}
+\src{S22, Thm.~3, Cor.~6}
 \lean{\texttt{Opaque.opaque\_lemma}, \texttt{Opaque.fire\_frame}, \texttt{Opaque.nerode} (lean-ski 1.30.0)}
-Lemma. For a marker $M$, a term $t$ without hnf and a context $C$ with any number of holes,
+For a marker $M$, a term $t$ without hnf and a context $C$ with any number of holes,
 $\mathrm{Fire}_M(C[t])\Leftrightarrow E_C\vee(H_C\wedge\mathrm{Fire}_M(t))$. So on terms without hnf,
-context equivalence for $\mathrm{Fire}_M$ is agreement on $\mathrm{Fire}_M$ (Lean), and has at most two
-classes (classical). The proof is a lockstep simulation and does not use genericity.
+context equivalence for $\mathrm{Fire}_M$ is agreement on $\mathrm{Fire}_M$ (Lean), and has at most two (classical)
+classes, a step not mechanized. The proof is a lockstep simulation and does not use genericity.
 \see{g:sym-EC}, \see{g:marker}, \see{g:inert-data}
 \end{entry}
 
@@ -1626,8 +1626,10 @@ left spine of a node in an infinite tree (\see{g:left-spine}) nor the spine equa
 
 \begin{entry}{g:spine-decomposition}{spine decomposition}{2026-12-01}
 \src{S22, Lemma~8, Thm.~9}
-Theorem. For every marker $M$, $\mathrm{Fire}_M(t)$ holds iff some node on the left spine of $t$'s
-Berarducci tree fires locally at $M$. Proved by hand, by induction on (firing step, frame length);
+Theorem. For every marker $M$, $\mathrm{Fire}_M(t)$ holds iff some node term $s_k$ on the left spine of
+the node rule that computes $t$'s Berarducci tree fires locally at $M$. The $s_k$ are finite terms read
+off head reducts ($s_0=t$, $s_{k+1}=(s_k)_L$), not subtrees of the tree; firing is not a function of
+the tree, which convertible terms share (S22, Thm.~11). Proved by hand, by induction on (firing step, frame length);
 computed for all $\lvert t\rvert\le11$. \see{g:local-firing}, \see{g:left-spine}
 \end{entry}
 

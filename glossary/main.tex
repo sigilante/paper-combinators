@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -174,6 +174,10 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\operatorname{fr}(t)$}{spine (list of items) of $t$}{S1, \S2}{g:spine}
 \sym{$[u_1,\dots,u_m]$}{the frame $S\,u_1\cdots u_m$}{S8, \S1}{g:frame}
 \sym{$\Fires_n$, $\mathrm{Fire}$}{first firing after $n$ steps; firing terms}{S10, Def.~2; S20, Def.~2}{g:firing}
+\sym{$\mathrm{Fire}_M$}{firing at a marker $M$}{S22, Def.~1}{g:marker}
+\sym{$E_C$, $H_C$}{marker seated; $\omega$ reaches the head}{S22, Def.~2}{g:sym-EC}
+\sym{$\mathrm{LF}_M$}{local firing before the stable root}{S22, Def.~7}{g:local-firing}
+\sym{$\Sigma$}{$\{S,\tw2,\dots,\tw8\}\cup\{P_k,A_k\}$, normal seats of the S20 counter}{S22, \S4.2}{g:sym-Sigma}
 \sym{$S^m\,t$}{$m$ nested copies of $S$}{S12, \S1}{g:sym-Sm}
 \sym{$\tau_n(t)$}{$n$-th tooth}{S11, \S1}{g:tooth}
 \sym{$\rest(t)$}{function part of first stable frame}{S11, \S1}{g:rest}
@@ -638,6 +642,14 @@ block $0$ is paid by the count of $S$ items, and block $17$ (towers) by $\tau$.
 \sense{S7, Conj.~6; S8, \S1} A context (\see{g:context}).
 \end{entry}
 
+\begin{entry}{g:sym-EC}{$E_C$, $H_C$}{2026-12-01}
+\src{S22, Def.~2}
+\lean{\texttt{Opaque.EC}, \texttt{Opaque.HC}}
+Two conditions read off the $\omega$-run of a context $C$, the head run of $C[\omega]$ with $\omega$ inert,
+stopped when $\omega$ reaches the head. $E_C$: some $\omega$-free seat equals the marker $M$. $H_C$:
+$\omega$ reaches the head (an earlier $M$-seat is not excluded). \see{g:opaque-lemma}
+\end{entry}
+
 \begin{entry}{g:conj-entry}{entry conjecture (second refill)}{2026-11-26}
 \src{S12, Conj.~23}
 Conjecture. In the run of every normal pair whose teeth all normalize, the state after the second
@@ -1042,6 +1054,14 @@ items.
 non-literal entry has $b_i=y\,a_i$ for some $y$. \see{g:moves}, \see{g:refill}
 \end{entry}
 
+\begin{entry}{g:local-firing}{local firing, $\mathrm{LF}_M$}{2026-12-01}
+\src{S22, Def.~7}
+A term $u$ fires locally at a marker $M$ if some seat of its head run before $n^*(u)$, the step at which
+the run first reaches a stable root (at most two entries, or a function part without hnf), is $M$. It is
+decidable. The node $R\,L$ of $S\,(S\,F\,S\,S\,S)$ fires locally at $F$, while the node $R$ fires but not
+locally. \see{g:spine-decomposition}, \see{g:marker}
+\end{entry}
+
 \begin{entry}{g:lock1-ct-ntd}{Lock~1 $\Leftrightarrow$ CT $\wedge$ NTD (S15); NTD, $\mathrm{Bad}(t,u)$, turn}{2026-11-28}
 \src{S15, Def.~2, Def.~5, Thm.~3}
 Theorem. Lock~1 holds iff CT and NTD both hold. A pair $t\approx u$ with $t\not\conv u$ is bad,
@@ -1064,6 +1084,14 @@ hnf (Cor.~12). \see{g:b-family}, \see{g:wl-lock1}
 \lean{\texttt{Lock1Tables.hnfless\_iff}}
 Fact. A closed $S$-term has no hnf iff its block is $36$ \citep[Prop.~4 and Thm.~9]{s1}, with S11,
 Lemma~3(c). S9, \S4 lists the same fact among (M1)--(M3).
+\end{entry}
+
+\begin{entry}{g:marker}{marker, $\mathrm{Fire}_M$}{2026-12-01}
+\src{S22, Def.~1}
+A normal closed $S$-term $M$. A term $t$ fires at $M$, $\mathrm{Fire}_M(t)$, if some seat on its head
+run is $M$, that is, if the run reaches $S\,M\,y\,z\cdots$. For $M=F=S\,\tw8\,\tw8$ this is the firing of
+S10 and S20. \lean{\texttt{Opaque.Fire}, \texttt{Opaque.fire\_F\_iff} (lean-ski 1.30.0)}
+\see{g:firing}, \see{g:opaque-lemma}
 \end{entry}
 
 \begin{entry}{g:meet}{meeting of runs}{2026-11-26}
@@ -1166,6 +1194,16 @@ depth $d$.
 A tuple read off the head run over an $S$-model: $O(t)=(m,\bar u_1,\dots,\bar u_m)$ if the run reaches
 the hnf $S\,u_1\cdots u_m$, and $O(t)=(\bot,\bar f,\bar w)$ if it first reaches the stable frame
 $f\,w$. \see{g:lemma-conv}
+\end{entry}
+
+\begin{entry}{g:opaque-lemma}{Opaque Lemma}{2026-12-01}
+\src{S22, Thm.~3, Cor.~6}
+\lean{\texttt{Opaque.opaque\_lemma}, \texttt{Opaque.fire\_frame}, \texttt{Opaque.nerode} (lean-ski 1.30.0)}
+For a marker $M$, a term $t$ without hnf and a context $C$ with any number of holes,
+$\mathrm{Fire}_M(C[t])\Leftrightarrow E_C\vee(H_C\wedge\mathrm{Fire}_M(t))$. So on terms without hnf,
+context equivalence for $\mathrm{Fire}_M$ is agreement on $\mathrm{Fire}_M$ (Lean), and has at most two (classical)
+classes, a step not mechanized. The proof is a lockstep simulation and does not use genericity.
+\see{g:sym-EC}, \see{g:marker}, \see{g:inert-data}
 \end{entry}
 
 \begin{entry}{g:open-system}{open system $\mathsf O(t')$}{2026-12-01}
@@ -1499,6 +1537,14 @@ $s\,a\,b\,c=a\,c\,(b\,c)$ for all $a,b,c\in M$. S1, Lemma~2(i) states the law fo
 and because it holds, the fold is invariant under reduction. \see{g:fold}
 \end{entry}
 
+\begin{entry}{g:sym-Sigma}{$\Sigma$ (seats of the counter)}{2026-12-01}
+\src{S22, \S4.2}
+The set $\{S,\tw2,\dots,\tw8\}\cup\{P_k,A_k:k\ge0\}$ of the normal seats of the S20 run of
+$[\tw8,\tw8,S,V]\app R$; its other seats $b_7$ are redexes. So $F\,S\,V$ never fires at a marker outside
+$\Sigma$ (S22, Lemma~10, from S20's hand seat list; Lean proves only the case $F$).
+\see{g:marker}, \see{g:counter-term}
+\end{entry}
+
 \begin{entry}{g:sym-Sm}{$S^m\,t$}{2026-11-26}
 \src{S12, \S1}
 The term $S\,(S\,(\cdots(S\,t)))$ with $m$ copies of $S$. S6, Lemma~7 uses $S^k u$ in the same way.
@@ -1576,6 +1622,15 @@ convertibility is decidable (S4, Thm.~3). It is open for computable $g$, and no 
 \lean{\texttt{HnfSound.spine}}
 The list $\operatorname{fr}(t)=[u_1,\dots,u_m]$ of the items of $t=S\,u_1\cdots u_m$. It is neither the
 left spine of a node in an infinite tree (\see{g:left-spine}) nor the spine equations of S11.
+\end{entry}
+
+\begin{entry}{g:spine-decomposition}{spine decomposition}{2026-12-01}
+\src{S22, Lemma~8, Thm.~9}
+Theorem. For every marker $M$, $\mathrm{Fire}_M(t)$ holds iff some node term $s_k$ on the left spine of
+the node rule that computes $t$'s Berarducci tree fires locally at $M$. The $s_k$ are finite terms read
+off head reducts ($s_0=t$, $s_{k+1}=(s_k)_L$), not subtrees of the tree; firing is not a function of
+the tree, which convertible terms share (S22, Thm.~11). Proved by hand, by induction on (firing step, frame length);
+computed for all $\lvert t\rvert\le11$. \see{g:local-firing}, \see{g:left-spine}
 \end{entry}
 
 \begin{entry}{g:spine-equations}{spine equations, solution from $k$}{2026-11-26}

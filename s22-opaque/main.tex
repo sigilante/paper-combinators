@@ -1,0 +1,507 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski release that contains Ski/Opaque.lean.  Change it here and in the url of the leanski entry of refs.bib.
+\newcommand{\leanver}{1.30.0}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\app}{\mathbin{+\!\!+}}
+\newcommand{\args}{\mathrm{args}}
+\newcommand{\tw}[1]{\mathsf{tw}_{#1}}
+\newcommand{\Fire}{\mathrm{Fire}}
+\newcommand{\Occ}{\mathrm{Occ}}
+\newcommand{\LF}{\mathrm{LF}}
+\newcommand{\EC}{E_C}
+\newcommand{\HC}{H_C}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\hred}{\to_h}
+\newcommand{\conv}{=_\beta}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\comp}{\ensuremath{^\dagger}}
+\newcommand{\st}[1]{\textup{[#1]}}
+
+\title[The Opaque Lemma]{A Context Sees a Term Without Head Normal Form Through One Bit}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\sloppy
+\begin{document}
+\begin{abstract}
+Fix a normal closed $S$-term $M$, the \emph{marker}. A closed $S$-term $t$
+\emph{fires} at $M$ if some head redex on its head run is $S\,M\,y\,z$. Let $t$ have no head
+normal form, and let $C$ be a context built from $S$ with any number of holes, all filled by $t$.
+Run $C[\omega]$, with $\omega$ an inert constant, until $\omega$ reaches the head. Let $E_C$ say
+that this run meets the head redex $S\,M\,y\,z$, and $H_C$ that $\omega$ reaches the head. We
+prove the \emph{Opaque Lemma}: $C[t]$ fires at $M$ if and only if $E_C$ holds, or $H_C$ holds and
+$t$ fires at $M$. So a context sees a term without head normal form through one bit. The proof runs
+$C[\omega]$ and $C[t]$ in lockstep. Lean~4 checks the lemma and its corollary, using only
+propositional extensionality and quotient soundness: on terms without head normal form, two terms
+are interchangeable in every context exactly when they agree on firing. We derive four consequences
+by hand. First, $t$ fires at $M$ exactly when some node term on the left spine of the head-reduction
+unfolding that computes its Berarducci tree fires locally. These node terms are finite terms
+read off head reducts of $t$, not subtrees of the tree, and convertible terms with the same tree can differ on firing. Second, firing
+is not invariant under head steps for every normal marker $M$ outside an explicit set $\Sigma$ such
+that the run of $M\,\omega\,(\omega\,\omega)$ never seats $M$. This condition is a finite check when
+that run halts or brings $\omega$ to the head. A computation confirms it for all but $10$ of the
+normal markers of size at most $12$ outside $\Sigma$; those $10$ exceed the step budget. Third, no
+context reduces the occurrence of a normal tree $P\ne S$ in the Berarducci tree to firing at a
+marker outside $\Sigma$. Fourth, for the markers of the second result, no map that respects
+conversion reduces firing to such an occurrence. For $M\ne F$, the marker of S20, the last three
+results rest on S20's hand-built list of the seats of its counter.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, firing, contexts, genericity}
+\maketitle
+
+\section{Introduction}
+
+Let $\Ter$ be the set of closed terms built from $S$ by application, with
+$S\,a\,b\,c\to a\,c\,(b\,c)$. Whether $S$ alone is computationally universal is
+open~\citep{dots}. S20~\citep{s20} studies an event of the head run: a head step \emph{fires} if its
+head redex is $S\,F\,y\,z$ for the marker $F=S\,\tw8\,\tw8$ of S10~\citep{s10}. It shows that
+firing is not invariant under head steps: $S\,F\,S\,S\,S$ fires, and its head reduct runs a silent
+binary counter. This paper replaces $F$ by any normal marker $M$ and asks what a context can learn
+about a term from whether the context fires.
+
+For terms without a head normal form (hnf) the answer is one bit. Section~\ref{sec:opaque} proves
+the Opaque Lemma: for a term without hnf, a context observes only whether the term fires. The proof
+is a direct simulation with an inert placeholder; the Credit paragraph relates it to genericity.
+Section~\ref{sec:cons} draws four consequences. Every result carries its status:
+
+\begin{center}
+\small
+\begin{tabular}{lp{0.46\textwidth}l}
+\toprule
+\textbf{Result} & \textbf{Content} & \textbf{Status}\\
+\midrule
+Thm.~\ref{thm:opaque} & Opaque Lemma & Lean\\
+Cor.~\ref{cor:nerode}(a) & context equivalence $=$ agreement on firing & Lean\\
+Cor.~\ref{cor:nerode}(b) & at most two classes & by hand, classical\\
+Thm.~\ref{thm:spine} & spine decomposition & by hand\\
+Lemma~\ref{lem:T} & the counter term $F\,S\,V$ & Lean and by hand\\
+Thm.~\ref{thm:A} & firing not invariant, $M\notin\Sigma$ & by hand, finite hyp.\\
+Cor.~\ref{cor:Aprime} & no conversion-respecting map reduces firing to occurrence & by hand\\
+Thm.~\ref{thm:B} & no context reduces occurrence to firing & by hand\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Facts marked~\comp\ are computed by the script \texttt{check\_opaque.py} (Data
+availability). The proofs by hand are finite case analyses and inductions, and the only classical
+step is the one labelled in Corollary~\ref{cor:nerode}(b).
+
+\section{Frames, markers and contexts}\label{sec:defs}
+
+\subsection*{Frames} Every $t\in\Ter$ is $S\,u_1\cdots u_m$ for a unique $m\ge0$; let
+$\args(t)=[u_1,\dots,u_m]$. We follow S10~\citep[\S2]{s10} and S20~\citep[\S2]{s20}. A \emph{frame}
+is a finite list of terms. A frame with at least three entries has the \emph{step}
+\[
+[x,y,z]\app r\;\mapsto\;\args(x)\app[z,\;y\,z]\app r,
+\]
+and $x$ is its \emph{seat}. The head run of $t$ is the run of the frame $\args(t)$: the term after
+$n$ head steps is $S$ applied to the frame after $n$ steps~\citep[Lemma~4]{s10}. The run
+\emph{halts} when the frame has fewer than three entries, that is, when the term is an hnf $S$,
+$S\,a$ or $S\,a\,b$. A frame is \emph{eternal} if its run never halts. Write $\tw n$ for the right
+comb with $n$ leaves ($\tw1=S$, $\tw{n+1}=S\,\tw n$), and $F=S\,\tw8\,\tw8$.
+
+We use four facts.
+\begin{itemize}
+\item[(F1)] \emph{Locality}~\citep[Lemma~3]{s10}. A step reads only its first three entries. Hence if $l$
+is eternal, then for every frame $R$ the run of $l\app R$ is the run of $l$ with $R$ carried along
+below, seat for seat.
+\item[(F2)] \emph{Head normalization}~\citep{s1}. A term of $\Ter$ with an hnf head-reduces to one.
+Whether a term has an hnf is decided by the block of S1, a homomorphism into a $38$-element model of
+the $S$-law, invariant under reduction; block $36$ means ``no hnf''.
+\item[(F3)] \emph{No hnf, no halt.} If $t\in\Ter$ has no hnf, $\args(t)$ is eternal: a frame with
+fewer than three entries on its run would be an hnf reduct of $t$.
+\item[(F4)] Every subterm of a normal $S$-term is normal, and a normal $S$-term is an hnf. So every
+subterm of a normal $S$-term has an hnf.
+\end{itemize}
+
+\begin{definition}[markers and firing]\label{def:fire}
+A \emph{marker} is a normal term $M\in\Ter$. A frame $l$ \emph{fires at} $M$ if some frame on its run
+(with at least three entries) has seat $M$; a term $t$ fires at $M$, written $\Fire_M(t)$, if
+$\args(t)$ does. Equivalently, the head run of $t$ reaches a term $S\,M\,y\,z\,u_4\cdots u_m$. A
+term or frame that never fires at $M$ is \emph{$M$-silent}.
+\end{definition}
+
+For $M=F$ this is the firing of S10 and S20. $\Fire_M$ is semi-decidable. On terms with an hnf it is
+decidable, since the run halts (F2); so only terms without hnf are in question.
+
+\subsection*{Contexts} A \emph{context} is a tree whose leaves are $S$ or a hole $\square$, with any
+number of holes, including none. $C[t]$ puts $t$ in every hole. Read the hole as an inert constant
+$\omega$, which is never contracted. The \emph{$\omega$-run} of $C$ is the run of the frame
+$\args(C[\omega])$, with seats taken as contexts, stopped at the first frame whose seat has $\omega$ at
+its head (the next term would have head $\omega$). If $C$ itself has head $\omega$, the $\omega$-run is
+empty.
+
+\begin{definition}[$E_C$ and $H_C$]\label{def:EH}
+Let $M$ be a marker and $C$ a context.
+\begin{itemize}
+\item $\EC$: some seat on the $\omega$-run of $C$ is free of $\omega$ and equal to $M$.
+\item $\HC$: $\omega$ reaches the head; that is, $C$ has head $\omega$, or the $\omega$-run reaches a
+frame whose seat has head $\omega$.
+\end{itemize}
+\end{definition}
+
+$\HC$ does not exclude an earlier $M$-seat: both may hold, and the lemma needs no exclusion. The
+two conditions are read off one run of $C[\omega]$ and are semi-decidable.
+
+\section{The Opaque Lemma}\label{sec:opaque}
+
+\begin{theorem}[Opaque Lemma]\label{thm:opaque}
+Let $M$ be a marker, let $t\in\Ter$ have no hnf, and let $C$ be a context. Then
+\[
+\Fire_M(C[t])\iff \EC\;\vee\;\bigl(\HC\wedge\Fire_M(t)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+For a context $x$, write $x[t]$ for $x$ with $t$ in every hole.
+
+\emph{Lockstep.} If $x$ has head $S$, then $\args(x[t])$ is $\args(x)$ with $t$ in every hole. So
+while the seat has head $S$, a step of the $\omega$-run maps entrywise under $\omega\mapsto t$ to a step
+of the run of $\args(C[t])$, and the frame after $n$ steps of $C[t]$ is the image of the frame after
+$n$ steps of the $\omega$-run. This holds for every $t$.
+
+\emph{Seats with a hole.} If a seat $x$ contains $\omega$, then $x[t]$ contains $t$ as a subterm. By
+(F4) every subterm of $M$ has an hnf and $t$ has none, so $x[t]\ne M$. If $x$ is free of $\omega$,
+then $x[t]=x$. So along the lockstep segment, $C[t]$ has seat $M$ exactly where the $\omega$-run has
+the $\omega$-free seat $M$.
+
+\emph{When $\omega$ reaches the head.} Suppose the $\omega$-run stops at a frame $[x,y,z]\app r$
+whose seat has head $\omega$. The image frame of $C[t]$ steps to
+$\args(x[t])\app[z[t],(y\,z)[t]]\app r[t]$, and since the head of $x$ is a hole,
+$\args(x[t])=\args(t)\app R'$ for a list $R'$. So the next frame is $\args(t)\app R$ for a list $R$.
+If $C$ has head $\omega$, the first frame of $C[t]$ already has this form. By (F3), $\args(t)$ is
+eternal, so by (F1) the run from $\args(t)\app R$ has the seats of the run of $\args(t)$: it fires at
+$M$ iff $\Fire_M(t)$.
+
+\emph{Assembly.} If $\EC$, then $C[t]$ fires on the lockstep segment. If not $\EC$ but $\HC$, then
+$C[t]$ does not fire on the lockstep segment, and fires afterwards iff $\Fire_M(t)$. If neither, the
+whole run of $C[t]$ is the image of the $\omega$-run, which either halts or never puts $\omega$ at
+the head, and it does not fire.
+\end{proof}
+
+\begin{remark}[status and scope]\label{rem:scope}
+The lemma is mechanized (Data availability). The Lean statement takes $M$ to be normal and
+pure~$S$ as two hypotheses, since the library's term type also has $K$ and $I$; $t$ is pure $S$ and
+has no hnf; and $C$ ranges over all trees of $S$ leaves and holes, so contexts with several holes
+are covered. The lockstep holds for every $t$; so $\EC$ implies $\Fire_M(C[t])$ for every
+$t\in\Ter$, with or without hnf. This consequence is derived by hand from the mechanized lockstep and
+is not itself a Lean theorem. The proof uses the hypotheses on $M$ and $t$ only in ``seats with a
+hole'' and in ``when $\omega$ reaches the head''.
+\end{remark}
+
+\begin{remark}[non-vacuity]\label{rem:nonvac}
+Terms without hnf exist. Lean exhibits $U_0\,U_0$, where $U_0=S\,T\,T$ and $T=S\,S\,S$ (the term
+\lean{Lock1Tables.Ufam 0} of~\citep{leanski}). By the block test (F2) the smallest have size $8$, and
+there are $15$ of them\comp, for example $S\,(S\,S)\,S\,S\,S\,S\,S$. The term $B$ of S18, the
+divergent part of $W=S\,S\,S\,(S\,S)\,S\,S$, has no hnf~\citep[Corollary~5]{s18}. And for every $V$,
+the term $F\,S\,V$ has no hnf: its frame $[\tw8,\tw8,S,V]$ is eternal~\citep[Theorem~8]{s20}, so its
+run never halts, and by (F2) it has no hnf.
+\end{remark}
+
+Call $t_1,t_2\in\Ter$ \emph{interchangeable} for $\Fire_M$ if
+$\Fire_M(C[t_1])\Leftrightarrow\Fire_M(C[t_2])$ for every context $C$. This is the \emph{Nerode
+relation} of $\Fire_M$: context equivalence for the predicate $\Fire_M$.
+
+\begin{corollary}\label{cor:nerode}
+Let $M$ be a marker and $t_1,t_2\in\Ter$ without hnf.
+\begin{enumerate}
+\item[(a)] $t_1$ and $t_2$ are interchangeable for $\Fire_M$ if and only if
+$\Fire_M(t_1)\Leftrightarrow\Fire_M(t_2)$.
+\item[(b)] \st{classical} The Nerode relation of $\Fire_M$ has at most two classes on terms without
+hnf. For $M=F$ it has exactly two.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) The context $\square$ gives ``only if''; Theorem~\ref{thm:opaque}, applied to $t_1$ and $t_2$
+with the same $\EC$ and $\HC$, gives ``if''. (b) Among any three terms without hnf, two agree on
+$\Fire_M$; this pigeonhole step uses excluded middle for $\Fire_M$, a $\Sigma_1$ property, and is not
+mechanized. For $M=F$ the two classes are inhabited, constructively. The term $S\,F\,S\,S\,S$ fires
+at its first step. Its head reduct $F\,S\,(S\,S)\,S$ has the frame $[\tw8,\tw8,S,S\,S]\app[S]$, which
+is $F$-silent and eternal~\citep[Theorem~8, with $V=S\,S$ and $R={[S]}$]{s20}; so the reduct does not
+fire, and by (F2) it has no hnf. If $S\,F\,S\,S\,S$ reduced to an hnf, then by the Church--Rosser
+property the reduct would reduce to a reduct of that hnf, which is again an hnf. So neither term has
+an hnf.
+\end{proof}
+
+Part (a) says that on terms without hnf the Nerode relation of $\Fire_M$ is agreement on firing, for
+contexts with any number of holes. Contexts add no information beyond the single bit; any further
+structure of $\Fire_M$ lies in terms with an hnf and in the firing of single terms without one.
+
+\section{Consequences}\label{sec:cons}
+
+The results of this section are proved by hand. They use Theorem~\ref{thm:opaque} and the counter
+of S20.
+
+\subsection{The spine decomposition}
+
+The Berarducci tree $t^\infty$ of $t\in\Ter$, its infinitary normal form~\citep{s3}, is computed by
+a node rule, which we recall. Let $u\ne S$. Every term on the head run of $u$ then has the form
+$S\,l'\,w$, since a step leaves at least two entries; call $S\,l'$ its \emph{function part}. The term
+$S\,l'\,w$ is a \emph{stable root} if it is an hnf or its function part has no hnf. Let $n^*(u)$ be
+the number of head steps from $u$ to the first stable root $S\,l'\,w$ on its run, and set
+$u_L=S\,l'$ and $u_R=w$. The step $n^*(u)$ exists: if $u$ has an hnf, the run halts (F2); if not,
+the function part eventually has no hnf~\citep[Proposition~9(b)]{s3}. The left spine of $t$ is
+$s_0=t$, $s_{k+1}=(s_k)_L$, as long as $s_k\ne S$. The nodes $s_k$ are finite terms, function parts
+of head reducts; they are not subtrees of $t^\infty$.
+
+\begin{definition}[local firing]\label{def:lf}
+A term $u$ \emph{fires locally} at $M$, $\LF_M(u)$, if some seat at a step $n<n^*(u)$ of its head run
+is $M$. This is decidable, since $n^*(u)$ is computable.
+\end{definition}
+
+\begin{lemma}[one node]\label{lem:node}
+Let $u\ne S$. If $u$ has no hnf, then $\Fire_M(u)\Leftrightarrow\LF_M(u)\vee\Fire_M(u_L)$. If $u$ has
+an hnf, then $\Fire_M(u)\Leftrightarrow\LF_M(u)$, and no node $s_k$ of the left spine of $u$ with
+$k\ge1$ fires locally.
+\end{lemma}
+
+\begin{proof}
+If $u$ has no hnf, the frame at step $n^*(u)$ has at least three entries (F3), so by the definition
+of $n^*(u)$ its function part $u_L$ has no hnf, and $\args(u_L)$ is eternal (F3); and by (F1) the seats from step $n^*(u)$ on are those of the run of
+$u_L$. If $u$ has an hnf, its function part never loses its hnf before the run halts, since an
+eternal function part would make $u$'s run eternal by (F1), against (F2). So $n^*(u)$ is the halting
+step, every seat comes before it, and $u_L$ is $S$ or $S\,a$; neither has a seat, and neither has a
+node on its left spine with a seat.
+\end{proof}
+
+\begin{theorem}[spine decomposition]\label{thm:spine}
+For every marker $M$ and $t\in\Ter$: $\Fire_M(t)\iff\exists k,\ \LF_M(s_k)$.
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) Let $\LF_M(s_k)$. Then $s_k$ fires. If $k\ge1$, then $s_{k-1}$ has no hnf, by the second
+part of Lemma~\ref{lem:node} applied to the first spine node with an hnf; so $\Fire_M(s_{k-1})$ by the
+first part, and so on up to $s_0=t$.
+
+($\Rightarrow$) Induct on the pair $(n,m)$ in lexicographic order, where $n$ is a step at which the
+run of $u$ has seat $M$ and $m=|\args(u)|$; prove that some spine node of $u$ fires locally. If
+$n<n^*(u)$, then $\LF_M(u)$. Otherwise $u$ has no hnf (Lemma~\ref{lem:node}), and $u_L$ has seat $M$ at
+step $n-n^*(u)$. If $n^*(u)\ge1$, the first component decreases. If $n^*(u)=0$, then
+$\args(u_L)$ is $\args(u)$ without its last entry: the step is the same and the length drops by one.
+The spine nodes of $u_L$ are spine nodes of $u$.
+\end{proof}
+
+The order on $(n,m)$ is needed: $n^*(u)$ can be $0$, so the firing step alone need not decrease.
+The theorem makes firing an occurrence problem on the left-spine node terms $s_k$: some $s_k$ lies in
+the decidable set $\LF_M$. It is not a problem on the tree $t^\infty$, which convertible terms share
+while they can differ on firing (Theorem~\ref{thm:A}). The restriction to the left spine is
+essential. The term $S\,t_0$, with $t_0=S\,F\,S\,S\,S$, is an hnf and does not fire; its node at
+address $R$ is $t_0$, which fires but has $n^*(t_0)=0$ and so does not fire locally; its node at
+$RL$, the term $S\,F\,S\,S$, fires locally at $F$\comp. For $\lvert t\rvert\le11$ and four markers,
+Theorem~\ref{thm:spine} agrees with the direct runs on every cell they resolve (Data
+availability)\comp.
+
+\subsection{The counter term}
+
+S20 runs the frame $[\tw8,\tw8,S,V]\app R$, the head run of $F\,S\,V$ applied to $R$. Let
+$D=\tw8\,S$, and let $P_k,A_k$ be the terms of S20, \S3 ($P_0=D$, $A_k=S\,P_k$,
+$P_{k+1}=S\,A_k\,(A_k\,(S\,A_k))$). Let
+\[
+\Sigma=\{S,\tw2,\dots,\tw8\}\cup\{P_k,A_k:k\ge0\}.
+\]
+No member of $\Sigma$ is $F$~\citep[Lemma~4]{s20}. An \emph{item} of a term $S\,u_1\cdots u_m$ is an
+entry of its frame $[u_1,\dots,u_m]$. In the run, a term $X$ with at least one item, the
+\emph{counter term}, encodes the count; from it S20, \S3 forms $b_0=S$, $b_1=X$ and
+$b_{n+1}=b_{n-1}\,b_n$.
+
+\begin{lemma}[the counter term]\label{lem:T}
+For every $V\in\Ter$:
+\begin{enumerate}
+\item[(i)] $F\,S\,V$ has no hnf;
+\item[(ii)] $F\,S\,V$ is $M$-silent for every marker $M\notin\Sigma$;
+\item[(iii)] $F\,S\,V$ head-reduces in nine steps to $S\,\tw7\,S\,A_0\,b_4\,b_6\,V\,(b_8\,V)$, where $b_n$
+is formed with $X=D$, and neither $S\,\tw7\,S\,A_0\,b_4\,b_6$ nor
+$S\,\tw7\,S\,A_0\,b_4\,b_6\,V$ has an hnf. Hence $n^*(F\,S\,V)=9$, the node at $L$ is stable at once,
+and the node at $LR$ is $V$;
+\item[(iv)] if $V$ is normal, $V$ is the subtree of $(F\,S\,V)^\infty$ at address $LR$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) is Remark~\ref{rem:nonvac}. (ii) The seats of the run are listed in S20: $\tw8$ at the first
+step; $\tw7,\dots,\tw2,S$ and $b_7=X\,b_2\,b_4\,b_6$ in each opening~\citep[Lemma~5]{s20}; $P_j$ or
+$P_k$ at the turn and $A_j,P_j$ in each descent~\citep[Lemma~6, Theorem~7]{s20}. Every seat is in
+$\Sigma$ or is a $b_7$, and a $b_7$ is not normal: the counter term $X$ has at least one item, so $b_7$
+has at least four, and its head is a redex. (iii) The first nine steps are mechanized in
+S20~\citep[Remark~9]{s20}: the frame becomes $[\tw7,S,A_0,b_4]\app[b_6,V,b_8\,V]$. Before step $9$
+the frame is $f\app[V]$ with $f$ the run of $[\tw8,\tw8,S]$, which halts at step $8$, so the function
+part has an hnf and the root is not stable. The frame $[\tw7,S,A_0,b_4]$ is the revolution frame
+$\kappa(1)$ of S20. Applied to the shifted sequence $\kappa(i+1)$, S20, Lemma~3 (Loop)~\citep{s20}, shows that
+$\kappa(1)$ is eternal, so by (F1) $\kappa(1)\app R$ is eternal for every $R$; by (F2) the two
+function parts have no hnf. (iv) By (iii)
+and S3, Proposition~9(b) with $d=2$: the proposition is stated for $B$, but its proof uses only that the head $P'$ of the reduct $P'\,e_2\,e_1$ has no hnf, so it applies here, the first two arguments along the root spine of
+$(F\,S\,V)^\infty$ are $(b_8\,V)^\infty$ and $V^\infty=V$.
+\end{proof}
+
+Lean proves the eternity behind (i), the case $M=F$ of (ii) (the run never halts and no seat is
+$F$), and the first nine steps of (iii). The silence for every $M\notin\Sigma$ rests on the hand list of
+seats in S20, which Lean does not prove. The script checks (iii) for eight values of $V$\comp.
+
+\subsection{Firing is not invariant under head steps}
+
+\begin{theorem}\label{thm:A}
+Let $M\notin\Sigma$ be a marker whose $\omega$-run of $M\,\omega\,(\omega\,\omega)$ never has seat $M$.
+Let $h=F\,S\,S$, $t_0=S\,M\,h\,h$ and $t_1=M\,h\,(h\,h)$. Then $t_0$ fires at $M$, $t_0\hred t_1$, and
+$t_1$ does not fire at $M$. So $\Fire_M$ is not closed under head steps, nor under conversion.
+\end{theorem}
+
+\begin{proof}
+$\args(t_0)=[M,h,h]$ has seat $M$ at once. Let $C=M\,\square\,(\square\,\square)$, so $t_1=C[h]$. By
+Lemma~\ref{lem:T}, $h$ has no hnf and is $M$-silent; $\EC$ is false by hypothesis. By
+Theorem~\ref{thm:opaque}, $\Fire_M(t_1)\Leftrightarrow\bot\vee(\HC\wedge\bot)$, which is false.
+\end{proof}
+
+For $M=F$ the hypothesis holds: $F\notin\Sigma$~\citep[Lemma~4]{s20}, $\omega$ reaches the head
+of $F\,\omega\,(\omega\,\omega)$ at step $17$, and no earlier seat is $F$\comp. Theorem~\ref{thm:A}
+recovers S20, Corollary~12, with a different witness. The hypothesis is a finite check whenever the $\omega$-run halts or puts $\omega$ at the head.
+For every normal $M\notin\Sigma$ with $2\le\lvert M\rvert\le12$, no $\omega$-run of
+$M\,\omega\,(\omega\,\omega)$ has seat $M$ within $10^4$ steps; it puts $\omega$ at the head for $9336$
+markers, halts for $4$, and is unresolved for $10$\comp. For those $9340$ markers, $\Fire_M$ is not
+closed under head steps; so no predicate invariant under head steps, in particular no subset of a
+model of the $S$-law, recognizes it (the argument of S20, Corollary~13).
+
+\subsection{Firing and occurrence are not interreducible by natural maps}
+
+Firing, $\Fire_M$, is the problem we call R3. The problem R4$'$ asks whether a normal tree occurs in
+$t^\infty$:
+
+\begin{definition}\label{def:occ}
+For a normal $P\in\Ter$, $\Occ_P(t)$ holds if $P$ is a subtree of $t^\infty$.
+\end{definition}
+
+Both are $\Sigma_1$: firing by simulating the head run, and occurrence by searching the finite
+prefixes of $t^\infty$, which are computable~\citep[Proposition~9]{s3}. Unlike firing, $\Occ_P$ is invariant under
+conversion: if $t\red u$ then $t^\infty$ and $u^\infty$ have the same depth-$d$ prefix for every
+$d$~\citep[Remark~8]{s3}, so by the Church--Rosser property convertible terms have the same Berarducci tree.
+
+\begin{corollary}\label{cor:Aprime}
+Let $M$ be as in Theorem~\ref{thm:A}, and let $f\colon\Ter\to\Ter$ respect conversion
+($t\conv t'\Rightarrow f(t)\conv f(t')$); for instance $f(t)=C[t]$ for a context $C$ with any number
+of holes. Then for no normal $P$ is it the case that $\Fire_M(t)\Leftrightarrow\Occ_P(f(t))$ for all
+$t\in\Ter$. The same holds with any conversion-invariant predicate in place of $\Occ_P$.
+\end{corollary}
+
+\begin{proof}
+$t_0\conv t_1$, so $\Occ_P(f(t_0))\Leftrightarrow\Occ_P(f(t_1))$, while $\Fire_M(t_0)$ holds and
+$\Fire_M(t_1)$ does not.
+\end{proof}
+
+\begin{theorem}\label{thm:B}
+Let $P\ne S$ be normal and $M\notin\Sigma$ a marker. There is no context $C$, with any number of
+holes, such that $\Occ_P(t)\Leftrightarrow\Fire_M(C[t])$ for all $t\in\Ter$.
+\end{theorem}
+
+\begin{proof}
+Suppose $C$ is one. If $\EC$ held, $C[S]$ would fire (Remark~\ref{rem:scope}), so $\Occ_P(S)$ would hold;
+but $S^\infty=S$ has the single subtree $S\ne P$. So $\EC$ is false. Let $t_P=F\,S\,P$. By
+Lemma~\ref{lem:T}, $t_P$ has no hnf, is $M$-silent, and $\Occ_P(t_P)$ holds. By
+Theorem~\ref{thm:opaque}, $\Fire_M(C[t_P])\Leftrightarrow\bot\vee(\HC\wedge\bot)$, which is false, a
+contradiction.
+\end{proof}
+
+Theorem~\ref{thm:B} concerns reductions $t\mapsto C[t]$ by a context; Corollary~\ref{cor:Aprime}
+concerns the opposite direction and every conversion-respecting map. So R4$'$ $\to$ R3 fails for
+contexts, for every marker $M\notin\Sigma$ and every normal $P\ne S$; and R3 $\to$ R4$'$ fails for
+every conversion-respecting map, contexts included, for the markers of Theorem~\ref{thm:A}. Neither
+result covers R4$'$ $\to$ R3 by other conversion-respecting maps. Whether R3 and R4$'$ are equivalent
+under arbitrary computable many-one reductions is open. If both are decidable and nontrivial, they
+are trivially equivalent, so a proof of inequivalence would have
+to show one of them undecidable.
+
+\section{What stays open}\label{sec:open}
+
+The bit $\Fire_M(t)$ itself is not decided here, nor is $\Fire_M$ on terms without hnf. For markers in
+$\Sigma$, Theorem~\ref{thm:B} is open: its proof needs a term without hnf that does not fire at $M$
+and contains $P$ in its tree, and $F\,S\,P$ may fire at a marker in $\Sigma$.
+Corollary~\ref{cor:Aprime} says nothing about maps that do not respect conversion, such as
+substitutions for $S$. Local firing at some node term of the node rule, at any address rather than
+only on the left spine, sits between R3 and R4$'$; whether it is conversion-invariant is open. We
+treat occurrence in the Berarducci tree only; occurrence in the B\"ohm tree is not treated here.
+None of this decides whether pure $S$ is computationally universal.
+
+\emph{Credit.} Frames, seats and locality are those of S10~\citep{s10}; the marker $F$, the counter
+and its seat list are S20's~\citep{s20}; the hnf test and head normalization are S1's~\citep{s1},
+which settles Question~10 of \emph{Dance of the Starlings}~\citep{dots}; the Berarducci tree and its
+node rule are S3's~\citep{s3}, after~\citep{dots}, resting on Waldmann's top
+termination~\citep{waldmann-thesis}; the term $B$ is S18's~\citep{s18}. The idea of reading a
+term through a placeholder follows the fresh variables of S19~\citep{s19} and S21~\citep{s21}, and the
+statement parallels Barendregt's genericity lemma for unsolvable
+$\lambda$-terms~\citep[\S14.3]{barendregt84} and S21's theorem that data without hnf never act on
+their surroundings~\citep[Theorem~15]{s21}. The proof uses neither: it is a direct simulation, and
+$\omega$ is only a placeholder. We know of no earlier statement of the Opaque Lemma for $S$.
+
+\section*{Data availability}\label{sec:data}
+The Lean module \texttt{Ski/Opaque.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
+version~\leanver, mechanizes Theorem~\ref{thm:opaque} (\lean{Opaque.opaque\_lemma};
+frame form \lean{Opaque.fire\_frame}), Corollary~\ref{cor:nerode}(a) (\lean{Opaque.nerode}), fact (F3)
+(\lean{Opaque.eternal\_of\_no\_hnf}), fact (F1) in the form used (\lean{Opaque.fireM\_append}), the
+lockstep (\lean{Opaque.cstep\_fill}, \lean{Opaque.crun\_fill}), fact (F4) (\lean{Opaque.sub\_hasHnf},
+\lean{Opaque.fill\_ne}), the term without hnf of Remark~\ref{rem:nonvac}
+(\lean{Opaque.exists\_pure\_no\_hnf}), and the agreement of $\Fire_F$ with S20's firing
+(\lean{Opaque.fire\_F\_iff}). The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext}
+and \texttt{Quot.sound} for every declaration of the module and pins the statements of the main ones.
+Lemma~\ref{lem:T} uses two theorems of S20: \lean{FireSkip.skip\_silent\_eternal} (the run of
+$[\tw8,\tw8,S,V]\app R$ never halts and has no seat $F$) and \lean{FireSkip.skip\_deposit} (the first
+nine steps of (iii)).
+
+Not mechanized: the consequence in Remark~\ref{rem:scope} that $\EC$ implies $\Fire_M(C[t])$ for
+every $t$ (derived by hand from \lean{Opaque.crun\_fill}); Corollary~\ref{cor:nerode}(b);
+Lemma~\ref{lem:node}; Theorem~\ref{thm:spine}; in Lemma~\ref{lem:T}, the step of (i) from eternity to
+``no hnf'' (F2), (ii) for $M\ne F$, (iii) beyond the first nine steps (the two function parts have no
+hnf, $n^*=9$, and the node at $L$ is stable at once), and (iv); Theorem~\ref{thm:A};
+Corollary~\ref{cor:Aprime}; and Theorem~\ref{thm:B}.
+
+The script \texttt{check\_opaque.py}, in the directory of this paper, is plain Python~3 with the block
+table of S1 transcribed from the Lean source. \texttt{python3 -I check\_opaque.py all} takes about
+$90$~s and under $50$~MB, and checks:
+\begin{itemize}
+\item the block test against head runs for every term of size $\le10$, and the $15$ terms without hnf
+of size $8$ (none smaller);
+\item Lemma~\ref{lem:T}(iii) for eight values of $V$, and the example $S\,t_0$ after
+Theorem~\ref{thm:spine};
+\item the hypothesis of Theorem~\ref{thm:A} for every normal $M$ with $2\le\lvert M\rvert\le12$, budget
+$10^4$ steps;
+\item Theorem~\ref{thm:spine} for every $t$ with $\lvert t\rvert\le11$ and the markers $S\,S\,S$,
+$\tw3$, $S\,(S\,S\,S)\,S$ and $F$, budget $4000$. It finds $82\,103$ agreements and no mismatch; the
+other $12\,753$ cells are unresolved within the budget;
+\item Theorem~\ref{thm:opaque} for $20$ terms without hnf: $S\,F\,S\,S\,S$, $F\,S\,(S\,S)\,S$,
+$F\,S\,S$, $F\,S\,(S\,S)$, $F\,S\,F$ and the $15$ of size $8$. The contexts are those of at most $6$
+leaves over $S$ and the hole, and those of at most $3$ leaves over $S$, $F$ and the hole that contain
+$F$, in each case with at least one hole: $3199$ contexts, $2828$ of them with two or more holes.
+Hole-free contexts are not tested. The markers are the same four, and the budget is $3000$. It finds
+$136\,153$ agreements and no mismatch. Cells where $E_C$ holds occur only for the markers $S\,S\,S$ and $\tw3$ (340 cells), none for $S\,(S\,S\,S)\,S$ or $F$.
+\end{itemize}
+The script cannot test the decisive case of Theorem~\ref{thm:opaque}: $\HC$ true and $t$ silent.
+There the run of $C[t]$ is the eternal run of $t$, so every such cell exceeds the budget and is
+skipped. That case is established only by the proof. For $M=F$ the script takes the silence of
+$F\,S\,(S\,S)\,S$, $F\,S\,S$, $F\,S\,(S\,S)$ and $F\,S\,F$ from S20 (Lean). The \texttt{README.md}
+beside the script gives the commands and the counts.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

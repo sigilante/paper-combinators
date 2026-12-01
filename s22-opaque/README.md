@@ -58,7 +58,7 @@ What it checks:
 5. **opaque.** Theorem 3 for 20 hnf-less t (S F S S S, F S (S S) S, F S S, F S (S S), F S F and the
    15 of size 8), all 3199 contexts of <= 6 leaves over {S, hole} and of <= 3 leaves over {S, F, hole}
    containing F, each with at least one hole (2828 with two or more holes; hole-free contexts are not tested), the same markers, budget 3000: 136,153 agreements, 0
-   mismatches. For M = F the silence of F S V is taken from S20 (Lean), as the direct runs never finish.
+   mismatches. For M = F the silence of F S V is assumed from Lean (S20, skip_silent_eternal), as the direct runs never finish; those cells are labelled "assumed from Lean". Cells with E_C true occur only for the markers S S S and tw3 (340 cells).
 
 **Honest limit.** The decisive case of Theorem 3, H_C true and t silent, has no definitive cell:
 there C[t] runs the eternal run of t, so every such cell exceeds the budget and is skipped (counted

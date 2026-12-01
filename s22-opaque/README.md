@@ -7,7 +7,7 @@ claim and says how to run the check script.
 
 | Claim | Status |
 |---|---|
-| Theorem 4 (Opaque Lemma): Fire_M(C[t]) iff E_C or (H_C and Fire_M(t)), M normal, t without hnf, C with any number of holes | Lean: `Opaque.opaque_lemma`, frame form `Opaque.fire_frame` (lean-ski v1.30.0, forthcoming, `Ski/Opaque.lean`) |
+| Theorem 4 (Opaque Lemma): Fire_M(C[t]) iff E_C or (H_C and Fire_M(t)), M normal, t without hnf, C with any number of holes | Lean: `Opaque.opaque_lemma`, frame form `Opaque.fire_frame` (lean-ski v1.30.0, `Ski/Opaque.lean`) |
 | Remark 5: E_C implies Fire_M(C[t]) for every t | Lean lemmas `Opaque.cstep_fill`, `Opaque.crun_fill` (no hypothesis on t); the sentence itself is pencil |
 | Corollary 6(a): context equivalence of Fire_M on hnf-less terms = agreement on Fire_M | Lean: `Opaque.nerode` (multi-hole contexts) |
 | Corollary 6(b): at most two classes; exactly two for M = F | Pencil; the pigeonhole step is classical (excluded middle for Fire_M), not mechanized |

@@ -1,0 +1,62 @@
+# hnf: every closed S-term of size <= 10; block 36 = no hnf (S1)
+  size 1: 1 terms, 0 without hnf; head runs {'hnf H': 1}
+  size 2: 1 terms, 0 without hnf; head runs {'hnf H': 1}
+  size 3: 2 terms, 0 without hnf; head runs {'hnf H': 2}
+  size 4: 5 terms, 0 without hnf; head runs {'hnf H': 5}
+  size 5: 14 terms, 0 without hnf; head runs {'hnf H': 14}
+  size 6: 42 terms, 0 without hnf; head runs {'hnf H': 42}
+  size 7: 132 terms, 0 without hnf; head runs {'hnf H': 132}
+  size 8: 429 terms, 15 without hnf; head runs {'hnf H': 414, 'hnf-less U': 15}
+   the hnf-less terms of size 8: S (S S S) S (S S S); S S S (S (S S S)) S; S (S S) S (S S S) S; S (S (S S S)) (S S) S; S S S (S S) (S S) S; S (S S S) S (S S) S; S (S S) S S (S S) S; S S S (S (S S)) S S; S (S (S S)) (S S) S S; S (S S) S (S S) S S; S (S (S S S)) S S S; S (S (S S) S) S S S; S S S (S S) S S S; S (S (S S)) S S S S; S (S S) S S S S S
+  size 9: 1430 terms, 136 without hnf; head runs {'hnf H': 1294, 'hnf-less U': 136}
+  size 10: 4862 terms, 741 without hnf; head runs {'hnf H': 4121, 'hnf-less U': 741}
+  inconsistencies (hnf term not halting in 10000 steps, or hnf-less term halting): 0
+# nodes (Lemma T): t_V = F S V; first stable root, u_L stable at once, u_LR = V
+  V = S: hnf-less True; first stable step 9; |u_R| = 203; u_L stable after 0 more steps; u_LR = V: True; ok
+  V = S S: hnf-less True; first stable step 9; |u_R| = 204; u_L stable after 0 more steps; u_LR = V: True; ok
+  V = S S S: hnf-less True; first stable step 9; |u_R| = 205; u_L stable after 0 more steps; u_LR = V: True; ok
+  V = S (S S): hnf-less True; first stable step 9; |u_R| = 205; u_L stable after 0 more steps; u_LR = V: True; ok
+  V = S (S S S) S: hnf-less True; first stable step 9; |u_R| = 207; u_L stable after 0 more steps; u_LR = V: True; ok
+  V = S (S (S (S (S (S (S (S S))))))) (S (S (S (S (S (S (S S))))))): hnf-less True; first stable step 9; |u_R| = 219; u_L stable after 0 more steps; u_LR = V: True; ok
+  V = S S S S: hnf-less True; first stable step 9; |u_R| = 206; u_L stable after 0 more steps; u_LR = V: True; ok
+  V = S (S (S (S (S (S (S (S (S S))))))) (S (S (S (S (S (S (S S)))))))) S S S: hnf-less True; first stable step 9; |u_R| = 223; u_L stable after 0 more steps; u_LR = V: True; ok
+  S t0: run H; node R = t0: n* = 0; node RL = S (F) S S: n* = 10, seats F: True; ok
+# skip: normal M, 2 <= |M| <= 12: the omega-run of M w (w w); budget 10000
+#   W = omega reaches the head first, H = halts, F = seats M (hypothesis fails), U = budget
+  |M| <= 2: {'Sigma H': 1}
+  |M| <= 3: {'Sigma H': 2, 'W': 1}
+  |M| <= 4: {'Sigma H': 3, 'W': 4}
+  |M| <= 5: {'Sigma H': 4, 'W': 12}
+  |M| <= 6: {'Sigma H': 5, 'W': 32}
+  |M| <= 7: {'Sigma H': 6, 'W': 82}
+  |M| <= 8: {'Sigma H': 7, 'W': 208}
+  |M| <= 9: {'H': 1, 'Sigma H': 7, 'Sigma W': 1, 'W': 529}
+  |M| <= 10: {'H': 2, 'Sigma H': 7, 'Sigma W': 2, 'W': 1362}
+  |M| <= 11: {'H': 3, 'Sigma H': 7, 'Sigma W': 2, 'U': 1, 'W': 3548}
+  |M| <= 12: {'H': 4, 'Sigma H': 7, 'Sigma W': 2, 'U': 10, 'W': 9336}
+  fails or unknown: ('S (S (S (S S S) (S S S))) (S S)', 'U')
+  fails or unknown: ('S (S (S (S (S S S) (S S S))) (S S))', 'U')
+  fails or unknown: ('S (S (S (S S) S)) (S (S (S S S) S))', 'U')
+  fails or unknown: ('S (S (S (S S S) (S (S (S S))))) (S S)', 'U')
+  fails or unknown: ('S (S (S (S S S) (S (S S S)))) (S S)', 'U')
+  fails or unknown: ('S (S (S (S S S) (S S (S S)))) (S S)', 'U')
+  fails or unknown: ('S (S (S (S (S (S S))) (S S S))) (S S)', 'U')
+  fails or unknown: ('S (S (S (S (S S S)) (S S S))) (S S)', 'U')
+  fails or unknown: ('S (S (S (S S (S S)) (S S S))) (S S)', 'U')
+  fails or unknown: ('S (S (S (S (S (S S S) S)) S)) (S S)', 'U')
+  M = F: ('W', 17)
+# spine (Theorem D): Fire_M(t) <=> some left-spine node u_(L^k)(t) fires locally; all |t| <= 11, budget 4000
+  SSS: {'U': 2279, 'agree': 21435, 'agree F': 2127, 'agree H': 19308}
+  tw3: {'U': 2544, 'agree': 21170, 'agree F': 2333, 'agree H': 18837}
+  S(SSS)S: {'U': 3838, 'agree': 19876, 'agree F': 276, 'agree H': 19600}
+  F: {'U': 4092, 'agree': 19622, 'agree H': 19622}
+  TOTAL agree 82103 MISMATCH 0
+# opaque: 20 hnf-less terms t, 3199 contexts (2828 with two or more holes), markers ['SSS', 'tw3', 'S(SSS)S', 'F'], budget 3000
+#   E = the omega-run seats M first; H = omega reaches the head first; prediction E or (H and Fire(t))
+  SSS: Fire(t) {'U': 10, 'F': 10} {'agree': 44010, 'cell E=0 H=0 fires=0': 24020, 'cell E=0 H=1 fires=1': 19930, 'cell E=1 H=0 fires=1': 60, 'skip: C[t] budget': 19970, 'skip: C[t] budget, H and not Fire(t)': 19930}
+  tw3: Fire(t) {'F': 9, 'U': 11} {'agree': 42068, 'cell E=0 H=0 fires=0': 23860, 'cell E=0 H=1 fires=1': 17928, 'cell E=1 H=0 fires=1': 280, 'skip: C[t] budget': 21912, 'skip: C[t] budget, H and not Fire(t)': 21912}
+  S(SSS)S: Fire(t) {'U': 20} {'agree': 24040, 'cell E=0 H=0 fires=0': 24040, 'skip: C[t] budget': 39940, 'skip: C[t] budget, H and not Fire(t)': 39900}
+  F: Fire(t) {'F': 1, 'H': 4, 'U': 15} {'agree': 26035, 'cell E=0 H=0 fires=0': 24040, 'cell E=0 H=1 fires=1': 1995, 'skip: C[t] budget': 37945, 'skip: C[t] budget, H and not Fire(t)': 37905}
+  TOTAL agree 136153 MISMATCH 0
+# all: 0 failures; 75.6 s
+GUARD peak 43 MB (exit 0)

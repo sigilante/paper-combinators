@@ -1,0 +1,119 @@
+detector x1 (x2 x3)                   fails NOB+NOB0   expected NOB  ok
+detector S x1 x2 (x3 x3)              fails W+W0       expected W    ok
+detector S x1 S                       fails CP+W+DOM   expected CP   ok
+detector x2 x1                        fails DOM        expected DOM  ok
+detector S (x1 x2) x3                 fails Q          expected Q    ok
+detector S (S (x1 x2)) (x1 x2) x3     fails E          expected E    ok
+detector S S x1 x2 x3                 fails -          expected -    ok
+detector x1 x2 (S x1 x2)              fails -          expected -    ok
+moves K=3 N=9: 144 forward edges, 0 without inverse; 978 inverse edges, 0 not forward
+moves K=4 N=9: 68 forward edges, 0 without inverse; 554 inverse edges, 0 not forward
+regression K=2 N=13: 46037 reachable frames (expected 46037), Law H failures 0
+regression K=3 N=13: 16865 reachable frames (expected 16865), Law H failures 0
+regression K=4 N=13: 6099 reachable frames (expected 6099), Law H failures 0
+control rule=any K=3 N=11: 3336 frames, W failures 1, smallest S x1 x3 (x2 x3) (x2 (x1 (S x1) x2) x3)
+SELFTEST PASS
+L1 counterexample: t = S (S S) S, D1 = D2 = D3 = S
+ reading occ:
+   0 S (S S) S x1 x2 x3                             fired []        -
+   1 S S x1 (S x1) x2 x3                            fired []        -
+   2 S (S x1) (x1 (S x1)) x2 x3                     fired []        -
+   3 S x1 x2 (x1 (S x1) x2) x3                      fired []        -
+   4 x1 (x1 (S x1) x2) (x2 (x1 (S x1) x2)) x3       fired []        -
+     open x1 (this occurrence)
+   5 S (x1 (S x1) x2) (x2 (x1 (S x1) x2)) x3        fired [1]       -
+   6 x1 (S x1) x2 x3 (x2 (x1 (S x1) x2) x3)         fired [1]       -
+     open x1 (this occurrence)
+   7 S (S x1) x2 x3 (x2 (x1 (S x1) x2) x3)          fired [1]       -
+   8 S x1 x3 (x2 x3) (x2 (x1 (S x1) x2) x3)         fired [1]       W
+   9 x1 (x2 x3) (x3 (x2 x3)) (x2 (x1 (S x1) x2) x3) fired [1]       NOB
+     open x1 (this occurrence)
+  10 S (x2 x3) (x3 (x2 x3)) (x2 (x1 (S x1) x2) x3)  fired [1]       -
+  11 x2 x3 (x2 (x1 (S x1) x2) x3) (x3 (x2 x3) (x2 (x1 (S x1) x2) x3)) fired [1]       -
+     open x2 (this occurrence)
+  first W failure at frame 8, first NOB failure at frame 9
+ reading col:
+   0 S (S S) S x1 x2 x3                             fired []        -
+   1 S S x1 (S x1) x2 x3                            fired []        -
+   2 S (S x1) (x1 (S x1)) x2 x3                     fired []        -
+   3 S x1 x2 (x1 (S x1) x2) x3                      fired []        -
+   4 x1 (x1 (S x1) x2) (x2 (x1 (S x1) x2)) x3       fired []        -
+     open x1 (every copy)
+   5 S (S (S S) x2) (x2 (S (S S) x2)) x3            fired [1]       -
+   6 S (S S) x2 x3 (x2 (S (S S) x2) x3)             fired [1]       -
+   7 S S x3 (x2 x3) (x2 (S (S S) x2) x3)            fired [1]       -
+   8 S (x2 x3) (x3 (x2 x3)) (x2 (S (S S) x2) x3)    fired [1]       -
+   9 x2 x3 (x2 (S (S S) x2) x3) (x3 (x2 x3) (x2 (S (S S) x2) x3)) fired [1]       -
+     open x2 (every copy)
+  10 S x3 (S (S (S S) S) x3) (x3 (S x3) (S (S (S S) S) x3)) fired [1, 2]    -
+  11 x3 (x3 (S x3) (S (S (S S) S) x3)) (S (S (S S) S) x3 (x3 (S x3) (S (S (S S) S) x3))) fired [1, 2]    -
+  first W failure at frame None, first NOB failure at frame None
+L1 is false (occ fails W and NOB), and the per-colour reading has no W0/NOB0 failure: CONFIRMED
+Obstruction x2 (x2 (S x2) x3) (x1 x2 x3) x4 (size 9): failing clauses -
+   35 order-preserving relabelings into x1..x8 fixing x1; predecessors: head mode 0, all-position 0
+   O run, opening each head box x_j (j >= 2) to S:
+    0 x2 (x2 (S x2) x3) (x1 x2 x3) x4                      -
+    1 S (x2 (S x2) x3) (x1 x2 x3) x4                       -
+    2 x2 (S x2) x3 x4 (x1 x2 x3 x4)                        -
+    3 S (S x2) x3 x4 (x1 x2 x3 x4)                         Q
+    4 S x2 x4 (x3 x4) (x1 x2 x3 x4)                        W
+    5 x2 (x3 x4) (x4 (x3 x4)) (x1 x2 x3 x4)                NOB
+Garden of Eden (all clauses hold, no predecessor, W fails two openings later): CONFIRMED
+lawh K=2 N=16 rule=nonleast: 1033412 starts, 1944909 reachable frames of size <= 16, 9.9 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=3 N=16 rule=nonleast: 290512 starts, 674407 reachable frames of size <= 16, 3.8 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 207, E 23, W0 0, NOB0 0
+lawh K=4 N=16 rule=nonleast: 82500 starts, 227833 reachable frames of size <= 16, 1.4 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 78, E 8, W0 0, NOB0 0
+lawh K=5 N=16 rule=nonleast: 23714 starts, 76487 reachable frames of size <= 16, 0.5 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 30, E 3, W0 0, NOB0 0
+lawh K=6 N=16 rule=nonleast: 6918 starts, 25785 reachable frames of size <= 16, 0.2 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 12, E 1, W0 0, NOB0 0
+lawh K=7 N=16 rule=nonleast: 2056 starts, 8833 reachable frames of size <= 16, 0.1 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 5, E 0, W0 0, NOB0 0
+lawh K=8 N=16 rule=nonleast: 626 starts, 3092 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 2, E 0, W0 0, NOB0 0
+lawh K=9 N=16 rule=nonleast: 197 starts, 1127 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 1, E 0, W0 0, NOB0 0
+lawh K=10 N=16 rule=nonleast: 65 starts, 429 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=11 N=16 rule=nonleast: 23 starts, 175 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=12 N=16 rule=nonleast: 9 starts, 81 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=13 N=16 rule=nonleast: 4 starts, 41 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=14 N=16 rule=nonleast: 2 starts, 27 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=15 N=16 rule=nonleast: 1 starts, 2 reachable frames of size <= 16, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=3 N=17 rule=nonleast: 1033412 starts, 2375041 reachable frames of size <= 17, 14.3 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 650, E 66, W0 0, NOB0 0
+lawh K=4 N=17 rule=nonleast: 290512 starts, 791400 reachable frames of size <= 17, 5.2 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 231, E 24, W0 0, NOB0 0
+lawh K=5 N=17 rule=nonleast: 82500 starts, 261199 reachable frames of size <= 17, 1.8 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 80, E 8, W0 0, NOB0 0
+lawh K=6 N=17 rule=nonleast: 23714 starts, 86260 reachable frames of size <= 17, 0.6 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 30, E 3, W0 0, NOB0 0
+lawh K=7 N=17 rule=nonleast: 6918 starts, 28716 reachable frames of size <= 17, 0.2 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 12, E 1, W0 0, NOB0 0
+lawh K=8 N=17 rule=nonleast: 2056 starts, 9736 reachable frames of size <= 17, 0.1 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 5, E 0, W0 0, NOB0 0
+lawh K=9 N=17 rule=nonleast: 626 starts, 3379 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 2, E 0, W0 0, NOB0 0
+lawh K=10 N=17 rule=nonleast: 197 starts, 1223 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 1, E 0, W0 0, NOB0 0
+lawh K=11 N=17 rule=nonleast: 65 starts, 463 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=12 N=17 rule=nonleast: 23 starts, 188 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=13 N=17 rule=nonleast: 9 starts, 87 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=14 N=17 rule=nonleast: 4 starts, 44 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=15 N=17 rule=nonleast: 2 starts, 29 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+lawh K=16 N=17 rule=nonleast: 1 starts, 2 reachable frames of size <= 17, 0.0 s
+   frames failing: CP 0, W 0, NOB 0, DOM 0, Q 0, E 0, W0 0, NOB0 0
+ALL PASS, 39 s
+GUARD peak 499 MB (exit 0)

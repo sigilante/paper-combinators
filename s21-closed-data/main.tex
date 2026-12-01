@@ -1,0 +1,475 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\var}{\mathrm{var}}
+\newcommand{\cl}[1]{\textup{(#1)}}
+\newcommand{\st}[1]{\textup{[#1]}}
+\newcommand{\comp}{\ensuremath{^\dagger}}
+\newcommand{\Oo}{\mathsf{O}}
+
+\title[Pure $S$ on Closed Data]{Pure $\bm S$ on Closed Data: Unfired Inputs Are Variables}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+A companion paper shows that a closed term $t$ built from $S$, applied to fresh variables, can
+neither compose nor reorder them. Here the inputs are closed data $D_1,\dots,D_k$. Colour the
+leaves of $t\,D_1\cdots D_k$ by origin, and say that $D_j$ has \emph{fired} once some step
+contracts an $S$ leaf of colour $j$. The \emph{prefix theorem}: as long as no datum after $D_m$ has
+fired, at any position and including steps inside a datum, the term is a reduct of the closed
+program $t\,D_1\cdots D_m$ applied to fresh variables $x_{m+1},\dots,x_k$, each standing for an
+intact copy of its datum. So the composition and order invariants of the companion paper hold for
+the unfired data, and computation that fires its data in order is a closed program running on
+untouched variable cells. The proof is a one-step simulation, and it is mechanized in Lean~4 with
+no axioms beyond propositional extensionality and quotient soundness. We also record what lies
+beyond the theorem, with its exact status. Closed data without a head normal form never fire,
+and behave as variables even with internal steps (proved on paper). The natural law for data that
+fire out of order, read per occurrence, is false: $t=S\,(S\,S)\,S$ with three copies of $S$ is a
+counterexample. Read per colour, with closed arguments exempt, it is a conjecture, Law~M. We prove on
+paper that Law~M for head runs follows from a law, Law~H, on an open system in which the least
+unfired datum never opens. Law~H holds, by an exhaustive computation, at every reachable frame of
+size at most $16$ (at most $17$ with three or more boxes). We also exhibit a term that satisfies
+every clause of the companion paper's invariant and still breaks Law~H in two moves; it has no
+predecessor, so a proof of Law~H needs reachability, not node clauses alone. Law~M and Law~H are
+open, and none of this decides whether pure $S$ is computationally universal.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, $\lambda I$-calculus, closed data, reduction invariants}
+\maketitle
+
+\section{Introduction}
+
+S19~\citep{s19} shows that pure $S$ cannot compose its inputs. If $t$ is a closed $S$-term and
+$\vec y$ a sequence of variables, every reduct of $t\,\vec y$ satisfies, at every node $f\,a$, the
+clauses \cl{CP}, \cl{W} and \cl{N} (NOB) of S19, Lemma~3 and Theorem~5, and, for sorted $\vec y$, the
+order clause ORD of S19, Lemma~9, the hereditary right-maximal invariant of Trigg, Hindley and
+Bunder~\citep[Def.~2.4]{thb94} and Broda et al.~\citep[Def.~2.2]{bdfs04}. S19, \S6 observes that closed
+data escape both: the reducts of $t\,D_1\cdots D_k$ are not instances of those of $t\,x_1\cdots x_k$,
+because the $D_i$ act on one another.
+
+This paper asks how far that escape goes. Its one demonstration is the prefix theorem
+(Theorem~\ref{thm:prefix}). Colour the leaves of $T=t\,D_1\cdots D_k$ by $0$ in $t$ and $j$ in $D_j$,
+and say that $D_j$ has fired once a step has contracted an $S$ leaf of colour $j$. If no colour above
+$m$ has fired, the current term is a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$ in which every
+$x_j$ is an intact copy of $D_j$. The data that have not fired, after the last that has, are
+variables, and S19 applies to them verbatim (Corollary~\ref{cor:prefix}). The proof is half a page and
+is mechanized (\lean{ColourOrd.prefix\_proj}).
+
+Read as a statement about computation, the theorem says that a run which fires its data in order
+is, at each moment, a closed program, the term $t$ together with the data it has used, running on
+untouched variable cells. The laundering example of S19 is of this kind (Example~\ref{ex:launder}).
+What the theorem does not cover is out-of-order firing, where a later datum fires while an earlier
+one has not. Sections~\ref{sec:beyond}--\ref{sec:lawh} record what is known there, each result with
+its exact status, and Section~\ref{sec:limits} states the limits.
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\textbf{Result} & \textbf{Content} & \textbf{Status}\\\hline
+Thm.~\ref{thm:prefix}, Cor.~\ref{cor:prefix} & prefix theorem & Lean\\
+Thm.~\ref{thm:gen} & data without hnf are inert & pencil\\
+Prop.~\ref{prop:l1} & L1 is false & computed, checked by hand\\
+Conj.~\ref{conj:lawm} & Law M & open\\
+Prop.~\ref{prop:hm} & Law H $\Rightarrow$ Law M (head runs) & pencil\\
+Prop.~\ref{prop:exh} & Law H at size $\le16$ & computed, exhaustive\\
+Prop.~\ref{prop:eden} & a Garden of Eden & pencil and computed\\
+\end{tabular}
+\end{center}
+
+\section{Colours and firing}\label{sec:defs}
+
+Terms are built by application from $S$ and variables; a step $S\,a\,b\,c\to a\,c\,(b\,c)$ may be
+taken at any position, and it \emph{contracts} the leaf $S$ of its redex. A \emph{head step} contracts
+the head redex. We use S19's vocabulary: closed, items, spine, $\var(u)$ and $\mu(u)$ (S19, \S2), and
+the clauses at a node $f\,a$:
+\begin{itemize}
+\item[\cl{CP}] if $a$ is closed then $f$ is closed (S19, Lemma~3);
+\item[\cl{W}] if $a$ is not a variable, every variable of every item of $f$ occurs in $a$;
+\item[\cl{N}] if $f$ is a variable and $a$ is not, then $f$ occurs in $a$ (NOB);
+\item[\cl{ORD}] $\mu(f)\le\mu(a)$, with closed material at $-\infty$ (S19, Lemma~9).
+\end{itemize}
+Together with the closed-prefix clause, \cl{W} and \cl{N} are the node form of S19, Theorem~5, as
+mechanized in \lean{Routing.Good}; that invariant also has the clauses \cl{Q} and \cl{E} of S19,
+Theorem~5.
+
+\begin{definition}\label{def:colour}
+Let $t,D_1,\dots,D_k$ be closed and $T=t\,D_1\cdots D_k$. The \emph{colour} of a leaf of $T$ is $0$
+if it lies in $t$ and $j$ if it lies in $D_j$; a step keeps the colours of the leaves it copies, so
+every leaf of every reduct has a colour. Along a reduction $T\red u$, colour $j$ has \emph{fired} if
+some step contracted an $S$ leaf of colour $j$. An \emph{intact copy} of $D_j$ in $u$ is a subterm
+equal to $D_j$ all of whose leaves have colour $j$.
+\end{definition}
+
+Firing depends on the reduction, not only on $u$: once a datum $S$ has fired, it leaves no leaf behind.
+The colouring is that of S19, Remark~16, where it gives a labelled form of ORD (mechanized as
+\lean{ColourOrd.colour\_ord}); here it serves to say which data have acted.
+
+\section{The prefix theorem}\label{sec:prefix}
+
+\begin{theorem}[prefix theorem]\label{thm:prefix}
+Let $t,D_1,\dots,D_k$ be closed, $0\le m\le k$, and let $T=t\,D_1\cdots D_k\red u$ by a reduction,
+at any positions, in which every contracted $S$ leaf has colour at most $m$. Then there is a term
+$V$ with
+\[
+(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k\ \red\ V,
+\]
+such that $u$ is $V$ with every occurrence of $x_j$ replaced by an intact copy of $D_j$, and every
+$S$ of $V$ an $S$ leaf of $u$ of colour at most $m$.
+\end{theorem}
+
+Say that $u$ \emph{projects} from $V$ when the last clause holds. The hypothesis forbids every step
+that contracts a leaf of colour above $m$, including steps inside a datum.
+
+\begin{lemma}[one step]\label{lem:step}
+If $u$ projects from $V$ and $u\to u'$ contracts an $S$ leaf of colour at most $m$, then $V\to V'$ for
+some $V'$ from which $u'$ projects.
+\end{lemma}
+
+\begin{proof}
+An intact copy of $D_j$, $j>m$, contains no leaf of colour at most $m$. So the contracted leaf, and
+every subterm of $u$ that contains it, lies outside all copies, and corresponds to an $S$ or an
+application of $V$. Induct on the position of the step. If it lies inside $f$ or $a$ of $u=f\,a$,
+then $V=V_f\,V_a$ with $f$ and $a$ projecting from $V_f$ and $V_a$, and the induction hypothesis
+applies to the side that steps. Otherwise $u=S'\,a\,b\,c$ with $S'$ the contracted leaf. The nodes
+$S'$, $S'\,a$, $S'\,a\,b$ and $u$ contain $S'$, so none of them is a copy, and $V=S\,V_a\,V_b\,V_c$
+with $a$, $b$, $c$ projecting from $V_a$, $V_b$, $V_c$. Then $V\to V_a\,V_c\,(V_b\,V_c)$, from
+which $u'=a\,c\,(b\,c)$ projects, since projection is defined node by node and so survives the
+copying of $c$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prefix}]
+$T$ projects from $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$: the leaves of $t,D_1,\dots,D_m$ have colour
+at most $m$, and each $D_j$, $j>m$, is an intact copy. Apply Lemma~\ref{lem:step} to each step.
+\end{proof}
+
+\noindent Lean: \lean{ColourOrd.prefix\_proj}, with Lemma~\ref{lem:step} as \lean{ColourOrd.proj\_step}
+and its iteration \lean{ColourOrd.proj\_steps}. The hypothesis is \lean{LStepsLe m}: every contracted
+$S$ leaf has label at most $m$.
+
+\begin{corollary}\label{cor:prefix}
+Under the hypotheses of Theorem~\ref{thm:prefix}, $V$ satisfies \cl{CP}, \cl{W}, \cl{N}, \cl{Q}, \cl{E}
+and \cl{ORD} (for $x_{m+1}<\dots<x_k$) at every node. Reading every intact copy of $D_j$ in $u$, $j>m$,
+as the variable $x_j$: no node of $u$ applies an unfired datum $x_j$ to an application that does not
+contain $x_j$; an application item contains the unfired data of every earlier item; and no later
+unfired datum is applied to material whose unfired data all come before it.
+\end{corollary}
+
+\begin{proof}
+$t\,D_1\cdots D_m$ is closed, so S19, Lemma~3, Theorem~5 and Lemma~9 apply to its reduct $V$.
+\end{proof}
+
+\noindent Lean: \lean{ColourOrd.prefix\_good} (\lean{Routing.Good} and \lean{Routing.Dom} at every node of
+$V$) and \lean{ColourOrd.prefix\_w\_nob} (\cl{W} and \cl{N} in the form above).
+
+The theorem needs nothing about the data: not normal forms, not head normal forms. It needs only that
+the data after $D_m$ have not acted. For a run that has fired the set $\Phi$ of colours, it applies
+with $m=\max\Phi$, so its content is about the data after the last fired one. Data that have fired
+become program text, and their copies may fire again and again; the theorem permits this.
+
+\begin{example}[laundering is in-order computation]\label{ex:launder}
+S19, Example~14 takes $t=S\,S\,S$, $D_1=S\,S\,S$ and any closed $D_2$. Its first two steps contract
+leaves of colour $0$; then $D_1\,D_2\,(S\,D_1\,D_2)$, which is $S\,S\,S\,D_2\,(S\,D_1\,D_2)$, contracts
+the head $S$ of $D_1$, so colour $1$ fires, and the run continues
+\[
+\to S\,D_2\,(S\,D_2)\,(S\,D_1\,D_2)\to D_2\,(S\,D_1\,D_2)\,\bigl(S\,D_2\,(S\,D_1\,D_2)\bigr).
+\]
+Colour $2$ has not fired, so with $m=1$ each of these terms is a reduct of $(S\,S\,S\,D_1)\,x_2$ with
+$x_2:=D_2$; for instance the last is $x_2\,(S\,D_1\,x_2)\,(S\,x_2\,(S\,D_1\,x_2))$. The datum $D_2$
+reaches the head, as S19 notes, but only as a variable under the closed program $S\,S\,S\,D_1$,
+and Corollary~\ref{cor:prefix} holds there.
+\end{example}
+
+\section{Data that never fire}\label{sec:gen}
+
+Theorem~\ref{thm:prefix} forbids even internal steps of an unfired datum. For data without a head
+normal form (hnf) the internal steps can be allowed. Recall that a closed term has an hnf if it
+reduces to $S$, $S\,a$ or $S\,a\,b$; whether it has one is decided by the automaton of S1~\citep{s1},
+which settles Question~10 of \emph{Dance of the Starlings}~\citep{dots}.
+
+\begin{theorem}[inert data]\label{thm:gen}
+Let $t$ be closed and $\Omega_1,\dots,\Omega_n$ closed without hnf. Mark each argument $\Omega_i$ of
+$T=t\,\Omega_1\cdots\Omega_n$ as a \emph{block} labelled $i$, and follow blocks along any reduction:
+a step inside a block rewrites its body, and a step outside every block keeps or copies blocks whole.
+Let $\pi$ replace every block labelled $i$ by $x_i$. If $T\red u$ then
+\begin{enumerate}
+\item[(a)] no redex of $u$ has its $S$ leaf in a block and its node outside it;
+\item[(b)] every step $u\to u'$ has $\pi(u')=\pi(u)$ (a step inside a block) or $\pi(u)\to\pi(u')$;
+\end{enumerate}
+so $\pi(u)$ is a reduct of $t\,x_1\cdots x_n$, and Corollary~\ref{cor:prefix} holds for $\pi(u)$ with
+$m=0$.
+\end{theorem}
+
+\begin{proof}
+Every reduct $\Omega'$ of a term $\Omega$ without hnf has the form $S\,p_1\cdots p_r$ with $r\ge3$; if
+$r\le2$, $\Omega'$ would be an hnf. Prove (a) and (b) by one induction on the length of $T\red u$, with
+the invariant that blocks are disjoint, contain no blocks, and have bodies that are reducts of their
+$\Omega_i$. (a) If a redex $S\,a\,b\,c$ has its $S$ leaf in a block $\beta$ and its node outside, then
+the root of $\beta$ lies on the left spine strictly between, so $\beta$ is $S$, $S\,a$ or $S\,a\,b$ and
+its body has at most two items, which the invariant forbids. (b) A step inside a block changes only its
+body, which stays a reduct of $\Omega_i$. For a step outside all blocks, by (a) its $S$ leaf is outside,
+and by the same argument no block is rooted at $S\,a$ or $S\,a\,b$, so every block in the redex lies in
+$a$, $b$ or $c$ and is kept or copied whole. Then
+$\pi(S\,a\,b\,c)=S\,\pi(a)\,\pi(b)\,\pi(c)\to\pi(a\,c\,(b\,c))$, and the invariant persists.
+\end{proof}
+
+Inner steps are steps of $T$; they are invisible after projection. Hnf-less data never fire in the
+sense of~(a), so they can be passed around but never act. Any datum that acts must have an hnf.
+
+\section{Beyond the prefix: the per-occurrence law fails}\label{sec:beyond}
+
+When data fire out of order, Theorem~\ref{thm:prefix} counts an unfired earlier datum as program text.
+Out-of-order firing occurs, and its first event is always a Routing event: before it the fired colours
+form a prefix $\{1,\dots,m\}$, so by Theorem~\ref{thm:prefix} the state is a reduct of
+$(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$ whose head is a variable $x_j$ with $j>m+1$. The smallest case,
+$t=S\,S$ and $(D_1,D_2,D_3)=(S,\ S\,S,\ S)$, goes
+\[
+S\,S\,x_1\,x_2\,x_3\to S\,x_2\,(x_1\,x_2)\,x_3\to x_2\,x_3\,(x_1\,x_2\,x_3),
+\]
+and $x_2=S\,S$, with two items, fires while $x_1$ has not.
+
+The first guess for the law beyond the prefix treats each copy separately.
+
+\begin{definition}\label{def:l1}
+In a head run of $T$, write each copy of $D_j$ that has not itself been contracted as a box $x_j$, and
+open a box, that occurrence only, into $D_j$ when it heads the term with enough items to be
+contracted. \emph{L1} says that every node of every frame so written satisfies \cl{W} and \cl{N}.
+\end{definition}
+
+\begin{proposition}\label{prop:l1}
+L1 is false: for $t=S\,(S\,S)\,S$ and $D_1=D_2=D_3=S$ the run reaches a frame that violates \cl{W} and
+then one that violates \cl{N}.
+\end{proposition}
+
+\begin{proof}
+In four steps the head run of $t\,x_1\,x_2\,x_3$ reaches\[x_1\,(x_1\,(S\,x_1)\,x_2)\,(x_2\,(x_1\,(S\,x_1)\,x_2))\,x_3.\]
+Open its head box (copy A of $D_1$) and step:
+$x_1\,(S\,x_1)\,x_2\,x_3\,(\cdots)$. Open the new head box (copy B) and step twice:
+\[
+S\,(S\,x_1)\,x_2\,x_3\,(\cdots)\ \to\ S\,x_1\,x_3\,(x_2\,x_3)\,(\cdots)\ \to\
+x_1\,(x_2\,x_3)\,\bigl(x_3\,(x_2\,x_3)\bigr)\,(\cdots).
+\]
+In the first, the item $x_2\,x_3$ misses $x_1$ (copy C, never contracted), against \cl{W}; in the
+second, the box $x_1$ is applied to $x_2\,x_3$, against \cl{N}. Each frame with boxes replaced by $S$ is
+the actual head run of $S\,(S\,S)\,S\,S\,S\,S$.
+\end{proof}
+
+\noindent Computed: \texttt{check\_lawh.py l1} prints the run, finds \cl{W} at frame 8 and \cl{N} at
+frame 9, and checks each frame against the run of the closed term\comp.
+
+The composer here is copy C of $D_1$, which has not acted, while its sibling copies A and B have. So
+``fired'' must be read per colour: once one copy of $D_j$ acts, every copy is program text.
+
+\section{Law M}\label{sec:lawm}
+
+\begin{conjecture}[Law M]\label{conj:lawm}
+Let $t$ be closed and $a_1,\dots,a_K$ each a variable or a closed term. Every node $f\,a$ of every
+reduct of $t\,a_1\cdots a_K$ with $a$ not closed satisfies \cl{W} and \cl{N}. (Write \cl{W$_0$} and
+\cl{N$_0$} for \cl{W} and \cl{N} so restricted.)
+\end{conjecture}
+
+Closed arguments must be exempt: $t\,x_1\,D_2\,x_3$ already has the node $(t\,x_1)\,D_2$, against \cl{CP}
+and \cl{W}. With the arguments ordered as a closed prefix followed by variables, Law~M is S19,
+Theorem~5. It has content only with two or more variables and a closed argument after one of them.
+
+Law~M is the per-colour law in history-free form. For a reduction of $T$ with fired set $\Phi$,
+replace every intact copy of $D_j$, $j\notin\Phi$, by $x_j$. The proof of Lemma~\ref{lem:step},
+with ``colour in $\Phi$'' for ``colour at most $m$'', shows that the result is a reduct of
+$t\,a_1\cdots a_k$ with $a_j=D_j$ for $j\in\Phi$ and $a_j=x_j$ otherwise \st{pencil}. So Law~M implies
+that this per-colour reading satisfies \cl{W$_0$} and \cl{N$_0$}. Conversely, for head runs, the
+per-colour law implies Law~M, because replacing a variable by a closed term everywhere preserves
+\cl{W$_0$} and \cl{N$_0$} at every node \st{pencil}. In L1's counterexample the per-colour reading
+closes every copy of $x_1$ when A opens, and none of the first twelve frames of that run violates \cl{W$_0$} or
+\cl{N$_0$}\comp.
+
+\section{Law H and an open system}\label{sec:lawh}
+
+\begin{definition}\label{def:O}
+Let $t'$ be closed and $K\ge1$. The \emph{open system} $\Oo(t')$ starts at $t'\,x_1\cdots x_K$ and has
+two kinds of head move: a head step, and an \emph{opening}, which replaces a head box $x_j$ with
+$j\ge2$, that occurrence only, by any closed $D$ whose need $3-(\text{number of items of }D)$ is at
+most the number of items of the box. The box $x_1$ never opens; when it heads, the run ends.
+\emph{Law~H} says that every frame of every run of every $\Oo(t')$ satisfies \cl{CP}, \cl{W}, \cl{N}
+and \cl{ORD} at every node.
+\end{definition}
+
+So Law~H treats every box per occurrence, as L1 did, except the least one, which never opens.
+
+\begin{proposition}\label{prop:hm}
+Law~H implies Law~M for head runs. More precisely, let $u$ be a frame of a head run of
+$t\,D_1\cdots D_k$ with fired set $\Phi$, and let $m$ be largest with $\{1,\dots,m\}\subseteq\Phi$.
+Read the copies of the colours at most $m$ as closed, read each colour of $\Phi$ above $m$ per
+occurrence, and every other intact copy as a box. Then the result is a frame of $\Oo(t\,D_1\cdots D_m)$
+with boxes $x_{m+1},\dots,x_k$, and if it satisfies Law~H then the per-colour reading of $u$ satisfies
+\cl{W$_0$} and \cl{N$_0$}.
+\end{proposition}
+
+\begin{proof}[Proof \st{pencil}]
+Project the run with respect to $m$. Contractions of colours at most $m$ are head steps of
+$t\,D_1\cdots D_m$. In a head run a copy is first contracted only when it heads with enough items; in
+the projection this is an opening of that box followed by a step. Colour $m+1$ has not fired, so
+$x_{m+1}$ never opens. Intact copies move whole, as in Lemma~\ref{lem:step}, so the projection
+commutes with steps. Closing the remaining boxes of the colours in $\Phi$ preserves \cl{W$_0$} and
+\cl{N$_0$}, which \cl{W} and \cl{N} imply.
+\end{proof}
+
+\begin{lemma}\label{lem:mono}
+Every move of $\Oo(t')$ is size non-decreasing. Hence the frames of size at most $N$ reachable from
+the starts with $\lvert t'\rvert\le N-K$, cut at size $N$, are all reachable frames of size at most
+$N$, whatever the number of steps or openings.
+\end{lemma}
+
+\begin{proof}
+A step adds $\lvert c\rvert-1\ge0$ leaves, an opening $\lvert D\rvert-1\ge0$. A path to a frame of size
+at most $N$ passes only through frames of size at most $N$.
+\end{proof}
+
+\begin{proposition}[computed, exhaustive]\label{prop:exh}
+For every $K\ge2$, every frame of size at most $16$ reachable in some $\Oo(t')$ with $K$ boxes satisfies
+Law~H. For every $K\ge3$ the same holds at size at most $17$.
+\end{proposition}
+
+\noindent By Lemma~\ref{lem:mono}, \texttt{check\_lawh.py} decides this by a finite forward closure that
+ranges over every closed $t'$ and every closed $D$ at every opening\comp:
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+$K$ & size $\le$ & starts & reachable frames & \cl{CP}/\cl{W}/\cl{N}/\cl{ORD} failures\\\hline
+2 & 16 & 1{,}033{,}412 & 1{,}944{,}909 & 0\\
+3 & 16 & 290{,}512 & 674{,}407 & 0\\
+3 & 17 & 1{,}033{,}412 & 2{,}375{,}041 & 0\\
+4 & 17 & 290{,}512 & 791{,}400 & 0\\
+5 & 17 & 82{,}500 & 261{,}199 & 0\\
+6 & 17 & 23{,}714 & 86{,}260 & 0\\
+\end{tabular}
+\end{center}
+
+\noindent The runs for $K=7,\dots,16$ are smaller and also have no failure. Clauses \cl{Q} and \cl{E}
+do fail at some reachable frames (207 and 23 frames for $K=3$ at size 16), so S19's full invariant
+\lean{Routing.Good} does not extend to $\Oo$. With $K=1$, $\Oo(t')$ is the head run of $t'\,x_1$, and
+Law~H is S19, Theorem~5. The control lets $x_1$ open as well; it then finds the \cl{W} failure of
+Proposition~\ref{prop:l1}, shifted into $\Oo$, at size $11$\comp.
+
+\begin{corollary}[pencil and computed]\label{cor:bounded}
+In every head run of every $t\,D_1\cdots D_k$, the per-colour reading of every frame of size at most
+$16$ satisfies \cl{W$_0$} and \cl{N$_0$}.
+\end{corollary}
+
+\begin{proof}
+The reading of Proposition~\ref{prop:hm} replaces subterms by boxes, so it is no larger than the frame.
+Apply Proposition~\ref{prop:exh} when it has two or more boxes, S19 when it has one, and note that
+\cl{W$_0$} and \cl{N$_0$} are vacuous when it has none.
+\end{proof}
+
+Why has no proof of Law~H been found? The obvious route is a node invariant, in the style of
+\lean{Routing.Good}, preserved by steps and openings. The next term defeats every invariant made of
+S19's clauses.
+
+\begin{proposition}[a Garden of Eden]\label{prop:eden}
+The term
+\[
+G=x_2\,\bigl(x_2\,(S\,x_2)\,x_3\bigr)\,(x_1\,x_2\,x_3)\,x_4
+\]
+satisfies \cl{CP}, \cl{W}, \cl{N}, \cl{Q}, \cl{E} and \cl{ORD} at every node. Opening $x_2$ to $S$ twice, $\Oo$ runs
+\[
+\begin{aligned}G&\to S\,(x_2\,(S\,x_2)\,x_3)\,(x_1\,x_2\,x_3)\,x_4\to x_2\,(S\,x_2)\,x_3\,x_4\,P\\
+&\to S\,(S\,x_2)\,x_3\,x_4\,P\to S\,x_2\,x_4\,(x_3\,x_4)\,P,\end{aligned}
+\]
+with $P=x_1\,x_2\,x_3\,x_4$, and the last frame violates \cl{W}: the item $x_3\,x_4$ misses $x_2$. One
+step later $x_2\,(x_3\,x_4)$ violates \cl{N}. But $G$ has no predecessor, so it is not reachable.
+\end{proposition}
+
+\begin{proof}
+The run is direct. A start $t'\,x_1\cdots x_K$ and every opening leave an $S$ at the head, so a
+box-headed frame other than a start comes from a head step, and has the form
+$x_j\,\vec q\,c\,(b\,c)\,\vec r$: some item is an application whose argument is the item before it.
+In $G$ the second item $(x_1\,x_2)\,x_3$ has argument $x_3$, not the first item, and the third item is a
+leaf. So $G$ has no predecessor. \texttt{check\_lawh.py eden} confirms the clauses and checks, by the
+inverse moves, that none of the $35$ order-preserving relabelings of $G$ into $x_1,\dots,x_8$ that fix
+$x_1$ has a predecessor, in head mode or with moves at any position\comp.
+\end{proof}
+
+So no invariant built from these node clauses is preserved by $\Oo$'s moves: $G$ satisfies them all
+and leads to a failure. A proof of Law~H must exclude $G$ and terms like it by what can reach them, not
+by what their nodes look like. A node clause that excludes $G$ may exist; the ones tried so far fail at
+reachable frames.
+
+\section{Limits}\label{sec:limits}
+
+\emph{Open.} Law~M (Conjecture~\ref{conj:lawm}) and Law~H are open. Law~H is the stronger tool, not the
+target. Proposition~\ref{prop:exh} is bounded by size, and Proposition~\ref{prop:eden} shows that the
+bound cannot simply be lifted by a node invariant.
+
+\emph{Positions.} Law~H and Proposition~\ref{prop:hm} concern head runs. With steps at any position,
+opening a box at its first internal contraction makes the law false for a trivial reason: in
+$S\,x_1\,x_2\,x_3$ with $D_2=S\,S\,S\,S$, the internal step $S\,S\,S\,S\to S\,S\,(S\,S)$ would turn
+$x_2$ into the closed argument $S\,S\,(S\,S)$ after $x_1$, against \cl{CP}, \cl{W} and \cl{ORD},
+although $D_2$ has done nothing outside itself. The right definition for any position is the one of
+Theorem~\ref{thm:gen}: steps inside a copy are invisible, the box stands for a reduct of $D_j$, and the
+copy opens only when one of its leaves is the $S$ of a redex whose node lies outside the copy. The
+proof of Theorem~\ref{thm:gen}(b) uses only that no block crosses in this sense, so the prefix theorem
+extends to that reading on paper; Lean's version forbids internal steps outright. Law~H and Law~M at any
+position, under this definition, are open, and Proposition~\ref{prop:exh} does not cover them.
+
+\emph{Universality.} None of this decides whether pure $S$ is computationally universal in the sense
+of S19, \S6. The results constrain how a simulator could route closed data. Data used in order are
+program text applied to variable cells, and S19's invariants hold on the cells. If Law~M holds,
+unfired data are never composed in the sense of \cl{W} and \cl{N} even out of order. They do not say
+that a simulator is impossible. Data can still choose what runs: with $T=S\,S\,S$ and $F=S\,(S\,S\,S)$,
+$T\,x\,y\red x\,y\,(S\,x\,y)$ and $F\,x\,y\red y\,(x\,y)\,(S\,y\,(x\,y))$, so a datum can decide which
+of two terms reaches the head first. Whether a closed $S$-term can read an unbounded tape of closed
+data cell by cell is open. Small searches have found no reader of two distinct data, but they are
+bounded by size and steps, and we claim nothing from them.
+
+\emph{Credit.} The order clause is the hereditary right-maximal invariant~\citep{thb94,bdfs04} as
+transferred in S19; its labelled form is S19, Remark~16. Theorem~\ref{thm:gen} uses the hnf theorem of
+S1, which answers a question of \emph{Dance of the Starlings}~\citep{dots}. As far as we know, the
+prefix theorem, Theorem~\ref{thm:gen}, Laws~M and~H and the computations are new; they are
+consequences of S19's invariants, not of the literature directly.
+
+\section*{Data availability}
+The Lean module \texttt{Ski/PrefixThm.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
+version 1.29.0, mechanizes Theorem~\ref{thm:prefix} (\lean{ColourOrd.prefix\_proj}),
+Lemma~\ref{lem:step} (\lean{ColourOrd.proj\_step}, \lean{ColourOrd.proj\_steps}) and
+Corollary~\ref{cor:prefix} (\lean{ColourOrd.prefix\_good}, \lean{ColourOrd.prefix\_w\_nob}). It builds on
+\texttt{Ski/ColourOrd.lean} (labelled terms, the colouring \lean{block}) and \texttt{Ski/Routing.lean}
+(\lean{Good}, \lean{good\_reach}, \lean{Dom}). The axiom gate \texttt{Ski/Audit.lean} admits only
+\texttt{propext} and \texttt{Quot.sound} for all 25 declarations of the module, and pins the statements of
+\lean{prefix\_proj}, \lean{prefix\_good}, \lean{prefix\_w\_nob}, \lean{proj\_step} and \lean{proj\_steps}.
+Not mechanized: Theorem~\ref{thm:gen}, the per-colour reading of \S\ref{sec:lawm},
+Proposition~\ref{prop:hm}, Lemma~\ref{lem:mono}, Corollary~\ref{cor:bounded} and the proof of
+Proposition~\ref{prop:eden}. The paper proofs are finite inductions and case analyses, with no
+classical steps.
+
+The script \texttt{check\_lawh.py}, in the directory of this paper, is plain Python~3. It reproduces
+Propositions~\ref{prop:l1}, \ref{prop:exh} and~\ref{prop:eden}, with a self-test, in about 40 seconds and
+under 0.5~GB; the \texttt{README.md} beside it gives the commands and the log. Facts marked~\comp\ are
+computed by it.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

@@ -1198,7 +1198,7 @@ the basis $\{S,B,I\}$ (S19, App.~A).
 \begin{entry}{g:out-of-order}{out-of-order firing}{2026-12-01}
 \src{S21, \S4}
 A datum $D_j$ fires while some $D_i$, $i<j$, has not. In a head run, just before the first such event,
-by the prefix theorem the state is a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$ with head $x_j$,
+by the prefix theorem the state is the image of a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$ with head $x_j$,
 $j>m+1$. Smallest case: $t=S\,S$, $D=(S,\,S\,S,\,S)$. \see{g:prefix-theorem}, \see{g:law-m}
 \end{entry}
 
@@ -1275,8 +1275,8 @@ $\Ter$ modulo the syntactic congruence of the observable over $M_d$ (S6, Lemma~1
 \src{S21, Thm.~2, Cor.~4}
 \lean{\texttt{ColourOrd.prefix\_proj}, \texttt{ColourOrd.prefix\_good}, \texttt{ColourOrd.prefix\_w\_nob}, \texttt{ColourOrd.proj\_steps} (lean-ski 1.29.0)}
 Theorem. If $t\,D_1\cdots D_k\red u$ contracts only $S$ leaves of colour at most $m$ (no datum after
-$D_m$ has fired, internal steps included), then $u$ is a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$
-with each $x_j$ an intact copy of $D_j$; so CP, W, NOB and ORD hold for the unfired data. In-order
+$D_m$ has fired, internal steps included), then $u$ is the image of a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$
+in which each $x_j$ stands for an intact copy of $D_j$; so CP, W, NOB and ORD hold for the unfired data. In-order
 computation on data is a closed program applied to untouched variables. \see{g:colour}, \see{g:theorem-w}
 \end{entry}
 

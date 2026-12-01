@@ -98,7 +98,8 @@ Prop.~\ref{prop:eden} & a Garden of Eden & pencil, computed (App.~\ref{app:eden}
 \end{center}
 
 \noindent Facts marked~\comp\ are computed by the script \texttt{check\_lawh.py} (Data availability).
-The results below build on S19; we know of no earlier statement of them.
+The results below build on S19. Theorem~\ref{thm:gen} is related to Barendregt's genericity lemma for unsolvable
+$\lambda$-terms~\citep[\S14.3]{barendregt84}; for the other results we know of no earlier statement.
 
 \section{Colours and firing}\label{sec:defs}
 
@@ -267,8 +268,11 @@ The composer here is copy C of $D_1$, which has not acted, while its sibling cop
 \begin{conjecture}[Law M]\label{conj:lawm}
 Let $t$ be closed and $a_1,\dots,a_K$ each a variable or a closed term. Every node $f\,a$ of every
 reduct of $t\,a_1\cdots a_K$ with $a$ not closed satisfies \cl{W} and \cl{NOB}. (Write \cl{W$_0$} and
-\cl{NOB$_0$} for \cl{W} and \cl{NOB} so restricted.)
+\cl{NOB$_0$} for \cl{W} and \cl{NOB} so restricted.) The variables need not be distinct.
 \end{conjecture}
+Repeated variables add nothing: steps never inspect variable names, so every reduct with repeats is
+the image of a reduct with distinct variables, and identifying variables preserves \cl{W$_0$} and
+\cl{NOB$_0$}.
 
 Closed arguments must be exempt: $t\,x_1\,D_2\,x_3$ already has the node $(t\,x_1)\,D_2$, against \cl{CP}
 and \cl{W}. With the arguments ordered as a closed prefix followed by variables, Law~M is S19,
@@ -433,14 +437,12 @@ unfired data are never composed in the sense of \cl{W} and \cl{NOB} even out of 
 do not show that a simulator is impossible. The program can still choose what runs: with
 $T=S\,S\,S$ and $F=S\,(S\,S\,S)$, $T\,x\,y\red x\,y\,(S\,x\,y)$ while
 $F\,x\,y\red y\,(x\,y)\,(S\,y\,(x\,y))$, so the program decides which of its two inputs reaches the
-head. Whether a closed $S$-term can read an unbounded tape of closed data cell by cell is open. Small
-searches have found no reader of two distinct data, but they are bounded by size and steps, and we
-claim nothing from them.
+head. Whether a closed $S$-term can read an unbounded tape of closed data cell by cell is open.
 
 \emph{Credit.} The order clause \cl{ORD} is the hereditary right-maximal invariant of Trigg, Hindley
 and Bunder~\citep[Def.~2.4]{thb94} and Broda et al.~\citep[Def.~2.2]{bdfs04}, as transferred in S19;
-its labelled form is S19, Remark~16. Theorem~\ref{thm:gen} also uses the hnf theorem of S1, which
-answers a question of \emph{Dance of the Starlings}~\citep{dots}. Laws~M and~H are conjectures.
+its labelled form is S19, Remark~16. Theorem~\ref{thm:gen} uses only the definition of a head normal form; its $\lambda$-calculus
+relative is the genericity lemma~\citep[\S14.3]{barendregt84}. Laws~M and~H are conjectures.
 
 \section*{Data availability}
 The Lean module \texttt{Ski/PrefixThm.lean} of \texttt{lean-ski}~\citep{leanski} (Lean~4~\citep{lean4}),
@@ -457,7 +459,7 @@ Theorem~\ref{thm:gen}, Remark~\ref{rem:anypos} and the proof of Proposition~\ref
 proofs are finite inductions and case analyses, with no classical steps.
 
 The script \texttt{check\_lawh.py}, in the directory of this paper, is plain Python~3. It reproduces
-Propositions~\ref{prop:l1}, \ref{prop:exh} and~\ref{prop:eden}, with a self-test, in about 40 seconds and
+Propositions~\ref{prop:l1}, \ref{prop:exh} and~\ref{prop:eden}, with a self-test, in about a minute and
 under 0.5~GB; the \texttt{README.md} beside it gives the commands and the log.
 
 \appendix
@@ -517,7 +519,7 @@ Lemma~\ref{lem:step}.
 \section{A Garden of Eden}\label{app:eden}
 
 A proof of Law~H would naturally use a node invariant, in the style of \lean{Routing.Good}, preserved
-by steps and openings. The next term defeats every invariant made of S19's clauses.
+by steps and openings. The next term defeats every conjunction of S19's clauses.
 
 \begin{proposition}[a Garden of Eden]\label{prop:eden}
 The term

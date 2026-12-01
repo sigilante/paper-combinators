@@ -42,7 +42,7 @@ Plain Python 3, standard library only. Run it from this directory:
     python3 -I check_lawh.py eden
     python3 -I check_lawh.py lawh K N [any]
 
-`all` took 39 s and peaked at 499 MB (log: `check_lawh-out.txt`). Terms are Polish-notation strings
+`all` takes about a minute (39-65 s observed) and peaks at about 500 MB (log: `check_lawh-out.txt`). Terms are Polish-notation strings
 over `S`, `.` (application) and the boxes `a`..`z` (x1..x26), so head steps and openings are string
 operations.
 
@@ -71,7 +71,7 @@ N = 16: 207 and 23), so S19's full invariant does not extend to O.
 
 Scope: head mode only; size <= 16 for every K >= 2 and <= 17 for K >= 3 (K = 2 at size 17 does not fit
 in 1 GB with this script). The research notes report the same counts at size <= 16 for K = 3..6 and
-size <= 15 for K = 2 from an independent implementation; this script reproduces those and extends
+size <= 15 for K = 2 from an independent implementation; this script reproduces those (the K = 2 count at size 15, 551,202, with `check_lawh.py lawh 2 15`, which `all` does not run) and extends
 K = 2 to 16 and K >= 3 to 17. The K = 2 row at size 16, the rows K = 7..15 at size 16 and all size-17
 rows rest on this script alone. "Every K" is complete because a start t x1 .. xK has size >= K + 1, so
 for K >= N no frame of size <= N exists and the claim is vacuous.

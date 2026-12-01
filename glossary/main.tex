@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -473,6 +473,14 @@ the heap into the stack, recur; the notes call the closure $\mathrm{CLOSE}_x$
 (\see{g:wl-close-x}).
 \end{entry}
 
+\begin{entry}{g:colour}{colour (of a leaf)}{2026-12-01}
+\src{S21, Def.~1; S19, App.~B, Rem.~16}
+\lean{\texttt{ColourOrd.block}}
+In $T=t\,D_1\cdots D_k$ with $t$ and the $D_j$ closed, a leaf has colour $0$ if it lies in $t$ and $j$
+if it lies in $D_j$; steps copy leaves with their colours. An \emph{intact copy} of $D_j$ is a residual of the argument $D_j$ none of whose leaves has been contracted, a subterm
+equal to $D_j$ all of whose leaves have colour $j$. \see{g:firing}, \see{g:prefix-theorem}
+\end{entry}
+
 \begin{entry}{g:comb}{comb, combs $\sigma_j$, left comb}{2026-11-26}
 \sense{S12, \S1} The terms $\sigma_0=S$, $\sigma_{j+1}=S\,\sigma_j$, with $\Cc=\{\sigma_j\}$; their blocks
 lie in $CB=\{0,1,2,4,8,17\}$ (S12, Lemma~16). S3 calls them right combs.
@@ -705,13 +713,14 @@ Lemma. For each $s$, the reducts of $t$ of size at most $s$ form a finite set co
 $s$, since size never decreases along a reduction.
 \end{entry}
 
-\begin{entry}{g:firing}{firing, $\Fires_n$, $\mathrm{Fire}$}{2026-11-30}
+\begin{entry}{g:firing}{firing, $\Fires_n$, $\mathrm{Fire}$}{2026-12-01}
 \sense{S10, \S1 and Def.~2} A head step fires if its seat is the marker $F=S\,\tw8\,\tw8$, that is, if
 the term is $S\,F\,y\,z\cdots$. $\Fires_n(l)$ says that the frame after $n$ steps from $l$ has seat $F$
 and no earlier one does. \lean{\texttt{S10.FiresAt}}
 \sense{S20, Def.~2} $\mathrm{Fire}$ is the set of terms $t$ with $\Fires_n(\args(t))$ for some $n$.
 It is not closed under head steps: $S\,F\,S\,S\,S$ fires and its head reduct does not (S20, Cor.~12).
 \lean{\texttt{FireSkip.Fire} (lean-ski 1.27.0)} \see{g:seat}
+\sense{S21, Def.~1} Unrelated to the marker $F$: in a reduction of $t\,D_1\cdots D_k$, the datum $D_j$ (colour $j$) has fired once some step has contracted an $S$ leaf of colour $j$. \see{g:colour}, \see{g:prefix-theorem}
 \end{entry}
 
 \begin{entry}{g:fold}{fold, block of a term, class of a term}{2026-11-26}
@@ -780,6 +789,15 @@ distinct (\see{g:b-family}). \lean{\texttt{NoImp.G}}
 \lean{\texttt{HnfProd.}$\gamma$}
 The table $\gamma$ of the 39-class model and its rejecting class $\mathsf r=37$
 (\see{g:class-model}).
+\end{entry}
+
+\begin{entry}{g:garden-of-eden}{Garden of Eden (S21)}{2026-12-01}
+\src{S21, Prop.~17 (App.~B)}
+A term with no predecessor under the moves of a system. In S21 the term
+$x_2\,(x_2\,(S\,x_2)\,x_3)\,(x_1\,x_2\,x_3)\,x_4$ satisfies every node clause of S19 (CP, W, NOB, Q, E,
+ORD), yet the open system $\mathsf O$ breaks W from it in four moves, two openings and two steps; it has no predecessor, so it is
+unreachable, and no invariant built from those node clauses proves Law~H (pencil and computed).
+\see{g:law-h}
 \end{entry}
 
 \begin{entry}{g:ground-loop}{ground loop}{2026-11-26}
@@ -853,6 +871,22 @@ list is a variable, neither of the first two is hungry; no step makes a term hun
 \see{g:node-list}, \see{g:theorem-w}
 \end{entry}
 
+\begin{entry}{g:inert-data}{inert data (Theorem GEN)}{2026-12-01}
+\src{S21, Thm.~15 (App.~A)}
+Theorem (pencil). If $\Omega_1,\dots,\Omega_n$ are closed and have no hnf, then in every reduct of
+$t\,\Omega_1\cdots\Omega_n$ no redex has its $S$ leaf inside a copy of some $\Omega_i$ and its node
+outside it; with each copy replaced by $x_i$, steps inside copies vanish and the others are steps of
+$t\,x_1\cdots x_n$. So such data never act on their surroundings: no redex crosses their boundary, though their internal steps contract their own $S$ leaves. They behave as variables. Called GEN in the notes.
+\see{g:prefix-theorem}
+\end{entry}
+
+\begin{entry}{g:intact-copy}{intact copy}{2026-12-01}
+\src{S21, Def.~1}
+\lean{\texttt{ColourOrd.paint}}
+A residual of the argument $D_j$ in a reduct of $t\,D_1\cdots D_k$ none of whose leaves has been contracted: a subterm that equals $D_j$ and has every leaf of colour $j$ (for an unfired colour, exactly such subterms); in the
+prefix theorem it plays the variable $x_j$. \see{g:colour}
+\end{entry}
+
 \begin{entry}{g:items}{items}{2026-11-26}
 \src{S1, \S2; S6, \S2; S11, \S1; S12, \S1}
 The terms $u_1,\dots,u_m$ in the unique presentation $t=S\,u_1\cdots u_m$; $t$ is an hnf iff $m\le2$.
@@ -883,6 +917,15 @@ $S\,S\,b$ whenever it contains $b$. For normal $c$ and self-dead normal $W$, $c\
 $c\in\Kc$ (S12, Lemma~11). \see{g:wl-calK}
 \end{entry}
 
+\begin{entry}{g:l1}{L1 (per-occurrence law)}{2026-12-01}
+\src{S21, Def.~6, Prop.~7}
+The law that, in a head run of $t\,D_1\cdots D_k$ with every not-yet-contracted copy of $D_j$ written as
+a box $x_j$ and opened one occurrence at a time, every node satisfies W and NOB. It is false:
+$t=S\,(S\,S)\,S$, $D_1=D_2=D_3=S$ reaches $S\,x_1\,x_3\,(x_2\,x_3)\cdots$ (W) and
+$x_1\,(x_2\,x_3)\cdots$ (NOB), the composer being a copy of $D_1$ whose siblings have fired.
+\see{g:law-m}
+\end{entry}
+
 \begin{entry}{g:s11-lemmas}{L3--L7}{2026-11-26}
 \src{S12, \S1}
 S12's names for S11's Lemmas~3 (head runs), 4 (moves), 5 (convertible terms), 6 (finite meeting) and
@@ -911,6 +954,20 @@ contains a later datum $D_2$ and does its work there, so it never sits as clean 
 S19, Ex.~14: $S\,S\,S\,D_1\,D_2$ with $D_1=S\,S\,S$ reduces to $D_2$ applied to material containing $D_1$.
 It is why ORD and Theorem~W, which concern fresh-variable inputs, say nothing about whether pure $S$
 is computationally universal under an encoding of data. \see{g:ord}
+\end{entry}
+
+\begin{entry}{g:law-h}{Law H}{2026-12-01}
+\src{S21, Def.~10}
+Conjecture (open). Every frame of every run of the open system $\mathsf O(t')$ satisfies CP, W, NOB and ORD; computed exhaustively for every frame of size $\le16$, and $\le17$ with $K\ge3$ boxes (S21, Prop.~13).
+It implies Law~M for head runs (S21, Prop.~11, pencil). \see{g:open-system}, \see{g:garden-of-eden}
+\end{entry}
+
+\begin{entry}{g:law-m}{Law M; W$_0$, NOB$_0$}{2026-12-01}
+\src{S21, Conj.~8}
+Conjecture (open). For closed $t$ and arguments $a_1,\dots,a_K$, each a variable or a closed term, every node
+$f\,a$ of every reduct of $t\,\vec a$ with $a$ not closed satisfies W and NOB (W$_0$, NOB$_0$: W and NOB
+with closed arguments exempt). It is the history-free form of the per-colour law: data some copy of
+which has fired are program text, the rest are variables. \see{g:l1}, \see{g:law-h}
 \end{entry}
 
 \begin{entry}{g:leaf-count}{leaf count (monotonicity)}{2026-11-28}
@@ -1111,6 +1168,14 @@ the hnf $S\,u_1\cdots u_m$, and $O(t)=(\bot,\bar f,\bar w)$ if it first reaches 
 $f\,w$. \see{g:lemma-conv}
 \end{entry}
 
+\begin{entry}{g:open-system}{open system $\mathsf O(t')$}{2026-12-01}
+\src{S21, Def.~10}
+From $t'\,x_1\cdots x_K$ ($t'$ closed), head steps and \emph{openings}: a head box $x_j$, $j\ge2$, may be
+replaced, at that occurrence only, by any closed $D$ whose need $3-(\text{items of }D)$ is at most its
+number of items. $x_1$ never opens. Every move is size non-decreasing (S21, Lemma~12), so reachability
+at bounded size is decidable. \see{g:law-h}
+\end{entry}
+
 \begin{entry}{g:spare-args}{on spare arguments}{2026-11-28}
 \src{S16, \S5}
 A requirement is on spare arguments if it holds for every number $r\ge0$ of fresh variables
@@ -1128,6 +1193,13 @@ $\mu(f)\le\mu(a)$, $\mu$ the largest variable; so no reduct contains $P\,z\,y$ o
 With leaves labelled instead of variables the same proof holds (pencil only), and it extends to
 the basis $\{S,B,I\}$ (S19, App.~A).
 \see{g:hrm}, \see{g:junk}
+\end{entry}
+
+\begin{entry}{g:out-of-order}{out-of-order firing}{2026-12-01}
+\src{S21, \S4}
+A datum $D_j$ fires while some $D_i$, $i<j$, has not. In a head run, just before the first such event,
+by the prefix theorem the state is the image of a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$ with head $x_j$,
+$j>m+1$. Smallest case: $t=S\,S$, $D=(S,\,S\,S,\,S)$. \see{g:prefix-theorem}, \see{g:law-m}
 \end{entry}
 
 \begin{entry}{g:sym-P}{$P$, $P_k$, $\mathcal P$}{2026-11-26}
@@ -1197,6 +1269,15 @@ Theorem. For every $d$ there are a finite $S$-model $M_d$, generated by $s$, and
 with $\pi_d(t)=o_d(\bar t)$, both computable from $d$. $M_1$ is the block model, and $M_{d+1}$ is
 $\Ter$ modulo the syntactic congruence of the observable over $M_d$ (S6, Lemma~10).
 \see{g:realizable}
+\end{entry}
+
+\begin{entry}{g:prefix-theorem}{prefix theorem; prefix-fired}{2026-12-01}
+\src{S21, Thm.~2, Cor.~4}
+\lean{\texttt{ColourOrd.prefix\_proj}, \texttt{ColourOrd.prefix\_good}, \texttt{ColourOrd.prefix\_w\_nob}, \texttt{ColourOrd.proj\_steps} (lean-ski 1.29.0)}
+Theorem. If $t\,D_1\cdots D_k\red u$ contracts only $S$ leaves of colour at most $m$ (no datum after
+$D_m$ has fired, internal steps included), then $u$ is the image of a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$
+in which each $x_j$ stands for an intact copy of $D_j$; so CP, W, NOB and ORD hold for the unfired data. In-order
+computation on data is a closed program applied to untouched variables. \see{g:colour}, \see{g:theorem-w}
 \end{entry}
 
 \begin{entry}{g:product-state}{product state $\operatorname{st}(t)$}{2026-11-26}

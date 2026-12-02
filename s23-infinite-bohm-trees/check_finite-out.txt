@@ -1,0 +1,20 @@
+caps: small 20000 steps / depth 60; big 400000 / 1000
+size  1: accepted      1 (finite: 1 at small caps, 0 at big caps; open 0), rejected     0 (shown finite 0)  [0s]
+size  2: accepted      1 (finite: 1 at small caps, 0 at big caps; open 0), rejected     0 (shown finite 0)  [0s]
+size  3: accepted      2 (finite: 2 at small caps, 0 at big caps; open 0), rejected     0 (shown finite 0)  [0s]
+size  4: accepted      5 (finite: 5 at small caps, 0 at big caps; open 0), rejected     0 (shown finite 0)  [0s]
+size  5: accepted     14 (finite: 14 at small caps, 0 at big caps; open 0), rejected     0 (shown finite 0)  [0s]
+size  6: accepted     42 (finite: 42 at small caps, 0 at big caps; open 0), rejected     0 (shown finite 0)  [0s]
+size  7: accepted    132 (finite: 132 at small caps, 0 at big caps; open 0), rejected     0 (shown finite 0)  [0s]
+size  8: accepted    425 (finite: 425 at small caps, 0 at big caps; open 0), rejected     4 (shown finite 0)  [0s]
+size  9: accepted   1411 (finite: 1411 at small caps, 0 at big caps; open 0), rejected    19 (shown finite 0)  [0s]
+size 10: accepted   4801 (finite: 4801 at small caps, 0 at big caps; open 0), rejected    61 (shown finite 0)  [0s]
+size 11: accepted  16569 (finite: 16569 at small caps, 0 at big caps; open 0), rejected   227 (shown finite 0)  [0s]
+size 12: accepted  58157 (finite: 58157 at small caps, 0 at big caps; open 0), rejected   629 (shown finite 0)  [1s]
+size 13: accepted 205930 (finite: 205930 at small caps, 0 at big caps; open 0), rejected  2082 (shown finite 0)  [4s]
+size 14: accepted 736890 (finite: 736844 at small caps, 46 at big caps; open 0), rejected  6010 (shown finite 0)  [18s]
+total: accepted 1024380 (finite 1024380, of which 46 at big caps; open 0), rejected 9032 (shown finite 0)
+GUARD peak 131 MB (exit 0)
+real 18.25
+user 18.64
+sys 0.59

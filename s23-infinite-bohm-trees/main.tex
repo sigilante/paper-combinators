@@ -45,11 +45,11 @@ for every closed term $t$ built from the combinator $S$, if the value of $t$ in 
 $F$, then the B\"ohm tree of $t$ is infinite. Rejection by $\Md$ is thus a decidable and sound
 certificate of an infinite B\"ohm tree, at one table lookup per application. The proof needs four
 finite conditions on the table and the head-normal-form theorem of a companion paper. It is
-mechanized in Lean~4 for finiteness stated as an inductive predicate, which agrees with finiteness
-of the B\"ohm tree by the Church--Rosser theorem. $\Md$ was learned from a census of the
-$1{,}033{,}412$ terms with at most $14$ occurrences of $S$, and on them the certificate is complete:
-it rejects exactly the $9{,}032$ whose B\"ohm tree is infinite. This completeness is computed, and
-conditional on Waldmann's normalization theorem and on the correctness of our census procedure.
+mechanized in Lean~4 for finiteness stated as an inductive predicate, which contains every term
+with a finite B\"ohm tree. $\Md$ was learned from a census of the $1{,}033{,}412$ terms with at most
+$14$ occurrences of $S$, and on them the certificate is complete: it rejects exactly the $9{,}032$
+whose B\"ohm tree is infinite. This completeness is computed by a short script that expands the
+B\"ohm tree of every accepted term.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, B\"ohm trees, tree automata, finite models}
@@ -64,9 +64,8 @@ B\"ohm tree $\BT(t)$ of $t\in\Ter$: whether its root is $\bot$, that is, whether
 normal form (S1~\citep{s1}); whether it contains $\bot$ at all~\citep{s2}; and whether $t$ has a
 normal form~\citep{waldmann-ic}. We study a fourth: membership in
 $\FINBT=\{t\in\Ter:\BT(t)\text{ is finite}\}$.
-We give a decidable sufficient condition for non-membership (Theorem~\ref{thm:main}), show by
-computation that it is also necessary for $\sz t\le14$ (Proposition~\ref{prop:census}), and
-conjecture that it is necessary in general (Conjecture~\ref{conj:B}).
+We give a decidable sufficient condition for non-membership (Theorem~\ref{thm:main}) and show by
+computation that it is also necessary for $\sz t\le14$ (Proposition~\ref{prop:census}).
 
 \section{B\"ohm trees and finiteness}\label{sec:fin}
 
@@ -178,14 +177,13 @@ $S\,T\,S\,T\,T$, $S\,(S\,T)\,S\,S\,T$ and $S\,(S\,(S\,T)\,S)\,S\,S$.
 \section{Completeness on small terms}\label{sec:census}
 
 \begin{proposition}[computed]\label{prop:census}
-Assume Waldmann's normalization theorem~\citep{waldmann-ic}, as transcribed by us
-from~\citep[Fig.~11]{dots}, and the correctness of our census procedure: its implementations of
-S1's fold, of head reduction and of term enumeration. Then for every
-$t\in\Ter$ with $\sz t\le14$, $\BT(t)$ is infinite if and only if $\Md$ rejects $t$.
+Assume that the scripts \texttt{check\_finite.py} and \texttt{check\_rejects.py} correctly enumerate
+terms, compute $h$ and perform head reduction. Then for every $t\in\Ter$ with $\sz t\le14$, $\BT(t)$
+is infinite if and only if $\Md$ rejects $t$.
 \end{proposition}
 
 Theorem~\ref{thm:main} gives one implication; we computed the other. $\Md$ rejects these numbers of
-terms:
+terms (\texttt{check\_rejects.py}):
 \begin{center}
 \small
 \begin{tabular}{lrrrrrrrrr}
@@ -196,14 +194,11 @@ rejected & $0$ & $4$ & $19$ & $61$ & $227$ & $629$ & $2{,}082$ & $6{,}010$ & $9{
 \bottomrule
 \end{tabular}
 \end{center}
-The census procedure gave every one of the $1{,}033{,}412$ terms a verdict: $397{,}664$ normalize,
-$626{,}716$ more have a finite B\"ohm tree and $9{,}032$ have an infinite one. Its finite verdicts
-are exactly the terms that $\Md$ accepts, and the computed implication needs only these: each is a
-finite tree whose leaves are $\bot$ by Theorem~\ref{thm:s1} or are accepted by Waldmann's automaton.
-The caveat is that our transcription agrees with brute-force normalization on every term of size at
-most $9$ and in its counts at size $10$, where brute-force non-normalization is only cap-based, and
-that $\Md$ was learned from this census, so agreement on it is no evidence for
-Conjecture~\ref{conj:B}.
+For each of the other $1{,}024{,}380$ terms, \texttt{check\_finite.py} expands $\BT(t)$ by head
+reduction to the end, closing a node $u$ as $\bot$ when $\varphi(h(u))=\bot$, which is sound by
+Lemma~\ref{lem:inv}(b) and Theorem~\ref{thm:s1}. Every expansion ends: all but $46$ within $20{,}000$
+head steps and depth $60$, those $46$ within $400{,}000$ and $1{,}000$. Since $\Md$ was learned from
+these terms, this agreement is no evidence for Conjecture~\ref{conj:B}.
 
 \section{The converse}\label{sec:conj}
 
@@ -212,11 +207,11 @@ If $\Md$ accepts $t\in\Ter$, then $\BT(t)$ is finite.
 \end{conjecture}
 
 \noindent With Theorem~\ref{thm:main}, this would make $\FINBT$ the regular tree language
-$h^{-1}(F)$, and so decidable. Beyond the census, the census procedure gave a finite verdict to about
-$352{,}000$ accepted terms of sizes up to $300$, chosen to stress $\Md$ (pumped contexts and
-self-loops, families with two growing parameters, random terms), and an infinite verdict to none;
+$h^{-1}(F)$, and so decidable. Beyond size $14$, our research decision procedure made about
+$352{,}000$ finite decisions on accepted terms of sizes up to $300$, chosen to stress $\Md$ (pumped
+contexts and self-loops, families with two growing parameters, random terms), and no infinite one;
 it left about $1{,}044$ accepted terms undecided at its resource caps, and $752$ generated ones were
-never run. $\FINBT$ is recursively enumerable, since expanding $\BT(t)$ by Theorem~\ref{thm:s1}
+never decided. $\FINBT$ is recursively enumerable, since expanding $\BT(t)$ by Theorem~\ref{thm:s1}
 halts exactly when the tree is finite, but we do not know whether it is decidable. $S$ alone is not
 a basis~\citep{church41}, and whether it is computationally universal is open~\citep{dots}.
 
@@ -230,11 +225,16 @@ Lean~4~\citep{lean4} checks Theorem~\ref{thm:s1} (\lean{HnfS.no\_hnf\_of\_bot},
 \end{center}
 in \texttt{lean-ski}~\citep{leanski} version~\leanver, modules \texttt{Ski/FinBT*.lean} and
 \texttt{Ski/FinBTK/}. The table is \texttt{Ski/FinBTData.lean}. The axiom gate
-\texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound}. Not mechanized:
-Lemma~\ref{lem:finbt}, hence the second sentence of Theorem~\ref{thm:main}; Remark~\ref{rem:path};
-Example~\ref{ex:t0}; and Proposition~\ref{prop:census}. The script \texttt{check\_rejects.py}
-beside this paper recomputes the table of Section~\ref{sec:census} and the values of
-Example~\ref{ex:t0} from \texttt{FinBTData.lean}. The census scripts are not distributed.
+\texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound}. The clause ``head
+reduction reaches one'' of Lemma~\ref{lem:inv}(c) composes \lean{MD.rejected\_hasHnf} with
+\lean{HnfSound.sound\_head} by hand. Not mechanized: the well-definedness of $\BT$
+(Section~\ref{sec:fin}); Lemma~\ref{lem:finbt}, hence the second sentence of
+Theorem~\ref{thm:main}; Remark~\ref{rem:path}; Example~\ref{ex:t0}; Proposition~\ref{prop:census};
+and the recursive enumerability of $\FINBT$ (Section~\ref{sec:conj}). The scripts
+\texttt{check\_rejects.py} and \texttt{check\_finite.py} beside this paper read the table from
+\texttt{FinBTData.lean}; the first recomputes the table of Section~\ref{sec:census} and
+Example~\ref{ex:t0}, and the second the finite trees of Proposition~\ref{prop:census}, in about
+$20$~s. The scripts behind the evidence for Conjecture~\ref{conj:B} are not distributed.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

@@ -1,0 +1,19 @@
+M_d: 226 elements, |F| = 162
+size  1:       1 terms,     0 rejected
+size  2:       1 terms,     0 rejected
+size  3:       2 terms,     0 rejected
+size  4:       5 terms,     0 rejected
+size  5:      14 terms,     0 rejected
+size  6:      42 terms,     0 rejected
+size  7:     132 terms,     0 rejected
+size  8:     429 terms,     4 rejected
+size  9:    1430 terms,    19 rejected
+size 10:    4862 terms,    61 rejected
+size 11:   16796 terms,   227 rejected
+size 12:   58786 terms,   629 rejected
+size 13:  208012 terms,  2082 rejected
+size 14:  742900 terms,  6010 rejected
+total: 1033412 terms, 9032 rejected
+rejected terms of size 8: ['S S S (S (S S)) (S S)', 'S (S S) S (S S) (S S)', 'S (S (S S)) S S (S S)', 'S (S (S (S S)) S) S S']
+Example 8: h(t0) = 57 (accepted 0), h(T X) = 191 (accepted 1), h(X (T X)) = 64 (accepted 0), h(S (T X) (X (T X))) = 57
+GUARD peak 12 MB (exit 0)

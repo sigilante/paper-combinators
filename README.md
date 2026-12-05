@@ -111,6 +111,11 @@ This work was carried out in a centaur fashion, with high-level human direction 
 
   > We give a 226-element model $M_{\mathsf d}$ of the $S$-law and a set $F$ of 162 of its elements such that, for every closed term $t$ built from the combinator $S$, if the value of $t$ in $M_{\mathsf d}$ lies outside $F$, then the Böhm tree of $t$ is infinite. Rejection by $M_{\mathsf d}$ is thus a decidable and sound certificate of an infinite Böhm tree, at one table lookup per application. The proof needs four finite conditions on the table and the head-normal-form theorem of a companion paper. It is mechanized in Lean 4 for finiteness stated as an inductive predicate, which contains every term with a finite Böhm tree. $M_{\mathsf d}$ was learned from a census of the 1,033,412 terms with at most 14 occurrences of $S$, and on them the certificate is complete: it rejects exactly the 9,032 whose Böhm tree is infinite. This completeness is computed by a short script that expands the Böhm tree of every accepted term.
 
+* [Pure *S* Counts Mod 2 and Keeps Reading](s24-parity-reader/main.pdf)
+  **It gives a reader built from $S$ alone that keeps the parity of its input on a nested tape of cells $d,e$ and reads it out at every $e$ without stopping: with a machine-checked proof, for every $n\ge2$ the $e$ after $(de)^n$ takes 12 head steps if $n$ is even and 11 if $n$ is odd, and the reader goes on reading. This refutes the conjecture that a pure-$S$ reader cannot count modulo $p\ge2$ while it keeps reading. The reader is not total, and bare argument lists are open.**
+
+  > ABSTRACT-PLACEHOLDER
+
 ## Ancillary papers
 
 * [A Glossary for the Combinator *S* Series](glossary/main.pdf)

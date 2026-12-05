@@ -48,13 +48,13 @@ remaining suffix of the tape to the head in turn. Let $N(w)$ be the first step a
 marker $K$ reaches the head. For the reader $R=S\,(S\,S)\,S\,S\,S\,S$ and the cells $d=S$ and
 $e=S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))$, we prove that for every $n\ge2$ the cell $e$ after
 $(de)^n$ is read in $12$ head steps if $n$ is even and in $11$ if $n$ is odd, and that the reader
-goes on reading after it. So pure $S$ keeps the parity of its input and reads it out without
-stopping. This refutes the natural conjecture that a pure-$S$ reader cannot count modulo $p\ge2$
+goes on reading after it. So pure $S$ keeps the parity of its input and keeps reading after the
+read-out. This refutes the natural conjecture that a pure-$S$ reader cannot count modulo $p\ge2$
 while it keeps reading. The theorem is mechanized in Lean~4 as a statement about first arrivals of
 $K$ under head reduction, with an axiom gate that admits only \texttt{propext} and
-\texttt{Quot.sound}. The result covers the nested encoding only. The reader is not total: by
-computation, for $2\le n\le5$ it does not finish reading $(de)^n\,d\,d\,e$ within $10^5$ head
-steps. Whether a pure-$S$
+\texttt{Quot.sound}. The result covers the nested encoding only. The reader appears not to be
+total: for $2\le n\le5$ it does not finish reading $(de)^n\,d\,d\,e$ within $10^5$ head steps, a
+bounded computation. Whether a pure-$S$
 reader on a bare argument list can count is open.
 \end{abstract}
 
@@ -101,7 +101,8 @@ N(wed)-N(we)=1,\qquad N(wde)-N(w)=1+g'(n).
 So the gap of an $e$ after $(de)^n$ tells the parity of $n$, and the reader reads at least one
 further cell after it, either $d$ or $e$; a second $e$ again tells the parity. On $(de)^n$ itself
 the blocks from the third on take $50$ and $19$ steps alternately (Corollary~\ref{cor:readout}).
-The parity is thus read out at every $e$, and the reading goes on.
+The parity is thus read out at every $e$ of $(de)^n$, at the $e$'s of $(de)^n\,e\,e$, and, for odd
+$n$, at every $e$ of $(de)^n\,e^k$; and the reading goes on.
 
 \emph{The conjecture refuted.} One would expect the opposite. A pure-$S$ reader has no erasing
 step, and parity seems to need one: the swap $S\,T\,a_1\,a_2\to T\,a_2\,(a_1\,a_2)$ alternates the
@@ -118,25 +119,28 @@ of $n$ with least period $p$.
 \end{conjecture}
 
 \emph{What the result does not give.} Three limits matter. First, the tape is nested; on a bare
-argument list $R\,c_1\cdots c_L\,V_1\cdots V_k$ the question is open. Second, the reader is not total:
-by computation it does not finish reading $(de)^n\,d\,d\,e$ (Section~\ref{sec:scope}). Third, it does
-not feed back. Its reads write a chain into the frame, but that chain is a fixed periodic function
-of the tape, and in our experiments the reader, once at the end of the tape, seats at most three
-cells of that chain and of the tape while its frame grows without bound. So the reader stores one bit of its input and consults
+argument list $R\,c_1\cdots c_L\,V_1\cdots V_k$ the question is open. Second, the reader appears
+not to be total: within the step caps we tried, it does not finish reading $(de)^n\,d\,d\,e$
+(Section~\ref{sec:scope}); we have not proved that it never does. Third, it does not feed back. Its
+reads write a chain into the frame, but that chain is a fixed periodic function of the tape, and in
+our experiments the reader, once at the end of the tape, seats at most three cells of that chain and
+at most three of the tape, while its frame grows linearly within the step cap. So the reader stores one bit of its input and consults
 it repeatedly; it is not a machine that computes from what it wrote, and the result says nothing
 about universality.
 
 \emph{Assumptions and status.} Lean~4~\citep{lean4} mechanizes the frame model and the bridge to
 head reduction (Lemma~\ref{lem:bridge}), the closure, base and probe computations
 (Lemmas~\ref{lem:closure}, \ref{lem:base} and~\ref{lem:probes}), Theorem~\ref{thm:main}, and
-Theorem~\ref{thm:intro}, which is its restatement \lean{parity\_reader\_hr}; also
-Corollary~\ref{cor:readout}(a). Every declaration of the module is in an axiom gate that admits
+Theorem~\ref{thm:intro}, which is its restatement \lean{parity\_reader\_hr}.
+Corollary~\ref{cor:readout}(a) is immediate from \lean{parity\_reader\_hr} and the uniqueness of first
+arrivals, which is not a separate Lean declaration. Every declaration of the module is in an axiom gate that admits
 only \texttt{propext} and \texttt{Quot.sound}. The finite runs are evaluated by the kernel
 (\texttt{rfl}); there is no \texttt{native\_decide}. Proved by hand, without classical reasoning:
-Lemma~\ref{lem:d}, the end state in Example~\ref{ex:odd}, Corollary~\ref{cor:readout}(b),
-Remark~\ref{rem:conveyor}, and the refutation of Conjecture~\ref{conj:nmc} from
-Theorem~\ref{thm:intro}. Computed, by the shipped script or by research scripts that we do not
-distribute: everything in Section~\ref{sec:scope}.
+Lemma~\ref{lem:d}, the five-step reduction of $e\,x_1\,x_2\,x_3$ in Section~\ref{sec:reader}, the
+end state in Example~\ref{ex:odd}, Corollary~\ref{cor:readout}(b), Remark~\ref{rem:conveyor}, and the
+refutation of Conjecture~\ref{conj:nmc} from Theorem~\ref{thm:intro}. Computed, by the shipped
+script or by research scripts that we do not distribute: the searches mentioned above and
+everything in Section~\ref{sec:scope}.
 
 \section{Frames and reads}\label{sec:frames}
 
@@ -210,8 +214,10 @@ $x_2\,(\beta\,x_2)\,(x_1\,x_2)\,(\beta\,x_2\,(x_2\,(\beta\,x_2))\,(x_1\,x_2))\,x
 entry $x_2$ with the tape $x_1$ among its arguments. What happens next depends on the parity.
 
 \begin{example}[the read-out, odd phase]\label{ex:odd}
-Let $l=\Po(x_0,\dots,x_5)\app J$ and $g=(e\,K)\,f\,(S\,((e\,K)\,f))\,x_1$, so that
-$\enter(e,l)=[\alpha,K,f,g,x_2,\dots]$. Write $k=K\,f$ for the new pointer. The read takes $11$ steps:
+Let $l=\Po(x_0,\dots,x_5)\app J$. Entering $e$ replaces $K$ by $e\,K$ in every entry; write
+$x_i'=x_i[e\,K/K]$ and $J'=J[e\,K/K]$, and let $f=S\,(\beta\,x_0')$ and
+$g=(e\,K)\,f\,(S\,((e\,K)\,f))\,x_1'$, so that $\enter(e,l)=[\alpha,K,f,g,x_2',\dots]$. Write $k=K\,f$
+for the new pointer, and $x_0$ for $x_0'$ in the table. The read takes $11$ steps:
 \begin{center}
 \small
 \begin{tabular}{rll}
@@ -233,8 +239,8 @@ step & seat & frame after the step (top entries)\\
 \end{tabular}
 \end{center}
 The seats of steps $1$--$10$ have head $S$ and that of step $11$ has head $K$; no $x_i$ and no entry
-of $J$ is seated. The final frame is $\Po(x_0,y_1,\dots,y_5)\app J'$ with $y_1=x_0\,k$, $y_5=g$ and
-$J'=[x_2,\dots,x_5]\app J$: an instance of the odd pattern with the same $x_0$. In the even phase the
+of $J$ is seated. The final frame is $\Po(x_0',y_1,\dots,y_5)\app[x_2',\dots,x_5']\app J'$ with $y_1=x_0'\,k$ and
+$y_5=g$: an instance of the odd pattern, with $x_0$ replaced by $x_0'$. In the even phase the
 top entry is $S\,(P_2\,x_0)$ instead of $S\,(\beta\,x_0)$; seating it unfolds the pointer $P_2$, and the
 read takes $12$ steps (Lemma~\ref{lem:probes}).
 \end{example}
@@ -306,7 +312,8 @@ and a following $d\,e$ has gaps $1,18$.
 (a) The last clause of Theorem~\ref{thm:intro} with $n=j-1$, since $(de)^{j-1}\,d\,e=(de)^j$; the
 split is Theorem~\ref{thm:main}. (b) By Theorem~\ref{thm:main} the run
 ends at an instance of the odd pattern; by Example~\ref{ex:odd} each $e$ is read in $11$ steps and
-leaves an instance of the odd pattern; Lemma~\ref{lem:probes} reads the $d\,e$.
+leaves an instance of the odd pattern; Lemma~\ref{lem:probes} reads the $d\,e$. All cells are pure
+$S$ and so is $V$, so Lemma~\ref{lem:bridge} turns these reads into first arrivals.
 \end{proof}
 
 \begin{remark}[a count read out once]\label{rem:conveyor}
@@ -340,7 +347,8 @@ gaps of $d\,e$ & $1,49$ & $1,18$ & $1,49$ & $1,18$ & $1,49$ & $1,18$ & $1,49$ & 
 \end{center}
 So $N((de)^{n+2})-N((de)^n)=69$ and $N(\varepsilon)=18$.
 
-\emph{What is counted} (computed). The parity counts $d$'s, not positions. The script reads
+\emph{What is counted} (computed). In the computed range the parity counts $d$'s, not positions.
+The script reads
 $(de)^n\,e^k\,d\,e$ for $2\le n\le12$ and $k\le3$: the gaps of the final $d\,e$ are $1,49$ for even
 $n$ and $1,18$ for odd $n$, whatever $k$, although the inserted $e$'s shift the positions. It also
 reads $e^k$ after $(de)^n$ for $k\le6$: every gap is $g(n)$, which for even $n$ goes beyond
@@ -349,10 +357,11 @@ scripts computed the classes of prefixes of length at most $8$ under probes of l
 the resulting automaton $d\,e$ acts on the terminal component as a transposition, so its transition
 monoid contains the group $\mathbb Z_2$. None of this is in Lean.
 
-\emph{Not total} (computed). For $2\le n\le5$ the cells of $(de)^n\,d\,d$ are read, with gaps $1,1$,
-but $K$ does not reach the head of $T_{(de)^n dde}$ within $10^5$ head steps (the script), or within
-$4\cdot10^5$ for $n\le8$ (research scripts); the frame grows linearly and the run re-seats the last
-three cells. On the short words we computed, the reader reads every cell exactly when the word has
+\emph{Apparently not total} (bounded computation). For $2\le n\le5$ the cells of $(de)^n\,d\,d$ are
+read, with gaps $1,1$, but $K$ does not reach the head of $T_{(de)^n dde}$ within $10^5$ head steps
+(the script), or within $4\cdot10^5$ for $n\le8$ (research scripts, which also show the frame growing
+linearly and the run re-seating only the last three cells). We have not proved that $K$ never
+arrives. On the short words we computed, the reader reads every cell exactly when the word has
 no factor $d\,d\,e$; we have not proved this.
 
 \emph{No feedback} (computed). Each read writes cells into a chain under the top entry, a
@@ -360,7 +369,7 @@ right-nested chain over $S$, $\beta$ and pointers to $d$-cells; it is the output
 transducer of the tape. We ended tapes $(de)^n\,y$ with $8\le n\le15$ and $y\in\{\varepsilon,e,e\,d\}$
 by each of the $65$ closed $S$-terms with at most $6$ leaves. Within $2\cdot10^5$ steps, in all $1{,}560$
 runs, the reader seats at most three cells of the chain and three of the tape, while the frame grows
-linearly. So nothing here computes from its own output.
+linearly. So, in these runs, nothing computes from its own output.
 
 \emph{Bare lists.} On the encoding $R\,c_1\cdots c_L\,V_1\cdots V_k$ we know no reader that counts, and
 our searches there were censored by step caps. Whether one exists is open.
@@ -371,12 +380,14 @@ Lemmas~\ref{lem:closure}--\ref{lem:base} (\lean{closure\_even}, \lean{closure\_o
 \lean{probes\_even}, \lean{probes\_odd}, \lean{base\_even}, \lean{base\_odd}),
 Theorem~\ref{thm:main} (\lean{even\_state}, \lean{odd\_state}, \lean{parity\_reader}) and
 Theorem~\ref{thm:intro} (\lean{parity\_reader\_hr}), in the module \texttt{Ski/ParityReader.lean} of
-\texttt{lean-ski}~\citep{leanski}, commit~\leancommit. Head reduction there is the function
-\lean{Ski.Fuel.step?}, and $N$ is the predicate \lean{FirstK}. The axiom gate
+\texttt{lean-ski}~\citep{leanski}, commit~\leancommit; the names above live in the namespace
+\lean{ParityReader}. Head reduction there is the function \lean{step?} of \texttt{Ski/Fuel.lean},
+iterated by \lean{iter}, and $N$ is the predicate \lean{ParityReader.FirstK}. The axiom gate
 \texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound} for every declaration
 of the module. The module states Theorem~\ref{thm:main} for tails of at least six entries; we have
 not checked whether six are needed. Not mechanized: Lemma~\ref{lem:d} (trivial), the end state of
-Example~\ref{ex:odd}, Corollary~\ref{cor:readout}(b), Remark~\ref{rem:conveyor}, and
+Example~\ref{ex:odd}, Corollary~\ref{cor:readout} (part (a) is only the composition noted in
+Section~1, part (b) is by hand), Remark~\ref{rem:conveyor}, and
 Section~\ref{sec:scope}. The script \texttt{check\_gaps.py} beside this paper recomputes the table
 of Section~\ref{sec:scope}, the gaps of Theorem~\ref{thm:main} for $n\le40$, and the computed facts
 attributed to it, in under a second. The research scripts behind the class automaton, the $4\cdot10^5$

@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -178,6 +178,9 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$E_C$, $H_C$}{marker seated; $\omega$ reaches the head}{S22, Def.~2}{g:sym-EC}
 \sym{$\mathrm{LF}_M$}{local firing before the stable root}{S22, Def.~7}{g:local-firing}
 \sym{$\Sigma$}{$\{S,\tw2,\dots,\tw8\}\cup\{P_k,A_k\}$, normal seats of the S20 counter}{S22, \S4.2}{g:sym-Sigma}
+\sym{$\mathrm{FIN}_{\mathrm{BT}}$}{terms with a finite B\"ohm tree}{S23, \S1}{g:fin-bt}
+\sym{$\mathrm{FinBT}$}{inductive finite-tree predicate}{S23, Def.~2}{g:finbt}
+\sym{$M_{\mathsf d}$, $F$}{226-element $S$-model; its accepting set}{S23, \S3}{g:md}
 \sym{$S^m\,t$}{$m$ nested copies of $S$}{S12, \S1}{g:sym-Sm}
 \sym{$\tau_n(t)$}{$n$-th tooth}{S11, \S1}{g:tooth}
 \sym{$\rest(t)$}{function part of first stable frame}{S11, \S1}{g:rest}
@@ -703,6 +706,22 @@ A property of $t$: its head reduction rewrites the root boundedly often. S3 prov
 form: the head path reaches an hnf or a term whose function part has block $\bot$.
 \end{entry}
 
+\begin{entry}{g:fin-bt}{$\mathrm{FIN}_{\mathrm{BT}}$}{2026-12-02}
+\src{S23, \S1, \S6}
+The set of closed $S$-terms whose B\"ohm tree is finite. It is recursively enumerable, by expanding
+the tree with S1's hnf test; whether it is decidable is open. Its complement contains every term that
+$M_{\mathsf d}$ rejects (S23, Thm.~6). \see{g:finbt}, \see{g:half-a}
+\end{entry}
+
+\begin{entry}{g:finbt}{$\mathrm{FinBT}$}{2026-12-02}
+\src{S23, Def.~2, Lemma~3}
+\lean{\texttt{MD.FinBT}}
+The least set of terms $t$ such that $t$ has no hnf, or $t\red S$, or $t\red S\,a$ with
+$a\in\mathrm{FinBT}$, or $t\red S\,a\,b$ with $a,b\in\mathrm{FinBT}$. A term with a finite B\"ohm tree
+is in $\mathrm{FinBT}$ (S23, Lemma~3, by hand); the identification with $\mathrm{FIN}_{\mathrm{BT}}$
+rests on Church--Rosser and is not mechanized. \see{g:fin-bt}
+\end{entry}
+
 \begin{entry}{g:finite-index}{finite index theorem, $\simeq_g$}{2026-11-26}
 \src{S6, Thm.~9}
 \lean{\texttt{Full.theorem\_six} (named after an earlier numbering), \texttt{Full.sig\_congruence}}
@@ -830,6 +849,15 @@ The unique hnf that $t$ head-reduces to, when there is one; S3, \S2 uses it in t
 \lean{\texttt{HnfSound.AllH}}
 A block other than $\bot$; a term is h-fold if its block is one. A walk that ends at an h-block visits
 only h-blocks.
+\end{entry}
+
+\begin{entry}{g:half-a}{half (A) (of the $\mathrm{FIN}_{\mathrm{BT}}$ structure theorem)}{2026-12-02}
+\src{S23, Thm.~6}
+\lean{\texttt{MD.half\_a} (lean-ski 1.31.0)}
+Theorem. If $M_{\mathsf d}$ rejects a closed $S$-term $t$, then $t\notin\mathrm{FinBT}$, hence the
+B\"ohm tree of $t$ is infinite. Lean proves the first conclusion; the second uses S23, Lemma~3, by hand.
+Half (B), that every accepted term has a finite B\"ohm tree, is S23, Conj.~10; both halves together
+would make $\mathrm{FIN}_{\mathrm{BT}}=h^{-1}(F)$ regular. \see{g:md}, \see{g:fin-bt}
 \end{entry}
 
 \begin{entry}{g:head-run}{head run}{2026-11-26}
@@ -1084,6 +1112,16 @@ hnf (Cor.~12). \see{g:b-family}, \see{g:wl-lock1}
 \lean{\texttt{Lock1Tables.hnfless\_iff}}
 Fact. A closed $S$-term has no hnf iff its block is $36$ \citep[Prop.~4 and Thm.~9]{s1}, with S11,
 Lemma~3(c). S9, \S4 lists the same fact among (M1)--(M3).
+\end{entry}
+
+\begin{entry}{g:md}{$M_{\mathsf d}$ (226-element $S$-model), $F$}{2026-12-02}
+\src{S23, \S3, Lemma~4}
+\lean{\texttt{MD.}$\tau$, \texttt{MD.foldM}, \texttt{MD.isAcc}, \texttt{MD.checks} (lean-ski 1.31.0)}
+A finite $S$-model on $\{0,\dots,225\}$ with $s=0$ and an accepting set $F$ of $162$ elements; read
+bottom up, a tree automaton that rejects $t$ when $h(t)\notin F$. Its table satisfies the $S$-law on
+all $226^3$ triples, maps homomorphically onto S1's blocks, and its rejected set propagates to an
+item of every hnf (S23, Lemma~4, kernel-checked). Not S6's depth-indexed $M_d$
+(\see{g:prefix-regularity}). \see{g:half-a}
 \end{entry}
 
 \begin{entry}{g:marker}{marker, $\mathrm{Fire}_M$}{2026-12-01}

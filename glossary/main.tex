@@ -186,7 +186,7 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$P_{\mathrm e}$, $P_{\mathrm o}$, $P_2$}{even and odd patterns; a tape pointer}{S24, \S3}{g:parity-reader}
 \sym{$\mathrm{node}(w)$, $\xi_j$}{first variable head of the bare run; fresh variable}{S25, Def.~1}{g:bare-run}
 \sym{$\mathrm{seg}(w)$}{trace of the last cell of $w$}{S25, Def.~4}{g:datum}
-\sym{$\mathcal L$}{$\{S,S\,S\}\cup\{S\,S\,A\,S^j\}$, heads of live chains}{S25, \S3}{g:conveyor}
+\sym{$\mathcal L$}{$\{S,S\,S\}\cup\{S\,S\,A\,S^j\}$, programs of chains with a node at every length}{S25, \S3}{g:conveyor}
 \sym{$S^m\,t$}{$m$ nested copies of $S$}{S12, \S1}{g:sym-Sm}
 \sym{$\tau_n(t)$}{$n$-th tooth}{S11, \S1}{g:tooth}
 \sym{$\rest(t)$}{function part of first stable frame}{S11, \S1}{g:rest}
@@ -576,10 +576,11 @@ The equivalence closure of reduction. The system is orthogonal, so $t\conv u$ if
 common reduct (S4, \S1). \see{g:cr}
 \end{entry}
 
-\begin{entry}{g:conveyor}{conveyor (live chain), language $\mathcal L$}{2026-12-06}
+\begin{entry}{g:conveyor}{conveyor, language $\mathcal L$}{2026-12-06}
 \src{S25, \S3, Prop.~9, Lemma~10}
 \lean{\texttt{HnfDeath.InL}}
-$\mathcal L=\{S,\,S\,S\}\cup\{S\,S\,A\,S^j\}$. If $\mathrm{node}(x\,u^n)$ exists for every $n$, every
+$\mathcal L=\{S,\,S\,S\}\cup\{S\,S\,A\,S^j:A\in\Ter,\ j\ge0\}$, the programs $t_x$ of chains with a
+node for every length. If $\mathrm{node}(x\,u^n)$ exists for every $n$, every
 cell of $u$ is $S$ and $t_x\in\mathcal L$ (S25, Prop.~9); then for $N\ge2$,
 $\mathrm{node}(x\,S^N)=W_1\,W_2\,(\Lambda_N\,W_1\,W_2)\,W_3\cdots$ with $\Lambda_N=H\,S^{N-2}$ closed,
 so each chain cell is read in one step and the only memory is the growing term $\Lambda_N$.
@@ -662,20 +663,23 @@ Overloaded.
 
 \begin{entry}{g:datum}{datum: trace, admissible, time, seat}{2026-12-06}
 \src{S25, Def.~4}
-The trace $\mathrm{seg}(w)$ of the last cell of $w$ is $\bot$ (no parent node), a skip, $\mathsf E$
-(never read), or $(\mathsf R,\rho,((o_s,f_s))_{s\le g})$: the node reads $|w|+\rho$, the segment has
-$g$ steps (the gap), $o_s$ is the offset of the origin of step $s$ from $|w|$, and $f_s$ marks a first
-fire. A datum $D=\delta\circ\mathrm{seg}$ is admissible if the status and, when read, the gap can be
+The trace $\mathrm{seg}(w)$ of the last cell of $w$ ($m=|w|$, $w^-$ the word without that cell) is
+$\bot$ if $\mathrm{node}(w^-)$ does not exist; $\mathsf{skip}_{j-m}$ if $\mathrm{node}(w^-)$ reads a
+position $j>m$; $\mathsf E$ if $\mathrm{node}(w^-)$ reads $m$ and $\mathrm{node}(w)$ does not exist;
+and otherwise $(\mathsf R,\rho,((o_s,f_s))_{s\le g})$: $\mathrm{node}(w)$ reads $m+\rho$, the segment
+has $g$ steps (the gap), $o_s$ is $m$ minus the origin of step $s$, and $f_s=1$ if no earlier step
+has that origin. A datum $D=\delta\circ\mathrm{seg}$ is admissible if the status and, when read, the gap can be
 read off it; the time datum keeps status, gap, $\rho$ and first fires, the seat datum adds the
 run-length code of the origins. \see{g:column}, \see{g:colour}
 \end{entry}
 
-\begin{entry}{g:death-certificates}{death certificates (S25, Thm.~6)}{2026-12-06}
+\begin{entry}{g:death-certificates}{death certificates (no-hnf facts for chains; S25, Thm.~6)}{2026-12-06}
 \src{S25, Thm.~6, Example~18}
 \lean{\texttt{HnfDeath.D\_fold}, \texttt{HnfDeath.liveS\_fold}, \texttt{HnfDeath.depth2},
 \texttt{HnfDeath.ex\_drain}}
-Theorem (Lean). Via the fold to $\bot$: $S\,a\,b\,S^K$ has no hnf for some $K\le5$ if $a\ne S$; a cyclic
-chain $J\,\beta_1\cdots\beta_K$ with a cell other than $S$ has no hnf for some $K\le8|\beta|$; and
+Theorem (Lean). Via the fold to $\bot$: $S\,a\,b\,S^K$ has no hnf for some $K\le5$ if $a\ne S$; a chain
+$J\,\beta_1\cdots\beta_K$, where $\beta_1\,\beta_2\cdots$ repeats a list $\beta$ with a cell other than
+$S$, has no hnf for some $K\le8|\beta|$; and
 $J\,S^N\,e\,c\,c'$ has no hnf for $J\in\mathcal L$, $N\ge4$, $e\ne S$, $c,c'\in\{S,e\}$ (exactly three
 cells after $J\,S^N$). \see{g:fold}, \see{g:conveyor}
 \end{entry}
@@ -1248,7 +1252,8 @@ acronym NCFP; the papers state the conjecture without it.
 A reader is a closed $S$-term $R$ run as $R\,(c_1\,(c_2\,(\cdots(c_L\,u))))\,V_1\cdots V_k$; the
 $c_i$ are its cells and $V_1,\dots,V_k$ its tail. The tape is nested: each cell is applied to the
 rest of the tape. The bare encoding $R\,c_1\cdots c_L\,V_1\cdots V_k$ is a different setting, in which
-no reader counts and keeps reading, in the forms (T) and (W) (S25). \see{g:read-event},
+no reader counts and keeps reading, in the sense of (T) and (W) (S25); the stricter form (L) is
+open. \see{g:read-event},
 \see{g:parity-reader}, \see{g:bare-nmc}
 \end{entry}
 

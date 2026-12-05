@@ -209,7 +209,7 @@ def sigma(e, cap):
 def main():
     bad = 0
     SS = ap(S0, S0)
-    # 1. Example 11.
+    # 1. Example 18.
     for n in range(3, 61):
         seg = Run(None, [S0] * n + [SS, SS], 10 * CAP).segment()
         orig = (0, 0, 0, 0) if n % 2 else (0, 0, 1, 1)
@@ -220,7 +220,7 @@ def main():
             print('MISMATCH example n=%d %s' % (n, seg))
     print('1. example: n = 3..60 checked; seat data', seat_datum(Run(None, [S0] * 5 + [SS, SS], CAP).segment())[4],
           'and', seat_datum(Run(None, [S0] * 6 + [SS, SS], CAP).segment())[4])
-    # 2-4.
+    # 2-4. Lemmas 10, 11, 13.
     readers = [None] + [t for r in range(1, RMAX + 1) for t in trees(r)]
     cellsE = [t for r in range(2, EMAX + 1) for t in trees(r)]
     cases = {'read': 0, 'seat': 0, 'cap': 0}

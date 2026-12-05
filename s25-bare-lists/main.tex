@@ -42,20 +42,19 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-A closed term $R$ built from the combinator $S$ reads a bare list of cells $d,e$ when head
-reduction of $R\,c_1\cdots c_m\,\xi_{m+1}\,\xi_{m+2}\cdots$, with fresh variables $\xi_j$, brings
-those variables to the head. Fix words $x$, $u\ne\varepsilon$ and $y$ over $\{d,e\}$, and observe
-the last cell of $x\,u^n\,y$ through any datum that records whether the cell is read and, if it is,
-in how many head steps; the datum may also record the origins of those steps. We prove that if
-this observation is an eventually periodic function of $n$ with least period at least $2$, then for
-no $n\ge5$ does the reader read a further cell after $x\,u^n\,y$. So a pure-$S$ reader on a bare
-list cannot count modulo $p\ge2$ and keep reading. On a nested tape it can: a companion paper gives
-a pure-$S$ reader that counts mod~$2$ and keeps reading. The hypothesis on further reading cannot
-be dropped: with no reader and the cells $S$ and $S\,S$, the origins of the cell $e\,e$ after
-$S^n$ alternate with $n$, and reading stops after it. The proof is by hand. Its facts about terms
-without head normal form are theorems of the Lean~4 library \texttt{lean-ski}, release v1.35.0,
-whose axiom gate admits only \texttt{propext} and \texttt{Quot.sound}. A stricter form of the
-result, which also constrains pairs with $n<5$, is open.
+A closed term $R$ built from the combinator $S$ reads a bare list of cells $d,e$ by head reduction
+of $R\,c_1\cdots c_m\,\xi_{m+1}\,\xi_{m+2}\cdots$; a position is read when its fresh variable
+$\xi_j$ reaches the head. Fix words $x$, $u\ne\varepsilon$ and $y$ over $\{d,e\}$. Observe the last
+cell of $x\,u^n\,y$ through any datum that records whether the cell is read and, if it is, in how
+many head steps; the datum may also record where the contracted leaves come from. We prove: if this
+observation is an eventually periodic function of $n$ with least period at least $2$, then for
+$n\ge5$ the run reads at most one more position after the last cell of $x\,u^n\,y$; that read, if
+any, is the last read of the run. A pure-$S$ reader on a bare list therefore cannot count modulo
+$p\ge2$ and keep reading. On a nested tape it can (S24). The last read cannot be excluded: with no
+reader, $d=S$ and $e=S\,S$, the origins of the steps that read the second $e$ of $S^n\,e\,e$
+alternate with the parity of $n$, and the run then reads one more position. The proof is by hand. Its facts about
+terms without head normal form are theorems of the Lean~4 library \texttt{lean-ski}, release
+v1.35.0. A stricter form of the result, which also constrains pairs with $n<5$, is open.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, head reduction, bare list, modular counting}
@@ -73,46 +72,30 @@ go on reading?
 The answer depends on how the input is presented. On a \emph{nested} tape
 $R\,(c_1\,(c_2\,(\cdots)))$ it can: S24~\citep{s24} gives a reader $R\in\Ter$ and cells $d,e$ such
 that the cell $e$ after $(de)^n$ is read in $12$ or $11$ head steps by the parity of $n$, and
-reading goes on after it. This paper treats the \emph{bare} list $R\,c_1\,c_2\cdots c_m$, the
-encoding in which the cells are plain arguments, and proves the opposite.
+reading goes on after it. On the \emph{bare} list $R\,c_1\,c_2\cdots c_m$, in which the cells are
+plain arguments, it cannot. For words $x,u,y$ over $\{d,e\}$, $u$ nonempty, let $D(x\,u^n\,y)$
+record how the last cell of $x\,u^n\,y$ is read. Theorem~\ref{thm:main} says that if
+$n\mapsto D(x\,u^n\,y)$ is eventually periodic with least period $p\ge2$, then for $n\ge5$ the read
+that follows $x\,u^n\,y$, if any, is the last read of the run: a bare list can show a count only in
+its last read. The datum $D$ need only record whether the cell is read and, if so, in how many head
+steps. For the seat datum, which also records where each contracted $S$ comes from, that last read
+can carry the count (Example~\ref{ex:ee}).
 
-The cells after the word are fresh variables $\xi_{m+1},\xi_{m+2},\dots$, and a cell is read when
-head reduction brings its variable to the head. For words $x,u,y$ over $\{d,e\}$, $u$ nonempty, the
-\emph{column} of $y$ is the sequence $n\mapsto D(x\,u^n\,y)$, where $D(w)$ records how the last cell
-of $w$ is read. Theorem~\ref{thm:main} says: if a column is eventually periodic with least period
-$p\ge2$, then from $n=5$ on, reading stops at $x\,u^n\,y$; no further cell is ever read. So a
-bare list can show a count only as its last act. Corollary~\ref{cor:forms} restates this in the two
-forms in which one would pose the question: for a single column observed infinitely often, and for
-the whole family of columns at once.
+\emph{The idea.} If $x\,u^n$ has a node for every $n$, every cell of $u$ is $S$, and from the second
+chain cell on each read leaves the state $W_1\,W_2\,(\Lambda\,W_1\,W_2)$, where the closed term
+$\Lambda$ grows by one $S$ per cell (Proposition~\ref{prop:live}, Lemma~\ref{lem:chain}). Seating
+$\Lambda$, that is, bringing it to the head, costs at least its length (Lemma~\ref{lem:closedtop}),
+and by certificates checked in Lean, after a chain of at least four cells, no word that goes past the second cell from the first $e$
+is read (Theorem~\ref{thm:lean}(c), Lemma~\ref{lem:shape}).
 
-The datum $D$ is arbitrary within one constraint: it must record whether the cell is read and, if
-so, the number of head steps it takes (Definition~\ref{def:datum}). The time datum and the seat
-datum, which also records which cell each contracted $S$ comes from, are examples. For the seat
-datum the hypothesis that reading goes on is needed: in Example~\ref{ex:ee}, with no reader, $d=S$
-and $e=S\,S$, the seat datum of $S^n\,e\,e$ has least period $2$ in $n$, and reading stops there.
-
-\emph{The idea.} A chain $x\,u^n$ whose node exists for every $n$ is, from its second chain cell on,
-a conveyor: every cell of $u$ is $S$, the closed program $t_x$ of the prefix lies in an explicit language
-$\Lc$, and the state at each read is $W_1\,W_2\,(\Lambda\,W_1\,W_2)$ with a closed term $\Lambda$
-that grows by one $S$ per cell (Proposition~\ref{prop:live}, Lemma~\ref{lem:chain}). The only memory
-of the chain is $\Lambda$, and seating it costs at least its length (Lemma~\ref{lem:closedtop}). A
-fold of closed terms into a $38$-element model of the $S$-law certifies that, after a chain of
-at least four cells, no reader reads more than two cells from the first $e$ on (Theorem~\ref{thm:lean}(c)). Together
-these leave two columns that could separate two values of $n$ and still be followed by a read, and
-neither column is periodic with least period $p\ge2$ (Lemmas~\ref{lem:chaincol}
-and~\ref{lem:ecol}).
-
-\emph{Assumptions and status.} The theorem is proved by hand on Lean leaves. Lean~4~\citep{lean4}
-proves, in \texttt{lean-ski}~\citep{leanski}, release \leancommit, the three facts about terms
-without head normal form in Theorem~\ref{thm:lean} and the certificate used in
-Example~\ref{ex:ee}, under an axiom gate that admits only \texttt{propext} and
-\texttt{Quot.sound}. Everything else is proved here by hand, including the transfer of runs
-between word lengths (Lemma~\ref{lem:prefix}) and the run with an opaque variable in
-Lemma~\ref{lem:ecol}, neither of which is mechanized. Section~\ref{sec:data} lists the Lean names,
-and the steps that Lean also proves for a machine model of the run. The case distinction in
-Lemma~\ref{lem:ecol}, and the definition of the datum, use excluded middle. A script checks the
-finite facts of Lemmas~\ref{lem:chain}, \ref{lem:chaincol} and~\ref{lem:ecol} and of
-Example~\ref{ex:ee} on concrete terms; the proofs do not use it.
+Lean~4~\citep{lean4} proves, in \texttt{lean-ski}~\citep{leanski}, release \leancommit, the facts
+about terms without head normal form in Theorem~\ref{thm:lean} and Example~\ref{ex:ee}, under an
+axiom gate that admits only \texttt{propext} and \texttt{Quot.sound}; everything else is proved
+here by hand. The datum is defined by cases on whether a node exists, and the proofs of
+Lemmas~\ref{lem:ecol} and~\ref{lem:livecol} use excluded middle. These steps serve only
+Theorem~\ref{thm:main} and Corollary~\ref{cor:forms}, which are negations, and
+Proposition~\ref{prop:literal}, whose conclusions are decidable, so double negation removes the
+case splits from those proofs.
 
 \section{Bare runs}\label{sec:runs}
 
@@ -140,10 +123,10 @@ $j=m+1$.
 \end{definition}
 
 \begin{lemma}[substitution]\label{lem:subst}
-Let $\sigma$ substitute terms for variables, keeping colours. If $t$ has head $S$ and $t\hto t'$,
-then $\sigma(t)\hto\sigma(t')$, with the same origin. So a head reduction $t_0\hto\cdots\hto t_k$
-in which $t_0,\dots,t_{k-1}$ have head $S$ maps to the head reduction
-$\sigma(t_0)\hto\cdots\hto\sigma(t_k)$.
+Let $\sigma$ substitute terms for variables and map colours by any function. If $t$ has head $S$
+and $t\hto t'$, then $\sigma(t)\hto\sigma(t')$, and the origin of this step is the image of the
+origin of $t\hto t'$. So a head reduction $t_0\hto\cdots\hto t_k$ in which $t_0,\dots,t_{k-1}$
+have head $S$ maps to the head reduction $\sigma(t_0)\hto\cdots\hto\sigma(t_k)$.
 \end{lemma}
 
 \begin{proof}
@@ -154,8 +137,8 @@ does not move the head leaf.
 
 \begin{lemma}[prefixes]\label{lem:prefix}
 Let $v$ be a prefix of $w$, $l=|v|$, $m=|w|$, and let $\sigma$ send $\xi_i$ to $w_i$ for
-$l<i\le m$ and fix the other variables. Up to $\node(v)$, the run of $w$ is $\sigma$ applied to the
-run of $v$, step for step. Hence:
+$l<i\le m$ and fix the other variables and the colours. Up to $\node(v)$, the run of $w$ is
+$\sigma$ applied to the run of $v$, step for step. Hence:
 \begin{enumerate}
 \item[(a)] if $\node(v)$ does not exist, neither does $\node(w)$;
 \item[(b)] if $\node(v)$ reads $j>m$, then $\node(w)=\sigma(\node(v))$;
@@ -172,34 +155,35 @@ Lemma~\ref{lem:subst}. For (a), every term of the run of $v$ has head $S$, so ev
 of $w$ does.
 \end{proof}
 
-The \emph{segment} of the last cell of $w$ ($m=|w|\ge1$, $w^-$ the word without it) is defined
-when $\node(w^-)$ reads position $m$: by Lemma~\ref{lem:prefix}(c), applied to $v=w^-$, the run of
-$w$ passes $\sigma(\node(w^-))$, and the segment is the part of the run from there to $\node(w)$.
+Let $m=|w|\ge1$ and let $w^-$ be $w$ without its last cell. When $\node(w^-)$ reads position $m$,
+the run of $w$ passes $\sigma(\node(w^-))$ (Lemma~\ref{lem:prefix}(c) with $v=w^-$); the
+\emph{segment} of the last cell of $w$ is the part of the run of $w$ from there to $\node(w)$.
 
 \begin{definition}[datum, admissible datum]\label{def:datum}
 The \emph{trace} $\seg(w)$ of the last cell of $w$ is
 \begin{itemize}
-\item $\bot$ if $\node(w^-)$ does not exist; $\skp_{j-m}$ if $\node(w^-)$ reads $j>m$;
-\item otherwise $\sE$ if $\node(w)$ does not exist, and else the tuple
-\[(\sR,\rho,((o_1,f_1),\dots,(o_g,f_g))),\]
-where $\node(w)$ reads $m+\rho$, $g$ is the number of
-steps of the segment, its \emph{gap}, $o_s$ is $m$ minus the origin of the $s$-th step (or $\sR$
-if the origin is $0$), and $f_s=1$ if no earlier step of the run of $w$ has the same origin, and
-$f_s=0$ otherwise.
+\item $\bot$ if $\node(w^-)$ does not exist;
+\item $\skp_{j-m}$ if $\node(w^-)$ reads $j>m$;
+\item $\sE$ if $\node(w^-)$ reads $m$ and $\node(w)$ does not exist;
+\item $(\sR,\rho,((o_1,f_1),\dots,(o_g,f_g)))$ if $\node(w^-)$ reads $m$ and $\node(w)$ exists.
 \end{itemize}
-The \emph{status} of $w$ is $\bot$, $\skp$, $\sE$ or $\sR$; $w$ is \emph{read} if its status is
-$\sR$. An \emph{admissible datum} is $D=\delta\circ\seg$ for a function $\delta$ such that the status
-of $w$, and for status $\sR$ also the gap, can be read off $D(w)$. The \emph{time datum} keeps the
-status, the gap, $\rho$, the skip offset and the pairs $(o_s,s)$ with $f_s=1$ (the first fires);
-the \emph{seat datum} adds the run-length code of $o_1,\dots,o_g$. Both are admissible.
+Since $\node(w^-)$ reads a position greater than $m-1$, these cases are exhaustive. In the last,
+$\node(w)$ reads $m+\rho$; $g$, the \emph{gap}, is the number of steps of the segment; $o_s$ is $m$
+minus the origin of the $s$-th step (or $\sR$ if the origin is $0$); and $f_s=1$ if no earlier step
+of the run of $w$ has the same origin, and $f_s=0$ otherwise. The \emph{status} of $w$ is $\bot$,
+$\skp$, $\sE$ or $\sR$, and $w$ is \emph{read} if its status is $\sR$. An \emph{admissible datum}
+is $D=\delta\circ\seg$ for a function $\delta$ such that one can read off $D(w)$ whether $w$ is
+read and, if it is, its gap. The \emph{time datum} keeps the status, the gap, $\rho$, the skip
+offset, and the pairs $(o_s,s)$ with $f_s=1$, that is, the offsets and step numbers of the colours
+contracted for the first time; the \emph{seat datum} adds the run-length code of
+$o_1,\dots,o_g$. Both are admissible.
 \end{definition}
 
-A word $w$ is \emph{continued} if $w\,z$ is read for some nonempty word $z$. Then the run reads
-again after $\node(w)$, since $\node(w\,z^-)$ comes no earlier than $\node(w)$ and reads
-$|w\,z|$, and $\node(w\,z)$ follows it. Conversely, if the run of an extension reads again after
-$\node(w)$, and $\node(w)$ reads $|w|+\rho$, then $w\,z$ is read for the $z$ of length $\rho$ that
-the extension continues with. So whether $w$ is continued can be read off the data $D(w\,z)$,
-$z\ne\varepsilon$.
+``Read'' thus has two senses. A position is read when its variable reaches the head; the word $w$
+is read when the variable of its last position reaches the head ($\node(w^-)$ reads $m$) and the
+run then brings a further variable to the head ($\node(w)$ exists). We use the second sense for
+words. A word $w$ is \emph{continued} if $w\,z$ is read for some nonempty word $z$; whether it is
+can be read off the data $D(w\,z)$, $z\ne\varepsilon$.
 
 For a reader, cells $d\ne e$, words $x,y$ and $u\ne\varepsilon$, the \emph{column} of $y$ is the
 sequence $n\mapsto D(x\,u^n\,y)$ ($n\ge1$). A sequence $c$ is \emph{eventually periodic with least
@@ -208,24 +192,24 @@ period $p$} if $c(n+p)=c(n)$ for all large $n$ and $p\ge1$ is least with this pr
 \begin{theorem}\label{thm:main}
 Let $R\in\Ter$ or none, let $d\ne e$ be in $\Ter$, let $x,y$ be words over $\{d,e\}$ and $u$ a
 nonempty one, and let $D$ be an admissible datum. If the column $n\mapsto D(x\,u^n\,y)$ is
-eventually periodic with least period $p\ge2$, then $x\,u^n\,y$ is not continued for any $n\ge5$.
+eventually periodic with least period $p\ge2$, then $x\,u^n\,y$ is not continued for any $n\ge5$:
+no extension $x\,u^n\,y\,z$ with $z\ne\varepsilon$ is read.
 \end{theorem}
 
-The bound applies to every progression: a progression $n\equiv r\pmod q$ of the column of $y$ for
-$u$ is the column of $y$ for $u^q$ and the prefix $x\,u^r$. The proof is in
-Section~\ref{sec:proof}.
+The theorem covers every progression of a column: the terms $n\equiv r\pmod q$ of the column of $y$
+for $u$ form the column of $y$ for $u^q$ and the prefix $x\,u^r$.
 
 \section{Three death certificates}\label{sec:lean}
 
 The \emph{fold} sends each term of $\Ter$ to an element of a $38$-element model of the $S$-law, one
 of whose elements, $\bot$, is taken only by terms without an hnf (\lean{HnfS.fold},
-\lean{HnfS.no\_hnf\_of\_bot}; see~\citep{dots,s1}). A finite computation over the table of the
-model then certifies that whole families of terms have no hnf. Let
+\lean{HnfS.no\_hnf\_of\_bot}; see~\citep{dots,s1}). Let
 \[
 \Lc=\{S,\;S\,S\}\cup\{S\,S\,A\,S^j:A\in\Ter,\ j\ge0\},
 \]
 where $t\,S^j$ is $t$ applied to $j$ arguments $S$ (Lean: \lean{HnfDeath.InL}). For a list
-$\beta=(b_1,\dots,b_s)$ let $\beta_i=b_{((i-1)\bmod s)+1}$.
+$\beta=(b_1,\dots,b_s)$ let $\beta_i=b_{((i-1)\bmod s)+1}$, so that $\beta_1\,\beta_2\cdots$
+repeats the list.
 
 \begin{theorem}[Lean]\label{thm:lean}
 Let $a,b,J,e,c,c'\in\Ter$.
@@ -239,9 +223,10 @@ $K\le8s$.
 
 \begin{proof}
 Lean, release \leancommit: (a)~\lean{HnfDeath.D\_fold}, (b)~\lean{HnfDeath.liveS\_fold},
-(c)~\lean{HnfDeath.depth2}. Each shows that the fold of the term is $\bot$ by \texttt{decide} on the
-table; (c) goes through $\mathrm{fold}(J\,S^N)=12$ (\lean{HnfDeath.fold\_InL\_four}). Part~(c)
-covers exactly three cells after $J\,S^N$; longer words are handled by Lemma~\ref{lem:hnf}(b).
+(c)~\lean{HnfDeath.depth2}. Each shows that the fold of the term is $\bot$, using finite checks on
+the table (\texttt{decide +kernel}); (b) is an induction on a rank of the elements, and (c) goes
+through $\mathrm{fold}(J\,S^N)=12$ (\lean{HnfDeath.fold\_InL\_four}). Part~(c) covers exactly
+three cells after $J\,S^N$; longer words are handled by Lemma~\ref{lem:hnf}(b).
 \end{proof}
 
 \begin{lemma}[nodes and hnfs]\label{lem:hnf}
@@ -348,19 +333,19 @@ period $p\ge2$.
 \end{lemma}
 
 \begin{proof}
-Let $O,W_2,W_3,\dots$ be variables and let $\Sigma$ be the head reduction of
-$e\,W_2\,(O\,e\,W_2)\,W_3\,W_4\cdots$; it does not depend on $N$. For $N\ge2$ and $m=|x|+N$,
-$\node(x\,S^N)$ reads $m+1$ in order (Lemma~\ref{lem:chain}), and the segment of $x\,S^N\,e$ starts
-at $\tau_N(e\,W_2\,(O\,e\,W_2)\,W_3\cdots)$, where $\tau_N$ sends $O$ to $\Lambda_N$ and $W_i$ to
-$\xi_{m+i}$, and gives the leaves of $e$ the colour $m+1$. By Lemma~\ref{lem:subst}, the segment is
-$\tau_N(\Sigma)$ up to the first term of $\Sigma$ with a variable head. We distinguish three cases;
-this case distinction is classical.
+Let $O,W_2,W_3,\dots$ be variables, give the leaves of $e$ a symbolic colour $\star$, and let
+$\Sigma$ be the head reduction of $e\,W_2\,(O\,e\,W_2)\,W_3\,W_4\cdots$; it does not depend on $N$.
+For $N\ge2$ and $m=|x|+N$, $\node(x\,S^N)$ reads $m+1$ in order (Lemma~\ref{lem:chain}), and the
+segment of $x\,S^N\,e$ starts at $\tau_N(e\,W_2\,(O\,e\,W_2)\,W_3\cdots)$, where $\tau_N$ sends $O$
+to $\Lambda_N$, $W_i$ to $\xi_{m+i}$ and the colour $\star$ to $m+1$. By Lemma~\ref{lem:subst},
+which allows any map of colours, the segment is $\tau_N(\Sigma)$ up to the first term of $\Sigma$
+with a variable head. We distinguish three cases, by excluded middle.
 
 \emph{(A) $\Sigma$ first brings some $W_i$ to the head, after $g$ steps.} Then for every $N\ge2$ the
 segment has $g$ steps and ends at a node that reads $m+i$, so $\rho=i-1$. Every leaf contracted in
-$\Sigma$ is a leaf of $e$, of colour $m+1$, which no step before the segment contracts
-(Lemma~\ref{lem:prefix}(d)). So every $o_s$ is $0$, only $f_1$ is $1$, and $\seg(x\,S^N\,e)$ does
-not depend on $N$.
+$\Sigma$ has colour $\star$, so in the segment it has colour $m+1$, which no step before the
+segment contracts (Lemma~\ref{lem:prefix}(d)). So every $o_s$ is $0$, only $f_1$ is $1$, and
+$\seg(x\,S^N\,e)$ does not depend on $N$.
 
 \emph{(B) $\Sigma$ has no variable at the head.} Then neither has $\tau_N(\Sigma)$, and
 $\seg(x\,S^N\,e)=\sE$ for every $N\ge2$.
@@ -371,15 +356,14 @@ the closed terms $\args(H)$ and $N-2$ copies of $S$, then to the $F'_i$. By
 Lemma~\ref{lem:closedtop}, if $x\,S^N\,e$ is read ($N\ge4$), its gap is at least $g_0+N-3$.
 
 Now let $c(n)=D(x\,S^{qn+a}\,e)$ be eventually periodic with period $p$. In cases (A) and (B), $c$
-is eventually constant, so its least period is $1$. In case (C), suppose $c(n)$ has status $\sR$ for
-some large $n$, with gap $g$. Then $c(n+kp)=c(n)$ for every $k\ge0$, so each $c(n+kp)$ has status
-$\sR$ and gap $g$; but $g\ge g_0+q(n+kp)+a-3$ for every $k$, which is impossible. So for every
-large $n$ the status of $c(n)$ is not $\sR$, hence it is $\sE$, since the parent node reads in order.
-Then $c(n)=\delta(\sE)$ for all large $n$, and the least period is $1$.
+is eventually constant, so its least period is $1$. In case (C), suppose that $x\,S^{qn+a}\,e$ is
+read for some large $n$, with gap $g$. Then $c(n+kp)=c(n)$ for every $k\ge0$, so each
+$x\,S^{q(n+kp)+a}\,e$ is read with gap $g$; but $g\ge g_0+q(n+kp)+a-3$ for every $k$, which is
+impossible. So for every large $n$ the word is not read, and its trace is $\sE$, since the parent
+node reads in order. Then $c(n)=\delta(\sE)$ for all large $n$, and the least period is $1$.
 \end{proof}
 
-Lemma~\ref{lem:ecol} does not use $e\ne S$. The classical case distinction can be removed, since the
-statement is a negation and a single use of excluded middle is valid under double negation.
+Lemma~\ref{lem:ecol} does not use $e\ne S$.
 
 \section{Proof of the theorem}\label{sec:proof}
 
@@ -389,9 +373,10 @@ $\node(x\,u^n)$ exists for every $n$.
 \end{lemma}
 
 \begin{proof}
-If $\node(x\,u^{n_1})$ does not exist, then for $n>n_1$ the word $x\,u^n\,y$ without its last cell
-extends $x\,u^{n_1}$, so its node does not exist (Lemma~\ref{lem:prefix}(a)), and
-$D(x\,u^n\,y)=\delta(\bot)$. The column is then eventually constant.
+By excluded middle it suffices to refute that $\node(x\,u^{n_1})$ does not exist for some $n_1$.
+If so, then for $n>n_1$ the word $x\,u^n\,y$ without its last cell extends $x\,u^{n_1}$, so its
+node does not exist (Lemma~\ref{lem:prefix}(a)), and $D(x\,u^n\,y)=\delta(\bot)$. The column is then
+eventually constant.
 \end{proof}
 
 \begin{lemma}[shape]\label{lem:shape}
@@ -417,14 +402,11 @@ Lemma~\ref{lem:chaincol}. If $v=e$, it is $n\mapsto D(x\,S^{qn+a}\,e)$, which is
 periodic with least period $\ge2$ by Lemma~\ref{lem:ecol}. Both contradict the hypothesis.
 \end{proof}
 
-The theorem answers the question in the two forms that one would naturally pose.
-
 \begin{corollary}\label{cor:forms}
 Let $R$, $d\ne e$, $x$, $u\ne\varepsilon$ and $D$ be as in Theorem~\ref{thm:main}.
 \begin{enumerate}
-\item[(T)] \emph{Tail form.} There is no word $y$ whose column is eventually periodic with least
-period $p\ge2$ and such that for every $n_1$ there are $n,n'\ge n_1$ with
-$D(x\,u^n\,y)\ne D(x\,u^{n'}\,y)$, both words read and both continued.
+\item[(T)] \emph{Tail form.} No column of least period $p\ge2$ has, beyond every $n_1$, two
+different values at words that are read and continued.
 \item[(W)] \emph{Whole-class form.} Let $\kappa(w)$ be the family $(D(w\,y))_{y\in\{d,e\}^*}$. If
 $n\mapsto\kappa(x\,u^n)$ is periodic from $n_0$ with least period $p\ge2$, there are no $y$ and
 $n,n'\ge n_0$ with $D(x\,u^n\,y)\ne D(x\,u^{n'}\,y)$, both words read and both continued.
@@ -440,7 +422,7 @@ $k$; take $n+kp\ge5$ and apply Theorem~\ref{thm:main}.
 
 A stricter form asks for a single pair: \emph{(L)} there is no $y$ whose column is periodic from
 $n_0$ with least period $p\ge2$ and for which some $n,n'\ge n_0$ have different data, both read and
-both continued. It can fail only at short chains.
+both continued.
 
 \begin{proposition}\label{prop:literal}
 In a counterexample to (L), $u=d^q$ with $d=S$, $t_x\in\Lc$ (after the shift in the proof of
@@ -449,12 +431,11 @@ Theorem~\ref{thm:main}), $y=d^a\,e\,c$ with $c\in\{d,e\}$, and $qn+a\le3$ and $q
 
 \begin{proof}
 As in the proof of Theorem~\ref{thm:main}, $u=d^q$, $d=S$ and $t_x\in\Lc$; write $y=d^a\,v$ and
-$c(n)=D(x\,u^n\,y)$. Since $c(n)$ has status $\sR$ and $n\ge n_0$, every $c(n+kp)=c(n)$ has status
-$\sR$ (the status is part of the datum), so $x\,u^{n+kp}\,y$ is read for every $k$, and $|v|\le2$
-by Lemma~\ref{lem:shape}. If $|v|\le1$, the column of $y$ is not periodic with
-least period $\ge2$ (Lemmas~\ref{lem:chaincol} and~\ref{lem:ecol}). So $v=e\,c$, and since
-$x\,u^n\,y$ and $x\,u^{n'}\,y$ are continued, Lemma~\ref{lem:shape} gives $qn+a\le3$ and
-$qn'+a\le3$.
+$c(n)=D(x\,u^n\,y)$. Since $x\,u^n\,y$ is read and $n\ge n_0$, and $c(n+kp)=c(n)$ tells whether a
+word is read, $x\,u^{n+kp}\,y$ is read for every $k$, and $|v|\le2$ by Lemma~\ref{lem:shape}. If
+$|v|\le1$, the column of $y$ is not periodic with least period $\ge2$ (Lemmas~\ref{lem:chaincol}
+and~\ref{lem:ecol}). So $v=e\,c$, and since $x\,u^n\,y$ and $x\,u^{n'}\,y$ are continued,
+Lemma~\ref{lem:shape} gives $qn+a\le3$ and $qn'+a\le3$.
 \end{proof}
 
 \section{A column with least period two}\label{sec:example}
@@ -483,8 +464,9 @@ $P_2\,e\,a\,b\,G_2\,G_4\cdots G_{n-2}$ if $n$ is even, with only $S$ at the head
 S\,e\,a\,b\,G_1&\hto e\,b\,(a\,b)\,G_1\hto S\,(a\,b)\,(b\,(a\,b))\,G_1\hto a\,b\,G_1\,X,\\
 S\,S\,e\,a\,b\,G_2&\hto S\,a\,(e\,a)\,b\,G_2\hto a\,b\,(e\,a\,b)\,G_2,
 \end{align*}
-with $X=b\,(a\,b)\,G_1$, and $\node(S^n\,e)$ reads $a$, in order. Put $a=e_2$, the second $e$, of offset $0$; the first,
-$e_1$, has offset $1$. For odd $n$, with $Q=P_1\,e_1\,e_2$ and the further arguments omitted,
+with $X=b\,(a\,b)\,G_1$, and $\node(S^n\,e)$ reads $a$, in order. Put $a=e_2$, the second $e$, of
+offset $0$; the first, $e_1$, has offset $1$. For odd $n$, with $Q=P_1\,e_1\,e_2$ and the further
+arguments omitted,
 \begin{align*}
 e_2\,b\,G_1\,X&\hto S\,G_1\,(b\,G_1)\,X\hto G_1\,X\,(b\,G_1\,X)=e_2\,Q\,b\,X\,(b\,G_1\,X)\\
 &\hto S\,b\,(Q\,b)\,X\hto b\,X\,(Q\,b\,X),
@@ -502,49 +484,16 @@ $c\in\Ter$ and $n\ge5$ (Lean: \lean{HnfDeath.ex\_drain}), so by Lemma~\ref{lem:h
 extension of $S^n\,e\,e$ is read.
 \end{proof}
 
-So for the seat datum the conclusion of Theorem~\ref{thm:main} holds here only because reading
-stops: Theorem~\ref{thm:main} becomes false if ``continued'' is replaced by ``read''. The time datum of
-$S^n\,e\,e$ is constant.
+So for the seat datum Theorem~\ref{thm:main} fails if ``continued'' is replaced by ``read'':
+$S^n\,e\,e$ is read, its seat datum has least period $2$, and it is not continued. Its time datum
+is constant.
 
-\section{Data and open problem}\label{sec:data}
+\section{Open problem}\label{sec:data}
 
-\emph{Lean.} The module \texttt{Ski/HnfDeath.lean} of \texttt{lean-ski}~\citep{leanski}, release
-\leancommit, proves Theorem~\ref{thm:lean} and \lean{HnfDeath.ex\_drain}; \lean{HnfDeath.depth2}
-uses \lean{HnfDeath.fold\_InL\_four}.
-None of them uses the soundness of the fold (\lean{HnfSound.sound}). Lean also models the bare run
-as a lazy machine that appends a variable when the head $S$ has fewer than three arguments
-(\texttt{Ski/BareLookahead.lean}). In \texttt{Ski/BareShift.lean}, \lean{BareShift.shift} proves
-that, at a fixed word length $m$, the machine's steps are the head steps of
-$t_w\,\xi_{m+1}\,\xi_{m+2}\cdots$; it relates no two word lengths, and Lemma~\ref{lem:prefix} is
-proved by hand. On the machine, \lean{BareShift.closed\_death} (and
-\lean{BareShift.closed\_death\_none} for no reader) is Lemma~\ref{lem:hnf}(b) for a single word,
-\lean{BareShift.live\_iff} states that a run reads forever if and only if every program
-$t_w$ along it has an hnf, \lean{BareShift.chain\_not\_live} is the first step of
-Proposition~\ref{prop:live} for an empty prefix, and \lean{BareShift.depth2\_no\_read\_prefix} is
-the death step of Lemma~\ref{lem:shape}. The axiom gate admits only \texttt{propext} and
-\texttt{Quot.sound} for all of these. The proofs above do not depend on the machine results.
-Not in Lean: every lemma, proposition, theorem and corollary of Sections~\ref{sec:runs},
-\ref{sec:live}, \ref{sec:columns} and~\ref{sec:proof} as stated here, Lemma~\ref{lem:hnf}, and the
-computation in Example~\ref{ex:ee}. In particular the passage from the run $\Sigma$, with the
-opaque variable $O$, to the concrete runs in Lemma~\ref{lem:ecol} (by Lemma~\ref{lem:subst}) is not
-mechanized.
-
-\emph{Check.} The script \texttt{check\_bare.py} beside this paper runs the bare run on concrete
-terms with coloured leaves. It shares no code with Lean. It confirms Example~\ref{ex:ee} for
-$3\le n\le60$, the form of $\node(x\,S^N)$ (Lemma~\ref{lem:chain}) and the chain column
-(Lemma~\ref{lem:chaincol}) for $2\le N\le24$, for every reader of at most four leaves or none,
-every prefix $x$ of at most two letters with $t_x\in\Lc$ and every cell $e$ of $2$ to $6$ leaves,
-and on the same scope the cases (A) and (C) of Lemma~\ref{lem:ecol}, with the bound $g_0+N-3$ in
-case (C); every $\Sigma$ in this scope reaches a variable head within $4000$ steps. It is a check,
-not part of a proof.
-
-\emph{Open problem.} By Proposition~\ref{prop:literal}, the literal form (L) can fail only for a
-column of $d^a\,e\,c$ whose separating pair lies at chain length at most $3$ after $t_x$, below the
-reach of Theorem~\ref{thm:lean}(c). Arguments that are not part of this paper, a hand argument
-for the right combs $S\,(S\,(\cdots(S\,S)))$ with an even number of leaves and an exhaustive
-computation over the cells of at most $10$ leaves, indicate that (L) holds whenever $e$ has at most
-$10$ leaves or is such a comb; we do not claim it here. We conjecture that (L) holds for every
-reader and every pair of cells. Beyond the cells above, it is open.
+By Proposition~\ref{prop:literal}, the literal form (L) can fail only for a column of
+$d^a\,e\,c$ whose separating pair lies at chain length at most $3$ after $t_x$, below the reach of
+Theorem~\ref{thm:lean}(c). We conjecture that (L) holds for every reader and every pair of cells;
+in general it is open.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

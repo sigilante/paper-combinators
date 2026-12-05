@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -181,6 +181,9 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\mathrm{FIN}_{\mathrm{BT}}$}{terms with a finite B\"ohm tree}{S23, \S1}{g:fin-bt}
 \sym{$\mathrm{FinBT}$}{inductive finite-tree predicate}{S23, Def.~2}{g:finbt}
 \sym{$M_{\mathsf d}$, $F$}{226-element $S$-model; its accepting set}{S23, \S3}{g:md}
+\sym{$N(w)$}{first arrival of the end marker $K$}{S24, \S1}{g:first-arrival}
+\sym{$l\overset{t}{\Longrightarrow}l'$}{a read of gap $t$ in the frame model}{S24, \S2}{g:read-event}
+\sym{$P_{\mathrm e}$, $P_{\mathrm o}$, $P_2$}{even and odd patterns; a tape pointer}{S24, \S3}{g:parity-reader}
 \sym{$S^m\,t$}{$m$ nested copies of $S$}{S12, \S1}{g:sym-Sm}
 \sym{$\tau_n(t)$}{$n$-th tooth}{S11, \S1}{g:tooth}
 \sym{$\rest(t)$}{function part of first stable frame}{S11, \S1}{g:rest}
@@ -754,6 +757,15 @@ It is not closed under head steps: $S\,F\,S\,S\,S$ fires and its head reduct doe
 \sense{S21, Def.~1} Unrelated to the marker $F$: in a reduction of $t\,D_1\cdots D_k$, the datum $D_j$ (colour $j$) has fired once some step has contracted an $S$ leaf of colour $j$. \see{g:colour}, \see{g:prefix-theorem}
 \end{entry}
 
+\begin{entry}{g:first-arrival}{first arrival, $N(w)$}{2026-12-05}
+\src{S24, \S1}
+\lean{\texttt{ParityReader.FirstK}, \texttt{ParityReader.Run.firstK}}
+For a reader $R$, a word $w=c_1\cdots c_L$ of cells and a tail $V_1,\dots,V_k$, $N(w)$ is the least $N$
+such that the $N$-th term of the head run of $R\,(c_1\,(\cdots(c_L\,K)))\,V_1\cdots V_k$ has head $K$,
+the combinator $K$ marking the end of the tape. For pure-$S$ cells and tail it equals the step count
+of the frame-model run (S24, Lemma~3). \see{g:read-event}, \see{g:nested-tape}
+\end{entry}
+
 \begin{entry}{g:fold}{fold, block of a term, class of a term}{2026-11-26}
 \sense{S1, \S2} The block of a term: $b(S)=0$, $b(u\,v)=\beta(b(u),b(v))$, a homomorphism into the
 block model that is invariant under reduction (S1, Lemma~3). S12, \S5 writes $\fold(t)$, with
@@ -820,6 +832,14 @@ distinct (\see{g:b-family}). \lean{\texttt{NoImp.G}}
 \lean{\texttt{HnfProd.}$\gamma$}
 The table $\gamma$ of the 39-class model and its rejecting class $\mathsf r=37$
 (\see{g:class-model}).
+\end{entry}
+
+\begin{entry}{g:gap}{gap (of a cell)}{2026-12-05}
+\src{S24, \S1, \S2}
+The number of head steps a reader takes to read a cell: the gap of the cell $c$ after the word $w$
+is $N(wc)-N(w)$. In the frame model it is the $t$ of a read $l\overset{t}{\Longrightarrow}l'$. In
+S24 every $d=S$ has gap $1$, and the gap of $e$ after $(de)^n$ is $12$ or $11$ by the parity of
+$n$. \see{g:first-arrival}, \see{g:parity-reader}
 \end{entry}
 
 \begin{entry}{g:garden-of-eden}{Garden of Eden (S21)}{2026-12-01}
@@ -1171,6 +1191,14 @@ $E=[\,]\,x_1\cdots x_k$ with normalizing $x_i$ or with $p$ having an hnf (S9). T
 acronym NCFP; the papers state the conjecture without it.
 \end{entry}
 
+\begin{entry}{g:nested-tape}{nested tape, cell, reader}{2026-12-05}
+\src{S24, \S1}
+A reader is a closed $S$-term $R$ run as $R\,(c_1\,(c_2\,(\cdots(c_L\,u))))\,V_1\cdots V_k$; the
+$c_i$ are its cells and $V_1,\dots,V_k$ its tail. The tape is nested: each cell is applied to the
+rest of the tape. The bare encoding $R\,c_1\cdots c_L\,V_1\cdots V_k$ is a different setting, in which
+no counting reader is known. \see{g:read-event}, \see{g:parity-reader}
+\end{entry}
+
 \begin{entry}{g:new-state}{new state, tooth normal form $N$}{2026-11-26}
 \src{S12, Lemma~6}
 Lemma. For a normal pair with normalizing first tooth the move is of kind (B) with literal entry
@@ -1203,6 +1231,14 @@ Theorem. If $i\ge0$, $m\ge1$ and $Y\,G_m\approx G_i\,G_m$, then $Y=G_i$ as writt
 $G_i$ is the only member of its $\approx$-class (Rem.~8). The block model confines $Y$ to blocks $11$,
 $12$, $13$, a table computation fixes the shape of its hnf, and an induction on $i$ ends the proof.
 The name is the notes' (``no impostor'', \see{g:wl-impostor}). \see{g:b-family}
+\end{entry}
+
+\begin{entry}{g:nmc}{no modular counting (NMC)}{2026-12-05}
+\src{S24, Conj.~2}
+Conjecture, refuted. There are no reader, cells $d\ne e$, tail, words $x,u,y$ ($y$ nonempty), cell
+$c$ and $p\ge2$ such that, for all large $n$, the reader reads $x\,u^n\,y\,c$ in full and the gaps of
+the cells of $y$ after $x\,u^n$ are a periodic function of $n$ with least period $p$. Refuted by hand
+from S24, Thm.~1 (Lean), with $x$ empty, $u=d\,e$, $y=c=e$ and $p=2$. \see{g:parity-reader}
 \end{entry}
 
 \begin{entry}{g:normal-pair}{normal pair, stack, heap}{2026-11-26}
@@ -1278,13 +1314,25 @@ by the prefix theorem the state is the image of a reduct of $(t\,D_1\cdots D_m)\
 $j>m+1$. Smallest case: $t=S\,S$, $D=(S,\,S\,S,\,S)$. \see{g:prefix-theorem}, \see{g:law-m}
 \end{entry}
 
-\begin{entry}{g:sym-P}{$P$, $P_k$, $\mathcal P$}{2026-11-26}
+\begin{entry}{g:sym-P}{$P$, $P_k$, $\mathcal P$}{2026-12-05}
 Overloaded.
 \sense{S2, Def.~3} $P_k$, the approximants of productivity (\see{g:pk}).
 \sense{S3, App.~A} $\mathcal P$, the set of right combs (\see{g:right-comb}); in S3, Prop.~9, $P$ is a
 function part of block $\bot$ reached by head reduction.
 \sense{S4, \S4} $P=S\,S\,S$.
 \sense{S6, Lemma~7} $P_k$, with $Q_k$, the burst pair (\see{g:bursts}).
+\sense{S24, \S3} $P_{\mathrm e}$, $P_{\mathrm o}$, the even and odd patterns of the parity reader;
+$P_2=d\,(e\,K)$, the pointer two cells behind the frontier (\see{g:parity-reader}).
+\end{entry}
+
+\begin{entry}{g:parity-reader}{parity reader}{2026-12-05}
+\src{S24, Thm.~1, Thm.~9}
+\lean{\texttt{ParityReader.parity\_reader}, \texttt{ParityReader.parity\_reader\_hr}}
+Theorem. The reader $R=S\,(S\,S)\,S\,S\,S\,S$ with cells $d=S$ and
+$e=S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))$ reads every cell of $(de)^n$, and for $n\ge2$ a following
+$e$ has gap $12$ if $n$ is even and $11$ if $n$ is odd, after which reading continues. The proof
+closes two patterns $P_{\mathrm e}$, $P_{\mathrm o}$ under $d\,e\,d\,e$. Apparently not total (bounded computation): $(de)^n\,d\,d\,e$
+is not read within $10^5$ steps (computed). \see{g:nmc}, \see{g:gap}
 \end{entry}
 
 \begin{entry}{g:pk}{$P_k$ (approximants of productivity)}{2026-11-26}
@@ -1439,11 +1487,22 @@ a head normal form. S1 proves that it does: rejection gives no hnf (S1, Cor.~5),
 block is not $\bot$ reduces to an hnf (S1, Thm.~9, \texttt{HnfSound.sound}).
 \end{entry}
 
-\begin{entry}{g:sym-r}{$r$, $R$}{2026-11-26}
+\begin{entry}{g:sym-r}{$r$, $R$}{2026-12-05}
 Overloaded.
 \sense{S1, \S4} $r(t)$, the weight of a term (\see{g:weight}).
 \sense{S2, \S3} $\mathsf r=37$, the rejecting class; $R$, the set of 115 reachable product states.
 \sense{S4, \S4} $R=S\,S$.
+\sense{S24, \S1} A reader; in particular the parity reader $R=S\,(S\,S)\,S\,S\,S\,S$
+(\see{g:nested-tape}).
+\end{entry}
+
+\begin{entry}{g:read-event}{read, read event}{2026-12-05}
+\src{S24, \S2}
+\lean{\texttt{ParityReader.ReadIn}, \texttt{ParityReader.ReadsW}, \texttt{ParityReader.Run}}
+A moment at which the unread rest of the tape, the frontier, reaches the head. In the frame model
+the frontier is the marker $K$; $l\overset{t}{\Longrightarrow}l'$ says that from the frame $l$ the
+first $t-1$ seats have head $S$ and the $t$-th has head $K$, and $l'$ is the stack then. To read the
+next cell $c$, the frontier $K$ becomes $c\,K$ in every pointer. \see{g:gap}, \see{g:first-arrival}
 \end{entry}
 
 \begin{entry}{g:realizable}{realizable prefixes}{2026-11-26}

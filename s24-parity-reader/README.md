@@ -45,5 +45,5 @@ Defaults: NMAX 40, CAP 100,000. It runs head reduction on the concrete terms
 `R (c1 (c2 (... (cL K)))) V1 ... V6` with `V1..V6` free variables (it stops with an error if one of
 them reaches the head, so the result holds for every pure-S tail), and records the first step at which `K`
 is at the head. It prints the gaps of `(de)^NMAX`, the probe table for 2 <= n <= NMAX, the computed
-facts of Section 4, and exits non-zero if a gap of items 1-2 differs from the paper. It takes under
+facts of Section 4, and exits non-zero if any value it prints differs from the paper. It takes under
 a second and about 20 MB (log: `check_gaps-out.txt`).

@@ -48,14 +48,13 @@ remaining suffix of the tape to the head in turn. Let $N(w)$ be the first step a
 marker $K$ reaches the head. For the reader $R=S\,(S\,S)\,S\,S\,S\,S$ and the cells $d=S$ and
 $e=S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))$, we prove that for every $n\ge2$ the cell $e$ after
 $(de)^n$ is read in $12$ head steps if $n$ is even and in $11$ if $n$ is odd, and that the reader
-goes on reading after it. So pure $S$ keeps the parity of its input and keeps reading after the
-read-out. This refutes the natural conjecture that a pure-$S$ reader cannot count modulo $p\ge2$
-while it keeps reading. The theorem is mechanized in Lean~4 as a statement about first arrivals of
+reads at least one further cell, $d$ or $e$, after it. So pure $S$ keeps the parity of $n$ and
+reads on after the read-out. This refutes a conjecture, suggested by our searches over small
+readers, that a pure-$S$ reader cannot count modulo $p\ge2$ while it keeps reading. The theorem is mechanized in Lean~4 as a statement about first arrivals of
 $K$ under head reduction, with an axiom gate that admits only \texttt{propext} and
 \texttt{Quot.sound}. The result covers the nested encoding only. The reader appears not to be
 total: for $2\le n\le5$ it does not finish reading $(de)^n\,d\,d\,e$ within $10^5$ head steps, a
-bounded computation. Whether a pure-$S$
-reader on a bare argument list can count is open.
+bounded computation. Whether a pure-$S$ reader on a bare argument list can count is open.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, head reduction, tape reader, modular counting}
@@ -102,7 +101,7 @@ So the gap of an $e$ after $(de)^n$ tells the parity of $n$, and the reader read
 further cell after it, either $d$ or $e$; a second $e$ again tells the parity. On $(de)^n$ itself
 the blocks from the third on take $50$ and $19$ steps alternately (Corollary~\ref{cor:readout}).
 The parity is thus read out at every $e$ of $(de)^n$ from the third block on, at the $e$'s of
-$(de)^n\,e\,e$, and, for odd $n$, at every $e$ of $(de)^n\,e^k$. The reading goes on.
+$(de)^n\,e\,e$, and, for odd $n$, at every $e$ of $(de)^n\,e^k$. On these words the reading goes on.
 
 \emph{The conjecture refuted.} We expected no such reader. A pure-$S$ reader has no erasing
 step, and parity seems to need one: the swap $S\,T\,a_1\,a_2\to T\,a_2\,(a_1\,a_2)$ alternates the
@@ -212,7 +211,7 @@ $\args(S)=[\,]$, so $\enter(d,[a_1,a_2]\app r)=[K,a_1',a_2']\app r'$, whose seat
 So every $d$ is read in one step and swaps the two top entries; the swap is where the parity
 lives. A cell $e$ consults it. The term $e\,x_1\,x_2\,x_3$ reduces in five head steps to
 $x_2\,(\beta\,x_2)\,(x_1\,x_2)\,(\beta\,x_2\,(x_2\,(\beta\,x_2))\,(x_1\,x_2))\,x_3$; the top
-entry $x_2$ is then the head, with the tape $x_1$ among its arguments. What happens next depends on the parity.
+entry $x_2$ is then the head, and the tape $x_1$ occurs in its arguments. What happens next depends on the parity.
 
 \begin{example}[the read-out, odd phase]\label{ex:odd}
 Let $l=\Po(x_0,\dots,x_5)\app J$. Entering $e$ replaces $K$ by $e\,K$ in every entry; write
@@ -354,8 +353,9 @@ the position.
 The script reads
 $(de)^n\,e^k\,d\,e$ for $2\le n\le12$ and $k\le3$: the gaps of the final $d\,e$ are $1,49$ for even
 $n$ and $1,18$ for odd $n$, whatever $k$, although the inserted $e$'s shift the positions. It also
-reads $e^k$ after $(de)^n$ for $k\le6$: every gap is $g(n)$. For even $n$ this goes beyond
-Corollary~\ref{cor:readout}(b), since an $e$ does not return the even pattern to itself. Our research
+reads $e^k$ after $(de)^n$ for $2\le n\le12$ and $k\le6$: every gap is $g(n)$. For even $n$ this goes
+beyond Corollary~\ref{cor:readout}(b), since an $e$ does not return the even pattern to itself (a
+symbolic computation, as in Lemma~\ref{lem:closure}, but not in Lean). Our research
 scripts computed the classes of prefixes of length at most $8$ under probes of length at most $3$; in
 the resulting automaton $d\,e$ acts on the terminal component as a transposition, so its transition
 monoid contains the group $\mathbb Z_2$. None of this is mechanized.
@@ -364,12 +364,12 @@ monoid contains the group $\mathbb Z_2$. None of this is mechanized.
 read, with gaps $1,1$, but $K$ does not reach the head of $T_{(de)^n dde}$ within $10^5$ head steps
 (the script), or within $4\cdot10^5$ for $n\le8$ (research scripts, which also show the frame growing
 linearly and the run re-seating only the last three cells). We have not proved that $K$ never
-arrives. On the short words we computed, the reader reads every cell exactly when the word has
-no factor $d\,d\,e$; we have not proved this.
+arrives, nor which words the reader reads in full.
 
 \emph{No feedback} (computed). Each read writes cells into a chain under the top entry, a
-right-nested chain over $S$, $\beta$ and pointers to $d$-cells. The chain is the output of a two-state
-transducer of the tape. We ended each tape $(de)^n\,y$ with $8\le n\le15$ and
+right-nested chain over $S$, $\beta$ and pointers to $d$-cells. In our research computations
+($2\le n\le15$) the cells written by each block $d\,e$ depend only on the parity of $n$, so the chain
+is the output of a two-state transducer of the tape. We ended each tape $(de)^n\,y$ with $8\le n\le15$ and
 $y\in\{\varepsilon,e,e\,d\}$ with each of the $65$ closed $S$-terms with at most $6$ leaves. Within $2\cdot10^5$ steps, in all $1{,}560$
 runs, the reader seats at most three cells of the chain and three of the tape, while the frame grows
 linearly. So, in these runs, nothing computes from its own output.

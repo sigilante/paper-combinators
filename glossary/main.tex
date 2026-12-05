@@ -1235,10 +1235,10 @@ The name is the notes' (``no impostor'', \see{g:wl-impostor}). \see{g:b-family}
 
 \begin{entry}{g:nmc}{no modular counting (NMC)}{2026-12-05}
 \src{S24, Conj.~2}
-Conjecture, refuted. No reader, cells $d\ne e$, tail, words $x,u,y$ and $p\ge2$ make the gaps of
-the cells of $y$ after $x\,u^n$ a periodic function of $n$ with least period $p$ while the reader
-reads one more cell after $y$. The parity reader refutes it with $u=d\,e$, $y=e$ and $p=2$ (S24,
-Thm.~1, Lean). \see{g:parity-reader}
+Conjecture, refuted. There are no reader, cells $d\ne e$, tail, words $x,u,y$ ($y$ nonempty), cell
+$c$ and $p\ge2$ such that, for all large $n$, the reader reads $x\,u^n\,y\,c$ in full and the gaps of
+the cells of $y$ after $x\,u^n$ are a periodic function of $n$ with least period $p$. Refuted by hand
+from S24, Thm.~1 (Lean), with $x$ empty, $u=d\,e$, $y=c=e$ and $p=2$. \see{g:parity-reader}
 \end{entry}
 
 \begin{entry}{g:normal-pair}{normal pair, stack, heap}{2026-11-26}
@@ -1331,7 +1331,7 @@ $P_2=d\,(e\,K)$, the pointer two cells behind the frontier (\see{g:parity-reader
 Theorem. The reader $R=S\,(S\,S)\,S\,S\,S\,S$ with cells $d=S$ and
 $e=S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))$ reads every cell of $(de)^n$, and for $n\ge2$ a following
 $e$ has gap $12$ if $n$ is even and $11$ if $n$ is odd, after which reading continues. The proof
-closes two patterns $P_{\mathrm e}$, $P_{\mathrm o}$ under $d\,e\,d\,e$. Not total: $(de)^n\,d\,d\,e$
+closes two patterns $P_{\mathrm e}$, $P_{\mathrm o}$ under $d\,e\,d\,e$. Apparently not total (bounded computation): $(de)^n\,d\,d\,e$
 is not read within $10^5$ steps (computed). \see{g:nmc}, \see{g:gap}
 \end{entry}
 

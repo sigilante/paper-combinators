@@ -109,4 +109,4 @@
    n = 4: N((de)^n d) = 138, N(.. d d) = 139, N(.. d d e) = not within cap
    n = 5: N((de)^n d) = 188, N(.. d d) = 189, N(.. d d e) = not within cap
 mismatches: 0
-GUARD peak 19 MB (exit 0)
+GUARD peak 14 MB (exit 0)

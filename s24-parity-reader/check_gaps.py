@@ -13,7 +13,7 @@ It prints:
   3. for 2 <= n <= 12, the gaps of e^k after (de)^n, k <= 6 (repeated readout; beyond Lean);
   4. for 2 <= n <= 12, the gaps of d e after (de)^n e^k, k <= 3 (beyond Lean);
   5. for 2 <= n <= 5, whether K reaches the head on (de)^n d d e within CAP steps (default 100,000).
-Exits non-zero if a value of items 1-2 differs from the paper.
+Exits non-zero if a value of items 1-5 differs from the paper.
 """
 import sys
 
@@ -112,18 +112,27 @@ def main():
 
     print("3. e^k after (de)^n, k <= 6 (gaps of the e's):")
     for n in range(2, 13):
-        print("   n = %2d: %s" % (n, gaps("de" * n, "e" * 6, cap)[1]))
+        g = gaps("de" * n, "e" * 6, cap)[1]
+        ok = g == [12 if n % 2 == 0 else 11] * 6
+        bad += not ok
+        print("   n = %2d: %s%s" % (n, g, "" if ok else "  MISMATCH"))
 
     print("4. (de)^n e^k d e, k <= 3 (gaps of the final d e; the d's number n + 1 for every k):")
     for n in range(2, 13):
-        print("   n = %2d: %s" % (n, [gaps("de" * n + "e" * k, "de", cap)[1] for k in range(4)]))
+        g = [gaps("de" * n + "e" * k, "de", cap)[1] for k in range(4)]
+        ok = g == [[1, 49 if n % 2 == 0 else 18]] * 4
+        bad += not ok
+        print("   n = %2d: %s%s" % (n, g, "" if ok else "  MISMATCH"))
 
     print("5. (de)^n d d e, cap %d:" % cap)
     for n in range(2, 6):
         p = "de" * n
+        N = arrival(p, cap)
         r = [arrival(p + y, cap) for y in ("d", "dd", "dde")]
-        print("   n = %d: N((de)^n d) = %s, N(.. d d) = %s, N(.. d d e) = %s" % (
-            n, r[0], r[1], "not within cap" if r[2] is None else r[2]))
+        ok = r[0] == N + 1 and r[1] == N + 2 and r[2] is None
+        bad += not ok
+        print("   n = %d: N((de)^n d) = %s, N(.. d d) = %s, N(.. d d e) = %s%s" % (
+            n, r[0], r[1], "not within cap" if r[2] is None else r[2], "" if ok else "  MISMATCH"))
 
     print("mismatches: %d" % bad)
     sys.exit(1 if bad else 0)

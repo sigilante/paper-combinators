@@ -30,9 +30,8 @@ claim and says how to run the check script.
 
 Theorem numbers are those of the built PDF (one shared counter). No claim uses classical reasoning.
 
-The Lean development is `Ski/ParityReader.lean` in lean-ski, commit `d75a8e1` on master (merge of
-the `parity-reader` branch). It is not yet in a release; `\leancommit` in `main.tex` and the
-`leanski` entry of `refs.bib` must be updated when it is. `Ski/Audit.lean` gates every declaration
+The Lean development is `Ski/ParityReader.lean` in lean-ski, release v1.32.0 (commit `b9c38fc`):
+https://github.com/sigilante/lean-ski/releases/tag/v1.32.0. `Ski/Audit.lean` gates every declaration
 of the module to `propext` and `Quot.sound`.
 
 ## check_gaps.py

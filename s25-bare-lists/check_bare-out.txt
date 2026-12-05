@@ -1,0 +1,8 @@
+1. example: n = 3..60 checked; seat data ((0, 4),) and ((0, 2), (1, 2))
+2. chain nodes checked: 30245
+3. chain segments checked: 28930
+4. Sigma over 64 cells e: read 47, seat 17, undecided within cap 0
+   e segments: 30245 (censored at cap: 1088); reads after a seat checked against g0 + N - 3: 6801
+   least value of gap - (g0 + N - 3) over those reads: 2
+mismatches: 0
+GUARD peak 17 MB (exit 0)

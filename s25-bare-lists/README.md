@@ -28,14 +28,9 @@ claim, the Lean declarations behind it, and how to run the check script.
 | Example 18 (no reader, `d = S`, `e = S S`: `S^n e e` is read, its seat datum has least period 2, n >= 3; not continued for n >= 5) | By hand; the death step is Lean `HnfDeath.ex_drain`. Computed for n <= 60 (`check_bare.py`) |
 | Form (L) | Open |
 
-Theorem numbers are those of the built PDF (one shared counter). The classical steps (the datum's
-definition, Lemmas 13 and 14) serve only Theorem 5 and Corollary 16, which are negations, and
-Proposition 17, whose conclusions are decidable. The theorem is a hand proof whose facts about terms
+Theorem numbers are those of the built PDF (one shared counter). The proof is classical at three steps: the datum's
+definition and Lemmas 13 and 14. The theorem is a hand proof whose facts about terms
 without head normal form are Lean theorems; it is not mechanized.
-
-Not part of the paper: a hand argument for the right combs with an even number of leaves and an
-exhaustive computation over cells of at most 10 leaves (research notes, not reviewed in final form)
-indicate that (L) holds for those cells.
 
 ## Lean
 
@@ -76,7 +71,8 @@ Scope: every reader of at most four leaves or none, every prefix `x` of at most 
 `t_x` in L, every cell `e` of 2 to 6 leaves. It checks:
 
 * Example 18 for 3 <= n <= 60;
-* the chain node (Lemma 10) for 2 <= N <= 24 (30,245 nodes);
+* the shape of the chain node (Lemma 10), `W1 W2 (Lambda W1 W2)` with `Lambda` closed, for 2 <= N <= 24
+  (30,245 nodes); not the form `Lambda_N = H S^(N-2)`;
 * the chain column (Lemma 11) for 3 <= N <= 24 (28,930 segments);
 * the cases (A) and (C) of Lemma 13: when Sigma reads without seating `O`, the concrete segment
   equals Sigma's; when Sigma seats `O` after g0 steps, every concrete read of `e` has gap

@@ -668,7 +668,7 @@ $\bot$ if $\mathrm{node}(w^-)$ does not exist; $\mathsf{skip}_{j-m}$ if $\mathrm
 position $j>m$; $\mathsf E$ if $\mathrm{node}(w^-)$ reads $m$ and $\mathrm{node}(w)$ does not exist;
 and otherwise $(\mathsf R,\rho,((o_s,f_s))_{s\le g})$: $\mathrm{node}(w)$ reads $m+\rho$, the segment
 has $g$ steps (the gap), $o_s$ is $m$ minus the origin of step $s$, and $f_s=1$ if no earlier step
-has that origin. A datum $D=\delta\circ\mathrm{seg}$ is admissible if the status and, when read, the gap can be
+has that origin in the run of $w$. A datum $D=\delta\circ\mathrm{seg}$ is admissible if whether $w$ is read and, when it is, the gap can be
 read off it; the time datum keeps status, gap, $\rho$ and first fires, the seat datum adds the
 run-length code of the origins. \see{g:column}, \see{g:colour}
 \end{entry}
@@ -1303,11 +1303,11 @@ from S24, Thm.~1 (Lean), with $x$ empty, $u=d\,e$, $y=c=e$ and $p=2$. \see{g:par
 \src{S25, Thm.~5, Cor.~16, Prop.~17}
 Theorem. For every reader (or none), cells $d\ne e$, words $x$, $u\ne\varepsilon$, $y$ and admissible
 datum $D$: if the column of $y$ is eventually periodic with least period $p\ge2$, then
-$x\,u^n\,y$ is not continued for any $n\ge5$. Hence the tail form (T), separations at arbitrarily
-large $n$ that are read and continued, and the whole-class form (W), with all columns periodic at
-once, hold. The literal form (L), a single separating pair, can fail only at chain length at most
-$3$ after $t_x$, and is open. Proved by hand on Lean leaves (\see{g:death-certificates}); one
-classical case split. \see{g:nmc}, \see{g:column}
+$x\,u^n\,y$ is not continued for any $n\ge5$. Hence the tail form (T) holds (no column with least period $p\ge2$ has separations at arbitrarily
+large $n$ that are read and continued), and so does the whole-class form (W) (not all columns
+periodic at once). The literal form (L), a single separating pair, can fail only at chain length at most
+$3$ after $t_x$, and is open. Proved by hand on Lean leaves (\see{g:death-certificates}); classical
+at three steps (the datum's definition, Lemmas~13 and~14). \see{g:nmc}, \see{g:column}
 \end{entry}
 
 \begin{entry}{g:normal-pair}{normal pair, stack, heap}{2026-11-26}

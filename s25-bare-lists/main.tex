@@ -83,8 +83,9 @@ can carry the count (Example~\ref{ex:ee}).
 
 \emph{The idea.} If $x\,u^n$ has a node for every $n$, every cell of $u$ is $S$, and from the second
 chain cell on each read leaves the state $W_1\,W_2\,(\Lambda\,W_1\,W_2)$, where the closed term
-$\Lambda$ grows by one $S$ per cell (Proposition~\ref{prop:live}, Lemma~\ref{lem:chain}). Seating
-$\Lambda$, that is, bringing it to the head, costs at least its length (Lemma~\ref{lem:closedtop}),
+$\Lambda$ grows by one $S$ per cell (Proposition~\ref{prop:live}, Lemma~\ref{lem:chain}). Once
+$\Lambda$ reaches the head (is seated), the next read costs at least the number of its arguments
+minus one (Lemma~\ref{lem:closedtop}),
 and by certificates checked in Lean, after a chain of at least four cells, no word that goes past the second cell from the first $e$
 is read (Theorem~\ref{thm:lean}(c), Lemma~\ref{lem:shape}).
 
@@ -92,10 +93,7 @@ Lean~4~\citep{lean4} proves, in \texttt{lean-ski}~\citep{leanski}, release \lean
 about terms without head normal form in Theorem~\ref{thm:lean} and Example~\ref{ex:ee}, under an
 axiom gate that admits only \texttt{propext} and \texttt{Quot.sound}; everything else is proved
 here by hand. The datum is defined by cases on whether a node exists, and the proofs of
-Lemmas~\ref{lem:ecol} and~\ref{lem:livecol} use excluded middle. These steps serve only
-Theorem~\ref{thm:main} and Corollary~\ref{cor:forms}, which are negations, and
-Proposition~\ref{prop:literal}, whose conclusions are decidable, so double negation removes the
-case splits from those proofs.
+Lemmas~\ref{lem:ecol} and~\ref{lem:livecol} use excluded middle. The proofs are classical at these steps.
 
 \section{Bare runs}\label{sec:runs}
 
@@ -492,8 +490,7 @@ is constant.
 
 By Proposition~\ref{prop:literal}, the literal form (L) can fail only for a column of
 $d^a\,e\,c$ whose separating pair lies at chain length at most $3$ after $t_x$, below the reach of
-Theorem~\ref{thm:lean}(c). We conjecture that (L) holds for every reader and every pair of cells;
-in general it is open.
+Theorem~\ref{thm:lean}(c). We conjecture that (L) holds for every reader and every pair of cells.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

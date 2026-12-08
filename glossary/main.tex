@@ -920,7 +920,7 @@ unreachable, and no invariant built from those node clauses proves Law~H (pencil
 \begin{entry}{g:gate}{gate, flag}{2026-12-08}
 \src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S9}
 The three cells $S\,S\,J_\beta$, with $J_c=S\,(S\,S\,c)$, read with a flag on top of a number $T_n$ (\see{g:pump}). The flag $\beta\,a$ sends the head to the address $a$ with $T_n$ on top, after a run of $T_n$; the flag $S\,a$ sends it
-to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand, unreviewed; not mechanized.
+to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand; not mechanized.
 \end{entry}
 
 \begin{entry}{g:ground-loop}{ground loop}{2026-11-26}
@@ -955,7 +955,7 @@ would make $\mathrm{FIN}_{\mathrm{BT}}=h^{-1}(F)$ regular. \see{g:md}, \see{g:fi
 \begin{entry}{g:hand-over}{hands over in $s$ steps}{2026-12-08}
 \src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S8}
 Of an address $t$: for all terms $w,y$, head reduction leads from $t\,w\,y$ in $s$ steps to $w\,u\,v\cdots$ for some $u,v$, without coming to $t$ in between. Theorem: then $T_n\,B\,X$ (\see{g:pump}) brings the exit $X$ to the head after
-$2^n(s+8)-7$ steps and $2^n$ visits to $t$. The visits read the stretch of tape at $t$, not a whole loop. By hand, unreviewed; not mechanized.
+$2^n(s+8)-7$ steps and $2^n$ visits to $t$. The visits read the stretch of tape at $t$, not a whole loop. By hand; not mechanized.
 \end{entry}
 
 \begin{entry}{g:head-run}{head run}{2026-11-26}

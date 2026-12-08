@@ -19,7 +19,7 @@ None of these modules except the last line has a public release. Local commits i
 | `Unit` | pure-s-unit @ `3ac6953` | numerals that build; two rounds |
 | `ParityReader`, `WriteOnlyMono` | released, v1.32.0, v1.33.0 | the reader; the horizon for distinct variables |
 
-Sections 6 to 9 (jump, pumps, countdown, reuse, gate) are not in Lean, and their proofs have not been reviewed.
+Sections 6 to 9 (jump, pumps, countdown, reuse, gate) are not in Lean. Their proofs have had one independent review within the project (of 53eaf25); the sentences corrected after it have not been reviewed again.
 
 ## check_machine.py
 
@@ -28,5 +28,6 @@ Plain Python 3, standard library only; it imports none of the research scripts a
     python3 -I check_machine.py
 
 Its last line is `all checks: PASS`. It takes seconds and little memory. Log: `check_machine-out.txt`. Items: 1 the rules on opaque symbols; 2 the first pump; 3 countdown numerals;
-4 the numbers T_n, hand-over and exit; 5 one cycle of the second pump with T_n symbolic (this is part of the proof of the second pump), and real runs; 6 reuse and gate.
+4 the numbers T_n, hand-over and exit; 5 one cycle of the second pump with T_n symbolic (this is part of the proof of the second pump), and real runs; 6 reuse and gate;
+7 two remarks that are only computed (each letter of a register is run once; the head is at e K again later). Addresses are detected as terms, not only as tape positions.
 The stop-signal line of the status table comes from a research script, not from this one.

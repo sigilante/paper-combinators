@@ -141,6 +141,11 @@ This work was carried out in a centaur fashion, with high-level human direction 
 
   > Whether the combinator $S$ alone supports universal computation is open. We build a loop in pure $S$ that keeps its data. Under head reduction, a program of $61$ leaves, written once, takes the $m$ letters off a first store one by one, and at each of these calls the second store is still there, literally the same term. When the first store is empty, a separate end program takes one of the $k+1$ letters off the second store and hands over a store with $k$ letters to a program of our choice. This holds for all $m,k\ge 0$, after exactly $516+104k+336m+65m^2$ steps and $m+2$ calls of the loop program. The number $k$ handed over does not depend on $m$: the loop does not yet compute. The theorem is checked in Lean 4.
 
+* [S31: Adding One Counter to Another in Pure $S$](s31-two-counters/main.pdf)
+  **It builds a loop from $S$ alone that adds one counter to another: one written program of 82 leaves, fetched again in every round, moves the $a$ units of the first counter into the second, and then a text is called once for each unit of the second, exactly $a+b$ times, all in one run. Lean proves this for all $a$ and $b$. The second counter can be counted through, but no unit can yet be taken off it and the rest used in another way.**
+
+  > Whether the combinator $S$ alone supports universal computation is open. A machine with two counters and a finite program would be enough, so we ask what can be done with two counters in pure $S$. We build a loop that adds one to the other. Under head reduction, one program of $82$ leaves, written once and fetched again in every round, takes the $a$ units off the first counter one by one and puts a unit on the second for each. When the first counter is empty, a visitor walks through the second, which had $b$ units at the start, and calls a given text once for each unit: exactly $a+b$ times. All this is one run of one term, which takes $501+781a+78a^2+128b$ steps, for all $a,b\ge0$. The second counter is so far only counted through; we cannot yet take one unit off it and use the rest in another way. The theorem is proved in Lean 4.
+
 ## Ancillary papers
 
 * [A Glossary for the Combinator *S* Series](glossary/main.pdf)

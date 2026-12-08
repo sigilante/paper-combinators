@@ -1,0 +1,36 @@
+sizes: letter 33, unit 6, loader 30, round program 71, C 82, P 6, D 28, X 50, alpha 71 besides C                       ok
+rule W     the writer, 2 steps                                                                                         ok
+rule V1      4 steps                                                                                                   ok
+rule V2      6 steps                                                                                                   ok
+rule V3      3 steps                                                                                                   ok
+rule L1     38 steps                                                                                                   ok
+rule L2     40 steps                                                                                                   ok
+rule L3      9 steps                                                                                                   ok
+rule L4     43 steps                                                                                                   ok
+rule S1     46 steps                                                                                                   ok
+rule S2      6 steps                                                                                                   ok
+rule S3      4 steps                                                                                                   ok
+rule S4      7 steps                                                                                                   ok
+rule S5     10 steps                                                                                                   ok
+rule R1     75 steps                                                                                                   ok
+rule R2     12 steps                                                                                                   ok
+rule R3      2 steps                                                                                                   ok
+rule C1     17 steps                                                                                                   ok
+rule E1     35 steps                                                                                                   ok
+rule P1      5 steps                                                                                                   ok
+rule P2     10 steps                                                                                                   ok
+rule P3      3 steps                                                                                                   ok
+rule P4      5 steps                                                                                                   ok
+rule D1    216 steps                                                                                                   ok
+rule D2    199 steps                                                                                                   ok
+rule D3     91 steps to P, 37 more from P = S g                                                                        ok
+the closed start comes to o on a visitor eta after exactly 501 + 781 a + 78 a^2 + 128 b steps; a <= 8, b <= 5          ok
+leaves of the start: 188 + 33 a + 6 b besides o; a <= 8, b <= 5                                                        ok
+marked: C a + 1 times, then P a + b times, then o, in the same number of steps; a <= 8, b <= 5                         ok
+call i + 1 of C: a packet with a pair of i units on B, literally, first side mu^(a-i) alpha; a <= 8, b <= 5            ok
+each of these pairs calls a constant x after 5 (i = 0) or 3 steps; a <= 8, b <= 5                                      ok
+eta on this pair alone: P i + b times, then o, after 10 + 345 i + 128 b steps; a <= 8, b <= 5                          ok
+the text D is called 2 + 4 a + 2 b times; a <= 8, b <= 5                                                               ok
+control, rounds that put no unit on: C a + 1 times, then P b times, then o; a <= 8, b <= 5                             ok
+   trace a = 2, b = 1: calls at [361, 917, 1327, 1766, 2111, 2466, 2503]
+all checks: PASS

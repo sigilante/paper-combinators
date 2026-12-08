@@ -1,6 +1,6 @@
-# Draft: A loop with two stores in pure S
+# S29: A Loop with Two Stores in Pure S
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.** No series number; numbering is N. E. Davis's decision. The folder and the branch keep their first name, `two-state-loop`.
+**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.** Numbered S29 by N. E. Davis on 2026-12-09.
 
 Lean: `ReusedLoop` (the theorem), `TwoStateLoop` (one paragraph) and the modules they import, in lean-ski, branch pure-s-launch @ `1c19c5a` (local, no release).
 

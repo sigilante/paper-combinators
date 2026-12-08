@@ -63,7 +63,7 @@ def it(f, n, y):
     return y
 
 
-def start(a, b, c, d): return ap(L, pair(it(mu, a, omega(X(d), beta(c))), it(lambda q: (eps, q), b, 'o')))
+def start(a, b, c, d, e='o'): return ap(L, pair(it(mu, a, omega(X(d), beta(c))), it(lambda q: (eps, q), b, e)))
 
 
 def rules():
@@ -75,7 +75,7 @@ def rules():
     rule('R1', ap(r, n, ap(phi('y'), n, (r, n))), 75, ap('Q', (T, 'h'), (S, rest('y', r, n)))); rule('R2', ap(r, n, ap('X', n, 'x')), 12, ap('X', n, 'x')); rule('R3', ap((S, (S, 'M')), 'a', 'b'), 2, ('M', ('a', 'b')))
     rule('C1', ap(C, packet('q', 'n'), 'b'), 17, ('q', (round_(U(eps, L)), ap(S, 'q', ANY)))); rule('E1', ap(X('D'), n, 'z'), 35, ('z', sg(hold('D', 'z'))))
     rule('P1', (pair('Y', 'Z'), 'V'), 5, ap('V', ('Y', 'V'), ('Z', 'V'))); rule('P2', (pair('Y', 'Z'), sg('w')), 10, ('Z', sg('w'))); rule('P3', ap(eps, 'q', 'V'), 3, ap('V', ('q', 'V'))); rule('P4', (join('h', 'Q'), 'V'), 5, (rest('y', rho('Q', 'h'), n), 'V'))
-    rule('D1', (join('h', Q), e), 216, ('h', e)); rule('D2', ap(R, n, e), 199, ('h', e)); h, k, a = run(ap(eps, 'q', e, 'r')); b = run(ap(P, *a)); check('rule D3     91 steps to P, 37 more from P = S g', (h, k) == ('P', 91) and b[:2] == ('q', 37) and b[2][0] == e)
+    rule('D1', ap(R, n, e), 199, ('h', e)); rule('D2', (join('h', Q), e), 216, ('h', e)); h, k, a = run(ap(eps, 'q', e, 'r')); b = run(ap(P, *a)); check('rule D3     91 steps to P, 37 more from P = S g', (h, k) == ('P', 91) and b[:2] == ('q', 37) and b[2][0] == e)
 
 
 def ell(j): return 5 if j == 0 else 3
@@ -112,5 +112,7 @@ def machine(Ma, Mb):
 
 if __name__ == '__main__':
     check('sizes: letter 33, unit 6, loader 30, round program 71, C 82, P 6, D 28, X 50, alpha 71 besides C', (size(mu('y')) - 1, size(eps), size(L), size(round_(U(eps, L))), size(C), size(P), size(D(P)), size(X(D(P))), size(omega(X(D(P)), beta('C'))) - 1) == (33, 6, 30, 71, 82, 6, 28, 50, 71)); rules()
+    s = []; run(start(0, 0, 'c', D('p'), S), marks={'c': C, 'p': P}, seen=s, stop=3501); u = [x[1] for x in s if x[1] > 501]; check('an exit that runs on, e = S, a = b = 0: C once up to step 501, no P; then P again, first at step 501 + 108', [x[0] for x in s if x[1] <= 501] == ['c'] and [x[0] for x in s if x[1] > 501][:1] == ['p'] and u[0] == 609)
+    check('M(a, b) with exit eps e is M(a, b + 1) with exit e; a, b <= 4', all(start(a, b, C, D(P), (eps, 'o')) == start(a, b + 1, C, D(P)) for a in range(5) for b in range(5)))
     t = machine(8, 5); print('   trace a = 2, b = 1: calls at', t)
     print('all checks: PASS' if not fails else 'FAILED: %s' % fails)

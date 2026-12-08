@@ -21,9 +21,11 @@ rule P1      5 steps                                                            
 rule P2     10 steps                                                                                                   ok
 rule P3      3 steps                                                                                                   ok
 rule P4      5 steps                                                                                                   ok
-rule D1    216 steps                                                                                                   ok
-rule D2    199 steps                                                                                                   ok
+rule D1    199 steps                                                                                                   ok
+rule D2    216 steps                                                                                                   ok
 rule D3     91 steps to P, 37 more from P = S g                                                                        ok
+an exit that runs on, e = S, a = b = 0: C once up to step 501, no P; then P again, first at step 501 + 108             ok
+M(a, b) with exit eps e is M(a, b + 1) with exit e; a, b <= 4                                                          ok
 the closed start comes to o on a visitor eta after exactly 501 + 781 a + 78 a^2 + 128 b steps; a <= 8, b <= 5          ok
 leaves of the start: 188 + 33 a + 6 b besides o; a <= 8, b <= 5                                                        ok
 marked: C a + 1 times, then P a + b times, then o, in the same number of steps; a <= 8, b <= 5                         ok

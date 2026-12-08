@@ -71,7 +71,7 @@ S\,\C\,B\,V\to\C\,V\,(B\,V).
 \begin{theorem}\label{thm:main}
 Let $m,k\ge0$ and let $D$ be any term.
 \begin{enumerate}
-\item For $0\le i\le m$, call $i+1$ of\/ $\C$ in the run of $M_{m,k}(D)$ is on a visitor that holds a pair with the first side $\mu^{m-i}\beta_\Y$ and the second side $S\,\C\,B$, the same term as in the start.
+\item For $0\le i\le m$, call $i+1$ of\/ $\C$ in the run of $M_{m,k}(D)$ is on $\sigma(S\,q)$ and $B\,\sigma(S\,q)$, where the visitor $\sigma(S\,q)$ holds a pair $q$ with the first side $\mu^{m-i}\beta_\Y$ and the second side $S\,\C\,B$.
 \item After $516+104k+336m+65m^2$ steps the run calls $D$ on a packet that holds a store with exactly $k$ letters on $\beta_D$. Before that, the one written copy of\/ $\C$ is called exactly $m+2$ times.
 \item $\C$ has $61$ leaves, and $M_{m,k}(D)$ has $182+33m+33k$ leaves besides those of $D$.
 \end{enumerate}
@@ -159,13 +159,13 @@ So $V$ learns whether the store is empty: its second argument begins with the pr
 \emph{The pair is put together in one move.} Let $Q=S\,(S\,L)$. By (R3) the two terms become one, $q'=\T\,h\,(S\,E)$, and $L$ is called on it. By (P3) and (P1), $q'$ hands a visitor of the first kind to $y$. A visitor of the second kind goes back into the reader that made $q'$, by (P4), and this reader now calls $L$ on $\T\,h\,\sigma(w)$. If $L$ starts its argument on a visitor of the second kind, as $\F$ does, then by (P6) the run comes to $h\,\sigma(w)$. So $q'$ is a pair again, one that holds the old pair in $h$.
 
 \begin{definition}\label{def:pair}
-Let $d_0=5$ and $d_j=10$ for $j\ge1$. A \emph{pair of depth $j$} with the \emph{first side} $y$ and the \emph{second side} $Z$ is a term $q$ such that, for all terms $x$ and $w$,
+Let $d_0=5$ and $d_j=10$ for $j\ge1$. A \emph{pair of depth $j$} with the \emph{first side} $y$ and the \emph{second side} $Z$ is a term $q$ with, for all $x$ and $w$,
 \[
 q\,x\hs{d_j}x\,(y\,x)\cdots\quad\text{and}\quad q\,\sigma(w)\hs{10+78j}Z\,\sigma(w)\cdots.
 \]
 \end{definition}
 
-So if $V$ is of the first kind and $V\,p\,q\hs vp\cdots$, then $q\,V\hs{d_j+v}y\,V\cdots$. The second property says what \emph{in reach} means for $Z=S\,\C\,B$: every visitor $\sigma(w)$ sent to the pair arrives at the second side, and so at the loop program, with $B\,\sigma(w)$ as its next argument.
+The first side is determined by $q$: take a constant for $x$. If $V$ is of the first kind and $V\,p\,q\hs vp\cdots$, then $q\,V\hs{d_j+v}y\,V\cdots$. The second property says what \emph{in reach} means for $Z=S\,\C\,B$: every visitor $\sigma(w)$ sent to the pair arrives at the second side, and so at the loop program, with $B\,\sigma(w)$ as its next argument.
 
 \begin{lemma}\label{lem:pair}
 \begin{enumerate}
@@ -245,11 +245,11 @@ To \emph{count the calls} of $\C$, put a constant $\kappa$ in its place in the s
 
 \section{What is open}\label{sec:open}
 
-The loop does not compute on its stores. The next machine should halve a number $N$ by itself. One way is a race: from two copies of $N$, the second with one spare letter, each round takes one letter off the first and two off the second, until the second runs out. For this, both stores must give up letters. There is a pair of another form that turns, so that the two stores come to the front by turns. With it and the parts above, the race gives $N/2$ for even $N$ and $(N+1)/2$ for odd $N$, and calls a different program in the two cases. This is tested for $N\le12$ and not proved, and \emph{every step of the race is started from outside}, by the script. We do not know a term that starts the next step itself. The parity would have to be kept as well: if the steps are simply continued, the odd case also comes to the program for even $N$. Is there an $S$-term that, applied to a store of $N$ letters, halves $N$ in a single run and calls one of two programs according to the parity of~$N$?
+The loop does not compute on its stores. The next machine should halve a number $N$ by itself. One way is a race: from two copies of $N$, the second with one spare letter, each round takes one letter off the first and two off the second, until the second runs out. With the parts above and a pair of another form, which brings its two stores to the front by turns, the race gives $N/2$ for even $N$ and $(N+1)/2$ for odd $N$, and calls a different program in the two cases. This is tested for $N\le12$ and not proved, and \emph{every step of the race is started from outside}, by the script. We do not know a term that starts the next step itself. The parity would have to be kept as well: if the steps are simply continued, the odd case also comes to the program for even $N$. Is there an $S$-term that, applied to a store of $N$ letters, halves $N$ in a single run and calls one of two programs according to the parity of~$N$?
 
 \section{The Lean development}\label{sec:lean}
 
-Table~\ref{tab:lean} gives the names in lean-ski~\citep{lean4,leanski}. The theorem and the remark on two round programs are proved there with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. In Lean, the $S$ in $\J_S$ of the base may be any term. The $m+2$ calls are exact up to the call of $D$, for every $D$; that there are no more calls at all is proved only with an inert constant for $D$. Lemma~\ref{lem:end} is stated there with $\mathcal S_k$ in place of the form $\pr{\mu^k\beta_D}X$, which appears only in its proof. The example and Section~\ref{sec:open} are outside Lean. The script \texttt{check\_loop.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, the theorem for $m\le8$ and $k\le4$, the example, the version with two round programs for $m\le8$ and $k\le3$, and the race.
+Table~\ref{tab:lean} gives the names in lean-ski~\citep{lean4,leanski}. The theorem and the remark on two round programs are proved there with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. In Lean, the $S$ in $\J_S$ of the base may be any term. The $m+2$ calls are counted up to the call of $D$, for every $D$. What happens afterwards depends on $D$; only for an inert constant $D$, where the run stops, do we say that there are no more calls. Lemma~\ref{lem:end} is stated there with $\mathcal S_k$ in place of the form $\pr{\mu^k\beta_D}X$, which appears only in its proof. The example and Section~\ref{sec:open} are outside Lean. The script \texttt{check\_loop.py}, which shares no code with Lean, checks every rule of Table~\ref{tab:rules}, the theorem for $m\le8$ and $k\le4$, the example, the version with two round programs for $m\le8$ and $k\le3$, and the race.
 
 \begin{table}[ht]
 \footnotesize
@@ -260,11 +260,11 @@ Here & Lean\\
 $\F$, $\E$, $\Lambda_Q$, $\Sigma_P$; $\rho_Q(h)$, $\sigma(w)$ & \lean{F1}, \lean{F2}, \lean{lk}, \lean{ck}; \lean{vk}, \lean{cv}\\
 $\mu$, $\beta_D$, $\pr YZ$; $\C$, $\R$, $\Y$ & \lean{mu}, \lean{ba}, \lean{hl}; \lean{cl}, \lean{rd}, \lean{cy}\\
 Lemma~\ref{lem:visit} & \lean{SameCopy.base\_rule}; \lean{MuPair.nu\_mus} with \lean{FirstReader.at\_letter}\\
-Definition~\ref{def:pair}; Lemma~\ref{lem:pair} & \lean{ReusedLoop.Lp}; \lean{Lp.go}, \lean{Lp.first}, \lean{Lp.second}, \lean{again}\\
+Definition~\ref{def:pair}; Lemma~\ref{lem:pair} & \lean{ReusedLoop.Lp}, \lean{pair\_unique}; \lean{Lp.go}, \lean{Lp.first}, \lean{Lp.second}, \lean{again}\\
 Definition~\ref{def:store}; at most one $k$ & \lean{FirstReader.Ms}; \lean{ReusedLoop.ms\_unique}\\
 Lemmas~\ref{lem:round} and~\ref{lem:end} & \lean{ReusedLoop.round}; \lean{finish}, \lean{leave}, \lean{deliver}\\
-Theorem~\ref{thm:main} & \lean{ReusedLoop.called\_start}; \lean{loop}, \lean{loop\_calls}, \lean{calls\_all}; \lean{cl\_closed}, \lean{start\_closed}\\
-Two round programs & \lean{TwoStateLoop.after\_rounds}, \lean{loop}, \lean{calls}, \lean{calls0}, \lean{calls1}\\
+Theorem~\ref{thm:main} & \lean{ReusedLoop.called\_lit}; \lean{loop}, \lean{loop\_calls}, \lean{calls\_all}; \lean{cl\_closed}, \lean{start\_closed}\\
+Two round programs & \lean{TwoStateLoop.called}, \lean{loop}, \lean{one\_state}, \lean{calls}, \lean{calls0}, \lean{calls1}\\
 \bottomrule
 \end{tabular}
 \medskip

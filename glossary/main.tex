@@ -1633,8 +1633,9 @@ block is not $\bot$ reduces to an hnf (S1, Thm.~9, \texttt{HnfSound.sound}).
 \begin{entry}{g:race}{race, racing letter, half number}{2026-12-08}
 \src{Draft \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops} (unnumbered), \S2}
 \lean{\texttt{Race.letter}, \texttt{Race.race\_le}, \texttt{Race.race\_lt}, \texttt{Race.no\_table\_stops}}
+The draft says link, payload, foot and chain for letter, code, base and number.
 A racing letter is $L_c\,N=S\,(S\,(S\,S\,c)\,N)$, with code $c$ and rest $N$ ($\Lambda_c$ in the working document): $L_c\,N\,B\,A\to^4A\,(N\,A)\,(c\,A\,(N\,A))\,(B\,A)$. A number is a row of such letters on a base; a half number is a number with one argument, which fills its slot. Two numbers run on each other lose a letter each every $8$ steps, and the base of the
-shorter one comes to the head. Consequence: no finite tree automaton decides whether head reduction stops for terms over $S$ and one constant without a rule.
+shorter one comes to the head. Consequence: no finite tree automaton decides whether head reduction stops for terms over $S$ and one constant without a rule, not even for those that contain the constant exactly once.
 \end{entry}
 
 \begin{entry}{g:sym-r}{$r$, $R$}{2026-12-05}
@@ -2152,9 +2153,9 @@ Prefix regularity rests on them. \see{g:productive-runs}, \see{g:psi-skeleton}
 
 \begin{entry}{g:type-table}{type table $\mathrm T_\Theta$, stopping set}{2026-12-08}
 \src{Draft \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops} (unnumbered), \S4}
-\lean{\texttt{HeadTypes.table}, \texttt{HeadTypes.stops\_union}, \texttt{HeadTypes.stops\_bounded}}
-For a finite set $\Theta$ of intersection types, the finite table that gives each subterm only types in $\Theta$. A term over $S$ and one constant without a rule has a head reduction that stops exactly if some $\mathrm T_\Theta$ accepts it. The stopping set of contexts $C,R$ and a term $P$ is the set of $n$ for which the head reduction of $C[R^n[P]]$ stops;
-it is eventually periodic if sets $\Theta$ of bounded size serve all its members. Whether it always is, is open.
+\lean{\texttt{HeadTypes.table}, \texttt{HeadTypes.stops\_union}, \texttt{HeadTypes.stops\_bounded}, \texttt{HeadTypes.no\_bound}}
+For a finite set $\Theta$ of intersection types, the finite automaton that gives each subterm only types in $\Theta$. A term over $S$ and one constant without a rule has a head reduction that stops exactly if some $\mathrm T_\Theta$ accepts it. The stopping set of contexts $C,R$ and a term $P$ is the set of $n$ for which the head reduction of $C[R^n[P]]$ stops;
+it is eventually periodic if sets $\Theta$ of bounded size serve all its members. The converse fails. Whether it always is eventually periodic, is open.
 \end{entry}
 
 \begin{entry}{g:sym-U}{$U$, $U_j$}{2026-11-26}

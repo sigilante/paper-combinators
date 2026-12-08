@@ -528,11 +528,11 @@ There is one number here. Its bottom $V_0$, the same in every round, holds the a
 No tape is needed for such a count. Let $J=J_c$ and $J^k(b)=J\,(J\,(\cdots b))$.
 
 \begin{theorem}[a number run on its successor \inlean]\label{thm:self}
-Let $g=X_J=S\,(S\,(S\,S))\,J$. From $g\,g\,S$ the state $g\,(J^n(g))\cdots$ is reached after $n(3n+1)$ steps, for every $n$ and $c$. The run never ends. For $c=S$ the term $g\,g\,S$ is pure and has $17$ leaves. With $U\,M=S\,(S\,M)\,J$, the bases $U^i(g)$ in place of $g$ give the numbers $J^{(i+1)n}(\cdot)$ at the $n$-th return.
+Let $g=X_J=S\,(S\,(S\,S))\,J$. From $g\,g\,S$ the state $g\,(J^n(g))\cdots$ is reached after $n(3n+1)$ steps, for every $n$ and $c$. States $g\,y\cdots$ occur at no other steps. The run never ends. For $c=S$ the term $g\,g\,S$ is pure and has $17$ leaves. With $U\,M=S\,(S\,M)\,J$, the bases $U^i(g)$ in place of $g$ give the numbers $J^{(i+1)n}(\cdot)$ at the $n$-th return.
 \end{theorem}
 
 \begin{proof}
-By the push rule $g\,y\,s\hs4y\,(J\,y)\cdots$: the number $y$ is run on its own successor. A first-taker passes whole through a first-taker number, $J^k(b)\,(J\,D)\,s\hs{6k}b\,(J\,D)\cdots$, by two jumps for each letter. So a round takes $6n+4$ steps. And $U\,M\,y\hs2M\,(J\,y)\cdots$. Lean: \lean{SelfCount.count}, \lean{rounds}, \lean{pass}, \lean{seventeen}.
+By the push rule $g\,y\,s\hs4y\,(J\,y)\cdots$: the number $y$ is run on its own successor. A first-taker passes whole through a first-taker number, $J^k(b)\,(J\,D)\,s\hs{6k}b\,(J\,D)\cdots$, by two jumps for each letter. So a round takes $6n+4$ steps. And $U\,M\,y\hs2M\,(J\,y)\cdots$. Lean: \lean{SelfCount.count}, \lean{only\_at}, \lean{rounds}, \lean{pass}, \lean{seventeen}.
 \end{proof}
 
 Numbers $J^k(b)$ also let data pass that is never run: $J^k(b)\,(S\,S\,D)\hs{5k}b\,(S\,S\,D)\cdots$ for any $D$ (\lean{pass\_SS}). That $g\,g\,S$ has no head normal form is decided by the table of S1~\citep{s1}; the theorem gives the states it passes. We do not claim the pattern as new: a number run on its successor occurs in our earlier notes,
@@ -586,12 +586,12 @@ So no number, and nothing that holds one, gets past such a slot, however much of
 
 \begin{theorem}[what a race forgets \inlean]\label{thm:forget}
 Let two racing numbers, each with at least one letter, be set against each other, with any codes, bases, slots and further arguments. From the exit, at the base address of the one that is used up, the run never brings to the head anything that was in a slot before the last round, and never touches anything that was below.
-Hence, for $C$ of size $a$ on $S\,u$ and $N$ of size $l$ on $S\,z$, all letters with one code $c$, and $\theta=S\,S\,(S\,S)$: whether a marker comes to the head of $S\,\theta\,N\,C\,r_1\cdots r_m$ depends only on $l-a$ among the pairs with $2\le a\le l$, and only on $a-l$ among those with $1\le l<a$. For no $c$, $u$, $z$ does it happen exactly if $a$ divides $l$.
+Hence, for $C$ of size $a$ on any base $P$ and $N$ of size $l$ on any base $Q$, all letters with one code $c$, and $\theta=S\,S\,(S\,S)$: whether a marker comes to the head of $S\,\theta\,N\,C\,r_1\cdots r_m$ depends, for given $c$, $P$, $Q$, only on $l-a$ among the pairs with $a\ge2$ and $l\ge1$. So for no $c$, $P$, $Q$ does it happen, among the pairs with $2\le a\le l$, exactly if $a$ divides $l$, or exactly if $a$ does not. For $l=0$ the first claim fails.
 \end{theorem}
 
 \begin{proof}
 After the last round the stack begins with three entries that are not towers, so all below them is dead by Theorem~\ref{thm:slot}. An unknown put for the older slot stands in the slot of a racing letter, and nothing that contains it is ever applied to a tower; this is kept by every step, and by the slot law it is never used. The pairs $(2,4)$ and $(3,5)$ refute divisibility. Lean: \lean{Forget.after\_race},
-\lean{diff\_le}, \lean{diff\_gt}, \lean{not\_dvd}.
+\lean{round\_hits}, \lean{diff\_any}, \lean{not\_dvd}, \lean{not\_ndvd}, \lean{zero\_fails}.
 \end{proof}
 
 The theorem says nothing about data in the codes and in the bases. The division of the separate draft keeps its divisor in the codes, once for each letter. For the base we have:
@@ -628,8 +628,8 @@ What we do have is a round without a decision: in Theorem~\ref{thm:self} a close
 
 \section{Status, and what is open}\label{sec:status}
 
-The Lean results use no axioms beyond \texttt{propext} and \texttt{Quot.sound}~\citep{lean4,leanski}. The statements of Sections~\ref{sec:setting} to~\ref{sec:unit} have had an independent review within the project. Of the later ones, \lean{TransferLoop}, \lean{NoLetter}, \lean{Successor}, \lean{AddrStack}, \lean{SteeredLoop}, \lean{Race} and \lean{SlotToll} have been reviewed, and then changed as the reviews asked.
-\emph{Not reviewed:} \lean{SelfCount}; \lean{Forget}, except that its core is the reviewer's own proof, read by a second reader; and what was added after the reviews, that is \lean{settles} and \lean{shape} in \lean{AddrStack}, \lean{slot\_iff} and \lean{slot\_when} in \lean{SlotToll} (the main step, \lean{never\_run}, is again the reviewer's), and several headers. \emph{Sections~\ref{sec:addr} to~\ref{sec:fail} of this text have not been reviewed.}
+The Lean results use no axioms beyond \texttt{propext} and \texttt{Quot.sound}~\citep{lean4,leanski}. The statements of Sections~\ref{sec:setting} to~\ref{sec:unit} have had an independent review within the project. Of the later ones, \lean{TransferLoop}, \lean{NoLetter}, \lean{Successor}, \lean{AddrStack}, \lean{SteeredLoop}, \lean{Race}, \lean{SlotToll}, \lean{SelfCount} and \lean{Forget} have been reviewed, and then changed as the reviews asked.
+\emph{Not reviewed:} \lean{DoubleLetter}; and what was added after the reviews, that is \lean{settles} and \lean{shape} in \lean{AddrStack}, \lean{only\_at} in \lean{SelfCount}, \lean{zero\_fails} in \lean{Forget}, and several headers. The sharper \lean{diff\_any} is the reviewer's own proof. \emph{Sections~\ref{sec:addr} to~\ref{sec:fail} of this text have not been reviewed.}
 
 \begin{center}
 \small
@@ -647,10 +647,10 @@ Thm.~\ref{thm:transfer}, transfer loop & Lean, \lean{TransferLoop}\\
 Thm.~\ref{thm:succ}, successor & Lean, \lean{Successor}\\
 Thm.~\ref{thm:addr}, stack of addresses, and its limits & Lean, \lean{AddrStack}\\
 Thm.~\ref{thm:steer}, count on a fixed tape & Lean, \lean{SteeredLoop}\\
-Thm.~\ref{thm:self}, number on its successor & Lean, \lean{SelfCount}; unreviewed\\
+Thm.~\ref{thm:self}, number on its successor & Lean, \lean{SelfCount}\\
 Prop.~\ref{prop:cells}, cells for racing numbers & Lean, \lean{Race}\\
-Thm.~\ref{thm:slot}, slot law and burying & Lean, \lean{SlotToll}, \lean{Forget}; see above\\
-Thm.~\ref{thm:forget}, what a race forgets & Lean, \lean{Forget}; unreviewed. The cases $a\le1\le l$ and $l=0$ are not covered\\
+Thm.~\ref{thm:slot}, slot law and burying & Lean, \lean{SlotToll}, \lean{Forget}\\
+Thm.~\ref{thm:forget}, what a race forgets & Lean, \lean{Forget}. The case $a\le1\le l$ is not covered\\
 \bottomrule
 \end{tabular}
 
@@ -693,7 +693,7 @@ Stop signal on a computed bit: the test is $\keep$, then the cell $E_F$, $F$ a f
 \item Work at $t$ that lasts from one visit to the next.
 \item Choosing the letters that a machine-made number puts around its running result. In Section~\ref{sec:unit} the letters can be chosen, but the units are given.
 \item Rounds that decide, repeated by the run itself (Section~\ref{sec:fail}). Setting up a race between a number and an opponent that holds it. A letter that rebuilds its own kind, for maps that grow faster than by a constant. A descent through a racing number that keeps data in reach with the help of known terms.
-\item Whether one rule $x\mapsto R[x]$, used $n$ times in a fixed context over $S$ and a marker, can have a set of $n$ with the marker at the head that is not eventually periodic. Our searches found none, but they are weak evidence: most runs were cut at $1{,}500$ to $4{,}000$ steps, and the rule $x\mapsto S\,S\,S\,(S\,x)$ on the base $S\,S\,e$ already takes $7\cdot2^n-5$ steps (computed, $n\le15$).
+\item Whether one rule $x\mapsto R[x]$, used $n$ times in a fixed context over $S$ and a marker, can have a set of $n$ with the marker at the head that is not eventually periodic. Our searches found none, but they are weak evidence: most runs were cut at $1{,}500$ to $4{,}000$ steps, and the rule $x\mapsto S\,S\,S\,(S\,x)$ on the base $S\,S\,e$ already takes $7\cdot2^n-5$ steps (\lean{DoubleLetter.doubles}).
 \item That the loop of Section~\ref{sec:down} makes the form $i-1$ units on a base for every $i$; the rest of its law is proved.
 \item Whether $S$ alone is universal, under any reasonable convention for input and output. Nothing here decides it, and we draw no conclusion on how far the parts above are from a universal machine.
 \end{enumerate}
@@ -703,9 +703,9 @@ Stop signal on a computed bit: the test is $\keep$, then the cell $E_F$, $F$ a f
 
 S28 stays as it is. We recommend to split by result, each paper with one demonstration, and only what is in Lean and reviewed.
 \begin{enumerate}
-\item \emph{Stopping for $S$ with one constant.} Drafted, in the folder \texttt{s-with-a-constant}. Demonstration: the race, so no finite automaton. With the counter law and the tables from types. It needs nothing else from this document and continues S1. \emph{First}: its theorems are in Lean and reviewed, except one remark that uses \lean{Forget}; the text has not been reviewed, and two citations must be checked.
+\item \emph{Stopping for $S$ with one constant.} Drafted, in the folder \texttt{s-with-a-constant}. Demonstration: the race, so no finite automaton. With the counter law and the automata from types. It needs nothing else from this document and continues S1. \emph{First}: its numbered results are in Lean. The text was revised after two reviews and needs a second look, and two citations must be checked. It says link, payload, foot and chain for racing letter, code, base and racing number.
 \item \emph{Registers and numerals}, Sections~\ref{sec:fold} and~\ref{sec:unit}. Demonstration: for all $n$ and $p$ a term, with $2(n+1)$ units, that builds a register of $n$ letters and computes $n\bmod p$ from it, in an exact number of steps. All in Lean and reviewed.
-\item \emph{A closed term that counts, and what a visitor can carry}, Theorem~\ref{thm:self} and Sections~\ref{sec:bury} and~\ref{sec:fail}. Demonstration: the slot law, against which the $17$-leaf term is the positive example. After a review of \lean{SelfCount} and \lean{Forget}. The table of failed designs can be its last section, or stay here.
+\item \emph{A closed term that counts, and what a visitor can carry}, Theorem~\ref{thm:self} and Sections~\ref{sec:bury} and~\ref{sec:fail}. Demonstration: the slot law, against which the $17$-leaf term is the positive example. The table of failed designs can be its last section, or stay here.
 \item \emph{Numbers that hold addresses}, Sections~\ref{sec:addr} and~\ref{sec:count} up to Theorem~\ref{thm:steer}, with Section~\ref{sec:stack}. Demonstration: an unbounded count on a fixed tape. The limits of Theorem~\ref{thm:addr} belong to it.
 \item \emph{Pumps}, Sections~\ref{sec:pump}, \ref{sec:T} and~\ref{sec:gate}. By hand and by finite runs; it should wait for Lean. Theorem~\ref{thm:self} has overtaken part of its interest.
 \item \emph{A stored bit}, Section~\ref{sec:bit}, as a short sequel to S28, or an addition to it before S28 appears.

@@ -18,8 +18,7 @@ None of these modules except the last line has a public release. Local commits i
 | `Fold` | pure-s-fold @ `fb765c4` | automaton on a register |
 | `Unit` | pure-s-unit @ `3ac6953` | numerals that build; two rounds |
 | `TransferLoop`, `NoLetter`, `Successor`, `AddrStack` | pure-s-transfer @ `2d7828a` | Section 10 |
-| `SteeredLoop`, `Race`, `SlotToll`, `Forget` | pure-s-steer @ `11ecc09` | Sections 11 to 13 |
-| `SelfCount` | pure-s-self @ `d8a6d6b` | Section 11 (not reviewed) |
+| `SteeredLoop`, `Race`, `SlotToll`, `Forget`, `SelfCount`, `DoubleLetter` | pure-s-self @ `98b8b77` | Sections 11 to 13, 15 (`DoubleLetter` not reviewed) |
 | `ParityReader`, `WriteOnlyMono` | released, v1.32.0, v1.33.0 | the reader; the horizon for distinct variables |
 
 Sections 6 to 9 (jump, pumps, countdown, reuse, gate) are not in Lean. Their proofs have had one independent review within the project (of 53eaf25); the sentences corrected after it have not been reviewed again.

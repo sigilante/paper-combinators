@@ -11,7 +11,6 @@
 %% EMBARGOED draft.  No series number; numbering is N. E. Davis's decision.
 %% PLACEHOLDER: the Lean modules have no public release yet.  Set the tag here only.
 \newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
-\newcommand{\todocite}[1]{\textbf{[TODO cite: #1]}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -175,7 +174,7 @@ Let $T_{k,l}=T(k;k,\dots,k)$ with $l$ entries. Its head reduction stops if and o
 When all entries are $k$, a round of the pass takes $k+1$ entries, and the pass accepts if and only if $k$ are left at the end. A round takes $8k+1+19$ head steps, and the last part $8k+1+9+14$.
 \end{proof}
 
-\emph{What the corollary does not show.} The relation $k+1\mid l+1$ is not semilinear (by hand). For a semilinear relation is definable in Presburger arithmetic~\todocite{Ginsburg and Spanier}. Then so would be the set of all $l\ge1$ for which no $k$ with $1\le k<l$ has $k+1\mid l+1$, that is, for which $l+1$ is prime; and it would be eventually periodic. But $T_{k,l}$ has $13kl+13k+23l+28$ leaves and contains
+\emph{What the corollary does not show.} The relation $k+1\mid l+1$ is not semilinear (by hand). For a semilinear relation is definable in Presburger arithmetic~\citep[Theorem 1.3]{ginsburg-spanier}. Then so would be the set of all $l\ge1$ for which no $k$ with $1\le k<l$ has $k+1\mid l+1$, that is, for which $l+1$ is prime; and it would be eventually periodic. But $T_{k,l}$ has $13kl+13k+23l+28$ leaves and contains
 $U_k$ in $l+1$ places. One counter that reads such a term once decides whether it stops, as the counter law says. So the corollary excludes no class of automata that can run this counter. It adds nothing to Theorem~\ref{thm:main} about the set of all terms that stop.
 
 \emph{Lists can hold any pattern} (by hand). Let $n_0<n_1<\cdots$ be any infinite set of numbers. Let $k_j=n_{i+1}-n_i-1$ if $j=n_i+1$, and $k_j=0$ otherwise. Then head reduction of $T(n_0;k_1,\dots,k_l)$ stops if and only if $l$ is one of the $n_i$. The pattern is written into the terms, not computed.
@@ -210,7 +209,7 @@ $\kappa$ at the head keeps it there when arguments are added, which justifies $\
 $x\,z\,(y\,z)$. The arguments $r_i$ are typed as before.
 \end{proof}
 
-Intersection types that characterise head normalization are well known for the $\lambda$-calculus~\todocite{Coppo--Dezani, Barendregt--Coppo--Dezani; recalled, not checked}. Here $\stp$ characterises termination of \emph{weak} head reduction.
+Intersection types that characterise head normalization are well known for the $\lambda$-calculus~\citep{coppo-dezani78,coppo-dezani80}; see~\citep{accattoli-guerrieri}. Here $\stp$ characterises termination of \emph{weak} head reduction.
 
 \begin{definition}
 For a finite set $\Theta$ of types let $\tab_\Theta(S)$ and $\tab_\Theta(\kappa)$ be the sets of types in $\Theta$ that $S$ and $\kappa$ have, and let $\tab_\Theta(t\,u)=\Theta\cap\bigl(\tab_\Theta(t)\app\tab_\Theta(u)\bigr)$. We say that $\Theta$ \emph{accepts} $t$ if $\stp\in\tab_\Theta(t)$.

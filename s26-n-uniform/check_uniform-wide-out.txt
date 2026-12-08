@@ -1,6 +1,37 @@
 wide: 14641 tables over 11 cells
     12337  a read > 5000 for every n = 12..15
      1228  read, certified, data on n = 8..15: 1
-      780  read, not certified (fresh certified), fresh data on n = 8..15: 1
-      232  read, not certified (fresh fails), fresh data on n = 8..15: 1
-       64  read, not certified (fresh fails), fresh data on n = 8..15: 8
+     1012  read, not certified, data on n = 8..15: 1
+       64  read, not certified, data on n = 8..15: 8
+statuses of the words for n = 8..15: ['C', 'R']; of the probes after the words read: ['C', 'R']
+the uncertified tables with one datum (R read, C a read > 5000):
+      100  e.g. (d,S (S (S S)),d,S (S (S S)))
+           started reader: certified
+           u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: CRCR, CRCR
+           whole words, n = 8..15: CRCRCRCR, CRCRCRCR
+           without the censored bases: certified
+      380  e.g. (d,e,e,S (S (S S)))
+           started reader: certified
+           u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: CRRR, CRRR
+           whole words, n = 8..15: CRRRCRRR, CRRRCRRR
+           without the censored bases: certified
+      300  e.g. (d,S (S (S S)),d,S (S S S))
+           started reader: certified
+           u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: RRCR, RRCR
+           whole words, n = 8..15: RRCRRRCR, RRCRRRCR
+           without the censored bases: certified
+       64  e.g. (SS,b,SS,S S (S S))
+           started reader: closure fails (a variable at the head)
+           u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: RRRR, RRRR
+           whole words, n = 8..15: RRRRRRRR, RRRRRRRR
+           without the censored bases: closure fails (a variable at the head)
+       80  e.g. (SS,S (S (S S)),d,S S (S S))
+           started reader: probe fails (a variable at the head)
+           u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: RRCR, RRCR
+           whole words, n = 8..15: RRCRRRCR, RRCRRRCR
+           without the censored bases: probe fails (a variable at the head)
+       88  e.g. (SS,e,SS,S S (S S))
+           started reader: probe fails (a variable at the head)
+           u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: RRRR, RRRR
+           whole words, n = 8..15: RRRRRRRR, RRRRRRRR
+           without the censored bases: probe fails (a variable at the head)

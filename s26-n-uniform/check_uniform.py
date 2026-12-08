@@ -1,4 +1,4 @@
-"""Finite checks behind S26 (n-uniform readings of the parity reader's output carry no count).
+"""Finite checks behind S26 (64 uniform readings of the parity reader's output that lose the count).
 
 Usage:  python3 -I check_uniform.py            the checks behind the paper's results (seconds)
         python3 -I check_uniform.py wide       the 11-cell census of Section 4 (descriptive)
@@ -17,6 +17,8 @@ Outcome rule (fixed before the first run).  The default mode exits 0 iff
   5. GROWTH: for P := S S (S S) the fresh run reads everything for n = 6..25 with e-gap 25n+73 (n even), 25n+70 (n odd).
 Any other result is printed and the exit code is 1.  Added after the first run: each W has one variable, and for
 T = (e,e,e,e) one block closes W (both also decide the exit code); the modes wide and boundary have no outcome rule.
+Added after review, also deciding the exit code: the certified datum is compared with the table of Theorem 2 as printed
+(GH below), the largest pointer with P10, and the pattern, gaps and substitution of Example 7 with the paper's.
 
 Machine.  Atoms: 'S'; an int p = the tape from position p on (a pointer); other strings = free variables.
 An application is a pair.  A stack is a list with the top at the end.  A pointer at the head unfolds to its cell
@@ -169,7 +171,7 @@ def match(W, ts):
         if isvar(p):
             return sub.setdefault(p, t) is t
         return p is t
-    return sub if all(go(p, t) for p, t in zip(W, ts)) else None
+    return sub if len(W) == len(ts) and all(go(p, t) for p, t in zip(W, ts)) else None
 
 
 def lgg(T, us, vs):
@@ -265,11 +267,11 @@ def bases(T):
     return out
 
 
-def certify(T, h=4, want_cont=True):
-    """(W, variables, datum) or a string saying what failed"""
+def certify(T, h=4, skip=lambda label: False):
+    """(W, variables, datum, ..) or a string saying what failed; bases whose label satisfies skip are left out"""
     tab, tops = Terms(), []
     for label, st, tape, head, body in bases(T):
-        if label.startswith('cont') and not want_cont:
+        if skip(label):
             continue
         s, g, st, tape = read(st, tape, head + body)
         if s != 'R':
@@ -329,6 +331,26 @@ def nameT(T):
     return '(' + ','.join(SMALL.get(t) or pp(t) for t in T) + ')'
 
 
+def GH(T):
+    """the table of Theorem 2, as printed in the paper"""
+    if T[1] == e:
+        return 49, 11
+    return {e: 31, b: 31, SSS: 34, SS: 39 if T[3] == e else 40}[T[2]], 12
+
+
+def theorem2(T):
+    g, h = GH(T)
+    return (('R', (1,)), ('R', (g,)), ('R', (1, 1)), ('C', (1,)), ('R', (g, 1)), ('R', (g, h)))
+
+
+def example7():
+    M = ap(S, (3, ap(S, (b, (7, ap(S, (9, ap(S, 'Y1'))))))))
+    Q = (1, M)
+    bQ = (b, Q)
+    W = [bQ, (M, bQ), (1, Q), ap(bQ, (Q, bQ), (1, Q))]
+    return W, [33, 11, 11, 1, 18, 1], {'Y1': (b, (13, ap(S, (15, ap(S, 'Y1')))))}
+
+
 def check_cert():
     ok, data, groups, big = True, {}, {}, 0
     for T in CERT:
@@ -341,6 +363,9 @@ def check_cert():
         data[T] = D
         groups.setdefault(D, []).append(T)
         ok &= nv == 1
+        if D != theorem2(T):
+            ok = False
+            print('   %s: datum differs from the table of Theorem 2' % nameT(T))
         big = max([big] + [a for a in atoms(W) if isinstance(a, int)])
         if T == (e,) * 4:
             print('2. CERT: pattern for T = (e,e,e,e), top entry first:')
@@ -351,11 +376,15 @@ def check_cert():
             W1 = tab.conv(W, lambda a: a)
             s, g1, st, tape = read(absol(tab, W1, 240)[::-1], tape0, block(T, 1))
             one = match(W1, tab.rel(st[:-5:-1], 246, 0))
-            ok &= s == 'R' and one is not None
+            ex = (list(W), g1, one) == example7()
+            ok &= s == 'R' and one is not None and ex
             print('   already closed after one block: gaps %s, %s' % (
                 g1, one and ', '.join('%s := %s' % (v, pp(t)) for v, t in one.items())))
             print('   the variable after two blocks: %s' % ', '.join('%s := %s' % (v, pp(t)) for v, t in sub.items()))
+            print('   pattern, gaps and substitution are those of Example 7: %s' % ex)
+    ok &= big == 10
     print('   certified with four entries and one variable: %d of %d; largest pointer P%d' % (len(data), len(CERT), big))
+    print('   data equal to the table of Theorem 2: %d of %d' % (sum(data[T] == theorem2(T) for T in data), len(CERT)))
     for D, Ts in sorted(groups.items(), key=lambda x: repr(x[0])):
         print('   datum %s' % ' '.join('%s%s' % (','.join(map(str, g)), '' if s == 'R' else ',>%d' % CAP) for s, g in D))
         print('     %2d tables: %s' % (len(Ts), ' '.join(nameT(T) for T in Ts)))
@@ -509,8 +538,15 @@ def boundary():
             blk = (i - head) // 6
             old = [j for j in vis[i] if head <= j < head + 6 * blk]
             if (i - head) % 6 < 2 and blk:
-                print('   block %d, b number %d: %d passes from position 0; offsets re-run in the older blocks %s' % (
-                    blk + 1, (i - head) % 6 + 1, vis[i].count(0), sorted({(j - head) % 6 for j in old})))
+                passes = []
+                for j in vis[i]:
+                    if j == 0:
+                        passes.append([])
+                    passes[-1].append(j)
+                each = {tuple(sorted({j - head - 6 * q for j in ps if 0 <= j - head - 6 * q < 6}))
+                        for ps in passes for q in range(blk)}
+                print('   block %d, b number %d: %d passes from position 0; offsets run in each older block by each pass: %s' % (
+                    blk + 1, (i - head) % 6 + 1, len(passes), ' or '.join(map(str, sorted(each)))))
             elif old:
                 print('   block %d, cell %d re-runs old blocks' % (blk + 1, (i - head) % 6))
     tot = dict(live=0, status=0, gaps=0, datum=0, body_unread=0, never=0)
@@ -548,7 +584,7 @@ def boundary():
     print('   the probe data change: %(datum)d; of these, the replaced cell is not re-run by a later read of the'
           ' word: %(body_unread)d; nor by a probe: %(never)d' % tot)
     print('   statuses of the unmodified runs (words cut at the first unfinished read): %s' % base_st)
-    rng, res = random.Random(26), [0, 0, 0]
+    rng, res, pk = random.Random(26), [0, 0, 0], {}
     for n in range(10, 14):
         w, head = phi((X0,) * 4, n), 2 if n % 2 == 0 else 0
         _, _, st, tape = read(st0, [], w, cap)
@@ -559,10 +595,11 @@ def boundary():
                 w2[p] = rng.choice([c for c in eleven() if c != w[p]])
             s, _, st, tape = read(st0, [], w2, cap)
             res[0] += 1
+            pk[s] = pk.get(s, 0) + 1
             if s == 'R':
                 res[1] += 1
                 res[2] += {z: v[0] for z, v in statuses(st, tape, (d, e, b), 3, cap).items()} != base
-    print('   random pairs of such replacements: %d; read to the end %d; status changes %d' % tuple(res))
+    print('   random pairs of such replacements: %d; read to the end %d; status changes %d; statuses of the words %s' % (*res, pk))
     live = statuses(st0, [], (d, e), 8, CAP)
     bad = sum((s == 'R') != ((0, 0, 1) not in [z[i:i + 3] for i in range(len(z))]) for z, (s, _) in live.items())
     print('8. {d,e}^<=8 from the start: %d words tried (cut at the first unfinished read), statuses %s;' % (
@@ -570,27 +607,47 @@ def boundary():
     print('   words whose status differs from "read iff d d e does not occur": %d' % bad)
 
 
+def why(r):
+    """the part of the certificate that fails: base, closure or probe"""
+    return 'certified' if not isinstance(r, str) else r.split()[0].rstrip(':') + ' fails (%s)' % (
+        'censored' if r.endswith(': C') else 'a variable at the head' if r.split()[-1][0] in 'Yx' else r)
+
+
 def wide():
-    cells, st0, cnt = eleven(), start(), {}
+    cells, st0, cnt, part, ex = eleven(), start(), {}, {}, {}
+    kinds, probes = set(), set()
+    pre = {(n, y): read(st0, [], [d, e] * n + [e] * y)[2:] for n in range(8, 16) for y in (0, 1)}
     for T in itertools.product(cells, repeat=4):
         runs = [fresh_status(T, n, st0) for n in range(8, 16)]
+        kinds |= {r[0] for r in runs}
         ss = {r[0] for r in runs}
         if ss != {'R'}:
             per = [r[0] for r in runs[4:]]
             key = 'a read > %d for every n = 12..15' % CAP if per == ['C'] * 4 else 'other %s' % [r[0] for r in runs]
         else:
-            Ds = len({datum(r[2], r[3]) for r in runs})
+            Ds = {datum(r[2], r[3]) for r in runs}
+            probes |= {s for D in Ds for s, _ in D}
             r = certify(T)
-            if not isinstance(r, str):
-                key = 'read, certified, data on n = 8..15: %d' % Ds
-            else:
-                f = certify(T, want_cont=False)
-                key = 'read, not certified (%s), fresh data on n = 8..15: %d' % (
-                    'fresh certified' if not isinstance(f, str) else 'fresh fails', Ds)
+            key = 'read, %s, data on n = 8..15: %d' % ('certified' if not isinstance(r, str) else 'not certified', len(Ds))
+            if isinstance(r, str) and len(Ds) == 1:
+                f = certify(T, skip=lambda l: l.startswith('cont'))
+                # the eight continued bases (de)^n y u, all instances; then whole words (de)^n y phi(C(n)), n = 8..15
+                base = {l: read(st, tape, h + body)[0] for l, st, tape, h, body in bases(T) if l.startswith('cont')}
+                pat = [''.join(base['cont y=%s n=%d mod 4' % (y, c)] for c in range(4)) for y in '-e']
+                whole = [''.join(read(*pre[n, y], phi(T, n))[0] for n in range(8, 16)) for y in (0, 1)]
+                g = certify(T, skip=lambda l: base.get(l) == 'C')
+                k2 = ('started reader: ' + why(f), 'u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: %s, %s' % tuple(pat),
+                      'whole words, n = 8..15: %s, %s' % tuple(whole), 'without the censored bases: ' + why(g))
+                part[k2] = part.get(k2, 0) + 1
+                ex.setdefault(k2, nameT(T))
         cnt[key] = cnt.get(key, 0) + 1
     print('wide: %d tables over %d cells' % (len(cells) ** 4, len(cells)))
     for k in sorted(cnt):
         print('   %6d  %s' % (cnt[k], k))
+    print('statuses of the words for n = 8..15: %s; of the probes after the words read: %s' % (sorted(kinds), sorted(probes)))
+    print('the uncertified tables with one datum (R read, C a read > %d):' % CAP)
+    for k in sorted(part):
+        print('   %6d  e.g. %s\n           %s' % (part[k], ex[k], '\n           '.join(k)))
 
 
 CERT_SET = set(CERT)

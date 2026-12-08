@@ -446,8 +446,8 @@ law fails over $\{S,K\}$, and over $\{S,B,C\}$ at $I_3=B\,C\,C$. The notes call 
 \begin{entry}{g:censored}{censored read, status}{2026-12-08}
 \src{S26, \S4}
 A read is censored if it takes more than a stated cap of head steps; whether it ends is then unknown.
-The status of a read in S26 is finished or censored. An unchanged status does not show that old cells
-have no influence on control: in the range computed, the status after $(de)^n$ does not show the parity that the gaps
+The status of a read in S26 is finished (the marker reaches the head within the cap) or censored. A
+status that stays the same when old cells are replaced does not show that they have no influence on control: in the range computed, the status after $(de)^n$ does not show the parity that the gaps
 show. \see{g:gap}, \see{g:parity-reader}
 \end{entry}
 
@@ -1396,7 +1396,7 @@ $j>m+1$. Smallest case: $t=S\,S$, $D=(S,\,S\,S,\,S)$. \see{g:prefix-theorem}, \s
 \begin{entry}{g:output-word}{output word $C(n)$}{2026-12-08}
 \src{S26, \S1, Lemma~5}
 After $(de)^n$, $n\ge2$, the first entry of the parity reader's frame is $S\,(c_1\,(\cdots(c_m\,p_0)))$ with
-$c_1\cdots c_m=C(n)$, where $p_j$ is the suffix of $(de)^n$ after $j$ cells, $C(2k+1)=B_k\cdots B_1$,
+$c_1\cdots c_m=C(n)$, a word in the letters $S$, $\beta$ and $p_j$. Here $p_j$ is the suffix of $(de)^n$ after $j$ cells, $C(2k+1)=B_k\cdots B_1$,
 $C(2k+2)=p_{4k+2}\,S\,B_k\cdots B_1$ and $B_i=\beta\,\beta\,p_{4i}\,S\,p_{4i-2}\,S$, with
 $\beta=S\,(S\,(S\,S)\,S)$. \see{g:reading}
 \end{entry}
@@ -1598,10 +1598,11 @@ next cell $c$, the frontier $K$ becomes $c\,K$ in every pointer. \see{g:gap}, \s
 \src{S26, Def.~1, Thm.~2, Cor.~3}
 A reading replaces each pointer letter $p_j$ of $C(n)$ by a cell in $\Ter$; it is $n$-uniform if the
 cell depends only on $j$. The table $T=(T_0,T_1,T_2,T_3)$ gives the reading $\varphi_T$, which replaces
-$p_j$ by $T_{(j/2)\bmod4}$. Theorem (by hand, on finite runs checked by a script and on S24's Lean theorem).
-For $64$ tables and every $n\ge5$, the parity reader reads $\varphi_T(C(n))$, and the gaps of the six test
-words after it do not depend on $n$ (for $d\,e$, up to $5000$ steps). A reading that depends on $2n-j$ can show
-the parity of $n$. \see{g:output-word}, \see{g:parity-reader}
+$p_j$ by $T_{(j/2)\bmod4}$. Theorem, proved by hand from finite runs checked by a script and from S24's Lean theorem:
+for $64$ tables and every $n\ge5$, the parity reader reads $\varphi_T(C(n))$, and the gaps of six
+probes after it do not depend on $n$ (for $d\,e$, up to $5000$ steps). A reading that depends on $2n-j$ can show
+the parity of $n$: the gap of $e$ is $31$ for even $n$ and $49$ for odd $n$. An $n$-uniform reading need not lose $n$:
+with $S\,S\,(S\,S)$ for every pointer the gap of $e$ grows linearly (computed, $6\le n\le25$). \see{g:output-word}, \see{g:parity-reader}
 \end{entry}
 
 \begin{entry}{g:realizable}{realizable prefixes}{2026-11-26}

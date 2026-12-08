@@ -1,28 +1,28 @@
 6. n=12: gaps of the first and second b of each block [(73, 25), (206, 50), (331, 75), (456, 100), (581, 125)]
-   block 2, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 2, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 3, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 3, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 4, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 4, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 5, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 5, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
+   block 2, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 2, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 3, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 3, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 4, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 4, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 5, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 5, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
 6. n=13: gaps of the first and second b of each block [(16, 11), (136, 36), (261, 61), (386, 86), (511, 111), (636, 136)]
-   block 2, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 2, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 3, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 3, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 4, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 4, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 5, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 5, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 6, b number 1: 5 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
-   block 6, b number 2: 1 passes from position 0; offsets re-run in the older blocks [0, 3, 4, 5]
+   block 2, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 2, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 3, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 3, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 4, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 4, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 5, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 5, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 6, b number 1: 5 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
+   block 6, b number 2: 1 passes from position 0; offsets run in each older block by each pass: (0, 3, 4, 5)
 7. one cell replaced, at least two blocks before the last, n = 10..13:
    not read to the end: {'C': 198} (C: a read of more than 20000 steps)
    read to the end: 562; of these, a status of a word in {d,e,b}^<=3 changes: 0; a status or gap changes: 462
    the probe data change: 462; of these, the replaced cell is not re-run by a later read of the word: 242; nor by a probe: 242
    statuses of the unmodified runs (words cut at the first unfinished read): {'R': 116, 'C': 16}
-   random pairs of such replacements: 1200; read to the end 664; status changes 0
+   random pairs of such replacements: 1200; read to the end 664; status changes 0; statuses of the words {'R': 664, 'C': 536}
 8. {d,e}^<=8 from the start: 266 words tried (cut at the first unfinished read), statuses ['C', 'R'];
    words whose status differs from "read iff d d e does not occur": 0

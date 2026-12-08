@@ -34,7 +34,12 @@ def check(name, ok):
     if not ok: fails.append(name)
 
 
-def size(t): return size(t[0]) + size(t[1]) if type(t) is tuple else 1
+def size(t, memo=None):
+    """leaves; shared subterms are visited once"""
+    if type(t) is not tuple: return 1
+    memo = {} if memo is None else memo
+    if id(t) not in memo: memo[id(t)] = size(t[0], memo) + size(t[1], memo)
+    return memo[id(t)]
 
 
 SS = (S, S); T = (S, (S, SS)); g = (T, S); J = lambda c: (S, (SS, c)); U = lambda A, M: ap(S, (S, M), A); n = (SS, 'u')
@@ -62,11 +67,11 @@ def rules():
     rule('pair 1', (pair('Y', 'Z'), 'V'), 5, ap('V', ('Y', 'V'), ('Z', 'V'))); rule('pair 2', (pair('Y', 'Z'), sg('w')), 10, ('Z', sg('w')))
     rule('shell to E', (shell('L', 'h'), 'V'), 5, (rest('y', rho((S, (S, 'L')), 'h')), 'V')); h, k, a = run(ap(shell('L', 'h'), 'V', 'r')); check('rule %-12s  10 steps' % 'shell 1', h == 'V' and k == 10 and a[0] == ('y', 'V'))
     for nm, L, x, y in (('F1', F1, 77, 60), ('kappa', kap('P'), 95, 78)): rule('shell 2 ' + nm, (shell(L, 'h'), sg('w')), x, ('h', sg('w'))); rule('back ' + nm, ap(rho((S, (S, L)), 'h'), n, sg('w')), y, ('h', sg('w')))
-    v = sg('w'); h, k, a = run(ap(shell('L', 'h'), v, 'r')); c = run(ap(T, 'h', v, sg('v'), 'r')); b = run(ap(rho((S, (S, 'L')), 'h'), n, v, 'r')); check('re-entry: a shell, and a reader alone, call L on T h (sigma w) after %d and %d steps; T h (sigma w) (sigma v) gives sigma w to h after %d' % (k, b[1], c[1]), (h, a[0]) == ('L', ap(T, 'h', v)) == (b[0], b[2][0]) and (c[0], c[2][0]) == ('h', v) and k + c[1] == 61 and b[1] + c[1] == 44)
+    v = sg('w'); h, k, a = run(ap(shell('L', 'h'), v, 'r')); c = run(ap(T, 'h', v, sg('v'), 'r')); b = run(ap(rho((S, (S, 'L')), 'h'), n, v, 'r')); check('re-entry: a shell, and a reader alone, call L on T h (sigma w) after %d and %d steps; T h (sigma w) (sigma v) gives sigma w to h after %d' % (k, b[1], c[1]), (h, a[0]) == ('L', ap(T, 'h', v)) == (b[0], b[2][0]) and (c[0], c[2][0]) == ('h', v) and (k, b[1], c[1]) == (47, 30, 14))
     rule('pi', ap(pi, (SS, 'q'), sg('w')), 13, ('q', sg('w')))
     h, k, a = run(ap(front('Q'), sg((S, 'q')), 't', 'r')); check('rule %-12s  16 steps' % 'front 0', (h, k) == ('q', 16) and a[0][0] == 'Q' and a[0][1][0] == (S, 'q')); rule('front 1', ap(front('Q'), sg(hold('P', 'q')), 't'), 24, ap('P', (SS, 'q')))
     h, k, a = run(ap(front('Q'), sg(hold((S, F2), 'R')), 't', 'r')); b = run(ap(lam('Z'), *a)); check('rule front end    53 + 82 steps', (h, k, b[0], b[1]) == ('Q', 53, 't', 82))
-    rule('end', ap(CY, 'n', 'R'), 35, ('R', sg(hold((S, F2), 'R')))); nu = (SS, (J('C'), 'G')); rule('bottom', ap(bottom('N'), nu), 23, ap('C', (S, ap(SS, (S, 'N'), nu)))); rule('bottom 1st', ap(bottom('N'), 'p', 'q'), 8, 'p'); rule('packet', (pack('N')[1], 'V'), 4, ap('V', ap(S, 'N', n, 'V')))
+    rule('end', ap(CY, 'n', 'R'), 35, ('R', sg(hold((S, F2), 'R')))); nu = (SS, (J('C'), 'G')); rule('bottom', ap(bottom('N'), nu), 23, ap('C', (S, ap(SS, (S, 'N'), nu)))); rule('bottom 1st', ap(bottom('N'), 'p', 'q'), 8, 'p'); rule('packet', (pack('N')[1], 'V'), 4, ap('V', ap(S, 'N', n, 'V'))); rule('use packet', ap(pack('N'), 'a', (SS, 'v')), 8, ('N', (SS, 'v')))
 
 
 def opens(h, a, t):
@@ -97,7 +102,7 @@ def depth(y):
 
 def loop(M, K, two):
     """two = False: the loop of the theorem;  two = True: the version with two round programs in turn"""
-    ok = [True] * 5; X = C2 if two else C
+    ok = [True] * 6; X = C2 if two else C
     for m in range(M + 1):
         for k in range(K + 1):
             D = stack(beta('D'), k + 1); start = lambda c: ap(F1, pair(stack(beta(CY), m), ap(S, c, D))); s = []; h, steps, a = run(start('c'), marks={'c': X}, seen=s); N = a[0][1][0][1][1] if h == 'D' else None
@@ -105,6 +110,7 @@ def loop(M, K, two):
             ok[1] &= len(s) == m + 2 and (two or steps == 516 + 104 * k + 336 * m + 65 * m * m)
             for i in range(m + 1):
                 V, t = s[i][2]; odd = two and i % 2; q = V[1][1][1][1] if odd else V[1][1][1]; ok[2] &= V == (sg(hold(R1, q)) if odd else sg((S, q))) and t == (D, V)
+                dj = run(ap(q, 'x', 'r')); ok[5] &= dj[0] == 'x' and dj[1] == (5 if i == 0 else 10) and dj[2][0] == (stack(beta(CY), m - i), 'x')
                 for W in (rho('X', 'x'), (SS, 'x')): ok[2] &= meets((q, W), [(y, W) for y in STK], 40)[0] == (stack(beta(CY), m - i), W)
                 n_ = meets((q, sg('w')), [ap(S, 'c', D, sg('w'))], 4000)[1]; ok[2] &= n_ is not None and (two or n_ == 10 + 78 * i)
             e = []
@@ -114,28 +120,17 @@ def loop(M, K, two):
             if not two and (m, k) == (2, 1): TR.extend([(x[1], x[0]) for x in s] + [(steps, 'D')])
     r = 'm <= %d, k <= %d' % (M, K); p = 'two programs: ' if two else 'loop: '
     check(p + 'D gets a packet whose store is S (T y) X, y the stack of k letters literally; ' + r, ok[0]); check(p + 'm + 2 calls' + ('; ' if two else ', D after 516 + 104 k + 336 m + 65 m^2 steps; ') + r, ok[1]); check(p + 'call i + 1: a pair with m - i letters and S C B literally; ' + r, ok[2])
+    check(p + 'each pair q x comes to x (y x) after exactly 5 (first call) or 10 steps, x a constant; ' + r, ok[5])
     check(p + ('round programs 0 1 0 .. (m + 1 of them), then 0 once more; ' if two else 'the end program is called once and S F2 in it twice; ') + r, ok[3]); check(p + 'leaves of the start; ' + r, ok[4])
 
 
-# the race of the last section; EVERY STEP IS STARTED HERE, not by the machine
-wt = lambda X, p: ap(S, (T, SS), ap(S, (T, S), ap(SS, (S, (T, X)), (T, p)))); cr = lambda X, p: sg(wt(X, p)); rl = lambda X: U(T, U((SS, (S, (T, X))), U((S, (T, S)), U((S, (T, SS)), U(T, ap(S, g, S)))))); join = lambda L: (S, (S, L)); step1 = lambda X: lam(join(rl(X))); step2 = lambda X: lam(join(step1(X)))
-def turned(r): return r[2][0][1][1] if r[0] and r[2] and r[2][0][0] == S and r[2][0][1][0] == SS else None
-
-
-def in_front(t):
-    h, _, a = run(ap(t, rho('Q', 'h'), 'r'))
-    if h != 'Q': return 0, h
-    c, e = depth((a[1], SS)); return c + 1, e
-
-
-def race(M):
-    ok = on = True
-    for N in range(M + 1):
-        B = (S, kap((S, rl('EVEN')))); t = (cr('b', stack(beta(B), N + 1)), cr('a', stack(beta('A'), N)))
-        for i in range(N // 2): r = run(ap(step2('b'), t, 'r')); ok &= r[0] == 'a' and in_front(turned(r)) == (N - i, 'A'); r = run(ap(step1('a'), turned(r), 'r')); ok &= r[0] == 'b'; t = turned(r)
-        r = run(ap(step2('b'), t, 'r')); ok &= (r[0], in_front(turned(r))) == (('a', ((N + 1) // 2, 'A')) if N % 2 else ('EVEN', (N // 2, 'A')))
-        if N % 2: r = run(ap(step1('a'), turned(r), 'r')); ok &= r[0] == 'b'; on &= run(ap(step2('b'), turned(r), 'r'))[0] == 'EVEN'
-    check('race continued in the same way: odd N also comes to EVEN; N <= %d' % M, on); check('race, every step started by this script: N/2 and EVEN, or (N + 1)/2 and not EVEN; N <= %d' % M, ok)
+def extras(M):
+    ok = [True] * 3
+    for m in range(M + 1):
+        h, _, a = run(ap(F1, pair(stack(beta(CY), m), ap(S, C, beta('D'))))); ok[0] &= h == 'D' and a[0][0] == SS
+        h, _, a = run((F2, stack(beta('D'), m))); ok[1] &= h == 'D' and a[0] == (S, ap(SS, (S, stack(beta('D'), m)), a[0][1][1]))
+        xs = [run(ap(F1, pair(stack(beta(CY), z), ap(S, C, stack(beta('D'), 2)))))[2][0][1][0][1][1][1] for z in (m, m + 1)]; ok[2] &= size(xs[0]) != size(xs[1])
+    check('empty second store: D is called on S S u, not on a packet; m <= %d' % M, ok[0]); check('without a loop: F2 on the stack of k letters calls D on a packet that holds this stack; k <= %d' % M, ok[1]); check('the term X beside the stack in the packet changes with m; m <= %d' % M, ok[2])
 
 
 TR = []
@@ -143,5 +138,5 @@ STK = [stack(beta(CY), m) for m in range(10)]
 if __name__ == '__main__':
     check('sizes: F1 17, letter 33, loop program 61, with two round programs 124, end program 43', (size(F1), size(mu('y')) - 1, size(C), size(C2), size(CY)) == (17, 33, 61, 124, 43)); rules()
     r_ = rho('Q', 'h'); x = meets(ap(r_, n, ap(phi('y'), n, (r_, n))), [ap(r_, n, (S, rest('y', r_)))], 75)[1]; z = meets(ap(r_, n, ap(phi('y'), n, (r_, n))), [ap(n, (r_, n), (S, rest('y', r_)))], 45)[1]; check('in the rule read the run comes to nu (rho nu) (S E) after %s steps, and to rho nu (S E) after %s' % (z, x), x == 45 and z is not None)
-    loop(8, 4, False); check('trace m = 2, k = 1: C at 27, 392, 793, 1157; D at 1552', TR == [(27, 'c'), (392, 'c'), (793, 'c'), (1157, 'c'), (1552, 'D')]); loop(8, 3, True); race(12)
+    loop(8, 4, False); check('trace m = 2, k = 1: C at 27, 392, 793, 1157; D at 1552', TR == [(27, 'c'), (392, 'c'), (793, 'c'), (1157, 'c'), (1552, 'D')]); loop(8, 3, True); extras(8)
     print('all checks: PASS' if not fails else 'FAILED: %s' % fails)

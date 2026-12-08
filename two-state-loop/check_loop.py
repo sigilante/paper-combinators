@@ -1,4 +1,4 @@
-"""Checks for the draft "A Loop with Two States and Two Stores in Pure S".  Plain Python 3, standard library only.
+"""Checks for the draft "A Loop with Two Stores in Pure S".  Plain Python 3, standard library only.
     python3 -I check_loop.py        last line: all checks: PASS
 Terms: an atom (a string; only 'S' has a rule) or a pair (function, argument).  Every step count is exact.  A rule checked with atoms for its variables holds for all terms in their places, because no atom comes to the head before the end."""
 S = 'S'; CAP = 10 ** 6; fails = []
@@ -43,7 +43,7 @@ phi = lambda y: (S, (S, (T, (S, (T, y))))); mu = lambda y: ap(S, (S, F1), J(phi(
 rho = lambda Q, h: (T, (S, ap(S, (T, S), ap(SS, Q, (T, h))))); lam = lambda Q: U(T, U((SS, Q), U((S, (T, S)), U(S, ap(S, (T, S), T)))))
 hold = lambda P, q: ap(SS, P, (SS, q)); kap = lambda P: U(SS, U((SS, P), U(T, ap(S, g, S)))); pi = (S, (S, (T, S))); pair = lambda Y, Z: ap(S, (T, Y), Z)
 rest = lambda y, V: pair(y, (n, (V, n))); shell = lambda L, h: ap(T, h, (S, rest('y', rho((S, (S, L)), h)))); front = lambda Q: (S, (S, ap(S, ap(S, S, S), sg(Q))))
-R1 = U(pi, lam((S, (S, F1)))); R0 = lam((S, (S, kap(R1)))); C = front(R0); CY = (S, kap((S, F2))); bottom = lambda N: ap(S, (S, g), (SS, (S, N))); pack = lambda N: (S, ap(SS, (S, N), n))
+R1 = U(pi, lam((S, (S, F1)))); R0 = lam((S, (S, kap(R1)))); C2 = front(R0); RO = lam((S, (S, F1))); C = front(RO); CY = (S, kap((S, F2))); bottom = lambda N: ap(S, (S, g), (SS, (S, N))); pack = lambda N: (S, ap(SS, (S, N), n))
 
 
 def stack(b, m):
@@ -95,28 +95,26 @@ def depth(y):
         c += 1; y = a[1]
 
 
-def loop(M, K, verbose=None):
-    ok = [True] * 5
+def loop(M, K, two):
+    """two = False: the loop of the theorem;  two = True: the version with two round programs in turn"""
+    ok = [True] * 5; X = C2 if two else C
     for m in range(M + 1):
         for k in range(K + 1):
-            D = stack(beta('D'), k + 1); start = lambda c: ap(F1, pair(stack(beta(CY), m), ap(S, c, D))); s = []; h, steps, a = run(start('c'), marks={'c': C}, seen=s); N = a[0][1][0][1][1] if h == 'D' else None
+            D = stack(beta('D'), k + 1); start = lambda c: ap(F1, pair(stack(beta(CY), m), ap(S, c, D))); s = []; h, steps, a = run(start('c'), marks={'c': X}, seen=s); N = a[0][1][0][1][1] if h == 'D' else None
             ok[0] &= h == 'D' and a[0] == (S, ap(SS, (S, N), a[0][1][1])) and N[0] == (S, (T, stack(beta('D'), k))) and depth(N) == (k, 'D')
-            ok[1] &= len(s) == m + 2
+            ok[1] &= len(s) == m + 2 and (two or steps == 516 + 104 * k + 336 * m + 65 * m * m)
             for i in range(m + 1):
-                V, t = s[i][2]; q = V[1][1][1] if i % 2 == 0 else V[1][1][1][1]; ok[2] &= V == (sg((S, q)) if i % 2 == 0 else sg(hold(R1, q))) and t == (D, V)
-                for X in (rho('X', 'x'), (SS, 'x')): ok[2] &= meets((q, X), [(y, X) for y in STK], 40)[0] == (stack(beta(CY), m - i), X)
-                ok[2] &= meets((q, sg('w')), [ap(S, 'c', D, sg('w'))], 4000)[1] is not None
-            e = []; run(start(front('0')), marks={'0': lam((S, (S, kap('1')))), '1': R1}, seen=e); w = ''.join(x[0] for x in e); ok[3] &= w == ('01' * (m + 1))[:m + 1] + '0' and (w.count('0'), w.count('1')) == ((m + 2) // 2 + 1, (m + 1) // 2)
-            ok[4] &= size(ap(F1, pair(stack(beta(CY), m), ap(S, C, D)))) == 245 + 33 * m + 33 * k + 1
-            if verbose == (m, k): TR.extend([(x[1], x[0]) for x in s] + [(steps, 'D')])
-    r = 'm <= %d, k <= %d' % (M, K); check('loop: D gets a packet whose store is S (T y) X, y the stack of k letters literally; ' + r, ok[0]); check('loop: the one written program is called m + 2 times; ' + r, ok[1]); check('loop: call i + 1: state i mod 2, sides with m - i letters and S C D literally; ' + r, ok[2]); check('loop: round programs 0 1 0 .. (m + 1 of them), then 0 once more; ' + r, ok[3]); check('loop: the start has 245 + 33 m + 33 k + |D| leaves; ' + r, ok[4])
-
-
-def one_state(M, K):
-    ok = True; C1 = front(lam((S, (S, F1))))
-    for m in range(M + 1):
-        for k in range(K + 1): s = []; h, n_, a = run(ap(F1, pair(stack(beta(CY), m), ap(S, 'c', stack(beta('D'), k + 1)))), marks={'c': C1}, seen=s); ok &= (h, n_, len(s)) == ('D', 516 + 104 * k + 336 * m + 65 * m * m, m + 2) and depth(a[0][1][0][1][1]) == (k, 'D')
-    check('one state: D after 516 + 104 k + 336 m + 65 m^2 steps, m + 2 calls; m <= %d, k <= %d' % (M, K), ok)
+                V, t = s[i][2]; odd = two and i % 2; q = V[1][1][1][1] if odd else V[1][1][1]; ok[2] &= V == (sg(hold(R1, q)) if odd else sg((S, q))) and t == (D, V)
+                for W in (rho('X', 'x'), (SS, 'x')): ok[2] &= meets((q, W), [(y, W) for y in STK], 40)[0] == (stack(beta(CY), m - i), W)
+                n_ = meets((q, sg('w')), [ap(S, 'c', D, sg('w'))], 4000)[1]; ok[2] &= n_ is not None and (two or n_ == 10 + 78 * i)
+            e = []
+            if two: run(start(front('0')), marks={'0': lam((S, (S, kap('1')))), '1': R1}, seen=e); w = ''.join(x[0] for x in e); ok[3] &= w == ('01' * (m + 1))[:m + 1] + '0' and (w.count('0'), w.count('1')) == ((m + 2) // 2 + 1, (m + 1) // 2)
+            else: run(ap(F1, pair(stack(beta('y'), m), ap(S, X, D))), marks={'y': (S, kap('e')), 'e': (S, F2)}, seen=e); ok[3] &= [x[0] for x in e] == ['y', 'e', 'e']
+            ok[4] &= size(start(X)) == (245 if two else 182) + 33 * m + 33 * k + 1
+            if not two and (m, k) == (2, 1): TR.extend([(x[1], x[0]) for x in s] + [(steps, 'D')])
+    r = 'm <= %d, k <= %d' % (M, K); p = 'two programs: ' if two else 'loop: '
+    check(p + 'D gets a packet whose store is S (T y) X, y the stack of k letters literally; ' + r, ok[0]); check(p + 'm + 2 calls' + ('; ' if two else ', D after 516 + 104 k + 336 m + 65 m^2 steps; ') + r, ok[1]); check(p + 'call i + 1: a pair with m - i letters and S C B literally; ' + r, ok[2])
+    check(p + ('round programs 0 1 0 .. (m + 1 of them), then 0 once more; ' if two else 'the end program is called once and S F2 in it twice; ') + r, ok[3]); check(p + 'leaves of the start; ' + r, ok[4])
 
 
 # the race of the last section; EVERY STEP IS STARTED HERE, not by the machine
@@ -143,7 +141,7 @@ def race(M):
 TR = []
 STK = [stack(beta(CY), m) for m in range(10)]
 if __name__ == '__main__':
-    check('sizes: F1 17, letter 33, C 124, one-state program 61, CY 43', (size(F1), size(mu('y')) - 1, size(C), size(front(lam((S, (S, F1))))), size(CY)) == (17, 33, 124, 61, 43)); rules()
+    check('sizes: F1 17, letter 33, loop program 61, with two round programs 124, end program 43', (size(F1), size(mu('y')) - 1, size(C), size(C2), size(CY)) == (17, 33, 61, 124, 43)); rules()
     r_ = rho('Q', 'h'); x = meets(ap(r_, n, ap(phi('y'), n, (r_, n))), [ap(r_, n, (S, rest('y', r_)))], 75)[1]; z = meets(ap(r_, n, ap(phi('y'), n, (r_, n))), [ap(n, (r_, n), (S, rest('y', r_)))], 45)[1]; check('in the rule read the run comes to nu (rho nu) (S E) after %s steps, and to rho nu (S E) after %s' % (z, x), x == 45 and z is not None)
-    loop(8, 3, (2, 1)); check('trace m = 2, k = 1: C at 27, 428, 877, 1289; D at 1684', TR == [(27, 'c'), (428, 'c'), (877, 'c'), (1289, 'c'), (1684, 'D')]); one_state(8, 4); race(12)
+    loop(8, 4, False); check('trace m = 2, k = 1: C at 27, 392, 793, 1157; D at 1552', TR == [(27, 'c'), (392, 'c'), (793, 'c'), (1157, 'c'), (1552, 'D')]); loop(8, 3, True); race(12)
     print('all checks: PASS' if not fails else 'FAILED: %s' % fails)

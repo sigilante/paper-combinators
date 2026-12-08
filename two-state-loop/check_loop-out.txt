@@ -1,4 +1,4 @@
-sizes: F1 17, letter 33, C 124, one-state program 61, CY 43                                  ok
+sizes: F1 17, letter 33, loop program 61, with two round programs 124, end program 43        ok
 rule letter        46 steps                                                                  ok
 rule layer          6 steps                                                                  ok
 rule base          10 steps                                                                  ok
@@ -32,13 +32,17 @@ rule bottom        23 steps                                                     
 rule bottom 1st     8 steps                                                                  ok
 rule packet         4 steps                                                                  ok
 in the rule read the run comes to nu (rho nu) (S E) after 43 steps, and to rho nu (S E) after 45 ok
-loop: D gets a packet whose store is S (T y) X, y the stack of k letters literally; m <= 8, k <= 3 ok
-loop: the one written program is called m + 2 times; m <= 8, k <= 3                          ok
-loop: call i + 1: state i mod 2, sides with m - i letters and S C D literally; m <= 8, k <= 3 ok
-loop: round programs 0 1 0 .. (m + 1 of them), then 0 once more; m <= 8, k <= 3              ok
-loop: the start has 245 + 33 m + 33 k + |D| leaves; m <= 8, k <= 3                           ok
-trace m = 2, k = 1: C at 27, 428, 877, 1289; D at 1684                                       ok
-one state: D after 516 + 104 k + 336 m + 65 m^2 steps, m + 2 calls; m <= 8, k <= 4           ok
+loop: D gets a packet whose store is S (T y) X, y the stack of k letters literally; m <= 8, k <= 4 ok
+loop: m + 2 calls, D after 516 + 104 k + 336 m + 65 m^2 steps; m <= 8, k <= 4                ok
+loop: call i + 1: a pair with m - i letters and S C B literally; m <= 8, k <= 4              ok
+loop: the end program is called once and S F2 in it twice; m <= 8, k <= 4                    ok
+loop: leaves of the start; m <= 8, k <= 4                                                    ok
+trace m = 2, k = 1: C at 27, 392, 793, 1157; D at 1552                                       ok
+two programs: D gets a packet whose store is S (T y) X, y the stack of k letters literally; m <= 8, k <= 3 ok
+two programs: m + 2 calls; m <= 8, k <= 3                                                    ok
+two programs: call i + 1: a pair with m - i letters and S C B literally; m <= 8, k <= 3      ok
+two programs: round programs 0 1 0 .. (m + 1 of them), then 0 once more; m <= 8, k <= 3      ok
+two programs: leaves of the start; m <= 8, k <= 3                                            ok
 race continued in the same way: odd N also comes to EVEN; N <= 12                            ok
 race, every step started by this script: N/2 and EVEN, or (N + 1)/2 and not EVEN; N <= 12    ok
 all checks: PASS

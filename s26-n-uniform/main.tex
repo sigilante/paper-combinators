@@ -300,10 +300,11 @@ cell of $w_n$, followed by at least two full blocks after its own, by each other
 the $760$ words, $198$ are censored and $562$ are read to the end. For these $562$ we compared the reads of all words of length at most $3$ over
 $\{d,e,\beta\}$ after the word. The replacement changes some gap in $462$ cases and a status in none. Among $1200$ random
 pairs of such replacements, $664$ are read to the end, and again no status changes. In $242$ of the $462$
-cases the replaced cell is not run again, either by a later read of the word or by a test word of Theorem~\ref{thm:main}. So about half of the changes
-come from what the cell did when it was first read, not from the new passes.
+cases the replaced cell is not run again, either by a later read of the word or by a test word of Theorem~\ref{thm:main}. So in about half of the cases the change does
+not come from running the replaced cell again; it goes back to the cell's first read.
 
-Unchanged statuses do not show that old cells have no influence on control. After $(de)^n$ the status does not show
+These tests compare statuses and gaps only, not which old cells the later reads run. And unchanged
+statuses do not show that old cells have no influence on control. After $(de)^n$ the status does not show
 even the parity that this reader is proved to hold: for words over $\{d,e\}$ of length at most $8$, a
 word is read to the end (cap $5000$) exactly when $d\,d\,e$ does not occur in it, so for $n\ge1$ the
 status of a continuation of $(de)^n$ in this range does not depend on $n$. The parity shows in the gaps.

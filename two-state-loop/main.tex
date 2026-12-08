@@ -249,7 +249,7 @@ The loop does not compute on its stores. The next machine should halve a number 
 
 \section{The Lean development}\label{sec:lean}
 
-Table~\ref{tab:lean} gives the names in lean-ski~\citep{lean4,leanski}. The theorem and the remark on two round programs are proved there with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. In Lean, the $S$ in $\J_S$ of the base may be any term. The $m+2$ calls are counted up to the call of $D$, for every $D$. What happens afterwards depends on $D$; only for an inert constant $D$, where the run stops, do we say that there are no more calls. Lemma~\ref{lem:end} is stated there with $\mathcal S_k$ in place of the form $\pr{\mu^k\beta_D}X$, which appears only in its proof. The example and Section~\ref{sec:open} are outside Lean. The script \texttt{check\_loop.py}, which shares no code with Lean, checks every rule of Table~\ref{tab:rules}, the theorem for $m\le8$ and $k\le4$, the example, the version with two round programs for $m\le8$ and $k\le3$, and the race.
+Table~\ref{tab:lean} gives the names in lean-ski~\citep{lean4,leanski}. The theorem and the remark on two round programs are proved there with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. In Lean, the $S$ in $\J_S$ of the base may be any term. The $m+2$ calls are counted up to the call of $D$, for every $D$. Afterwards all depends on $D$; with an inert constant for $D$ the run stops there. Lemma~\ref{lem:end} is stated there with $\mathcal S_k$ in place of the form $\pr{\mu^k\beta_D}X$, which appears only in its proof. The example and Section~\ref{sec:open} are outside Lean. The script \texttt{check\_loop.py}, which shares no code with Lean, checks every rule of Table~\ref{tab:rules}, the theorem for $m\le8$ and $k\le4$, the example, the version with two round programs for $m\le8$ and $k\le3$, and the race.
 
 \begin{table}[ht]
 \footnotesize
@@ -271,7 +271,7 @@ Two round programs & \lean{TwoStateLoop.called}, \lean{loop}, \lean{one\_state},
 \caption{Names in Lean.}\label{tab:lean}
 \end{table}
 
-{\small
+{\footnotesize
 \bibliographystyle{plainnat}
 \bibliography{refs}}
 \end{document}

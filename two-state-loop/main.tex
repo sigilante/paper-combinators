@@ -230,16 +230,15 @@ By (L3), (P1) and (V3), $\E\,N\hs{15}N\,\tau_N\cdots\hs{13}y\,\tau_N\cdots$. The
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-By (L2), (P2) and~\eqref{eq:front}, the start~\eqref{eq:start} calls $\C$ on $\sigma(S\,q_0)$ after $16+10+1$ steps, where $q_0=\pr{\mu^m\beta_\Y}{S\,\C\,B}$. After each round, one step~\eqref{eq:front} gives the next call of $\C$. Induction with Lemma~\ref{lem:round} proves (1), with a pair of depth $i$ at call $i+1$. Lemma~\ref{lem:end} with $j=m$ gives the end, and the steps are
+By (L2), (P2) and~\eqref{eq:front}, the start~\eqref{eq:start} calls $\C$ on $\sigma(S\,q_0)$ after $16+10+1$ steps, where $q_0=\pr{\mu^m\beta_\Y}{S\,\C\,B}$. After each round, one step~\eqref{eq:front} gives the next call of $\C$. Induction with Lemma~\ref{lem:round} proves (1), with a pair of depth $i$ at call $i+1$. Lemma~\ref{lem:end} with $j=m$ gives the end. The number of steps in (2) is
 \[
-27+\sum_{j=0}^{m-1}\bigl(303+2d_j+78j+52(m-1-j)\bigr)+479+2d_m+78m+104k,
+27+\sum_{j=0}^{m-1}\bigl(303+2d_j+78j+52(m-1-j)\bigr)+479+2d_m+78m+104k.
 \]
-which is the number in (2).
 
 To \emph{count the calls} of $\C$, put a constant $\kappa$ in its place in the start and reduce. Whenever $\kappa$ comes to the head, count one and replace this $\kappa$ by $\C$. The second side $Z$ is any term in the lemmas on pairs, so $\kappa$ comes to the head exactly where the proofs call $\C$: once for each of the $m$ letters, once to find the first store empty, and once at the end. (3) is a count of leaves, with $11$ in a base besides its program.
 \end{proof}
 
-\emph{Example.} For $m=2$ and $k=1$, $\C$ is called at steps $27$, $392$, $793$ and $1157$. The first three calls find $2$, $1$ and $0$ letters on the first store; the third sets off the end, which makes the fourth. $D$ is called at step $1552$ on a packet whose store has one letter.
+\emph{Example.} For $m=2$ and $k=1$, $\C$ is called at steps $27$, $392$, $793$ and $1157$. The first three calls find $2$, $1$ and $0$ letters on the first store, and the fourth belongs to the end. $D$ is called at step $1552$, on a store with one letter in a packet.
 
 \emph{Two round programs in turn.} By the rule $\gamma_Q\,\sigma(\hold Pq)\,t\hs{24}P\,(S\,S\,q)\cdots$, a visitor can also bring the text of the next round. Let $\R_1=\U_\pi\Lambda_{S(S\,\F)}$ with $\pi=S\,(S\,(\T\,S))$, and $\R_0=\Lambda_{S(S\,\Sigma_{\R_1})}$. If $\gamma_{\R_0}$, with $124$ leaves, takes the place of $\C$, then the rounds run $\R_0$ and $\R_1$ in turn, beginning with $\R_0$, and the theorem remains true apart from the numbers of steps and leaves, with pairs defined without step counts. This is the loop unrolled twice: different written code runs in turn, and it has no effect on the outcome.
 

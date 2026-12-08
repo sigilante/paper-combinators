@@ -49,6 +49,7 @@ def num(cs, P):
 check('Omega has an endless run (cap)', run(O) is None)
 A = lambda k: (num([S] * k, 'k'), S); B = lambda l: (num([S] * l, O), S)
 check('two chains: k at the head at step 8k iff k <= l, and k occurs once, k, l <= 20', all(count((A(k), B(l))) == 1 for k in (0, 3) for l in (0, 2)) and all(run((A(k), B(l))) == ((8 * k, 'k') if k <= l else None) for k in range(21) for l in range(21)))
+check('Lemma 2, different payloads: foot of the first chain at step 8k if k <= l, of the second at 8l + 4 if k > l, k, l <= 12', all(run(ap(num(['c%d' % i for i in range(k)], 'p'), 'b', (num(['d%d' % i for i in range(l)], 'q'), 'x'))) == ((8 * k, 'p') if k <= l else (8 * l + 4, 'q')) for k in range(13) for l in range(13)))
 w = (W, (SS, O)); U = lambda k: num([O] * k, (S, w)); T = lambda k, ks: ap(U(k), S, (num([U(i) for i in ks], (S, (beta, 'k'))), S))
 
 

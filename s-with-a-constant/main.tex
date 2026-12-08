@@ -120,6 +120,8 @@ Let $A_k=L_S^k(\kappa)\,S$ and $B_l=L_S^l(\Omega)\,S$. By the two lemmas, head r
 Both terms contain $\kappa$ once.
 \end{proof}
 
+\emph{Equality tests} (by hand). The same proof excludes automata that also test whether two siblings are equal, so that $f(t\,u)$ depends on $f(t)$, on $f(u)$ and on whether $t=u$. For $A_i$ and $A_j$ contain $\kappa$ and $B_i$ does not. So the test fails at the root of both terms, and again $f(A_i\,B_i)=f(A_j\,B_i)$.
+
 \section{One counter, one pass}\label{sec:counter}
 
 In \eqref{eq:link} the second argument of $a$ begins with the payload. If the payload is itself a chain, then this argument sets a whole copy of that chain against what is left of the first one.
@@ -170,11 +172,11 @@ Let $T_{k,l}=T(k;k,\dots,k)$ with $l$ entries. Its head reduction stops if and o
 \end{corollary}
 
 \begin{proof}
-When all entries are $k$, a round of the pass takes $k+1$ entries, and the pass accepts if $k$ are left at the end. A round takes $8k+1+19$ head steps, and the last part $8k+1+9+14$.
+When all entries are $k$, a round of the pass takes $k+1$ entries, and the pass accepts if and only if $k$ are left at the end. A round takes $8k+1+19$ head steps, and the last part $8k+1+9+14$.
 \end{proof}
 
 \emph{What the corollary does not show.} The relation $k+1\mid l+1$ is not semilinear (by hand). For a semilinear relation is definable in Presburger arithmetic~\todocite{Ginsburg and Spanier}. Then so would be the set of all $l\ge1$ for which no $k$ with $1\le k<l$ has $k+1\mid l+1$, that is, for which $l+1$ is prime; and it would be eventually periodic. But $T_{k,l}$ has $13kl+13k+23l+28$ leaves and contains
-$U_k$ in $l+1$ places. One counter that reads such a term once decides whether it stops, as the counter law says. So the corollary excludes no class of tree languages with counters, equality tests or copying. It adds nothing to Theorem~\ref{thm:main} about the set of all terms that stop.
+$U_k$ in $l+1$ places. One counter that reads such a term once decides whether it stops, as the counter law says. So the corollary excludes no class of automata that can run this counter. It adds nothing to Theorem~\ref{thm:main} about the set of all terms that stop.
 
 \emph{Lists can hold any pattern} (by hand). Let $n_0<n_1<\cdots$ be any infinite set of numbers. Let $k_j=n_{i+1}-n_i-1$ if $j=n_i+1$, and $k_j=0$ otherwise. Then head reduction of $T(n_0;k_1,\dots,k_l)$ stops if and only if $l$ is one of the $n_i$. The pattern is written into the terms, not computed.
 
@@ -255,7 +257,7 @@ Suppose that $N$ exists, and take $M$ and $\pi$ as in the last proof. Let $\Thet
 Is it decidable whether head reduction of a term in $\TerK$ stops?
 \end{question}
 
-The terms whose head reduction stops are recursively enumerable. The set $\tab_\Theta(t)$ grows with $\Theta$. So, by Corollary~\ref{cor:union}, stopping is decidable if one can compute from $t$ a finite set of types that contains a suitable $\Theta$ whenever there is one. A bound on the size of $\Theta$ alone would not do.
+The terms whose head reduction stops are recursively enumerable. The set $\tab_\Theta(t)$ grows with $\Theta$. So, by Corollary~\ref{cor:union}, stopping is decidable if one can compute from $t$ a finite set of types that contains a suitable $\Theta$ whenever there is one. A bound on the number of types alone does not obviously suffice, since infinitely many $\Theta$ have a given size.
 
 \begin{question}\label{q:one}
 Is the stopping set of every family $(C,R,P)$ eventually periodic?
@@ -264,16 +266,16 @@ Is the stopping set of every family $(C,R,P)$ eventually periodic?
 If $\kappa$ does not occur in $C$, $R$ and $P$, the answer is yes, by the automaton for $\Ter$. The terms of Section~\ref{sec:counter} do not answer the question, because their lists may depend on the position.
 
 \subsection*{A partial result}
-A second number does not help, at least in the plainest setting. Let $\theta=S\,S\,(S\,S)$. Head reduction of $S\,\theta\,V\,U\cdots$ first sets the chain $U$ against the chain $V$.
+A second number does not help, at least in the plainest setting. Let $\theta=S\,S\,(S\,S)$. Head reduction of $S\,\theta\,V\,U\cdots$ sets the chains $U$ and $V$ against each other: after nine steps $V$ is in front and meets $U$ without its first link.
 
 \begin{proposition}\label{prop:diff}
 Let $c,P,Q$ be terms, $U=L_c^k(P)$ and $V=L_c^l(Q)$, with $k\ge2$ and $l\ge1$. Whether head reduction brings $\kappa$ to the head of $S\,\theta\,V\,U\,r_1\cdots r_m$ depends only on $c$, $P$, $Q$ and $l-k$.
 \end{proposition}
 
-We refer to Lean for the proof. Its idea is that one round of Lemma~\ref{lem:race} puts three terms on top of the older arguments that keep them from ever being used.
+We refer to Lean for the proof. Its idea is that one round of Lemma~\ref{lem:race} puts three terms on top of the older arguments that keep them from ever being used. A second invariant shows that the argument ignored by the last link is never used either.
 
 \subsection*{Computed evidence}
-Our searches found no family whose stopping set is not eventually periodic. Table~\ref{tab:search} lists them. The programs are not part of this paper's artifact. They use two or more constants and record which one reaches the head first; a family over several constants gives one over $\kappa$ if all but one are replaced by $\Omega$. \emph{Fitted} means that the recorded answers agree with an eventually periodic
+Our searches found no family whose stopping set is not eventually periodic. Table~\ref{tab:search} lists the larger ones, and the one for the rule of Proposition~\ref{prop:exp} below. The programs are not part of this paper's artifact. Except in the fourth row they use two or more constants and record which one reaches the head first; a family over several constants gives one over $\kappa$ if all but one are replaced by $\Omega$. \emph{Fitted} means that the recorded answers agree with an eventually periodic
 sequence whose preperiod and period are bounded as stated. It is not a proof of periodicity.
 
 \begin{table}[ht]
@@ -282,14 +284,15 @@ sequence whose preperiod and period are bounded as stated. It is not a proof of 
 \toprule
 Families & Test & Outcome\\
 \midrule
-$R=L_c\,[\,]$, where the payload $c$ may contain the hole: $c=g_1(\cdots(g_j\,e))$ with $j\le3$, six closed terms for the $g_i$ and four for $e$; five contexts, two feet; $10{,}360$ families & $n\le40$; preperiod $\le14$, period $\le10$; cap $4{,}000$ head steps & $9{,}988$ fitted; $372$ set aside, with more than four capped runs\\[3pt]
-$R$ any context over $S$ with at most six leaves ($3{,}172$, holes repeated), $19$ terms $P$, $29$ contexts $C=[\,]\,S\,t$; $1{,}747{,}772$ families & $n<64$; preperiod $\le28$, period $\le12$, or period $\le3$ on $6\le n\le23$; cap $1{,}500$ to $4{,}000$ steps of a reducer with sharing & All but $33$ fitted. These have one rule in common; with cap $10^6$ they are constant for $1\le n\le63$\\[3pt]
-$R=S\,(S\,t\,[\,])$, $t\in\Ter$ with at most six leaves, or two such layers with at most four leaves; $35{,}815$ and $44{,}631$ families & as above & All fitted\\[3pt]
-Two numbers: $U_k\,S\,(V_l\,S)$ with $U_k$ and $V_l$ iterates of small contexts, $k,l<15$; $76{,}176$ tables of answers & tested for $k,l\ge4$; cap $3{,}000$ head steps, $10^6$ where nothing fitted & $69{,}232$ constant, $6{,}944$ functions of $k-l$\\
+$R=L_c\,[\,]$, where the payload $c$ may contain the hole: $c=g_1(\cdots(g_j\,e))$ with $j\le3$, six closed terms for the $g_i$ and four terms for $e$; five contexts $C$, two feet $P$; $10{,}360$ families & $n\le40$; preperiod $\le14$, period $\le10$; cap $4{,}000$ head steps & $9{,}988$ fitted; $372$ set aside, with more than four capped runs\\[3pt]
+$R$ any context over $S$ with at most six leaves ($3{,}172$, holes repeated); $P$ any term with at most four leaves that contains the first constant once ($29$); $C=[\,]\,S\,t$, with $t$ of at most three leaves and the second constant at most once ($13$), or one of six with a hole in $t$; $1{,}747{,}772$ families & $n<64$; preperiod $\le28$, period $\le12$, or period $\le3$ on $6\le n\le23$; cap $1{,}500$ steps of a reducer with sharing & All but $33$ fitted. These have one rule in common; with cap $10^6$ they are constant for $1\le n\le63$\\[3pt]
+$R=S\,(S\,t\,[\,])$, $t\in\Ter$ with at most six leaves, or two such layers with at most four leaves each; $P$ and $C$ as in the second row; $35{,}815$ and $44{,}631$ families & as in the second row & All fitted\\[3pt]
+Two numbers: $U_k\,S\,(V_l\,S)$ with chains $U_k=L_c^k(P)$ and $V_l=L_d^l(Q)$, $k,l<15$; six payloads and $46$ feet; one constant; $76{,}176$ tables of answers & only $k,l\ge4$ compared; cap $3{,}000$ head steps, $10^6$ where nothing fitted & $69{,}232$ constant, $6{,}944$ functions of $k-l$\\[3pt]
+$R=S\,S\,S\,(S\,[\,])$, the rule of Proposition~\ref{prop:exp}; $P\in\Ter$ with at most seven leaves, five contexts $C$; $985$ families & $n\le12$; preperiod $\le5$, period $\le4$; cap $10^6$ head steps & $422$ fitted; $563$ set aside, with a capped run\\
 \bottomrule
 \end{tabular}
 \medskip
-\caption{Searches. A capped run counts as endless; in the first row it is an answer of its own.}\label{tab:search}
+\caption{Searches. A run that reaches the cap counts as an answer of its own.}\label{tab:search}
 \end{table}
 
 This evidence is weak, because one rule can make exponentially long reductions.
@@ -306,7 +309,7 @@ y_{n+1}\,a\,b\hs3y_n\,T\,(a\,T)\,b\hs{t_n}T\,b'\cdots\hs2y_n\,(a\,b')\cdots\hs{t
 and $t_{n+1}=2t_n+5$.
 \end{proof}
 
-From $n=10$ on this is more than $4{,}000$. A search with such a cap takes the family for one that stops only finitely often, although its stopping set contains every $n$. Other families may have been misjudged, or set aside, in the same way.
+From $n=10$ on this is more than $4{,}000$, and with sharing the reductions are exponentially long as well. A search with such a cap takes the family for one that stops only finitely often, although its stopping set contains every $n$. Other families may have been misjudged, or set aside, in the same way.
 
 \section{The Lean development}\label{sec:lean}
 
@@ -322,7 +325,7 @@ Here & Lean\\
 $L_c\,N$; chain; \eqref{eq:link} & \lean{Race.L}; \lean{num}; \lean{letter}\\
 Lemma~\ref{lem:race} & \lean{Race.race\_le}, \lean{race\_lt}\\
 Lemma~\ref{lem:omega}; Theorem~\ref{thm:main} & \lean{Race.endless\_O}; \lean{no\_table\_stops}, \lean{no\_table\_K}\\
-$w\,a$ in \eqref{eq:restore}; case $k<l$ & \lean{Divide.restore}; \lean{jump}\\
+\eqref{eq:restore}; case $k<l$ & \lean{Divide.restore}; \lean{jump}\\
 Theorem~\ref{thm:counter} & \lean{Divide.counter\_stops}, \lean{counter}\\
 Corollary~\ref{cor:div}; size of $T_{k,l}$ & \lean{Divide.divides\_stops}, \lean{yes}; \lean{sz\_T}\\
 Theorem~\ref{thm:types} & \lean{HeadTypes.hits\_iff}, \lean{stops\_iff}\\

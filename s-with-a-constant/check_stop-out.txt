@@ -1,5 +1,6 @@
 Omega has an endless run (cap)                                                               ok
 two chains: k at the head at step 8k iff k <= l, and k occurs once, k, l <= 20               ok
+Lemma 2, different payloads: foot of the first chain at step 8k if k <= l, of the second at 8l + 4 if k > l, k, l <= 12 ok
 counter law, 1500 random lists (479 accepted)                                                ok
 division: exact step, or no stop, k <= 6, l <= 30                                            ok
 size of T_{k,l}, k <= 5, l <= 12                                                             ok

@@ -13,7 +13,7 @@ the release tag (`\leanrelease` in `main.tex`).
 | Theorem 2 (2), every nonempty program | Lean: `ParitySwitch.switch_hr`; on the frame model with any tail, `switch` |
 | The bit is the parity of the flips after the last clear (Definition 1) | Lean: `ParitySwitch.bit_spec` |
 | Lemma 4 (15 runs, gaps), Lemma 5 (first block), Lemma 6 (test cell) | Lean: `K0_keep` .. `E0_clear`, `lift`, `trans`; `first`; `probes` |
-| Proposition 10 (two-argument horizon) | Lean: `Horizon.horizon`, `Horizon.horizon_total` (local commit `32d5478`); for variable arguments, m >= 1, already `WriteOnlyMono.hnf_head` (release v1.33.0) |
+| Proposition 10 (two-argument horizon) | Lean: `Horizon.horizon`, `Horizon.horizon_total` (local commit `32d5478`); for distinct variables, m >= 1, already `WriteOnlyMono.hnf_head` (release v1.33.0) |
 | The bound of Visser and van Oostrom from its proof (text after Proposition 10) | By hand, with standardization; the theorem is theirs |
 | Corollary 7 (time; the second cell of a block shows the bit) | By hand from Lemma 4; the gaps of the first block are computed (item 2) |
 | The test cell does not preserve the state; Example 8 | Script, concrete terms without a tail (items 7, 5) |

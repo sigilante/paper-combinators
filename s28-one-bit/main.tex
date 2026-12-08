@@ -332,7 +332,7 @@ $\beta\,x$. For either bit the fifth cell ends at $[g,\,\beta\,(\pi\,g),\dots]$ 
 next $v$ is $S\,(\beta\,(\cdots))$, with $\gamma=S\,(S\,S)\,S$.
 
 \emph{How far a state can reach.} A cell $\beta$ runs the state: it gives the head to $x$ in $x\,M_x\,(\pi\,x\,M_x)$, and what $x$ does with its arguments decides how
-the read goes on. In the derivations above the head goes on to the first or the second argument. When the arguments are variables, no closed $S$-term can do otherwise.
+the read goes on. In the derivations above the head goes on to the first or the second argument. When the arguments are variables, no closed $S$-term gives the head to a later one first.
 
 \begin{proposition}[two-argument horizon]\label{prop:horizon}
 Let $x\in\Ter$, let $a,b$ be variables and $r_1,\dots,r_m$ any terms built from $S$ and variables. If the head reduction of
@@ -351,9 +351,9 @@ brings it to the head. Otherwise $N$ has at least three entries, $t$ has an open
 Both cases occur: $S\,a\,b\,c\to a\,c\,(b\,c)$, and $S\,(\beta\,S)\,a\,b\to\beta\,S\,b\,(a\,b)\to^5b\cdots$. By substitution, for $x\in\Ter$ and any terms $A,B,r_1,\dots,r_m$, no $r_i$ comes to the head
 before $A$ or $B$ has. A state of the reader also contains pointers, which give the head a further way to go: $S\,\pi\,a\,b\to\pi\,b\,(a\,b)$.
 
-Proposition~\ref{prop:horizon} is mechanized. If the $r_i$ are variables and $m\ge1$, it is \lean{WriteOnlyMono.hnf\_head} of \texttt{lean-ski}~\citep{leanski}, and the rest follows from that case by substitution; the proof
+Proposition~\ref{prop:horizon} is mechanized. If $a$, $b$ and the $r_i$ are distinct variables and $m\ge1$, it is \lean{WriteOnlyMono.hnf\_head} of \texttt{lean-ski}~\citep{leanski}; the rest follows by substitution and, for $m=0$, by adding an argument. The proof
 above is direct. It also gives a theorem of Visser and van Oostrom, that an $S$-term consumes at most three variables~\citep[Thm.~22]{dots}: to consume a fourth, $x\,a\,b\,c$ must reduce to a term $S\,A\,B$, and then, by
-standardization, its head reduction stops with $S$ at the head (this step is by hand). Their own proof keeps $x\,a\,b\,c$ in a class of terms closed under all reductions. That class does not give the proposition: it contains $S\,(S\,S\,a)\,b\,c$, and
+standardization, its head reduction stops with $S$ at the head (this step is by hand), against the proposition with $m=1$. Their own proof keeps $x\,a\,b\,c$ in a class of terms closed under all reductions. That class does not give the proposition: it contains $S\,(S\,S\,a)\,b\,c$, and
 $S\,(S\,S\,a)\,b\,c\to^3c\cdots$. We know no derivation of the proposition from the results of~\citep{s19}, or conversely.
 
 \emph{The path of the head.} The head does not move straight down the tape; in $\flip$, for instance, it returns to earlier cells. Number the tape positions from the cell being

@@ -2041,6 +2041,13 @@ Reading $\approx$ as $t^\infty=u^\infty$ rests on S3 and is not mechanized. \see
 \see{g:wl-bad-pair}
 \end{entry}
 
+\begin{entry}{g:two-argument-horizon}{two-argument horizon}{2026-12-08}
+\src{S28, Prop.~10}
+\lean{\texttt{Horizon.horizon}, \texttt{Horizon.horizon\_total}; for variables \texttt{WriteOnlyMono.hnf\_head}}
+Proposition. For a closed $S$-term $x$, variables $a,b$ and any terms $r_1,\dots,r_m$ built from $S$ and variables, if the head reduction of $x\,a\,b\,r_1\cdots r_m$ brings a variable to the
+head, it is $a$ or $b$; if $m\ge1$, the head reduction is infinite or does so.
+\end{entry}
+
 \begin{entry}{g:two-bounds}{two bounds on head reduction}{2026-11-26}
 \src{S6, \S3 (Lemmas~6 and~8)}
 \lean{\texttt{BExp.r1\_le}, \texttt{GCert.psi\_skeleton}}

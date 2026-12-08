@@ -5,7 +5,7 @@ Usage:  python3 -I check_switch.py        (about a second)
 Plain Python 3, standard library only; it imports nothing from lean-ski or the research scripts.  Its two reducers
 are adapted from them: read() from the script of S26 and fb19_cert.py, plain() from fb21_round3.py.  The theorem itself is
 proved in Lean; this script recomputes its tables, proves nothing that the paper takes from Lean, and is the only
-support for the paths (Proposition 11) and the evaluated parts of Section 3.
+support for the paths (Proposition 11) and the evaluated parts of Section 3.  It does not test Proposition 10.
 
 Outcome rule (the printed values of items 2, 5 and 7 were entered after the first run; after review, item 4 also runs from
 the start, item 5 compares the printed terms and sums, and item 6 the gap of every cell).  Exit code 0 iff

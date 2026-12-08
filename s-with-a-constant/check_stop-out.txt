@@ -1,11 +1,13 @@
-O has an endless run (cap)                                                                   ok
-race: k at the head at step 8k iff k <= l, k, l <= 20                                        ok
-chain: stops iff k + m <= l, k, m <= 6, l <= 14                                              ok
+Omega has an endless run (cap)                                                               ok
+two chains: k at the head at step 8k iff k <= l, and k occurs once, k, l <= 20               ok
 counter law, 1500 random lists (479 accepted)                                                ok
 division: exact step, or no stop, k <= 6, l <= 30                                            ok
 size of T_{k,l}, k <= 5, l <= 12                                                             ok
-a number against its own copy: k at step 8n + 25, n <= 20                                    ok
-two different numbers, the smaller in front: no stop, i < j <= 8                             ok
+w x with a link: the payload at the head after 19 steps                                      ok
+v x: Omega at the head after 18 steps with a link, 33 without; w y, v [y]: k after 9 + 14    ok
+a list that holds the pattern [0, 1, 4, 5, 9, 16, 17]                                        ok
+a chain against its own copy: k at step 8n + 25, n <= 20                                     ok
+two different chains, the shorter in front: no stop, i < j <= 8                              ok
 one rule, exponential time: k at step 7 * 2^n - 5, n <= 15                                   ok
+S theta V U: only l - k matters, 400 random c, P, Q (cap 1500; 109 depend on l - k)          ok
 all checks: PASS
-GUARD peak 16 MB (exit 0)

@@ -13,17 +13,18 @@ the release tag (`\leanrelease` in `main.tex`).
 | Theorem 2 (2), every nonempty program | Lean: `ParitySwitch.switch_hr`; on the frame model with any tail, `switch` |
 | The bit is the parity of the flips after the last clear (Definition 1) | Lean: `ParitySwitch.bit_spec` |
 | Lemma 4 (15 runs, gaps), Lemma 5 (first block), Lemma 6 (test cell) | Lean: `K0_keep` .. `E0_clear`, `lift`, `trans`; `first`; `probes` |
+| Proposition 10 (two-argument horizon) | Lean: `Horizon.horizon` (local commit `b8cc7d6`) |
 | Corollary 7 (time; the second cell of a block shows the bit) | By hand from Lemma 4; the gaps of the first block are computed (item 2) |
 | The test cell does not preserve the state; Example 8 | Script, concrete terms without a tail (items 7, 5) |
 | Section 3: form (1) of the first entry after the first beta | Script (item 4) |
 | Lemma 9 (second beta); why keep keeps | By hand; also checked on symbols (item 4) |
 | Why flip flips: it loops over its third to fifth cells, twice or three times; why clear clears | Third cell of flip by hand; the rest by script, on symbols (item 4) |
-| Proposition 10 (path of the head) | Computer-assisted: finite symbolic runs (items 1-3), then induction by hand. Not mechanized |
+| Proposition 11 (path of the head) | Computer-assisted: finite symbolic runs (items 1-3), then induction by hand. Not mechanized |
 
 Theorem numbers are those of the built PDF (one shared counter). The Lean claims use no axiom beyond `propext` and `Quot.sound`; the claims by hand and by script
 are outside that gate.
 
-The Lean development is `Ski/ParitySwitch.lean` in lean-ski, on top of `Ski/ParityReader.lean`. **It has no public release yet** (local commit `a1ba13d`).
+The Lean development is `Ski/ParitySwitch.lean` in lean-ski, on top of `Ski/ParityReader.lean`. **It has no public release yet** (local commit `a1ba13d`). Proposition 10 is `Ski/Horizon.lean` (local commit `b8cc7d6`).
 
 ## check_switch.py
 

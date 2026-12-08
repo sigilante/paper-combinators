@@ -5,14 +5,14 @@ Usage:  python3 -I check_switch.py        (about a second)
 Plain Python 3, standard library only; it imports nothing from lean-ski or the research scripts.  Its two reducers
 are adapted from them: read() from the script of S26 and fb19_cert.py, plain() from fb21_round3.py.  The theorem itself is
 proved in Lean; this script recomputes its tables, proves nothing that the paper takes from Lean, and is the only
-support for the paths (Proposition 10) and the evaluated parts of Section 3.
+support for the paths (Proposition 11) and the evaluated parts of Section 3.
 
 Outcome rule (the printed values of items 2, 5 and 7 were entered after the first run; after review, item 4 also runs from
 the start, item 5 compares the printed terms and sums, and item 6 the gap of every cell).  Exit code 0 iff
   1. STEPS: the 15 blocks read from the five patterns, with y, z, u as symbols, have the gaps of Lemma 4 and end in the
      stated patterns; no symbol reaches the head and only the two entries of the pattern are used;
   2. FIRST: the three blocks read from the start (no tail) end in the stated patterns, gaps as printed;
-  3. PROBES: e and ee from the five patterns have the gaps of Lemma 6 and the paths of Proposition 10;
+  3. PROBES: e and ee from the five patterns have the gaps of Lemma 6 and the paths of Proposition 11;
   4. HOW: the computations of Section 3 hold on symbols: v after the first beta, second beta, X of keep and flip, Q,
      Q in keep, the passes and end of flip, the end of clear, from the five patterns and from the start;
   5. EXAMPLE: the two terms, their sizes, the gaps and the sums of Example 8 are those printed;

@@ -124,7 +124,7 @@ term. Normalization of $S$-terms is decidable~\citep{waldmann-ic}. So a universa
 its result by halting in a normal form. The observable used here, the step at which a marked term reaches the head, is not of
 that kind. Wolfram~\citep{wolfram-cv} raised the question whether $S$ alone supports universal computation. We know of no proof or refutation, and this paper gives neither.
 
-\emph{Status.} Theorem~\ref{thm:main} and Lemmas~\ref{lem:step}--\ref{lem:probe} are mechanized in Lean~4~\citep{lean4,leanski}. Nothing else here is.
+\emph{Status.} Theorem~\ref{thm:main} and Lemmas~\ref{lem:step}--\ref{lem:probe} are mechanized in Lean~4~\citep{lean4,leanski}, and so is Proposition~\ref{prop:horizon}, an aside. Nothing else here is.
 ``By hand'' marks a derivation given in the text. ``Script'' marks what we know only from
 \texttt{check\_switch.py} beside this paper, which runs the machine on symbols, hence for all instances, or, where we say so, on concrete terms without a tail. Corollary~\ref{cor:time} is by hand from
 Lemma~\ref{lem:step} and the script. Section~\ref{sec:how} explains how the blocks work; Theorem~\ref{thm:main} does not depend on it.
@@ -331,6 +331,27 @@ where $\rho$ is that pointer and $g$ the first entry. So $\flip$ is a loop, and 
 $\beta\,x$. For either bit the fifth cell ends at $[g,\,\beta\,(\pi\,g),\dots]$ with $g=S\,(\sigma\,v)$, where $\sigma$ is the pointer to the fourth cell (script). So the
 next $v$ is $S\,(\beta\,(\cdots))$, with $\gamma=S\,(S\,S)\,S$.
 
+\emph{How far a state can reach.} A cell $\beta$ runs the state: it gives the head to $x$ in $x\,M_x\,(\pi\,x\,M_x)$, and what $x$ does with its arguments decides how
+the read goes on. In the derivations above the head goes on to the first or the second argument. When the arguments are variables, no closed $S$-term can do otherwise.
+
+\begin{proposition}[two-argument horizon]\label{prop:horizon}
+Let $x\in\Ter$, let $a,b$ be variables and $r_1,\dots,r_m$ any terms built from $S$ and variables. If the head reduction of
+$x\,a\,b\,r_1\cdots r_m$ reaches a term with a variable at the head, where it stops, that variable is $a$ or $b$.
+\end{proposition}
+
+\begin{proof}
+Call a term \emph{open} if its head is $a$ or $b$, or if its head is $S$ and its arguments are closed terms followed by one or more open terms. If $u$ is open and $t$ is
+closed or open, then $t\,u$ is open. As long as the head is $S$, the arguments of the head form a list $C,N,r_1,\dots,r_m$ in which the entries of $C$ are closed, those of $N$ are open,
+and either $N$ has at least three entries, or it has two and both have a variable at the head. This holds at the start with $N=a,b$. A step replaces the first three entries $t,u,z$ by the
+arguments of $t$, then $z$ and $u\,z$, if the head of $t$ is $S$. If $C$ has three entries or more, only $C$ changes. If it has two, $N$ begins with $z$ and gains the entry $u\,z$. If it has one, the
+first two entries $u,z$ of $N$ become $z,u\,z$, with a variable at the head of both if $u$ and $z$ had one. If $C$ is empty, $t$ is the first entry of $N$. If its head is a variable, this is $a$ or $b$, and the step
+brings it to the head. Otherwise $N$ has at least three entries, $t$ has an open argument, and $N$ has at least three entries after the step. So no $r_i$ is ever the first entry.
+\end{proof}
+
+Both cases occur: $S\,a\,b\,c\to a\,c\,(b\,c)$, and $S\,(\beta\,S)\,a\,b\to\beta\,S\,b\,(a\,b)\to^5b\cdots$. So a state can choose between two ways to go on, and a third one can be reached only through
+them. Visser and van Oostrom proved that an $S$-term consumes at most three variables~\citep[Thm.~22]{dots}; that bound does not say which of them comes to the head. Nor do the results of~\citep{s19}, which
+exclude certain subterms from all reducts; we do not know a derivation of one from the other. Proposition~\ref{prop:horizon} is mechanized.
+
 \emph{The path of the head.} The head does not move straight down the tape; in $\flip$, for instance, it returns to earlier cells. Number the tape positions from the cell being
 read, which is $0$, so that $-1$ is the cell before it and $1$ is the next one, where the read ends. The \emph{path} of the cell lists, in order, the positions whose pointers reach the head once its
 read has begun. The path of $e$ shows the bit too.
@@ -365,8 +386,8 @@ has written? We know no $S$-term that lays out as a tape a word that the reader 
 $S$-term, and is there a set of blocks for two bits in which one bit controls the other?
 
 \section*{Data availability}
-Lean~4 checks Theorem~\ref{thm:main} and Lemmas~\ref{lem:step}--\ref{lem:probe}. The module is
-\texttt{Ski/ParitySwitch.lean} of \texttt{lean-ski}~\citep{leanski}, release \leanrelease, with namespace \lean{ParitySwitch}. $N$ is the predicate \lean{ParityReader.FirstK} on head
+Lean~4 checks Theorem~\ref{thm:main}, Lemmas~\ref{lem:step}--\ref{lem:probe} and Proposition~\ref{prop:horizon}. The modules are
+\texttt{Ski/ParitySwitch.lean} and, for the proposition, \texttt{Ski/Horizon.lean} of \texttt{lean-ski}~\citep{leanski}, release \leanrelease, with namespaces \lean{ParitySwitch} and \lean{Horizon}. $N$ is the predicate \lean{ParityReader.FirstK} on head
 reduction (\lean{step?} of \texttt{Ski/Fuel.lean}). The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound}; there is no
 \texttt{native\_decide}. The frames of the module hold for every tail of terms, the arrivals for tails in $\Ter$. The script \texttt{check\_switch.py} shares no code with Lean; its two reducers are adapted from our research scripts. It recomputes the tables,
 the computations of Section~\ref{sec:how}, Example~\ref{ex:run} and Proposition~\ref{prop:path}. It also reduces the concrete terms, with no tail and $e\,e$ after the program, for all $1092$ nonempty programs of

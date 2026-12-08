@@ -1,0 +1,44 @@
+sizes: F1 17, letter 33, C 124, one-state program 61, CY 43                                  ok
+rule letter        46 steps                                                                  ok
+rule layer          6 steps                                                                  ok
+rule base          10 steps                                                                  ok
+rule plain          2 steps                                                                  ok
+rule reader         4 steps                                                                  ok
+rule sigma          5 steps                                                                  ok
+rule start F1      16 steps                                                                  ok
+rule start kappa   34 steps                                                                  ok
+rule start reader  38 steps                                                                  ok
+rule start pi      59 steps                                                                  ok
+rule start F2      15 steps                                                                  ok
+rule read          75 steps                                                                  ok
+rule read base     12 steps                                                                  ok
+rule read sigma    32 steps                                                                  ok
+rule join           2 steps                                                                  ok
+rule pair 1         5 steps                                                                  ok
+rule pair 2        10 steps                                                                  ok
+rule shell to E     5 steps                                                                  ok
+rule shell 1       10 steps                                                                  ok
+rule shell 2 F1    77 steps                                                                  ok
+rule back F1       60 steps                                                                  ok
+rule shell 2 kappa  95 steps                                                                 ok
+rule back kappa    78 steps                                                                  ok
+re-entry: a shell, and a reader alone, call L on T h (sigma w) after 47 and 30 steps; T h (sigma w) (sigma v) gives sigma w to h after 14 ok
+rule pi            13 steps                                                                  ok
+rule front 0       16 steps                                                                  ok
+rule front 1       24 steps                                                                  ok
+rule front end    53 + 82 steps                                                              ok
+rule end           35 steps                                                                  ok
+rule bottom        23 steps                                                                  ok
+rule bottom 1st     8 steps                                                                  ok
+rule packet         4 steps                                                                  ok
+in the rule read the run comes to nu (rho nu) (S E) after 43 steps, and to rho nu (S E) after 45 ok
+loop: D gets a packet whose store is S (T y) X, y the stack of k letters literally; m <= 8, k <= 3 ok
+loop: the one written program is called m + 2 times; m <= 8, k <= 3                          ok
+loop: call i + 1: state i mod 2, sides with m - i letters and S C D literally; m <= 8, k <= 3 ok
+loop: round programs 0 1 0 .. (m + 1 of them), then 0 once more; m <= 8, k <= 3              ok
+loop: the start has 245 + 33 m + 33 k + |D| leaves; m <= 8, k <= 3                           ok
+trace m = 2, k = 1: C at 27, 428, 877, 1289; D at 1684                                       ok
+one state: D after 516 + 104 k + 336 m + 65 m^2 steps, m + 2 calls; m <= 8, k <= 4           ok
+race continued in the same way: odd N also comes to EVEN; N <= 12                            ok
+race, every step started by this script: N/2 and EVEN, or (N + 1)/2 and not EVEN; N <= 12    ok
+all checks: PASS

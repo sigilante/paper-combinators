@@ -12,13 +12,14 @@
 %% PLACEHOLDER: the Lean module has no public release yet.  Set the tag here only.
 \newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
 \newcommand{\todocite}[1]{\textbf{[TODO cite: #1]}}
-%% LEAN NAMES, all in one place.  They are those of the probe wzfinish_Exact.lean (namespace Exact); TO BE UPDATED when the proof is in the library.
-\newcommand{\LNmodule}{\lean{Exact}}
-\newcommand{\LNone}{\lean{at\_empty}}     % part (1), for i = a; every i: Sys.transfer
+%% LEAN NAMES, all in one place: module Ski/CounterTransfer.lean, lean-ski branch pure-s-launch @ 6a028fd (local).
+\newcommand{\LNmodule}{\lean{CounterTransfer}}
+\newcommand{\LNone}{\lean{at\_empty}}     % part (1), for i = a only; the other i: fetch and round, inside the induction Sys.transfer
 \newcommand{\LNtwo}{\lean{loop}, \lean{calls}}
 \newcommand{\LNall}{\lean{Tr.only}, \lean{calls\_all}}
 \newcommand{\LNthree}{\lean{units}, \lean{units\_unique}}
-\newcommand{\LNfour}{\lean{closed}, \lean{start\_pure}}
+\newcommand{\LNfour}{\lean{closed}, \lean{start\_size}, \lean{start\_pure}}
+\newcommand{\LNcontrol}{\lean{control}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -88,7 +89,7 @@ Definition~\ref{def:pair} says exactly what it means that the second side has $i
 
 \emph{Example.} For $a=2$ and $b=1$, $\C$ is called at steps $361$, $917$ and $1327$, and $\Pt$ at steps $1766$, $2111$ and $2466$. The exit $e$ is called at step $2503$.
 
-\emph{Control.} The calls of $\Pt$ count the units and not the rounds. If the loop program puts no unit on, that is, if $\Lo$ replaces $\U_\ep\Lo$ in~\eqref{eq:progs}, then $\C$ is again called $a+1$ times, but $\Pt$ only $b$ times. We have tested this for $a\le8$ and $b\le5$, not proved it.
+\emph{Control.} The calls of $\Pt$ count the units and not the rounds. If the loop program puts no unit on, that is, if $\Lo$ replaces $\U_\ep\Lo$ in~\eqref{eq:progs}, then $\C$ is again called $a+1$ times, but $\Pt$ only $b$ times. This is proved only in Lean (\LNcontrol).
 
 \emph{What the machine does not do.} It makes no choice: it runs one fixed plan, and the bottom $\alpha$ ends the first phase. The second counter is \emph{walked through}: one and the same visitor goes from unit to unit and calls one and the same text $\Pt$ at each. No program takes one unit off and then uses the rest in another way. The text $\Pt$ is part of a larger text $\D$, which tells the units from the other terms on the way and is called more often ($2+4a+2b$ times in our tests). The bottom $\alpha$ is a special letter, $\omega_\X$, on a base, so the first counter ends in a letter that holds the exit from the loop. The terms grow, since nothing is discarded. We claim nothing about universality.
 
@@ -256,7 +257,7 @@ where $s_i=\ell_i+f_i(3)+f_i(4)+f_i(6)$, so that $s_0=33$ and $s_i=68$ for $i\ge
 
 \section{The Lean development}\label{sec:lean}
 
-Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (release: \leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Part~(2), with the order of all calls in one marked run, is \LNtwo; part~(1) is \LNone, stated for the last of the $a+1$ calls; part~(3) is \LNfour, while the number $188+33a+6b$ is counted by hand and by the script. That the marked run has no other calls is \LNall, for an inert constant $e$, where the run stops; after $e$ is called, all depends on $e$. The count on a pair alone is \LNthree: if $e$ is an inert constant, the number $j+b$ of units is determined by the pair. The script \texttt{check\_transfer.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $a\le8$ and $b\le5$ with the pairs $q_i$ literally as in Definition~\ref{def:pair}, the example, and the control. In these runs the script only starts one term and notes the calls. The \texttt{README} file lists the Lean names of all parts.
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (release: \leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Part~(2), with the order of all calls in one marked run, is \LNtwo; part~(1) is \LNone, stated for the last of the $a+1$ calls, while the calls before it are in the induction that proves it; part~(3) is \LNfour. That the marked run has no other calls is \LNall, for an inert constant $e$, where the run stops; after $e$ is called, all depends on $e$. The count on a pair alone is \LNthree: if $e$ is an inert constant, the number $j+b$ of units is determined by the pair. The script \texttt{check\_transfer.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $a\le8$ and $b\le5$ with the pairs $q_i$ literally as in Definition~\ref{def:pair}, the example, and the control. In these runs the script only starts one term and notes the calls. The \texttt{README} file lists the Lean names of all parts.
 
 \section{What is open}\label{sec:open}
 

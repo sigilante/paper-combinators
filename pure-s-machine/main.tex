@@ -49,7 +49,7 @@
 We collect what we can prove about head reduction of terms built from the combinator $S$ alone, seen as computation. Proved in
 Lean: a tape of $S$-terms can act on one bit and load a stored bit; a stack of return addresses simulates a small language of
 programs, all of which end; an automaton runs over a nested register of any length, and counts it modulo any $p$; and a numeral
-with given units builds a tape or a register, which the same head reduction then runs. Proved by hand, not yet reviewed: two fixed tapes on
+with given units builds a tape or a register, which the same head reduction then runs. Proved by hand, in one case with finite symbolic runs by script, and not yet reviewed: two families of fixed tapes on
 which head reduction never ends and makes an unbounded sequence of numbers in closed form; the numbers of the second kind can be run with any exit, in a time
 exponential in their index, and used again; a gate of three cells goes on pumping or leaves, by a flag. Each part is separate: no
 tape here makes a number, decides by a computed value when to stop, and goes on to use the number. Whether $S$ alone is computationally universal stays open.

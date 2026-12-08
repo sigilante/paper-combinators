@@ -1,11 +1,12 @@
 leaves {'CENSORED': 7564, 'READ': 3308, 'OPEN': 27223}, 38095 in all
-the READ leaves, started reader, certificates from k <= 4:
+the READ leaves, reader started afresh, certificates from k <= 4:
     3106  gaps and statuses show const, paths show const
        2  gaps and statuses show n, paths show const
       31  gaps and statuses show n, paths show n
       29  gaps and statuses show n/2, paths show n/2
      140  uncertified
 certified leaves with a probe left out, by (probes kept, probe left out, reason: ?_ a hole is seated, deep the middle of the tape is run): {(11, 'S S', '?_'): 130, (11, 'S (S (S S))', '?_'): 104, (11, 'S (S (S S))', 'deep'): 2}
-uncertified leaves, k = 5..9, by (distinct data, parity separated at each k): {(10, True): 131, (5, False): 9}
+uncertified leaves, k = 5..9, by (distinct lists of statuses and gaps, parity separated at each k): {(10, True): 131, (5, False): 9}
+parity ends with the same data on e, b and ee for all n: 8
 leaves by theorem: {'T3': 32, 'T2': 1, 'T4': 29, 'uncertified': 140}; pairs of Theorem 3 of size at most 12: 32
 all checks: PASS

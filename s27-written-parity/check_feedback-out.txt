@@ -15,7 +15,8 @@
       ee  R gaps (18, 12) path (-1, 0, -1, 0, 1, -1, 0, 2)
       SS  R gaps (9,) path (-1, 0, -1, 0, 1)
    as printed: True
-   the exception n = 3 after (de)^m, m even, has other data: True: [('d', 'R', (1,)), ('e', 'R', (49,)), ('b', 'R', (33,)), ('ee', 'R', (49, 11)), ('SS', 'R', (55,))]
+   the exception n = 3 after (de)^m, m even, e has gap 49: True: [('d', 'R', (1,)), ('e', 'R', (49,)), ('b', 'R', (33,)), ('ee', 'R', (49, 11)), ('SS', 'R', (55,))]
+   the exception n = 3 after (de)^m e, m even, e has gap 49: True: [('d', 'R', (1,)), ('e', 'R', (49,)), ('b', 'R', (33,)), ('ee', 'R', (49, 11)), ('SS', 'R', (55,))]
 2. DIRECT: plain head reduction, n = 3..12, after nothing and after (de)^m, (de)^m e, m = 2..5 and m = n: 530 agree, 0 differ
 3. EXAMPLE n = 3, 39 occurrences of S: S (S S) S S S S (S (S (S S) S) (S (S (S S) S) (S (S (S S)) S (S (S (S (S S)) S (S (S (S (S (S S)) (S (S (S S) S))) K)))))))  (True)
 3. EXAMPLE n = 4, 45 occurrences of S: S (S S) S S S S (S (S (S S)) S (S (S (S (S S) S) (S (S (S S) S) (S (S (S S)) S (S (S (S (S S)) S (S (S (S (S (S S)) (S (S (S S) S))) K)))))))))  (True)
@@ -25,10 +26,10 @@
    n = 8, word of 20 cells, read of e: 20 S S S S S S 0 S S S S 1 S 2 S S S S S 21  (True)
    the same form for n = 3..23: True
    from the first b on, the first entry is S t_0 after each b, X S and Y S: True
-   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 0, k = 0 mod 2: base k = 2, ('e', 'R', (11,), (('w', 0), 1))
-   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 0, k = 1 mod 2: base k = 1, ('e', 'R', (11,), (('w', 0), 1))
-   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 1, k = 0 mod 2: base k = 2, ('e', 'R', (16,), (('w', 0), ('w', 1), ('w', 2), 1))
-   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 1, k = 1 mod 2: base k = 1, ('e', 'R', (16,), (('w', 0), ('w', 1), ('w', 2), 1))
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started afresh, front pair 0, k = 0 mod 2: base k = 2, ('e', 'R', (11,), (('w', 0), 1))
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started afresh, front pair 0, k = 1 mod 2: base k = 1, ('e', 'R', (11,), (('w', 0), 1))
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started afresh, front pair 1, k = 0 mod 2: base k = 2, ('e', 'R', (16,), (('w', 0), ('w', 1), ('w', 2), 1))
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started afresh, front pair 1, k = 1 mod 2: base k = 1, ('e', 'R', (16,), (('w', 0), ('w', 1), ('w', 2), 1))
       W = ['S -1000000', '_1 1 (S -1000000)']
    X = S (S S) (S S)          Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
    X = S (S S) (S S)          Y = S (S (S S)) _1         e: gap 22 (n odd),  27 (n even); probe S (S (S S)) left out
@@ -94,6 +95,7 @@
    X = S S (S (S (S S)) _0)   Y = S (S (S (S S))) (S S)  e: gap 29 (n odd),  37 (n even)
    X = S S (S (S (S S)) _0)   Y = S S (S (S S) (S S))    e: gap 52 (n odd),  68 (n even)
    X = S S (S (S (S S)) _0)   Y = S S (S (S (S S)) _1)   e: gap 44 (n odd),  57 (n even); probe S (S (S S)) left out
+   cases in which S (S (S S)) stops, by reason (?_ a hole, ?x the unknown x0 of Po, deep the tape between the zones): {'?_': 320, 'deep': 96, '?x': 64}; gaps from 11 to 97
 4. JUMP: 64 pairs, signature -:aabb E:cccc O:aaaa Ee:cccc Oe:aaaa, every k >= 1: True
    X = S S            Y = S (S (S (S S) (S S)))                e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
    X = S (S S)        Y = S (S (S (S S) (S S)))                e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
@@ -125,5 +127,5 @@
    X = S S            Y = S (S (S (S (S (S S _0)) (S S))))     e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
    X = S S            Y = S (S (S (S S)) (S (S (S S))))        b: gap  30 (n = 0, 1 mod 4),  18 (n = 2, 3)  k >= [1]
 5. DIGIT: 29 pairs; certified data from k >= {('-', 0): 3, ('-', 1): 2, ('E', 1): 2, ('O', 0): 3, ('Ee', 1): 2, ('Oe', 0): 3}, that is for every n >= 6: True
-6. DIRECT: plain head reduction, 93 pairs, holes := e, n = 6..9, started and after (de)^n: 8644 agree, 0 differ
+6. DIRECT: plain head reduction, 93 pairs, holes := e, n = 6..9, started afresh and after (de)^n, the finished reads: 8644 agree, 0 differ
 all checks: PASS

@@ -1,3 +1,4 @@
 censored leaves at cap 20000, statuses of (B^9, Y S B^9), ? = a hole is seated: {('C', 'C'): 6255, ('R', 'C'): 550, ('C', '?'): 759}
-of the leaves with statuses (R, C), B^k is certified to be read for every k >= 6 in 550; e.g. ('S', 'S (S (S (S S)))')
+of the leaves with statuses (R, C), e.g. ('S', 'S (S (S (S S)))'): B^k is certified to be read for every k >= 3 in 550, and for k <= 9 it is a prefix of B^9;
+   Y S B has a read of more than 20000 steps in 550, so Y S B^k has one for every k >= 1
 all checks: PASS

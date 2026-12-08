@@ -4,7 +4,8 @@ Usage:  python3 -I check_feedback.py            Theorems 2-4, Example 7 and the 
         python3 -I check_feedback.py fillers    the enumeration of Section 5; writes fillers.txt (minutes)
         python3 -I check_feedback.py censored   the censored leaves of Section 5 at a higher cap (minutes)
 
-Plain Python 3, standard library only; it shares no code with lean-ski, S26 or the research scripts.
+Plain Python 3, standard library only.  The hash-consing and matching code (Terms, match; lgg with small changes) is taken from the
+script of S26, check_uniform.py.  The plain reducer (plain, trace) is separate and uses neither patterns nor matching.
 Every mode compares its results with the values printed in the paper (PAPER below), ends in `all checks: PASS` or
 `all checks: FAIL`, and exits 0 iff it passes.
 
@@ -305,14 +306,18 @@ PAPER = {
           0: (lambda F: (lambda G: [ap(G, (S, G), ('y1', G)), ap(F, ap(G, (S, G), ('y1', G)))])((1, F)))(ap(S, 'y0', ap(3, (S, 3), (S, 'y0'))))},
     'sub': {1: {'y0': 7, 'y1': ap(S, S, ap('y0', (S, 'y1')))}, 0: {'y0': ap(7, ap(S, 'y0', ap(9, (S, 9), (S, 'y0')))), 'y1': 5}},
     'block': {1: [38, 8, 4, 1, 10, 1], 0: [18, 12, 4, 1, 14, 1]},
+    'n3': (49,),                    # the gap of e for n = 3 and even m
+    'jump_s3': (61, 80),            # Y = S (S S) (S S), probe S (S (S S)), n odd / even
+    'jump_range': (11, 97),
     'digit_n0': 6,
+    'missed': 8,                    # parity ends that e, b, ee do not show
     'fillers': ({'CENSORED': 7564, 'READ': 3308, 'OPEN': 27223},
                 {'gaps and statuses show const, paths show const': 3106, 'gaps and statuses show n, paths show n': 31,
                  'gaps and statuses show n, paths show const': 2, 'gaps and statuses show n/2, paths show n/2': 29,
                  'uncertified': 140},
                 {'T2': 1, 'T3': 32, 'T4': 29, 'uncertified': 140}, 32, 4, {(10, True): 131, (5, False): 9},
                 {(11, 'S S', '?_'): 130, (11, QQ, '?_'): 104, (11, QQ, 'deep'): 2}),
-    'censored': ({('C', 'C'): 6255, ('R', 'C'): 550, ('C', '?'): 759}, 550),
+    'censored': ({('C', 'C'): 6255, ('R', 'C'): 550, ('C', '?'): 759}, 550, 550, ('S', 'S (S (S (S S)))')),
 }
 
 
@@ -381,9 +386,11 @@ def check_theorem():
         for q in r['D']:
             print('      %-3s %s gaps %s path %s' % q)
         print('   as printed: %s' % good)
-    x = direct('E', X, Y, 0, 1, Q5)
-    ex = x is None or strip(x[0]) != PAPER['theorem'][0]
-    print('   the exception n = 3 after (de)^m, m even, has other data: %s: %s' % (ex, [q[:3] for q in x[0]] if x else None))
+    ex = True
+    for kd in ('E', 'Ee'):
+        x = direct(kd, X, Y, 0, 1, Q5)
+        ex &= x is not None and x[0][1][:3] == ('e', 'R', PAPER['n3'])
+        print('   the exception n = 3 after (de)^m%s, m even, e has gap 49: %s: %s' % (' e' if kd[1:] else '', ex, [q[:3] for q in x[0]] if x else None))
     return ok and ex, out
 
 
@@ -523,7 +530,7 @@ def check_example():
             c = best('-', ap(S, ap(S, ap(S, S)), '_0'), ap(S, ap(S, ap(S, S)), '_1'), head, kp, Q5)
             ok &= isinstance(c, dict)
             r[head, kp] = c
-            print('   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head %d, k = %d mod 2: base k = %s, %s' % (
+            print('   X = S (S (S S)) _0, Y = S (S (S S)) _1, started afresh, front pair %d, k = %d mod 2: base k = %s, %s' % (
                 head, kp, c['j'], [(q[0], q[1], q[2], q[3]) for q in c['D']][1]))
             if head == 1 and kp == 1:
                 print('      W = %s' % [pp(t) for t in c['W']])
@@ -618,7 +625,7 @@ def keep(C):
 
 
 def started(X, Y):
-    """certificates of the started reader for n = 0..3 mod 4, or None"""
+    """certificates of the reader started afresh for n = 0..3 mod 4, or None"""
     C = [best('-', X, Y, *CLS[c], Q12, jmax=6) for c in range(4)]
     return None if any(isinstance(c, str) for c in C) else C
 
@@ -660,19 +667,33 @@ PQ = [nm for nm, _ in Q12].index(QQ)
 
 
 def check_jump():
-    ok, far, big = True, 0, 0
+    ok, gaps, stops = True, [], {}
     for xs, ys in itertools.product(CELLS, repeat=2):
         X, Y = parse(xs), parse(ys.replace('_0', '_1'))
         sig, C, q = crossed(X, Y)
-        good = sig == JSIG and set(range(12)) - set(q) <= {PQ}
+        good = sig == JSIG and set(range(12)) - set(q) == ({PQ} if ys in (CELLS[1], CELLS[4], CELLS[7]) else set())
+        if PQ not in q:                                     # why the probe S (S (S S)) is left out
+            for (kd, h, p), c in C.items():
+                want = '?_' if ys != CELLS[4] else '?x' if kd[0] == 'O' else 'deep'
+                good &= c['D'][PQ][1] == want
+                stops[want] = stops.get(want, 0) + 1
+                if want == '?x':                            # it is the unknown x0 of Po: run it on the words themselves
+                    for k in (2, 3):
+                        s, st, tape, w0 = base(kd, X, Y, h, k)
+                        good &= s == 'R' and read(st, tape, Q12[PQ][1])[0] == 'x0'
         i = PQ if ys == CELLS[0] else 0                     # the probe that shows the parity from the start
         o, v = C['-', 0, 0]['D'][i], C['-', 1, 0]['D'][i]
         good &= i in q and o[1] == v[1] == 'R' and o[2] != v[2]
+        good &= i == 0 or (o[2][0], v[2][0]) == PAPER['jump_s3']
+        gaps += [o[2][0], v[2][0]]
         good &= ('w', 0) in o[3] and ('w', 0) in v[3] and ((o[3] != v[3]) == (ys != CELLS[4]))
         good &= all(kmin(kd, X, Y, h, C, q) <= 1 for kd in STARTS for h in (0, 1))
         ok &= good
         print('   X = %-22s Y = %-22s %s: gap %2d (n odd), %3d (n even)%s%s' % (
             xs, ys.replace('_0', '_1'), Q12[i][0], o[2][0], v[2][0], '' if len(q) == 12 else '; probe %s left out' % QQ, '' if good else '  BAD'))
+    ok &= (min(gaps), max(gaps)) == PAPER['jump_range']
+    print('   cases in which %s stops, by reason (?_ a hole, ?x the unknown x0 of Po, deep the tape between the zones): %s; gaps from %d to %d' % (
+        QQ, stops, min(gaps), max(gaps)))
     print('4. JUMP: 64 pairs, signature %s, every k >= 1: %s' % (JSIG, ok))
     return ok
 
@@ -701,6 +722,7 @@ def check_digit():
             cont = [C['EO'[c % 2], *CLS[c]] for c in range(4)]
             good = sig == want and laws(real) == ('n/2', 'n/2') and laws(cont)[0] == ('k' if want == G4 else 'n/2') and len(q) == 12
             i = 1 if want == G4 else 0                      # the probe printed: e, or b where e is censored in one class
+            good &= {c for c in C.values() if isinstance(c, str)} == {G3: {'base x0'}, G4: {'base C'}}.get(want, set())
             u, v = real[0]['D'][i], real[2]['D'][i]
             good &= u[1] == v[1] == 'R' and u[2] != v[2] and u[3] != v[3]
             good &= all(isinstance(a, int) for c in real for x_ in c['D'] for a in x_[3])      # no arrival in the start zone
@@ -733,7 +755,7 @@ def check_more():
                         good = plain_datum(w, cells) == (g, p)
                         same += good
                         diff += not good
-    print('6. DIRECT: plain head reduction, %d pairs, holes := e, n = 6..9, started and after (de)^n: %d agree, %d differ' % (len(pairs), same, diff))
+    print('6. DIRECT: plain head reduction, %d pairs, holes := e, n = 6..9, started afresh and after (de)^n, the finished reads: %d agree, %d differ' % (len(pairs), same, diff))
     return diff == 0
 
 
@@ -744,7 +766,7 @@ def fillers():
         if kind == 'READ':
             rows.append((X, Y))
     print('leaves %s, %d in all' % (cnt, sum(cnt.values())), flush=True)
-    tab, lst, jmax, part = {}, [], 0, {}
+    tab, lst, jmax, part, missed = {}, [], 0, {}, 0
     stop = {}                                               # probes that stop at a hole / a variable, over all READ leaves
     for X, Y in rows:
         C = started(X, Y)
@@ -758,6 +780,8 @@ def fillers():
             jmax = max([jmax] + [c['j'] for c in C])
             a = laws(C)
             key = 'gaps and statuses show %s, paths show %s' % a
+            few = [tuple(c['D'][i][1:] for i in range(3)) for c in C]             # e, b, ee only
+            missed += a[0] == 'n' and len(set(few)) == 1
             q = len(keep(C))
             if q < 12:
                 i, = set(range(12)) - set(keep(C))
@@ -766,11 +790,12 @@ def fillers():
         tab[key] = tab.get(key, 0) + 1
         if 'show const, paths show const' not in key:
             lst.append((key, X, Y))
-    print('the READ leaves, started reader, certificates from k <= %d:' % jmax)
+    print('the READ leaves, reader started afresh, certificates from k <= %d:' % jmax)
     for k in sorted(tab):
         print('   %5d  %s' % (tab[k], k))
     print('certified leaves with a probe left out, by (probes kept, probe left out, reason: ?_ a hole is seated, deep the middle of the tape is run): %s' % stop)
-    print('uncertified leaves, k = 5..9, by (distinct data, parity separated at each k): %s' % part)
+    print('uncertified leaves, k = 5..9, by (distinct lists of statuses and gaps, parity separated at each k): %s' % part)
+    print('parity ends with the same data on e, b and ee for all n: %d' % missed)
     cls = {norm(*STAR): 'T2'}
     for xs, ys in itertools.product(CELLS, repeat=2):
         cls[norm(parse(xs), parse(ys.replace('_0', '_1')))] = 'T3'
@@ -788,7 +813,7 @@ def fillers():
     small = sum(size(parse(x)) + size(parse(y)) <= 12 for x in CELLS for y in CELLS)
     print('leaves by theorem: %s; pairs of Theorem 3 of size at most 12: %d' % (got, small))
     res = (cnt, tab, got, small, jmax, part, stop)
-    ok = res == PAPER['fillers']
+    ok = res == PAPER['fillers'] and missed == PAPER['missed']
     if not ok:
         print(res)
     return ok
@@ -796,7 +821,7 @@ def fillers():
 
 def censored():
     """the CENSORED leaves again at cap 20000, words B^9 and Y S B^9"""
-    st0, out, cert, ex = start('-')[0], {}, 0, None
+    st0, out, cert, one, jm, ex = start('-')[0], {}, 0, 0, 0, None
     for kind, X, Y in leaves(12):
         if kind != 'CENSORED':
             continue
@@ -806,10 +831,13 @@ def censored():
         if r == ('R', 'C'):
             C = [best('-', X, Y, 0, p, (), jmax=6) for p in (0, 1)]
             cert += all(isinstance(c, dict) for c in C)
+            jm = max([jm] + [c['j'] for c in C if isinstance(c, dict)])
+            one += read(st0, [], word(X, Y, 1, 1), cap=20000)[0] == 'C'
             ex = ex or norm(X, Y)
     print('censored leaves at cap 20000, statuses of (B^9, Y S B^9), ? = a hole is seated: %s' % out)
-    print('of the leaves with statuses (R, C), B^k is certified to be read for every k >= 6 in %d; e.g. %s' % (cert, ex))
-    return (out, cert) == PAPER['censored']
+    print('of the leaves with statuses (R, C), e.g. %s: B^k is certified to be read for every k >= %d in %d, and for k <= 9 it is a prefix of B^9;' % (ex, jm, cert))
+    print('   Y S B has a read of more than 20000 steps in %d, so Y S B^k has one for every k >= 1' % one)
+    return (out, cert, one, ex) == PAPER['censored'] and jm <= 9
 
 
 def main():

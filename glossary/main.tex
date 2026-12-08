@@ -792,14 +792,15 @@ is in $\mathrm{FinBT}$ (S23, Lemma~3, by hand); the identification with $\mathrm
 rests on Church--Rosser and is not mechanized. \see{g:fin-bt}
 \end{entry}
 
-\begin{entry}{g:filler}{filler, head of the filled word}{2026-12-08}
+\begin{entry}{g:filler}{filler, front pair, second round (afresh, continued)}{2026-12-08}
 \src{S27, Def.~1, Thms.~2--4, \S5}
 A pair $(X,Y)$ of cells in $\Ter$. It fills the output word: $\varphi(C(n))$ replaces $p_j$ by $X$ if $j\equiv0$ and by $Y$ if
 $j\equiv2\pmod4$, the reading with table $(X,Y,X,Y)$. So $\varphi(C(2k+1))=B^k$ and $\varphi(C(2k+2))=Y\,S\,B^k$ with
-$B=\beta\,\beta\,X\,S\,Y\,S$; the head $Y\,S$ is there exactly when $n$ is even. Theorems, proved by hand from finite runs checked by a
-script and from S24's Lean theorem: with $X=S\,(S\,S)\,S$, $Y=S\,(S\,(S\,(S\,S)\,(S\,S)))$ the gaps and paths of five probes after the word show the parity
-of $n$, $n\ge3$, and for $n\ge4$ do not depend on the length of the first round; $64$ shapes show it by a return to the first letter
-(started reader; when the second round continues the first, the state supplies it); $29$ shapes show $\lfloor n/2\rfloor\bmod2$, $n\ge6$.
+$B=\beta\,\beta\,X\,S\,Y\,S$; the front pair $Y\,S$ is there exactly when $n$ is even. Reading $\varphi(C(n))$ is a second round: it starts afresh if
+the tape begins with this word, and continues a first round if $(de)^m$ or $(de)^m\,e$ stands before it. Theorems, proved by hand from finite runs that a
+script evaluates and from S24's Lean theorem. With $X=S\,(S\,S)\,S$, $Y=S\,(S\,(S\,(S\,S)\,(S\,S)))$ the gaps and paths of five probes after the word show the parity
+of $n$, $n\ge3$, and for $n\ge4$ do not depend on the length of the first round. Another $64$ shapes show the parity, $n\ge3$: after a fresh start by a return to the first letter,
+and in a continued round from the state. Another $29$ shapes show $\lfloor n/2\rfloor\bmod2$, $n\ge6$.
 The search that found them leaves many fillers undecided. \see{g:reading}, \see{g:output-word}, \see{g:path}
 \end{entry}
 
@@ -1440,8 +1441,8 @@ is not read within $10^5$ steps (computed). \see{g:nmc}, \see{g:gap}
 \begin{entry}{g:path}{path of a probe, arrival, pointer}{2026-12-08}
 \src{S27, \S1, Lemmas~5 and~8}
 Keep each suffix $t_i$ of the tape as a symbol, a pointer, which is replaced by its cell applied to $t_{i+1}$ only when it is at the head. An
-arrival at $i$ is a moment when $t_i$ is at the head. The path of a probe after a word of length $L$ lists $j-L$ over the arrivals at $j$ from the
-first arrival at $L$ to the end of the probe. Lemma~8: convertible cells give the same arrivals, for reads that end, though the gaps may differ.
+arrival at $i$ is a moment when $t_i$ is at the head. A probe is a short word read after a word of length $L$; its path lists $j-L$ over the arrivals at $j$ after the
+first arrival at $L$, up to the first arrival at the end of the probe, so $0$ is the first cell of the probe. Lemma~8: convertible cells give the same arrivals, for reads that end, though the gaps may differ.
 \see{g:gap}, \see{g:first-arrival}
 \end{entry}
 

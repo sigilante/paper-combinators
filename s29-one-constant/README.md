@@ -1,6 +1,6 @@
-# Draft: No finite automaton decides whether head reduction of S with one constant stops
+# S29: No Finite Automaton Decides Whether Head Reduction of S with One Constant Stops
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.** No series number; numbering is N. E. Davis's decision.
+**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.** Numbered S29 by N. E. Davis on 2026-12-09.
 
 Lean: `Race`, `Divide`, `HeadTypes`, `Forget`, `DoubleLetter` in lean-ski, branch pure-s-self @ `c0baf9c` (local, no release).
 

@@ -638,6 +638,10 @@ def wide():
                 g = certify(T, skip=lambda l: base.get(l) == 'C')
                 k2 = ('started reader: ' + why(f), 'u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: %s, %s' % tuple(pat),
                       'whole words, n = 8..15: %s, %s' % tuple(whole), 'without the censored bases: ' + why(g))
+                if pat == ['CRCR', 'CRCR']:  # crossed: the word of n after the state of (de)^m and (de)^m e
+                    x = {(m, y): ''.join(read(*pre[m, y], phi(T, n))[0] for n in range(8, 16))
+                         for m in range(8, 12) for y in (0, 1)}
+                    k2 += ('crossed, word n = 8..15 after (de)^m, (de)^m e, m = 8..11: %s' % ' '.join(sorted(set(x.values()))),)
                 part[k2] = part.get(k2, 0) + 1
                 ex.setdefault(k2, nameT(T))
         cnt[key] = cnt.get(key, 0) + 1

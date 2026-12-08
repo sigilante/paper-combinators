@@ -10,6 +10,7 @@ the uncertified tables with one datum (R read, C a read > 5000):
            u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: CRCR, CRCR
            whole words, n = 8..15: CRCRCRCR, CRCRCRCR
            without the censored bases: certified
+           crossed, word n = 8..15 after (de)^m, (de)^m e, m = 8..11: CRCRCRCR
       380  e.g. (d,e,e,S (S (S S)))
            started reader: certified
            u after (de)^n, (de)^n e for n mod 4 = 0,1,2,3: CRRR, CRRR

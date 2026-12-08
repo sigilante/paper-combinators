@@ -306,7 +306,7 @@ are the same for all $8\le n\le15$;
 
 \emph{The uncertified tables.} For $780$ of the $1012$, only the continued runs of~(B) fail, by censoring at cap $5000$. Without
 those runs the certificate holds, so for every $n\ge5$ the started reader reads $\varphi_T(C(n))$ and the gaps of the
-probes do not depend on $n$. For the other $232$ a variable of the pattern reaches the head. After $(de)^n$ or
+probes do not depend on $n$. For the other $232$ a variable of the pattern reaches the head. Call a word censored if one of its reads is. After $(de)^n$ or
 $(de)^n\,e$, the status of $u$ depends on $n$ modulo $4$ for $860$ tables, the $780$ and $80$ of the $232$. It is censored for
 \begin{center}
 \small
@@ -319,8 +319,10 @@ $n\equiv2\pmod4$ & for $380$ tables, such as $(d,\,S\,(S\,(S\,S)),\,d,\,S\,(S\,S
 and finished in the other classes; by Lemma~\ref{lem:sym} this holds for every $n\ge5$. For the $780$, the certificate with only
 the finished runs holds, so in those classes the whole word is read for every $n\ge5$. Hence, for the $100$ tables and $n\ge5$, the
 reader that continues from $(de)^n$ reads every cell of $\varphi_T(C(n))$ within $5000$ steps if and only if $n$ is
-odd: at this cap, the status of the second round shows the parity. The state left by the first round
-supplies it, since the started reader reads $\varphi_T(C(n))$ for every $n\ge5$.
+odd: at this cap, the status of the second round shows the parity. The word supplies it,
+not the parity held in the state: $C(n)$ begins with a pointer and $S$ exactly when $n$ is even. In runs of $\varphi_T(C(n))$,
+$8\le n\le15$, after $(de)^m$ and $(de)^m\,e$, $8\le m\le11$, the status depends on the parity of $n$ and not on $m$
+(computed). The started reader reads both kinds of word.
 
 \emph{A uniform reading whose gaps grow.} The $64$ tables of the third item include $T_i=S\,S\,(S\,S)$ for all $i$. Start the
 reader on $w_n=\varphi_T(C(n))$, with cap $20000$ per read. It reads $w_n$ to the end for $6\le n\le25$, and the gap of $e$ after

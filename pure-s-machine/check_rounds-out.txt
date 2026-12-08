@@ -1,0 +1,15 @@
+transfer loop: 3(m+1) steps, the result, and its m+1 calls, m <= 15                                      ok
+successor: the tape makes the number n after 15 + n(9n+26) steps, n <= 8                                 ok
+push, look, pop: 150 random sequences of 12, every address as in the model                               ok
+count on a fixed tape: 7 + n(6n+13) steps, and down in 14n + 30, n <= 15, c = S and opaque               ok
+g g S: J^((i+1)n)(g) on top at the stated steps, n <= 11, i <= 2                                         ok
+g g S has 17 leaves for c = S                                                                            ok
+race of sizes a, l <= 12                                                                                 ok
+add one in 13 steps, take one off in 10, the returning round in 32m - 13                                 ok
+branch by parity, 1 <= m <= 24                                                                           ok
+S and S S select the first and the second of two entries                                                 ok
+slot law: 828 cases, taken only by towers, after as many steps as leaves (cap 400)                       ok
+two numbers written once: only the difference matters, 60 random c, u, z (cap 1500)                      ok
+data in the base: C comes back whole, a, l <= 14; three cells split the cases, a, l <= 9                 ok
+all checks: PASS
+GUARD peak 13 MB (exit 0)

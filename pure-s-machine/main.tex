@@ -35,7 +35,7 @@
 \newcommand{\byhand}{\textup{[hand]}}
 \newcommand{\byrun}{\textup{[symbolic runs and hand]}}
 
-\title[Computing with $S$ Alone]{Computing with $\bm S$ Alone: Registers, Numerals and Pumps\\ (Working Document)}
+\title[Computing with $S$ Alone]{Computing with $\bm S$ Alone: Registers, Numerals, Pumps and Races\\ (Working Document)}
 \author{Claude Opus \& Fable with N.\ E.\ Davis}
 \address{ZeroAttest, Champaign, Illinois, USA}
 \email{NDavis@ZeroAttest.com}
@@ -51,7 +51,8 @@ Lean: a tape of $S$-terms can act on one bit and load a stored bit; a stack of r
 programs, all of which end; an automaton runs over a nested register of any length, and counts it modulo any $p$; and a numeral
 with given units builds a tape or a register, which the same head reduction then runs. Proved by hand, in one case with finite symbolic runs by script, and not in Lean: two families of fixed tapes on
 which head reduction never ends and makes an unbounded sequence of numbers in closed form; the numbers of the second kind can be run with any exit, in a time
-exponential in their index, and used again; a gate of three cells goes on pumping or leaves, by a flag. Each part is separate: no
+exponential in their index, and used again; a gate of three cells goes on pumping or leaves, by a flag. Since then, in Lean: numbers that hold addresses, with successor, look and pop, and the limits of programs made of them; counts that grow for ever and carry their return
+address, one of them in a closed term of $17$ leaves; numbers that race each other; and what such a race buries for ever. We list eight designs for a machine that runs rounds by itself; seven fail and one is open. Each part is separate: no
 tape here makes a number, decides by a computed value when to stop, and goes on to use the number. Whether $S$ alone is computationally universal stays open.
 \end{abstract}
 
@@ -95,7 +96,7 @@ Reduce. For instance
 $\beta\,q\,x\to S\,(S\,S)\,S\,x\,(q\,x)\to S\,S\,x\,(S\,x)\,(q\,x)\to S\,(S\,x)\,(x\,(S\,x))\,(q\,x)\to S\,x\,(q\,x)\,D\to x\,D\,(q\,x\,D)$, and
 $J_c\,q\,x\to S\,S\,c\,x\,(q\,x)\to S\,x\,(c\,x)\,(q\,x)\to x\,(q\,x)\,(c\,x\,(q\,x))$.
 Lean has wait (\lean{ParityStack.hd\_wait}) and offer (\lean{Fold.E\_rule}), and push and run on the reader's frames (\lean{ParityLoad.push\_read}, \lean{beta\_routes}).
-Jump and write are by hand.
+Jump and write are in Lean up to the entries written as dots (\lean{SteeredLoop.take}, \lean{Successor.hd\_W}).
 \end{proof}
 
 Pure $S$ has no $K$: $S$ is a term of Church's $\lambda I$-calculus, where nothing is erased~\citep{church41}, so $S$ alone is not a basis. Every machine below leaves
@@ -270,7 +271,7 @@ is in the second place of $S\,(S\,\cdot\,\cdot)$, never in the first, where a nu
 
 \section{A jump, and a pump}\label{sec:pump}
 
-\emph{From here on nothing is in Lean.} The proofs have had one independent review within the project; the sentences corrected after it have not been reviewed again. The laws are proved for all $n$ as stated. The script \texttt{check\_machine.py} beside this document tests each of them in the ranges given in Section~\ref{sec:status}.
+\emph{Nothing in Sections~\ref{sec:pump} to~\ref{sec:gate} is in Lean.} The proofs have had one independent review within the project; the sentences corrected after it have not been reviewed again. The laws are proved for all $n$ as stated. The script \texttt{check\_machine.py} beside this document tests each of them in the ranges given in Section~\ref{sec:status}; \texttt{check\_rounds.py} does the same for Sections~\ref{sec:addr} to~\ref{sec:bury}.
 
 The two values of a stored bit, $\beta\,t$ and $S\,t$, are each a code and an address. The jump cell tells them apart. By Lemma~\ref{lem:rules}, with $F=c\,x\,(q\,x)$,
 \begin{equation}\label{eq:jump}
@@ -462,9 +463,173 @@ Theorem~\ref{thm:gate}, and step (c) of the proof of Theorem~\ref{thm:pump2}, wh
 
 \emph{The limits of the gate.} The flag and the number are put there by hand. The pump does not go to the gate by itself, and once the flag $\beta\,a$ has sent the machine back it never returns to the gate: by step (c) of the proof of Theorem~\ref{thm:pump2} the pump uses nothing in the stack below $T_n$, where the gate has left its addresses, and never runs the address after $J_c$. So the gate decides once. And nothing here takes $T_n$ out of $S\,a\,T_n$ again.
 
+\section{Numbers that hold addresses}\label{sec:addr}
+
+\emph{The results of this section and the next are in Lean.} Here the letters of a number contain addresses of the tape that runs them.
+
+\begin{theorem}[transfer loop \inlean]\label{thm:transfer}
+Let $P,a$ be any terms, $h=S\,S\,P$ \textup(the cell $S\,S$ before the address $P$\textup), $M_0=S\,a$ and $M_{i+1}=S\,(h\,M_i)$. For all $m$ and $A$,
+\[
+h\,M_m\,A\hs{3(m+1)}a\,R\cdots,\qquad R=P\,M_0\,(P\,M_1\,(\cdots(P\,M_m\,A))).
+\]
+If $P=S\,(\beta\,E)$, the run of $R$ consists of $m+1$ calls of $P$, with $M_0,\dots,M_m$ on top in this order and $6$ steps each, and then $A$ is at the head.
+\end{theorem}
+
+\begin{proof}
+$S\,S\,P\,M\,A\hs2M\,A\,(P\,M\,A)$, and $M_{i+1}\,B\,A'\to h\,M_i\,A'\cdots$, $M_0\,B\,A'\to a\,A'\cdots$. For the last part, $P\,M\,A'\to\beta\,E\,A'\cdots\hs5A'\cdots$. Lean: \lean{TransferLoop.transfer}, \lean{read\_back}.
+\end{proof}
+
+The data, not a test on the tape, decides when the loop ends, and $R$ is a number of another kind than $M_m$: its layers contain the $M_i$. This is forced. A handler that treats the rest of a number as unknown cannot run it on a result with a new letter that does not contain the rest
+(\lean{NoLetter.no\_letter}). The way out is to write the letter on the number itself.
+
+\begin{theorem}[successor \inlean]\label{thm:succ}
+Numbers are $S\,(\beta\,z)$, of size $0$, and $S\,(h_E\,N)$ with $N$ a number and $h_E=S\,S\,(S\,(\beta\,E))$; $z$ and the $E$'s are any terms. The block of cells $W\;[S\,S]\;S\;\beta$, before any address $E$, takes a number $N$ of size $m$ on top to $S\,(h_E\,N)$ on top at $E$, in $18m+35$ steps. The cells $X_S\;\beta$
+before $E$, on any nonempty stack, arrive at $E$ with the number $S\,(\beta\,E)$ on top, in $15$ steps. So the tape $X_S\,\beta$ with $n$ blocks, then $q$, arrives at $q$ with a number of size $n$ on top, after $15+n(9n+26)$ steps.
+\end{theorem}
+
+\begin{proof}
+By the write rule the block gives $h_E\,N\,N'\cdots$ with $N'=S\,(h_E\,N)$. As in Theorem~\ref{thm:transfer}, $h_E\,N\,a$ runs through $N$ and back and gives $a\,D\,(E\,a\,D)$ for some $D$, in $9m+14$ steps. With $a=N'$ this is $N'\,D\,(E\,N'\,D)\to h_E\,N\,(E\,N'\,D)\cdots$, and the same once more has $E\,N'\,D$ at the head. Lean: \lean{Successor.succ}, \lean{zero}, \lean{count}.
+\end{proof}
+
+So $n$ is written on the tape as $n$ blocks. A number is also a stack of addresses, and with another handler it can be taken off.
+
+\begin{theorem}[a stack of addresses \inlean]\label{thm:addr}
+There is a notion ``the term $N$ represents the stack $l$ of addresses over the bottom address $Z$'', defined by what $N$ does on two arguments, such that each term represents at most one stack, and such that for every stack and every term that represents it:
+\begin{enumerate}
+\item the cells $W\;[S\,S]\;S\;[S\,S]$ before $F$ push $F$ and go to $F$;
+\item the cell $S\,(S\,\beta)$ goes to the top address and keeps the stack;
+\item the cell $S\,(S\,(S\,S)\,S\,S\,S)$ pops and goes to the new top address;
+\end{enumerate}
+where the address $Z$ counts as the top of the empty stack, which (3) leaves empty. Each of them ends with a term on top that represents the new stack.
+\end{theorem}
+
+Lean: \lean{AddrStack.inc}, \lean{test}, \lean{dec}, \lean{dec\_nil}, \lean{rep\_inj}. The limits are as sharp as the theorem. Cells (2) and (3) never go on to the cell after them. So a program on one tape is a row of pushes, or it comes to its first cell (2) or (3) and then runs for ever in a loop of at most two instructions (\lean{settles}, \lean{tape\_never\_ends}). Its stack is never
+deeper than the number of its pushes (\lean{depth\_le}), and it is empty whenever the first position is reached again (\lean{back\_zero}).
+
+\section{Counts that carry their return address}\label{sec:count}
+
+A \emph{first-taker} is a term $J_c\,q$: it gives the head to its first argument, by the jump rule.
+
+\begin{theorem}[an unbounded count on a fixed tape \inlean]\label{thm:steer}
+Let $W_J=S\,E_{J_c}$, so that $W_J\,q\,x\hs6q\,x\,(J_c\,(q\,x))\cdots$. Consider the tape
+\[
+W_J\;S\;|\;W_J\;S\;[S\,S]\;|\;J_c\;|\;S\;J_c\;|\;q ,
+\]
+$c$ and $q$ any terms, with the address $a$ at the first bar, $h_0$ and $h$ the addresses after the two cells $W_J$, and $\rho$ the address at the second bar. Let $V_0=J_c\,(h_0\,x)$ and $V_{n+1}=J_c\,(h\,V_n)$. Started on any entry $x$, the head is at $a$ with $V_n$ on top and $x\,V_n$ second after
+$7+n(6n+13)$ steps, for every $n$. The run never ends, and if $q$ or $x$ is a marker, it never comes to the head. Put by hand at $\rho$ with $V_n$ on top, the head goes through $V_{n-1},\dots,V_0$, $14$ steps each, and arrives at $q$ after $14n+30$ steps.
+\end{theorem}
+
+\begin{proof}
+The write cell gives $h\,V_n\,V_{n+1}$. The handler $S\,[S\,S]$ and the jump rule let the old count run on the new one: each letter of $V_n$ costs $12$ steps and leaves $V_{n+1}$ whole, until the bottom gives $h_0\,x\,V_{n+1}\to a\,V_{n+1}\,(x\,V_{n+1})$. A round takes $12n+19$ steps. Lean: \lean{SteeredLoop.arrive}, \lean{never\_K}, \lean{down}.
+\end{proof}
+
+There is one number here. Its bottom $V_0$, the same in every round, holds the address of the loop. The entry $x$ is a passenger: it may be a number of Theorem~\ref{thm:succ} made by the tape, but it never gets the head. And the loop never uses its count: growing it and counting it down do not happen in one run.
+
+No tape is needed for such a count. Let $J=J_c$ and $J^k(b)=J\,(J\,(\cdots b))$.
+
+\begin{theorem}[a number run on its successor \inlean]\label{thm:self}
+Let $g=X_J=S\,(S\,(S\,S))\,J$. From $g\,g\,S$ the state $g\,(J^n(g))\cdots$ is reached after $n(3n+1)$ steps, for every $n$ and $c$. The run never ends. For $c=S$ the term $g\,g\,S$ is pure and has $17$ leaves. With $U\,M=S\,(S\,M)\,J$, the bases $U^i(g)$ in place of $g$ give the numbers $J^{(i+1)n}(\cdot)$ at the $n$-th return.
+\end{theorem}
+
+\begin{proof}
+By the push rule $g\,y\,s\hs4y\,(J\,y)\cdots$: the number $y$ is run on its own successor. A first-taker passes whole through a first-taker number, $J^k(b)\,(J\,D)\,s\hs{6k}b\,(J\,D)\cdots$, by two jumps for each letter. So a round takes $6n+4$ steps. And $U\,M\,y\hs2M\,(J\,y)\cdots$. Lean: \lean{SelfCount.count}, \lean{rounds}, \lean{pass}, \lean{seventeen}.
+\end{proof}
+
+Numbers $J^k(b)$ also let data pass that is never run: $J^k(b)\,(S\,S\,D)\hs{5k}b\,(S\,S\,D)\cdots$ for any $D$ (\lean{pass\_SS}). That $g\,g\,S$ has no head normal form is decided by the table of S1~\citep{s1}; the theorem gives the states it passes. We do not claim the pattern as new: a number run on its successor occurs in our earlier notes,
+along paths of B\"ohm trees. The count steers itself through its own base; it has no exit, no second number and no decision.
+
+\section{Races}\label{sec:race}
+
+\begin{definition}
+$\Lambda_c\,N=S\,(J_c\,N)$ is a \emph{racing letter} with code $c$. A \emph{racing number} of size $n$ consists of $n$ such letters on a base. A \emph{half number} is a number with one argument, its \emph{slot} filled.
+\end{definition}
+
+The letter law is
+\begin{equation}\label{eq:race}
+\Lambda_c\,N\,B\,g\hs4g\,(N\,g)\,(c\,g\,(N\,g))\,(B\,g).
+\end{equation}
+Two racing numbers of sizes $a$ and $l$, set against each other as $U\,B\,(V\,Y)$, lose a letter each every $8$ steps, and the base of the shorter one (of $U$, if $a=l$) comes to the head, with a half number as the rest of the other. A separate draft, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, proves this and draws
+the consequence that its title names. Here we list what it gives for machines.
+
+\begin{proposition}[cells for racing numbers \inlean]\label{prop:cells}
+\begin{enumerate}
+\item $W\;S\;[S\,S]$ before $q$ takes any $N$ on top to $\Lambda_q\,N$ on top at $q$, in $13$ steps.
+\item $J_{SS}\;S$ before $q$ takes a racing number with at least one letter to $q$ with the half number of one letter less on top, in $10$ steps. At a base $S\,u$ it goes to $u$.
+\item Let $d$ be the address of the cells $J_{SS}\;S\;W\;[S\,S]$, before any term. On the number $\Lambda_d^m(S\,u)$, $m\ge1$, the run returns to $d$ with the sizes $m-1,\dots,1$ on top and then enters $u$, after $32m-13$ steps. In between the entry on top only behaves like a number.
+\end{enumerate}
+\end{proposition}
+
+Lean: \lean{Race.inc}, \lean{dec}, \lean{dec\_zero}, \lean{visit}, \lean{reach}. In (3) the letters are given, each with the address of the loop. With one code in all letters, a racing number run on a fixed opponent enters its base address with one of two forms of entry on top, according to the parity of $m$ (\lean{odd}, \lean{even}). \emph{Computed:} the cells
+$J_{S(Sr)}\;S\;J_S$ there lead to $r$ for odd $m$ and to the next cell for even $m$, $1\le m\le24$; the number is given and is used up.
+
+\section{What a race buries}\label{sec:bury}
+
+\begin{definition}
+A \emph{tower} is one of $S$, $S\,S$, $S\,(S\,S)$, $S\,(S\,(S\,S))$, \dots
+\end{definition}
+
+Towers select: $S\,x\,y\,r\to x\,r\,(y\,r)$ and $S\,S\,x\,y\,r\hs2y\,r\,(x\,y\,r)$ \byhand. So $S$ chooses the first of two entries and $S\,S$ the second, on the next argument, and the other one sinks. No other terms get past the slot of a racing letter:
+
+\begin{theorem}[\inlean]\label{thm:slot}
+\begin{enumerate}
+\item Three consecutive entries of the stack that are not towers keep everything below them in its place for ever, whatever the head is.
+\item In a run from $\Lambda_c\,N\,B\,g\cdots$ the entry $B\,g$ of \eqref{eq:race} is ever used if and only if $g$ is a tower, for all $c,N,B$ and all further arguments. A tower uses it exactly as many steps after the state \eqref{eq:race} as it has leaves.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For a part $\gamma$ of the stack, split what stands above $\gamma$ into $E$ and, below it, entries $M$ that are not towers. The invariant is $|M|\ge3$, or $|M|\ge2$ and the head applied to $E$ is not a tower. A step $S\,x\,y\,z$ keeps it, by the cases $|E|=0,1,2$ and $|E|\ge3$, since an application $f\,z$ is a tower only if $z$ is. This gives (1). For (2), $N\,g$ and
+$c\,g\,(N\,g)$ are not towers if $g$ is not one. A tower $S\,t$ on $x,y$ gives the tower $t$ on $y,x\,y$ in one step. Lean: \lean{Forget.three\_bury}, \lean{SlotToll.never\_run}, \lean{slot\_iff}, \lean{slot\_when}.
+\end{proof}
+
+So no number, and nothing that holds one, gets past such a slot, however much of it is run. The law depends on the letter: for $S\,(S\,S\,N)$, where the slot comes first, the visitor $S\,S\,D$ passes with any $D$ (\lean{free\_first}).
+
+\begin{theorem}[what a race forgets \inlean]\label{thm:forget}
+Let two racing numbers, each with at least one letter, be set against each other, with any codes, bases, slots and further arguments. From the exit, at the base address of the one that is used up, the run never brings to the head anything that was in a slot before the last round, and never touches anything that was below.
+Hence, for $C$ of size $a$ on $S\,u$ and $N$ of size $l$ on $S\,z$, all letters with one code $c$, and $\theta=S\,S\,(S\,S)$: whether a marker comes to the head of $S\,\theta\,N\,C\,r_1\cdots r_m$ depends only on $l-a$ among the pairs with $2\le a\le l$, and only on $a-l$ among those with $1\le l<a$. For no $c$, $u$, $z$ does it happen exactly if $a$ divides $l$.
+\end{theorem}
+
+\begin{proof}
+After the last round the stack begins with three entries that are not towers, so all below them is dead by Theorem~\ref{thm:slot}. An unknown put for the older slot stands in the slot of a racing letter, and nothing that contains it is ever applied to a tower; this is kept by every step, and by the slot law it is never used. The pairs $(2,4)$ and $(3,5)$ refute divisibility. Lean: \lean{Forget.after\_race},
+\lean{diff\_le}, \lean{diff\_gt}, \lean{not\_dvd}.
+\end{proof}
+
+The theorem says nothing about data in the codes and in the bases. The division of the separate draft keeps its divisor in the codes, once for each letter. For the base we have:
+
+\emph{Computed.} Let $C=\Lambda_c^a(S\,u)$ and $V=\Lambda_c^l(S\,(t\,C))$, so that $V$ holds $C$ in its base, with $c$ the cells $S\;W\;[S\,S]$ and $u$ the cells $W\;[S\,S]$. The race of $C$ against $V$ leads to $t$ with $C$ whole on top whichever is shorter: after $8l+5$ steps if $a>l$, and $8a+10+20(l-a)$ if $a\le l$; $a,l\le14$. The cells $S\;[S\,S]\;S$ at $t$ lead to the next address
+exactly if $a\le l$, with $C$ as a half number on top; $a,l\le9$. But $C$ and $V$ are set against each other by hand. No tape of ours does it: see Section~\ref{sec:fail}.
+
+\section{A round machine: what failed}\label{sec:fail}
+
+We have tried to build a fixed tape that runs rounds by itself: each round uses up a number, decides by it, and leaves a number of the same kind at the same place, as a machine for the Collatz map would. We have not succeeded, and we have no proof that it cannot be done. Table~\ref{tab:fail} lists the designs.
+\emph{Search} means a search over small tapes or terms, with the size of the range; it shows nothing beyond its range, and all runs had a cap on the number of steps.
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{p{0.28\textwidth}p{0.42\textwidth}p{0.2\textwidth}}
+\toprule
+Design & What happens & How firm\\
+\midrule
+1. Use up a racing number and write a layer for each letter (code $S\;W\;[S\,S]$, $20$ steps per letter) & Builds $n+1$ layers. Only the outer one can be read; below it the rest lies in the slot of a racing letter & Slot law: Lean; its use here: by hand\\
+2. The same with two kinds of letter & The output, measured by a race, has size $0$ or $1$ & Search, $30{,}800$ cases with each of two exit cells\\
+3. Keep the second number once, in the base, and fetch it & It comes back whole, $9$ steps per link. No code was found that goes down to the base and keeps the other number; climbing the slots of racing letters with data is impossible & Climb: Lean. Descent: search, $76{,}146$; Lean only for unknown arguments\\
+4. Race the count of Theorem~\ref{thm:steer} against the input & The count lets a visitor pass unharmed, a race needs letters that take turns; no call compares the two & Argument by hand; searches, $4{,}105$ and $44{,}688$\\
+5. One letter that races and lets a visitor pass & Of all $17{,}576$ letters over $S$ with at most $9$ leaves $113$ race, and none of these passes a visitor with usable data & Search; in part by \lean{SlotToll.handed}\\
+6. Carry a number past the slots of racing letters and run it there & Impossible: only towers pass & Lean\\
+7. Hold the number in the base of its opponent (end of Section~\ref{sec:bury}) & Works on given terms. No short tape sets up the race, and the way back is missing & \emph{Open.} Search for the set-up, tapes of at most $6$ cells\\
+8. Race a closed opponent and climb back with a bare $S$ & With the $S$ planted by hand the number returns, but its opponent has lost $2$ letters, whatever the number is; and the run can never supply the $S$ & Second point: Lean. First: by hand and computed, $155$ cases\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Designs for a round machine.}\label{tab:fail}
+\end{table}
+
+What we do have is a round without a decision: in Theorem~\ref{thm:self} a closed term takes $n$ to $n+1$, or to $n+i+1$, uses up one copy of the number, and returns to the same place with a number of literally the same kind.
+
 \section{Status, and what is open}\label{sec:status}
 
-The Lean results use no axioms beyond \texttt{propext} and \texttt{Quot.sound}~\citep{lean4,leanski}. Their statements have had an independent review within the project.
+The Lean results use no axioms beyond \texttt{propext} and \texttt{Quot.sound}~\citep{lean4,leanski}. The statements of Sections~\ref{sec:setting} to~\ref{sec:unit} have had an independent review within the project. Of the later ones, \lean{TransferLoop}, \lean{NoLetter}, \lean{Successor}, \lean{AddrStack}, \lean{SteeredLoop}, \lean{Race} and \lean{SlotToll} have been reviewed, and then changed as the reviews asked.
+\emph{Not reviewed:} \lean{SelfCount}; \lean{Forget}, except that its core is the reviewer's own proof, read by a second reader; and what was added after the reviews, that is \lean{settles} and \lean{shape} in \lean{AddrStack}, \lean{slot\_iff} and \lean{slot\_when} in \lean{SlotToll} (the main step, \lean{never\_run}, is again the reviewer's), and several headers. \emph{Sections~\ref{sec:addr} to~\ref{sec:fail} of this text have not been reviewed.}
 
 \begin{center}
 \small
@@ -478,16 +643,41 @@ Thm.~\ref{thm:load}, load & Lean, \lean{ParityLoad}\\
 Thms.~\ref{thm:stack}, \ref{thm:loop}, return addresses & Lean, \lean{ParityStack}\\
 Thm.~\ref{thm:fold}, automaton on a register & Lean, \lean{Fold}\\
 Thms.~\ref{thm:law}, \ref{thm:build}, \ref{thm:two}, numerals that build & Lean, \lean{Unit} (namespace \lean{UnitNum})\\
+Thm.~\ref{thm:transfer}, transfer loop & Lean, \lean{TransferLoop}\\
+Thm.~\ref{thm:succ}, successor & Lean, \lean{Successor}\\
+Thm.~\ref{thm:addr}, stack of addresses, and its limits & Lean, \lean{AddrStack}\\
+Thm.~\ref{thm:steer}, count on a fixed tape & Lean, \lean{SteeredLoop}\\
+Thm.~\ref{thm:self}, number on its successor & Lean, \lean{SelfCount}; unreviewed\\
+Prop.~\ref{prop:cells}, cells for racing numbers & Lean, \lean{Race}\\
+Thm.~\ref{thm:slot}, slot law and burying & Lean, \lean{SlotToll}, \lean{Forget}; see above\\
+Thm.~\ref{thm:forget}, what a race forgets & Lean, \lean{Forget}; unreviewed. The cases $a\le1\le l$ and $l=0$ are not covered\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{p{0.47\textwidth}p{0.45\textwidth}}
+\toprule
+Result & Grade\\
 \midrule
-Lemma~\ref{lem:rules}, jump and write; \eqref{eq:jump} & hand; script, opaque symbols (all the rules)\\
+Equation~\eqref{eq:jump} & hand; script, opaque symbols (all the rules of Lemma~\ref{lem:rules})\\
 Lemma~\ref{lem:unroll}, Thm.~\ref{thm:pump}, first pump, all $n$ and $m$ & hand; script for $n\le12$, $m\le4$, from $R$ and from a stack of one opaque entry\\
 Thm.~\ref{thm:down}, countdown, all $n$ and $m$ & hand; script for $n\le12$, $m\le3$\\
 Lemma~\ref{lem:Trule}, Thm.~\ref{thm:exit}, exit, all $n$ & hand; script for $n\le7$, $23$ loops\\
 Thm.~\ref{thm:pump2}, second pump makes every $T_n$ & finite symbolic runs by script, induction by hand; real runs for $n\le6$\\
 Thms.~\ref{thm:reuse}, \ref{thm:gate}, reuse and gate, all $n$ & hand; script for $n\le7$ and the $t$ of the $23$ loops; $a$, $c$, $p'$ opaque, and $a$ the address of $J_c$\\
 Cor.~\ref{cor:gate} & as Thm.~\ref{thm:pump2}\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{p{0.47\textwidth}p{0.45\textwidth}}
+\toprule
+Result & Grade\\
 \midrule
 A loop makes countdown numerals (Section~\ref{sec:down}) & computed, $2\le i\le41$\\
+Branch by parity to two addresses (Section~\ref{sec:race}) & computed, $1\le m\le24$\\
+Data handed back from the base, and the split (Section~\ref{sec:bury}) & computed, $a,l\le14$ and $a,l\le9$\\
+Searches of Table~\ref{tab:fail} & computed, research scripts, ranges as given\\
 Each letter of a register is run only once (Section~\ref{sec:fold}) & computed, from state $0$, all $364$ words of at most $5$ letters that offer $0$, $1$ or $2$\\
 The head is at $e\,K$ again after the step named in Thm.~\ref{thm:build} & computed, $B=S$, all $40$ programs $p$ of at most $3$ blocks $\keep$, $\flip$, $\clear$\\
 Stop signal on a computed bit: the test is $\keep$, then the cell $E_F$, $F$ a fixed closed marker, then the cell $\beta\,S$. If the bit is $1$, $F$ comes to the head. If it is $0$, $F$ does not, and $\beta\,S$ sets the bit to $0$ afresh, so that the program can go on. Without $\beta\,S$, $F$ can come to the head later although the bit was $0$ & computed, on programs of up to $40$ instructions with such tests in them, $1{,}764$ of $1{,}764$ (a research script, not \texttt{check\_machine.py})\\
@@ -502,7 +692,8 @@ Stop signal on a computed bit: the test is $\keep$, then the cell $E_F$, $F$ a f
 \item Taking $T_n$ out of $S\,a\,T_n$ after leaving.
 \item Work at $t$ that lasts from one visit to the next.
 \item Choosing the letters that a machine-made number puts around its running result. In Section~\ref{sec:unit} the letters can be chosen, but the units are given.
-\item A third round, and iteration of rounds.
+\item Rounds that decide, repeated by the run itself (Section~\ref{sec:fail}). Setting up a race between a number and an opponent that holds it. A letter that rebuilds its own kind, for maps that grow faster than by a constant. A descent through a racing number that keeps data in reach with the help of known terms.
+\item Whether one rule $x\mapsto R[x]$, used $n$ times in a fixed context over $S$ and a marker, can have a set of $n$ with the marker at the head that is not eventually periodic. Our searches found none, but they are weak evidence: most runs were cut at $1{,}500$ to $4{,}000$ steps, and the rule $x\mapsto S\,S\,S\,(S\,x)$ on the base $S\,S\,e$ already takes $7\cdot2^n-5$ steps (computed, $n\le15$).
 \item That the loop of Section~\ref{sec:down} makes the form $i-1$ units on a base for every $i$; the rest of its law is proved.
 \item Whether $S$ alone is universal, under any reasonable convention for input and output. Nothing here decides it, and we draw no conclusion on how far the parts above are from a universal machine.
 \end{enumerate}
@@ -510,14 +701,16 @@ Stop signal on a computed bit: the test is $\keep$, then the cell $E_F$, $F$ a f
 \appendix
 \section{How this might be split}\label{app:split}
 
-S28 stays as it is. For the rest we see three ways.
-
-\emph{A. By proof status (recommended).} \emph{Paper~1: registers and numerals}, Sections~\ref{sec:fold} and~\ref{sec:unit}. One demonstration: for all $n$ and $p$ there is a term, with $2(n+1)$ units, that builds a register of $n$ letters and computes $n\bmod p$ from it, in an exact number of steps. It needs no tape and no reader, apart from Theorem~\ref{thm:build}, which can be a closing section. It is all in Lean. \emph{Paper~2: pumps},
-Sections~\ref{sec:pump}, \ref{sec:T} and~\ref{sec:gate}. One demonstration: a fixed tape makes every $T_n$, each usable with a free exit. It should preferably wait for Lean; the first pump and the exit theorem are short inductions. \emph{Paper~3: a stored bit and a stack of return addresses}, Sections~\ref{sec:bit} and~\ref{sec:stack}, a short sequel to S28.
-
-\emph{B. By machine.} One paper on what the tape does (Sections~\ref{sec:bit}, \ref{sec:stack}, \ref{sec:pump}--\ref{sec:gate}) and one on what needs no tape. The first would mix grades and have several demonstrations.
-
-\emph{C. One long paper}, once a pump is joined to the gate. It would tell the whole story, but it makes proved results wait for an open one.
+S28 stays as it is. We recommend to split by result, each paper with one demonstration, and only what is in Lean and reviewed.
+\begin{enumerate}
+\item \emph{Stopping for $S$ with one constant.} Drafted, in the folder \texttt{s-with-a-constant}. Demonstration: the race, so no finite automaton. With the counter law and the tables from types. It needs nothing else from this document and continues S1. \emph{First}: its theorems are in Lean and reviewed, except one remark that uses \lean{Forget}; the text has not been reviewed, and two citations must be checked.
+\item \emph{Registers and numerals}, Sections~\ref{sec:fold} and~\ref{sec:unit}. Demonstration: for all $n$ and $p$ a term, with $2(n+1)$ units, that builds a register of $n$ letters and computes $n\bmod p$ from it, in an exact number of steps. All in Lean and reviewed.
+\item \emph{A closed term that counts, and what a visitor can carry}, Theorem~\ref{thm:self} and Sections~\ref{sec:bury} and~\ref{sec:fail}. Demonstration: the slot law, against which the $17$-leaf term is the positive example. After a review of \lean{SelfCount} and \lean{Forget}. The table of failed designs can be its last section, or stay here.
+\item \emph{Numbers that hold addresses}, Sections~\ref{sec:addr} and~\ref{sec:count} up to Theorem~\ref{thm:steer}, with Section~\ref{sec:stack}. Demonstration: an unbounded count on a fixed tape. The limits of Theorem~\ref{thm:addr} belong to it.
+\item \emph{Pumps}, Sections~\ref{sec:pump}, \ref{sec:T} and~\ref{sec:gate}. By hand and by finite runs; it should wait for Lean. Theorem~\ref{thm:self} has overtaken part of its interest.
+\item \emph{A stored bit}, Section~\ref{sec:bit}, as a short sequel to S28, or an addition to it before S28 appears.
+\end{enumerate}
+The other ways, by machine or as one long paper, would mix grades or make proved results wait for a round machine that may not exist.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

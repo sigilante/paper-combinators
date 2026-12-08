@@ -8,4 +8,4 @@ Review state (2026-12-08). Two reviews of the mathematics (980c0f7, 9198269) and
 
 `check_stop.py` (plain Python 3, standard library, shares no code with Lean or the research scripts): `python3 -I check_stop.py`; last line `all checks: PASS`. Log: `check_stop-out.txt`.
 
-Before submission: the Lean release tag (macro `\leanrelease`), and two citations marked TODO in the text (Ginsburg and Spanier; intersection types and head normalization).
+Before submission: the Lean release tag (macro `\leanrelease`). The two missing citations were added on 2026-12-09: Ginsburg and Spanier, Theorem 1.3, read in the paper; Coppo and Dezani-Ciancaglini 1978 and 1980 as credited in Accattoli and Guerrieri (read there, the two originals not read).

@@ -42,5 +42,8 @@ In the logs, `_0` and `_1` are holes; a start is `-` (a fresh start, the reader'
 `Ee`, `Oe` (the same followed by `e`); and a signature such as `-:aabb` gives, for that start, the data after
 B^even, B^odd, Y S B^even, Y S B^odd, equal letters for equal statuses and gaps.
 
+`spiral_fig.py` draws Figure 1 (`fig_spiral.tex`) from the terms of `check_feedback.py`, parses the drawing back into the term, and compares the arrivals and step
+numbers with the plain reducer. Run it as `python3 -I spiral_fig.py`.
+
 `fillers.txt` lists the 62 shapes whose data depend on n (T2: 1, T3: 32, T4: 29, by the theorem that covers them) and the 140 without a
 certificate. Letters other than S are holes: any closed S-term may be put there.

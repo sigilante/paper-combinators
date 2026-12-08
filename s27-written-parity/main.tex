@@ -5,6 +5,12 @@
 \usepackage[numbers,sort]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
+\definecolor{treehl}{HTML}{E8760C}
 
 %% The lean-ski release cited throughout.  Change it here only (it is also used in refs.bib).
 \newcommand{\leancommit}{\texttt{v1.32.0} (commit \texttt{b9c38fc})}
@@ -265,6 +271,18 @@ a cell that gives control to that entry sends the head three cells back or one.
 
 \section{Going back to the first letter}\label{sec:proofs}
 
+\begin{figure}[tb]\centering
+\input{fig_spiral}
+\caption{The reader of Example~\ref{ex:jump} before its first step, for $n=5$ and $n=6$: the term $R\,t_0$, without its tail, with $e$ after the word. It is
+drawn as in \emph{Dance of the Starlings}~\citep[p.~73]{dots}. Application nodes are unmarked, green edges lead to function parts, blue edges to arguments,
+red dots are occurrences of $S$, and the open square is $K$. The thick blue spiral is the tape, read clockwise from $R$: its nodes are the suffixes $t_0,t_1,\dots$, and the
+thin edge at each node leads out to its cell. Angles and lengths carry no meaning.
+Dashed arrows show the head in the read of $e$ (steps $87$ to $98$ for $n=5$, $117$ to $133$ for $n=6$): they join the arrivals, marked by small rings, and end at
+$K$; the numbers count head steps. From the end of the word the head goes to the first letter, in the box. There $\beta$
+gives control to the next cell in five steps, while $X$ first sends the head over the next two nodes. \texttt{spiral\_fig.py} generates and checks the drawing.}
+\label{fig:jump}
+\end{figure}
+
 \begin{example}\label{ex:jump}
 Let $X=Y=S\,(S\,(S\,S))\,S$, the case $u=S$ of the second cell in $\Jc$. For $n=3$ the word is $\beta\,\beta\,X\,S\,X\,S$, and the reader on this word and $e$ is
 \begin{gather*}
@@ -277,6 +295,7 @@ $[i]$ for an arrival at $i$, the head is
 n\text{ odd:}&\quad[N]\;\cdots\cdots\;[0]\;\cdot\cdot\cdot\cdot\cdot\;[N+1]&&11\text{ steps},\\
 n\text{ even:}&\quad[N]\;\cdots\cdots\;[0]\;\cdot\cdot\cdot\,\cdot\;[1]\;\cdot\;[2]\;\cdot\cdot\cdot\cdot\cdot\;[N+1]&&16\text{ steps}.
 \end{align*}
+Figure~\ref{fig:jump} shows the cases $n=5$ and $n=6$.
 
 By hand, this holds for all $X=S\,(S\,(S\,S))\,u$ and $Y=S\,(S\,(S\,S))\,v$. Write $\kappa$ for the new front, $x$ for the first entry and $\rho$ for
 further entries. Then

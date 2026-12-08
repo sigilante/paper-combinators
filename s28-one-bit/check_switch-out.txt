@@ -33,6 +33,8 @@
    Q in keep, g = A: gap [13], then v w and k (S k) (z k): True
    Q in keep, g = pointer to beta: gap [14], then v w and k (S k) (z k): True
    start: v after the first beta is S (the whole tape): True
+   start: flip makes 3 passes and ends as printed: True
+   start: clear ends as printed: True
    keep  0: v after the first beta; flip ends after 3 passes; clear: True
    keep  1: v after the first beta; flip ends after 2 passes; clear: True
    flip  0: v after the first beta; flip ends after 3 passes; clear: True

@@ -1412,7 +1412,7 @@ function part of block $\bot$ reached by head reduction.
 $P_2=d\,(e\,K)$, the pointer two cells behind the frontier (\see{g:parity-reader}).
 \sense{S26, \S2} $P_j$, the last $j$ cells read, applied in turn to $K$; the lower-case $p_j$ is the suffix of
 $(de)^n$ after $j$ cells (\see{g:output-word}).
-\sense{S28, \S2} $P_1,P_3,P_4$, the same after a block; $P$, $P_2$ in S28, \S3, pointers to cells of the block being read (\see{g:program}).
+\sense{S28, \S2} $P_1,P_3,P_4$, the same after a block (\see{g:program}).
 \end{entry}
 
 \begin{entry}{g:parity-reader}{parity reader}{2026-12-05}
@@ -1519,10 +1519,10 @@ run of a term $t$ with an hnf has at most $\varpi(\bar t)$ non-free steps. \see{
 \begin{entry}{g:program}{program of blocks, $\mathsf{keep}$, $\mathsf{flip}$, $\mathsf{clear}$, bit $b(p)$}{2026-12-08}
 \src{S28, Def.~1, Thm.~2, Lemma~4}
 \lean{\texttt{ParitySwitch.switch}, \texttt{ParitySwitch.switch\_keep\_hr}, \texttt{ParitySwitch.bit\_spec}}
-The blocks are words of six cells $\beta\,\beta\,X\,S\,Y\,S$ for the parity reader: $\mathsf{keep}$ has $X=S\,(S\,S)\,S$, $\mathsf{flip}$ has
+The blocks are words of six cells $\beta\,\beta\,X\,S\,Y\,S$ for the parity reader, with $\beta=S\,(S\,(S\,S)\,S)$: $\mathsf{keep}$ has $X=S\,(S\,S)\,S$, $\mathsf{flip}$ has
 $X=S\,(S\,S)$, both with $Y=S\,(S\,(S\,(S\,S)\,(S\,S)))$, and $\mathsf{clear}$ has $X=Y=e$. A program $p$ is a finite sequence of blocks;
-$b(p)$ is the parity of the number of $\mathsf{flip}$s after its last $\mathsf{clear}$. Theorem (Lean): the reader reads $p\,\mathsf{keep}\,e$, and the gap of $e$ is $29$ if
-$b(p)=1$ and $18$ if $b(p)=0$. The proof closes five patterns under the three blocks. Not the blocks of the block model (\see{g:block-model}). \see{g:parity-reader}, \see{g:gap}
+$b(p)$ is the parity of the number of $\mathsf{flip}$s after its last $\mathsf{clear}$, or of all $\mathsf{flip}$s if $p$ has no $\mathsf{clear}$. Theorem (Lean): for every tail of $S$-terms, including the empty one, the reader reads every nonempty program to
+its end, and for every program $p$ the gap of $e$ after $p\,\mathsf{keep}$ is $29$ if $b(p)=1$ and $18$ if $b(p)=0$. This is one bit of finite control on a given tape, not universality. The proof closes five patterns under the three blocks. Not the blocks of the block model (\see{g:block-model}). \see{g:parity-reader}, \see{g:gap}
 \end{entry}
 
 \begin{entry}{g:prop-bot}{Prop.~BOT${}={}$CT; CT at the next state}{2026-11-28}

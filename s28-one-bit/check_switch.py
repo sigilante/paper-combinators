@@ -2,20 +2,22 @@
 
 Usage:  python3 -I check_switch.py        (about a second)
 
-Plain Python 3, standard library only; it shares no code with lean-ski or the research scripts.  The theorem itself is
+Plain Python 3, standard library only; it imports nothing from lean-ski or the research scripts.  Its two reducers
+are adapted from them: read() from the script of S26 and fb19_cert.py, plain() from fb21_round3.py.  The theorem itself is
 proved in Lean; this script recomputes its tables, proves nothing that the paper takes from Lean, and is the only
 support for the paths (Proposition 10) and the evaluated parts of Section 3.
 
-Outcome rule (fixed before the first run; the printed values of items 2, 5 and 7 were entered after it).  Exit code 0 iff
+Outcome rule (the printed values of items 2, 5 and 7 were entered after the first run; after review, item 4 also runs from
+the start, item 5 compares the printed terms and sums, and item 6 the gap of every cell).  Exit code 0 iff
   1. STEPS: the 15 blocks read from the five patterns, with y, z, u as symbols, have the gaps of Lemma 4 and end in the
      stated patterns; no symbol reaches the head and only the two entries of the pattern are used;
   2. FIRST: the three blocks read from the start (no tail) end in the stated patterns, gaps as printed;
   3. PROBES: e and ee from the five patterns have the gaps of Lemma 6 and the paths of Proposition 10;
   4. HOW: the computations of Section 3 hold on symbols: v after the first beta, second beta, X of keep and flip, Q,
-     Q in keep, the passes and end of flip, the end of clear;
-  5. EXAMPLE: the two terms, their sizes and the reads of Example 8 are those printed;
-  6. DIRECT: plain head reduction of the concrete terms, a second implementation, gives the gap and path of e that the
-     theorem and Proposition 10 predict for all programs of length 1..6 and 300 random ones of length 7..60 (fixed seed), no tail;
+     Q in keep, the passes and end of flip, the end of clear, from the five patterns and from the start;
+  5. EXAMPLE: the two terms, their sizes, the gaps and the sums of Example 8 are those printed;
+  6. DIRECT: plain head reduction of the concrete terms, a second implementation, gives the gap of every cell of the
+     program and of e e, and the path of the first e, that the tables predict, for all programs of length 1..6 and 300 random ones of length 7..60 (fixed seed), no tail;
   7. PROBE DESTROYS: after keep e keep the next e has gap 49, after keep e clear it has gap 18.
 
 Machine.  Atoms: 'S'; an int p = the tape from position p on (a pointer); other strings = symbols.  An application is a
@@ -250,6 +252,17 @@ def hand():
     good = st[-1] == (S, 0) and t[0] == B
     print('   start: v after the first beta is S (the whole tape): %s' % good)
     ok &= good
+    for o2 in ('flip', 'clear'):                    # the same from the start: v = S (tape), bit 0
+        s, gs, st, t, arr, _ = read(start()[0], [], BLOCK[o2][:4])
+        tops = []
+        s, gs, st, t, arr, _ = read(st, t, BLOCK[o2][4:5], tops=tops)
+        v, k, P = (S, 0), len(t), len(t) - 3
+        g = ap(S, (P, v)) if o2 == 'flip' else ap(S, (P + 1, v))
+        good = s == 'R' and st[-1] == g and st[-2] == (ap(S, S, (k, g)) if o2 == 'flip' else ap(B, (k, g)))
+        if o2 == 'flip':
+            good &= arr.count(P) == 3 and arr[-10:-1] == [P, P + 1, P + 2] * 3 and all(x == v for j, x in tops if j == P)
+        ok &= good
+        print('   start: %s%s ends as printed: %s' % (o2, ' makes 3 passes and' if o2 == 'flip' else '', good))
     for (o, q) in STATES:                           # from each pattern: first beta, then flip and clear to the fifth cell
         f, vs = patterns(o, 7)[q]
         s, gs, st, t, _, _ = read(f(*vs)[::-1], ['Z'] + BLOCK[o], [B])
@@ -335,15 +348,25 @@ def bit(p):
     return q
 
 
-EXAMPLE = {('keep',): (40, [18, 34, 45, 49, 50, 63, 64, 82]),
-           ('flip', 'keep'): (62, [18, 34, 45, 48, 49, 96, 97, 118, 126, 130, 131, 141, 142, 171])}
+# size, gaps per block, gap of e, the sum as printed, the term as printed
+EXAMPLE = {
+    ('keep',): (40, [[16, 11, 4, 1, 13, 1]], 18, [18, 46, 18, 82],
+            'S (S S) S S S S (S (S (S S) S) (S (S (S S) S) (S (S S) S (S (S (S (S (S S) (S S))) (S (S (S (S '
+            '(S S)) (S (S (S S) S))) K)))))))'),
+    ('flip', 'keep'): (62, [[16, 11, 3, 1, 47, 1], [21, 8, 4, 1, 10, 1]], 29, [18, 79, 45, 29, 171],
+            'S (S S) S S S S (S (S (S S) S) (S (S (S S) S) (S (S S) (S (S (S (S (S S) (S S))) (S (S (S (S S) '
+            'S) (S (S (S S) S) (S (S S) S (S (S (S (S (S S) (S S))) (S (S (S (S (S S)) (S (S (S S) S))) '
+            'K)))))))))))))')}
 
 
 def example():
     ok = True
-    for p, (size, arrivals) in EXAMPLE.items():
+    for p, (size, blocks, ge, total, text) in EXAMPLE.items():
         good, out, term = plain(tape_of(p) + [E])
-        ok &= good and [a for a, _ in out] == arrivals and leaves(term) == size
+        at = [a for a, _ in out]
+        gaps = [b - a for a, b in zip(at, at[1:])]
+        ok &= good and at[0] == 18 and gaps == sum(blocks, []) + [ge] and leaves(term) == size and pp(term) == text
+        ok &= total == [18] + [sum(g) for g in blocks] + [ge, at[-1]] and sum(total[:-1]) == total[-1]
         print('   %s, e: %d S, bit %d\n      %s' % (' '.join(p), leaves(term), bit(p), pp(term)))
         for i, (a, v) in enumerate(out):
             print('      first arrival at %2d: step %3d%s' % (i, a, '' if i == 0 else ', gap %d, arrivals %s' % (a - out[i - 1][0], v)))
@@ -359,7 +382,11 @@ def direct():
         w = tape_of(p)
         good, out, _ = plain(w + [E, E])
         g, g2, path = TABLE2[p[-1], bit(p)]
-        bad += not (good and out[-2][0] - out[-3][0] == g and out[-1][0] - out[-2][0] == g2 and [j - len(w) for j in out[-2][1]] == path)
+        want = list(FIRST[p[0]])
+        for i in range(1, len(p)):
+            want += TABLE1[p[i - 1], bit(p[:i])][p[i]]
+        at = [a for a, _ in out]
+        bad += not (good and at[0] == 18 and [b - a for a, b in zip(at, at[1:])] == want + [g, g2] and [j - len(w) for j in out[-2][1]] == path)
         n += 1
     print('6. DIRECT: %d programs, %d mismatches' % (n, bad))
     return not bad

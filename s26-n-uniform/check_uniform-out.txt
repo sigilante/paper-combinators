@@ -1,0 +1,34 @@
+1. CHAIN: top entry after (de)^n is S C(n)[P_0] and the stack matches Pe/Po, n = 2..29: True
+   Pe --dede--> Pe, gaps [1, 49, 1, 18], x0 := S b b P4 S P6 . x0: True
+   Po --dede--> Po, gaps [1, 18, 1, 49], x0 := b P2 S P4 S b . x0: True
+2. CERT: pattern for T = (e,e,e,e), top entry first:
+     b (P1 (S (P3 (S (b (P7 (S (P9 (S Y1)))))))))
+     S (P3 (S (b (P7 (S (P9 (S Y1))))))) (b (P1 (S (P3 (S (b (P7 (S (P9 (S Y1))))))))))
+     P1 (P1 (S (P3 (S (b (P7 (S (P9 (S Y1)))))))))
+     b (P1 (S (P3 (S (b (P7 (S (P9 (S Y1))))))))) (P1 (S (P3 (S (b (P7 (S (P9 (S Y1)))))))) (b (P1 (S (P3 (S (b (P7 (S (P9 (S Y1))))))))))) (P1 (P1 (S (P3 (S (b (P7 (S (P9 (S Y1))))))))))
+   gaps over two blocks [33, 11, 11, 1, 18, 1, 33, 11, 11, 1, 18, 1]
+   already closed after one block: gaps [33, 11, 11, 1, 18, 1], Y1 := b (P13 (S (P15 (S Y1))))
+   the variable after two blocks: Y1 := b (P13 (S (P15 (S (b (P19 (S (P21 (S Y1)))))))))
+   certified with four entries and one variable: 64 of 64; largest pointer P10
+   datum 1 31 1,1 1,>5000 31,1 31,12
+     16 tables: (e,b,e,e) (e,b,e,b) (e,b,b,e) (e,b,b,b) (b,b,e,e) (b,b,e,b) (b,b,b,e) (b,b,b,b) (SS,b,e,e) (SS,b,e,b) (SS,b,b,e) (SS,b,b,b) (S(SS),b,e,e) (S(SS),b,e,b) (S(SS),b,b,e) (S(SS),b,b,b)
+   datum 1 34 1,1 1,>5000 34,1 34,12
+      8 tables: (e,b,S(SS),e) (e,b,S(SS),b) (b,b,S(SS),e) (b,b,S(SS),b) (SS,b,S(SS),e) (SS,b,S(SS),b) (S(SS),b,S(SS),e) (S(SS),b,S(SS),b)
+   datum 1 39 1,1 1,>5000 39,1 39,12
+      4 tables: (e,b,SS,e) (b,b,SS,e) (SS,b,SS,e) (S(SS),b,SS,e)
+   datum 1 40 1,1 1,>5000 40,1 40,12
+      4 tables: (e,b,SS,b) (b,b,SS,b) (SS,b,SS,b) (S(SS),b,SS,b)
+   datum 1 49 1,1 1,>5000 49,1 49,11
+     32 tables: (e,e,e,e) (e,e,e,b) (e,e,b,e) (e,e,b,b) (e,e,SS,e) (e,e,SS,b) (e,e,S(SS),e) (e,e,S(SS),b) (b,e,e,e) (b,e,e,b) (b,e,b,e) (b,e,b,b) (b,e,SS,e) (b,e,SS,b) (b,e,S(SS),e) (b,e,S(SS),b) (SS,e,e,e) (SS,e,e,b) (SS,e,b,e) (SS,e,b,b) (SS,e,SS,e) (SS,e,SS,b) (SS,e,S(SS),e) (SS,e,S(SS),b) (S(SS),e,e,e) (S(SS),e,e,b) (S(SS),e,b,e) (S(SS),e,b,b) (S(SS),e,SS,e) (S(SS),e,SS,b) (S(SS),e,S(SS),e) (S(SS),e,S(SS),b)
+3. REST: 561 other tables over {d,e,b,SS,S(SS)}; a read of more than 5000 steps for each n = 8..11: True
+4. DIRECT: 768 runs of plain head reduction, 0 differ from the certified datum
+   right-anchored (e,b), n= 5: e-gaps [49, 49, 49]
+   right-anchored (e,b), n= 6: e-gaps [31, 31, 31]
+   right-anchored (e,b), n= 7: e-gaps [49, 49, 49]
+   right-anchored (e,b), n= 8: e-gaps [31, 31, 31]
+   right-anchored (e,b), n= 9: e-gaps [49, 49, 49]
+   right-anchored (e,b), n=10: e-gaps [31, 31, 31]
+   right-anchored (e,b), n=11: e-gaps [49, 49, 49]
+   right-anchored (e,b), n=12: e-gaps [31, 31, 31]
+5. GROWTH: P := S S (S S), fresh, n = 6..25 read; e-gaps [223, 245, 273, 295, 323, 345, 373, 395, 423, 445, 473, 495, 523, 545, 573, 595, 623, 645, 673, 695]; as stated: True
+all checks: PASS

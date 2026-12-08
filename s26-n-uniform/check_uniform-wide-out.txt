@@ -1,0 +1,6 @@
+wide: 14641 tables over 11 cells
+    12337  a read > 5000 for every n = 12..15
+     1228  read, certified, data on n = 8..15: 1
+      780  read, not certified (fresh certified), fresh data on n = 8..15: 1
+      232  read, not certified (fresh fails), fresh data on n = 8..15: 1
+       64  read, not certified (fresh fails), fresh data on n = 8..15: 8

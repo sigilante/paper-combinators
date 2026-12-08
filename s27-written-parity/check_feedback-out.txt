@@ -1,0 +1,129 @@
+0. PATTERNS: (de)^2 ends at Pe, (de)^3 at Po, and dede maps each to itself, with pointers: True
+1. Y S B^k, k >= 1 (n even), 5 starts: W = ['3 (S 3) (S (S S (y0 (S y1)))) (1 (S (S S (y0 (S y1))) (3 (S 3) (S (S S (y0 (S y1)))))))', 'S (S S (y0 (S y1))) (3 (S 3) (S (S S (y0 (S y1))))) (3 (S 3) (S (S S (y0 (S y1)))) (1 (S (S S (y0 (S y1))) (3 (S 3) (S (S S (y0 (S y1))))))))']
+   block gaps [38, 8, 4, 1, 10, 1], substitution {'y0': '7', 'y1': 'S S (y0 (S y1))'}, largest pointer P3
+      d   R gaps (1,) path (1,)
+      e   R gaps (29,) path (-3, -2, -1, 0, 1)
+      b   R gaps (38,) path (-3, -2, -1, 0, -1, 0, 1)
+      ee  R gaps (29, 12) path (-3, -2, -1, 0, 1, 2)
+      SS  R gaps (21,) path (-3, -2, -1, 0, 1)
+   as printed: True
+1. B^k, k >= 1 (n odd; after (de)^m with m even, k >= 2), 5 starts: W = ['1 (S y0 (3 (S 3) (S y0))) (S (1 (S y0 (3 (S 3) (S y0))))) (y1 (1 (S y0 (3 (S 3) (S y0)))))', 'S y0 (3 (S 3) (S y0)) (1 (S y0 (3 (S 3) (S y0))) (S (1 (S y0 (3 (S 3) (S y0))))) (y1 (1 (S y0 (3 (S 3) (S y0))))))']
+   block gaps [18, 12, 4, 1, 14, 1], substitution {'y0': '7 (S y0 (9 (S 9) (S y0)))', 'y1': '5'}, largest pointer P3
+      d   R gaps (1,) path (1,)
+      e   R gaps (18,) path (-1, 0, -1, 0, 1)
+      b   R gaps (18,) path (-1, 0, -1, 0, 1)
+      ee  R gaps (18, 12) path (-1, 0, -1, 0, 1, -1, 0, 2)
+      SS  R gaps (9,) path (-1, 0, -1, 0, 1)
+   as printed: True
+   the exception n = 3 after (de)^m, m even, has other data: True: [('d', 'R', (1,)), ('e', 'R', (49,)), ('b', 'R', (33,)), ('ee', 'R', (49, 11)), ('SS', 'R', (55,))]
+2. DIRECT: plain head reduction, n = 3..12, after nothing and after (de)^m, (de)^m e, m = 2..5 and m = n: 530 agree, 0 differ
+3. EXAMPLE n = 3, 39 occurrences of S: S (S S) S S S S (S (S (S S) S) (S (S (S S) S) (S (S (S S)) S (S (S (S (S S)) S (S (S (S (S (S S)) (S (S (S S) S))) K)))))))  (True)
+3. EXAMPLE n = 4, 45 occurrences of S: S (S S) S S S S (S (S (S S)) S (S (S (S (S S) S) (S (S (S S) S) (S (S (S S)) S (S (S (S (S S)) S (S (S (S (S (S S)) (S (S (S S) S))) K)))))))))  (True)
+   n = 3, word of 6 cells, read of e: 6 S S S S S S 0 S S S S S 7  (True)
+   n = 4, word of 8 cells, read of e: 8 S S S S S S 0 S S S S 1 S 2 S S S S S 9  (True)
+   n = 7, word of 18 cells, read of e: 18 S S S S S S 0 S S S S S 19  (True)
+   n = 8, word of 20 cells, read of e: 20 S S S S S S 0 S S S S 1 S 2 S S S S S 21  (True)
+   the same form for n = 3..23: True
+   from the first b on, the first entry is S t_0 after each b, X S and Y S: True
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 0, k = 0 mod 2: base k = 2, ('e', 'R', (11,), (('w', 0), 1))
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 0, k = 1 mod 2: base k = 1, ('e', 'R', (11,), (('w', 0), 1))
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 1, k = 0 mod 2: base k = 2, ('e', 'R', (16,), (('w', 0), ('w', 1), ('w', 2), 1))
+   X = S (S (S S)) _0, Y = S (S (S S)) _1, started, head 1, k = 1 mod 2: base k = 1, ('e', 'R', (16,), (('w', 0), ('w', 1), ('w', 2), 1))
+      W = ['S -1000000', '_1 1 (S -1000000)']
+   X = S (S S) (S S)          Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S (S S) (S S)          Y = S (S (S S)) _1         e: gap 22 (n odd),  27 (n even); probe S (S (S S)) left out
+   X = S (S S) (S S)          Y = S (S S) (S (S S))      e: gap 36 (n odd),  49 (n even)
+   X = S (S S) (S S)          Y = S (S (S (S S))) S      e: gap 36 (n odd),  49 (n even)
+   X = S (S S) (S S)          Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S (S S) (S S)          Y = S (S (S (S S))) (S S)  e: gap 25 (n odd),  33 (n even)
+   X = S (S S) (S S)          Y = S S (S (S S) (S S))    e: gap 48 (n odd),  64 (n even)
+   X = S (S S) (S S)          Y = S S (S (S (S S)) _1)   e: gap 40 (n odd),  53 (n even); probe S (S (S S)) left out
+   X = S (S (S S)) _0         Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S (S (S S)) _0         Y = S (S (S S)) _1         e: gap 11 (n odd),  16 (n even); probe S (S (S S)) left out
+   X = S (S (S S)) _0         Y = S (S S) (S (S S))      e: gap 17 (n odd),  30 (n even)
+   X = S (S (S S)) _0         Y = S (S (S (S S))) S      e: gap 17 (n odd),  30 (n even)
+   X = S (S (S S)) _0         Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S (S (S S)) _0         Y = S (S (S (S S))) (S S)  e: gap 11 (n odd),  19 (n even)
+   X = S (S (S S)) _0         Y = S S (S (S S) (S S))    e: gap 34 (n odd),  50 (n even)
+   X = S (S (S S)) _0         Y = S S (S (S (S S)) _1)   e: gap 21 (n odd),  34 (n even); probe S (S (S S)) left out
+   X = S (S S) (S (S S))      Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S (S S) (S (S S))      Y = S (S (S S)) _1         e: gap 22 (n odd),  27 (n even); probe S (S (S S)) left out
+   X = S (S S) (S (S S))      Y = S (S S) (S (S S))      e: gap 36 (n odd),  49 (n even)
+   X = S (S S) (S (S S))      Y = S (S (S (S S))) S      e: gap 36 (n odd),  49 (n even)
+   X = S (S S) (S (S S))      Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S (S S) (S (S S))      Y = S (S (S (S S))) (S S)  e: gap 25 (n odd),  33 (n even)
+   X = S (S S) (S (S S))      Y = S S (S (S S) (S S))    e: gap 48 (n odd),  64 (n even)
+   X = S (S S) (S (S S))      Y = S S (S (S (S S)) _1)   e: gap 40 (n odd),  53 (n even); probe S (S (S S)) left out
+   X = S (S (S (S S))) S      Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S (S (S (S S))) S      Y = S (S (S S)) _1         e: gap 22 (n odd),  27 (n even); probe S (S (S S)) left out
+   X = S (S (S (S S))) S      Y = S (S S) (S (S S))      e: gap 36 (n odd),  49 (n even)
+   X = S (S (S (S S))) S      Y = S (S (S (S S))) S      e: gap 36 (n odd),  49 (n even)
+   X = S (S (S (S S))) S      Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S (S (S (S S))) S      Y = S (S (S (S S))) (S S)  e: gap 25 (n odd),  33 (n even)
+   X = S (S (S (S S))) S      Y = S S (S (S S) (S S))    e: gap 48 (n odd),  64 (n even)
+   X = S (S (S (S S))) S      Y = S S (S (S (S S)) _1)   e: gap 40 (n odd),  53 (n even); probe S (S (S S)) left out
+   X = S (S S) (S (S (S S)))  Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S (S S) (S (S (S S)))  Y = S (S (S S)) _1         e: gap 11 (n odd),  16 (n even); probe S (S (S S)) left out
+   X = S (S S) (S (S (S S)))  Y = S (S S) (S (S S))      e: gap 17 (n odd),  30 (n even)
+   X = S (S S) (S (S (S S)))  Y = S (S (S (S S))) S      e: gap 17 (n odd),  30 (n even)
+   X = S (S S) (S (S (S S)))  Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S (S S) (S (S (S S)))  Y = S (S (S (S S))) (S S)  e: gap 11 (n odd),  19 (n even)
+   X = S (S S) (S (S (S S)))  Y = S S (S (S S) (S S))    e: gap 34 (n odd),  50 (n even)
+   X = S (S S) (S (S (S S)))  Y = S S (S (S (S S)) _1)   e: gap 21 (n odd),  34 (n even); probe S (S (S S)) left out
+   X = S (S (S (S S))) (S S)  Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S (S (S (S S))) (S S)  Y = S (S (S S)) _1         e: gap 11 (n odd),  16 (n even); probe S (S (S S)) left out
+   X = S (S (S (S S))) (S S)  Y = S (S S) (S (S S))      e: gap 17 (n odd),  30 (n even)
+   X = S (S (S (S S))) (S S)  Y = S (S (S (S S))) S      e: gap 17 (n odd),  30 (n even)
+   X = S (S (S (S S))) (S S)  Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S (S (S (S S))) (S S)  Y = S (S (S (S S))) (S S)  e: gap 11 (n odd),  19 (n even)
+   X = S (S (S (S S))) (S S)  Y = S S (S (S S) (S S))    e: gap 34 (n odd),  50 (n even)
+   X = S (S (S (S S))) (S S)  Y = S S (S (S (S S)) _1)   e: gap 21 (n odd),  34 (n even); probe S (S (S S)) left out
+   X = S S (S (S S) (S S))    Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S S (S (S S) (S S))    Y = S (S (S S)) _1         e: gap 44 (n odd),  54 (n even); probe S (S (S S)) left out
+   X = S S (S (S S) (S S))    Y = S (S S) (S (S S))      e: gap 66 (n odd),  92 (n even)
+   X = S S (S (S S) (S S))    Y = S (S (S (S S))) S      e: gap 66 (n odd),  92 (n even)
+   X = S S (S (S S) (S S))    Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S S (S (S S) (S S))    Y = S (S (S (S S))) (S S)  e: gap 50 (n odd),  66 (n even)
+   X = S S (S (S S) (S S))    Y = S S (S (S S) (S S))    e: gap 73 (n odd),  97 (n even)
+   X = S S (S (S S) (S S))    Y = S S (S (S (S S)) _1)   e: gap 70 (n odd),  96 (n even); probe S (S (S S)) left out
+   X = S S (S (S (S S)) _0)   Y = S (S S) (S S)          S (S (S S)): gap 61 (n odd),  80 (n even)
+   X = S S (S (S (S S)) _0)   Y = S (S (S S)) _1         e: gap 26 (n odd),  31 (n even); probe S (S (S S)) left out
+   X = S S (S (S (S S)) _0)   Y = S (S S) (S (S S))      e: gap 40 (n odd),  53 (n even)
+   X = S S (S (S (S S)) _0)   Y = S (S (S (S S))) S      e: gap 40 (n odd),  53 (n even)
+   X = S S (S (S (S S)) _0)   Y = S (S S) (S (S (S S)))  e: gap 11 (n odd),  13 (n even); probe S (S (S S)) left out
+   X = S S (S (S (S S)) _0)   Y = S (S (S (S S))) (S S)  e: gap 29 (n odd),  37 (n even)
+   X = S S (S (S (S S)) _0)   Y = S S (S (S S) (S S))    e: gap 52 (n odd),  68 (n even)
+   X = S S (S (S (S S)) _0)   Y = S S (S (S (S S)) _1)   e: gap 44 (n odd),  57 (n even); probe S (S (S S)) left out
+4. JUMP: 64 pairs, signature -:aabb E:cccc O:aaaa Ee:cccc Oe:aaaa, every k >= 1: True
+   X = S S            Y = S (S (S (S S) (S S)))                e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S (S S)        Y = S (S (S (S S) (S S)))                e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S (S S S)      Y = S (S (S (S S) (S S)))                e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S (S S (S S))  Y = S (S (S (S S) (S S)))                e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S (S (S S) S)  Y = S (S (S (S S) (S S)))                e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S S            Y = S (S S (S (S (S S) (S S))))          e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S (S S)        Y = S (S S (S (S (S S) (S S))))          e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S S            Y = S S (S (S (S (S S) (S S))))          e: gap 117 (n = 0, 1 mod 4), 108 (n = 2, 3)  k >= [1, 2]
+   X = S (S S)        Y = S S (S (S (S (S S) (S S))))          e: gap 113 (n = 0, 1 mod 4),  90 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S (S (S (S S) (S (S S) (S S))))      e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S (S S (S (S (S (S S)) (S S))))      e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S (S S (S (S (S S _0) (S S))))       e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S (S (S S) (S (S (S S) (S S))))      e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S (S S) (S (S (S (S S) (S S))))      e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S (S S) (S (S (S S)))                e: gap  18 (n = 0, 1 mod 4),  23 (n = 2, 3)  k >= [1, 2]
+   X = S (S S)        Y = S (S S) (S (S (S S)))                e: gap  18 (n = 0, 1 mod 4),  17 (n = 2, 3)  k >= [1, 2]
+   X = S (S S S)      Y = S (S S) (S (S (S S)))                e: gap  18 (n = 0, 1 mod 4),  22 (n = 2, 3)  k >= [1, 2]
+   X = S (S S (S S))  Y = S (S S) (S (S (S S)))                e: gap  18 (n = 0, 1 mod 4),  16 (n = 2, 3)  k >= [1, 2]
+   X = S (S (S S) S)  Y = S (S S) (S (S (S S)))                e: gap  18 (n = 0, 1 mod 4),  14 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S S (S (S S) (S (S (S S))))          e: gap 107 (n = 0, 1 mod 4), 127 (n = 2, 3)  k >= [2, 3]
+   X = S (S S)        Y = S S (S (S S) (S (S (S S))))          e: gap  76 (n = 0, 1 mod 4), 103 (n = 2, 3)  k >= [2]
+   X = S S            Y = S (S S) (S (S S) (S (S (S S))))      e: gap  18 (n = 0, 1 mod 4),  26 (n = 2, 3)  k >= [1, 2]
+   X = S S            Y = S (S (S (S (S (S S)) (S S))))        e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S (S S)        Y = S (S (S (S (S (S S)) (S S))))        e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S S            Y = S (S (S (S (S S _0) (S S))))         e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S (S S)        Y = S (S (S (S (S S _0) (S S))))         e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S S            Y = S (S (S (S (S (S (S S))) (S S))))    e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S S            Y = S (S (S (S (S (S S _0)) (S S))))     e: gap  55 (n = 0, 1 mod 4),  12 (n = 2, 3)  k >= [1]
+   X = S S            Y = S (S (S (S S)) (S (S (S S))))        b: gap  30 (n = 0, 1 mod 4),  18 (n = 2, 3)  k >= [1]
+5. DIGIT: 29 pairs; certified data from k >= {('-', 0): 3, ('-', 1): 2, ('E', 1): 2, ('O', 0): 3, ('Ee', 1): 2, ('Oe', 0): 3}, that is for every n >= 6: True
+6. DIRECT: plain head reduction, 93 pairs, holes := e, n = 6..9, started and after (de)^n: 8644 agree, 0 differ
+all checks: PASS

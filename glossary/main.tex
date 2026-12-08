@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -186,6 +186,7 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$P_{\mathrm e}$, $P_{\mathrm o}$, $P_2$}{even and odd patterns; a tape pointer}{S24, \S3}{g:parity-reader}
 \sym{$C(n)$, $p_j$}{output word of the parity reader after $(de)^n$; its pointer letters}{S26, \S1}{g:output-word}
 \sym{$\varphi_T$}{the $n$-uniform reading with table $T=(T_0,T_1,T_2,T_3)$}{S26, Def.~1}{g:reading}
+\sym{$(X,Y)$, $\varphi$, $B$}{filler; the filled output word; its block $\beta\,\beta\,X\,S\,Y\,S$}{S27, Def.~1}{g:filler}
 \sym{$\mathrm{node}(w)$, $\xi_j$}{first variable head of the bare run; fresh variable}{S25, Def.~1}{g:bare-run}
 \sym{$\mathrm{seg}(w)$}{trace of the last cell of $w$}{S25, Def.~4}{g:datum}
 \sym{$\mathcal L$}{$\{S,S\,S\}\cup\{S\,S\,A\,S^j\}$, programs of chains with a node at every length}{S25, \S3}{g:conveyor}
@@ -789,6 +790,17 @@ The least set of terms $t$ such that $t$ has no hnf, or $t\red S$, or $t\red S\,
 $a\in\mathrm{FinBT}$, or $t\red S\,a\,b$ with $a,b\in\mathrm{FinBT}$. A term with a finite B\"ohm tree
 is in $\mathrm{FinBT}$ (S23, Lemma~3, by hand); the identification with $\mathrm{FIN}_{\mathrm{BT}}$
 rests on Church--Rosser and is not mechanized. \see{g:fin-bt}
+\end{entry}
+
+\begin{entry}{g:filler}{filler, head of the filled word}{2026-12-08}
+\src{S27, Def.~1, Thms.~2--4, \S5}
+A pair $(X,Y)$ of cells in $\Ter$. It fills the output word: $\varphi(C(n))$ replaces $p_j$ by $X$ if $j\equiv0$ and by $Y$ if
+$j\equiv2\pmod4$, the reading with table $(X,Y,X,Y)$. So $\varphi(C(2k+1))=B^k$ and $\varphi(C(2k+2))=Y\,S\,B^k$ with
+$B=\beta\,\beta\,X\,S\,Y\,S$; the head $Y\,S$ is there exactly when $n$ is even. Theorems, proved by hand from finite runs checked by a
+script and from S24's Lean theorem: with $X=S\,(S\,S)\,S$, $Y=S\,(S\,(S\,(S\,S)\,(S\,S)))$ the gaps and paths of five probes after the word show the parity
+of $n$, $n\ge3$, and for $n\ge4$ do not depend on the length of the first round; $64$ shapes show it by a return to the first letter
+(started reader; when the second round continues the first, the state supplies it); $29$ shapes show $\lfloor n/2\rfloor\bmod2$, $n\ge6$.
+The search that found them leaves many fillers undecided. \see{g:reading}, \see{g:output-word}, \see{g:path}
 \end{entry}
 
 \begin{entry}{g:finite-index}{finite index theorem, $\simeq_g$}{2026-11-26}
@@ -1412,6 +1424,7 @@ function part of block $\bot$ reached by head reduction.
 $P_2=d\,(e\,K)$, the pointer two cells behind the frontier (\see{g:parity-reader}).
 \sense{S26, \S2} $P_j$, the last $j$ cells read, applied in turn to $K$; the lower-case $p_j$ is the suffix of
 $(de)^n$ after $j$ cells (\see{g:output-word}).
+\sense{S27, \S2} $P_j$, the same suffix kept as a pointer; $A_j$, a pointer named from a fixed position (\see{g:path}).
 \end{entry}
 
 \begin{entry}{g:parity-reader}{parity reader}{2026-12-05}
@@ -1422,6 +1435,14 @@ $e=S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))$ reads every cell of $(de)^n$, and f
 $e$ has gap $12$ if $n$ is even and $11$ if $n$ is odd, after which reading continues. The proof
 closes two patterns $P_{\mathrm e}$, $P_{\mathrm o}$ under $d\,e\,d\,e$. Apparently not total (bounded computation): $(de)^n\,d\,d\,e$
 is not read within $10^5$ steps (computed). \see{g:nmc}, \see{g:gap}
+\end{entry}
+
+\begin{entry}{g:path}{path of a probe, arrival, pointer}{2026-12-08}
+\src{S27, \S1, Lemmas~5 and~8}
+Keep each suffix $t_i$ of the tape as a symbol, a pointer, which is replaced by its cell applied to $t_{i+1}$ only when it is at the head. An
+arrival at $i$ is a moment when $t_i$ is at the head. The path of a probe after a word of length $L$ lists $j-L$ over the arrivals at $j$ from the
+first arrival at $L$ to the end of the probe. Lemma~8: convertible cells give the same arrivals, for reads that end, though the gaps may differ.
+\see{g:gap}, \see{g:first-arrival}
 \end{entry}
 
 \begin{entry}{g:pk}{$P_k$ (approximants of productivity)}{2026-11-26}

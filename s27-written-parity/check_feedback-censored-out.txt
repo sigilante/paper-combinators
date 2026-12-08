@@ -1,0 +1,3 @@
+censored leaves at cap 20000, statuses of (B^9, Y S B^9), ? = a hole is seated: {('C', 'C'): 6255, ('R', 'C'): 550, ('C', '?'): 759}
+of the leaves with statuses (R, C), B^k is certified to be read for every k >= 6 in 550; e.g. ('S', 'S (S (S (S S)))')
+all checks: PASS

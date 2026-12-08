@@ -917,6 +917,12 @@ unreachable, and no invariant built from those node clauses proves Law~H (pencil
 \see{g:law-h}
 \end{entry}
 
+\begin{entry}{g:gate}{gate, flag}{2026-12-08}
+\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S9}
+The three cells $S\,S\,J_\beta$, with $J_c=S\,(S\,S\,c)$, read with a flag on top of a number $T_n$ (\see{g:pump}). The flag $\beta\,a$ sends the head to the address $a$ with $T_n$ on top, after a run of $T_n$; the flag $S\,a$ sends it
+to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand, unreviewed; not mechanized.
+\end{entry}
+
 \begin{entry}{g:ground-loop}{ground loop}{2026-11-26}
 \src{S7, \S1; S8, \S1}
 \lean{\texttt{HeadRec.no\_ground\_loop}}
@@ -944,6 +950,12 @@ Theorem. If $M_{\mathsf d}$ rejects a closed $S$-term $t$, then $t\notin\mathrm{
 B\"ohm tree of $t$ is infinite. Lean proves the first conclusion; the second uses S23, Lemma~3, by hand.
 Half (B), that every accepted term has a finite B\"ohm tree, is S23, Conj.~10; both halves together
 would make $\mathrm{FIN}_{\mathrm{BT}}=h^{-1}(F)$ regular. \see{g:md}, \see{g:fin-bt}
+\end{entry}
+
+\begin{entry}{g:hand-over}{hands over in $s$ steps}{2026-12-08}
+\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S8}
+Of an address $t$: for all terms $w,y$, head reduction leads from $t\,w\,y$ in $s$ steps to $w\,u\,v\cdots$ for some $u,v$, without coming to $t$ in between. Theorem: then $T_n\,B\,X$ (\see{g:pump}) brings the exit $X$ to the head after
+$2^n(s+8)-7$ steps and $2^n$ visits to $t$. The visits read the stretch of tape at $t$, not a whole loop. By hand, unreviewed; not mechanized.
 \end{entry}
 
 \begin{entry}{g:head-run}{head run}{2026-11-26}
@@ -1334,6 +1346,13 @@ every term convertible with it reduces to that form and is no larger (S8, S9). B
 subterm of a normalizing term normalizes, and the term has an hnf.
 \end{entry}
 
+\begin{entry}{g:numeral}{numeral $[g_1,\dots,g_n]Z$, unit}{2026-12-08}
+\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S5}
+\lean{\texttt{UnitNum.law}, \texttt{UnitNum.switch\_unit\_K}, \texttt{UnitNum.count\_unit}}
+A unit is $S\,(S\,N\,g)$, with $S\,(S\,N\,g)\,B\,A\to^2N\,A\,(g\,A)\,(B\,A)$; a numeral nests $n$ units, $g_1$ outermost, on a base $Z$. It takes $A$ to $g_n\,(\cdots(g_1\,A))$ in $2n$ head steps and hands the result to $Z$. So it
+builds a tape for the parity reader, or a register (\see{g:register}), which the same head run then goes on to run. The units are given. Not the countdown numerals of \S7, which keep no running result.
+\end{entry}
+
 \begin{entry}{g:sym-o}{$o$}{2026-11-26}
 \src{S5, Thm.~2}
 \lean{\texttt{D2.out2}}
@@ -1546,6 +1565,12 @@ Lemma. The head run of a term without an hnf has at most $77$ non-free steps bef
 frame. The proof uses ranks on the graphs $G_1$, $G_2$ (\see{g:sym-G}). \see{g:two-bounds}
 \end{entry}
 
+\begin{entry}{g:pump}{pump, $B_n$, $T_n$}{2026-12-08}
+\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S\S6 and~8}
+A fixed tape on which head reduction never ends and whose top entry, at successive arrivals at one cell, runs through an unbounded sequence in closed form. First pump: $B_0=S\,t$, $B_{n+1}=S\,(B_n\,(q\,B_n))$, by hand. Second pump, $23$ tapes: $T_0=S\,t$,
+$T_{n+1}=S\,(S\,S\,T_n\,D_n)$, $D_n=S\,(S\,T_n\,(S\,S\,T_n))$, by finite symbolic runs and induction. Here $t,q$ are addresses, that is, tails of the tape. Unreviewed; not mechanized. \see{g:hand-over}, \see{g:gate}
+\end{entry}
+
 \begin{entry}{g:sym-Q}{$Q$, $\mathcal Q$, $Q_k$, $q_n$}{2026-11-26}
 Overloaded.
 \sense{S1, \S3} $Q=\{0,\dots,34\}$, the states of the 35-state automaton.
@@ -1639,6 +1664,13 @@ bound on consumption, Dance of the Starlings, Thm.~22). \see{g:spare-args}, \see
 \src{S12, \S8}
 A move of a normal pair with at least one non-literal entry. All-literal moves shrink the stack, so
 refills recur. \see{g:conj-entry}, \see{g:wl-refill}
+\end{entry}
+
+\begin{entry}{g:register}{register, letter, handler, offer}{2026-12-08}
+\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S4}
+\lean{\texttt{Fold.fold}, \texttt{Fold.fold\_mod\_p}}
+A letter is $S\,(S\,h\,y)$ with handler $h$ and rest $y$; a register is a nest of letters. With the states $\mathbf c_0=S\,S$, $\mathbf c_{i+1}=S\,(S\,(S\,(S\,S))\,\mathbf c_i)$, a letter that offers $m$ takes state $0$ to $m$ and state $i+1$ to $i$. Theorem: head
+reduction runs this automaton over every register; $n$ letters that offer $p-1$ lead from state $0$ to the state $(p-(n\bmod p))\bmod p$.
 \end{entry}
 
 \begin{entry}{g:replay}{replay}{2026-11-26}
@@ -1873,6 +1905,13 @@ senses agree in substance, and the first stable frame defines the first tooth an
 \see{g:f2}, \see{g:tooth}
 \end{entry}
 
+\begin{entry}{g:stack-program}{stack program, label}{2026-12-08}
+\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S3}
+\lean{\texttt{ParityStack.sim}, \texttt{ParityStack.terminates}, \texttt{ParityStack.depth}}
+A list of the instructions push, run and wait, each one or two cells, which act on a stack of return addresses (labels) held in one entry. Head reduction simulates every such program; every one ends, and its stack never holds more labels than it has pushes. Not a
+pushdown automaton: no push depends on data.
+\end{entry}
+
 \begin{entry}{g:state}{state}{2026-11-26}
 \sense{S11, \S1} A term $\rest^n(t)$, $n\ge0$, of a term $t$ without an hnf.
 \sense{S12, \S2} A normal pair $(A_n,W_n)$ of the run of a normal pair; it stands for a term
@@ -1908,6 +1947,12 @@ a stable frame are head steps of its stem. \see{g:stable-frame}, \see{g:frame}
 Lemma of~\citep[Lemma~5.1]{davis-si}: the interpreter's \texttt{step} answers \texttt{nothing} on a
 weak head normal form and \texttt{just} of the contracted term on a head redex. It holds as stated
 under weak reduction, not under head reduction.
+\end{entry}
+
+\begin{entry}{g:store-load}{store, wait, load; mixed program}{2026-12-08}
+\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S2}
+\lean{\texttt{ParityLoad.mixed\_keep\_hr}}
+Cells for the parity reader that put a bit on the stack as the entry $\beta\,q$ or $S\,(\beta\,q)$, keep it for $m$ cells, and set the bit of the switch from it. A mixed program is a sequence of these and the blocks of \see{g:program}. The stored value is chosen on the tape.
 \end{entry}
 
 \begin{entry}{g:strong-s7}{strong S7 conjecture}{2026-11-26}

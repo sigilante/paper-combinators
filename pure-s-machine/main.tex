@@ -1,0 +1,513 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% EMBARGOED working document.  No series number; numbering and splitting are N. E. Davis's decision.
+%% PLACEHOLDER: the Lean modules used here have no public release yet.  Set the tag here only.
+\newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\keep}{\mathsf{keep}}
+\newcommand{\flip}{\mathsf{flip}}
+\newcommand{\clear}{\mathsf{clear}}
+\newcommand{\push}{\mathsf{push}}
+\newcommand{\run}{\mathsf{run}}
+\newcommand{\wait}{\mathsf{wait}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\code}[1]{\mathbf{c}_{#1}}
+\newcommand{\inlean}{\textup{[Lean]}}
+\newcommand{\byhand}{\textup{[hand, unreviewed]}}
+\newcommand{\byrun}{\textup{[symbolic runs and hand, unreviewed]}}
+
+\title[Computing with $S$ Alone]{Computing with $\bm S$ Alone: Registers, Numerals and Pumps\\ (Working Document)}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+We collect what we can prove about head reduction of terms built from the combinator $S$ alone, seen as computation. Proved in
+Lean: a tape of $S$-terms can act on one bit and load a stored bit; a stack of return addresses simulates a small language of
+programs, all of which end; an automaton runs over a nested register of any length, and counts it modulo any $p$; and a numeral
+with given units builds a tape or a register, which the same head reduction then runs. Proved by hand, not yet reviewed: two fixed tapes on
+which head reduction never ends and makes an unbounded sequence of numbers in closed form; the numbers of the second kind can be run with any exit, in a time
+exponential in their index, and used again; a gate of three cells goes on pumping or leaves, by a flag. Each part is separate: no
+tape here makes a number, decides by a computed value when to stop, and goes on to use the number. Whether $S$ alone is computationally universal stays open.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, finite automaton, numerals}
+\maketitle
+
+\section{Setting}\label{sec:setting}
+
+\emph{This is a working document.} Every result carries its grade: \inlean, \byhand\ or \byrun. Section~\ref{sec:status} lists them all, with what is only computed
+and what is open.
+
+Terms are built by application from $S$ and, where we say so, other constants; $\Ter$ is the set of closed terms built from $S$ alone (\emph{pure} terms). The head step is
+$S\,x\,y\,z\,r_1\cdots r_m\to x\,z\,(y\,z)\,r_1\cdots r_m$. We write $t\hs n t'$ if $n$ head steps lead from $t$ to $t'$ and every term before $t'$ has
+head $S$. So if the head of $t'$ is a term $U$ whose own head is not $S$, this is the \emph{first arrival} of $U$ at the head.
+\emph{If the head of $U$ is $S$, it need not be.} This caveat applies to every theorem below that ends at an arbitrary term; we repeat it where it has bitten us. Dots in
+$t'=U\,a\cdots$ stand for further arguments, which a head run carries along.
+
+A \emph{tape} is a term $c_1\,(c_2\,(\cdots(c_\ell\,q)))$; its \emph{cells} $c_i$ are pure, its end $q$ is any term. A tail of the tape, as a term, is an \emph{address}:
+to jump to an address is to bring it to the head. If the address $c\,q$ is at the head, the term is $c\,q\,x\,y\cdots$. We call $x,y,\dots$ the \emph{stack} and $x$ its \emph{top}. The cells used are
+\begin{gather*}
+\beta=S\,(S\,(S\,S)\,S),\qquad E_g=S\,(S\,(S\,(S\,S))\,g),\qquad e=E_\beta,\\
+k=S\,(S\,S),\qquad X_u=S\,(S\,(S\,S))\,u,\qquad L=S\,(S\,S)\,(S\,S),\\
+Q=S\,(S\,(S\,(S\,S)\,(S\,S))),\qquad J_c=S\,(S\,S\,c),\qquad W=S\,E_S .
+\end{gather*}
+
+\begin{lemma}[rules]\label{lem:rules}
+For all terms,
+\begin{align*}
+\text{(shift)}&& S\,q\,x\,y&\hs1 q\,y\,(x\,y),\\
+\text{(wait)}&& k\,q\,x\,y&\hs3 q\,x\,y\cdots,\\
+\text{(push)}&& X_u\,q\,x&\hs4 q\,(u\,q)\,x\cdots,\\
+\text{(run)}&& \beta\,q\,x&\hs5 x\,D\,(q\,x\,D),\qquad D=x\,(S\,x)\,(q\,x),\\
+\text{(offer)}&& E_g\,q\,x&\hs5 x\,(g\,x)\,(q\,x)\cdots,\\
+\text{(jump)}&& J_c\,q\,x&\hs3 x\,(q\,x)\,(c\,x\,(q\,x)),\\
+\text{(write)}&& W\,q\,x&\hs6 q\,x\,(S\,(q\,x))\cdots.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Reduce. For instance
+$\beta\,q\,x\to S\,(S\,S)\,S\,x\,(q\,x)\to S\,S\,x\,(S\,x)\,(q\,x)\to S\,(S\,x)\,(x\,(S\,x))\,(q\,x)\to S\,x\,(q\,x)\,D\to x\,D\,(q\,x\,D)$, and
+$J_c\,q\,x\to S\,S\,c\,x\,(q\,x)\to S\,x\,(c\,x)\,(q\,x)\to x\,(q\,x)\,(c\,x\,(q\,x))$.
+Lean has wait (\lean{ParityStack.hd\_wait}) and offer (\lean{Fold.E\_rule}), and push and run on the reader's frames (\lean{ParityLoad.push\_read}, \lean{beta\_routes}).
+Jump and write are by hand.
+\end{proof}
+
+Pure $S$ has no $K$: $S$ is a term of Church's $\lambda I$-calculus, where nothing is erased~\citep{church41}, so $S$ alone is not a basis. Every machine below leaves
+debris in the stack. Wolfram~\citep{wolfram-cv} raised the question whether $S$ alone nevertheless supports universal computation. We know of no proof or
+refutation and give neither. Normalization of $S$-terms is decidable~\citep{waldmann-ic}, so a result must be signalled otherwise than by
+a normal form; here it is the arrival of a marked term at the head.
+
+\begin{proposition}[two-argument horizon \inlean]\label{prop:horizon}
+Let $x\in\Ter$, let $a,b$ be variables and $r_1,\dots,r_m$ terms over $S$ and variables. If the head reduction of $x\,a\,b\,r_1\cdots r_m$ brings a variable to the head, it is $a$ or $b$.
+If $m\ge1$, the head reduction is infinite or brings $a$ or $b$ to the head.
+\end{proposition}
+
+This is Proposition~10 of S28~\citep{s28} (\lean{Horizon.horizon}, \lean{horizon\_total}); for distinct variables and $m\ge1$ it was already \lean{WriteOnlyMono.hnf\_head}. So closed code can hand the head only to its first two
+arguments. It says nothing about entries that contain addresses, which are not closed: the shift rule with an address $q$ leaves by $q$. The machines below live on that difference.
+
+\section{One bit, stored and loaded}\label{sec:bit}
+
+The parity reader of S24~\citep{s24} is $R=S\,(S\,S)\,S\,S\,S\,S$. It runs on a tape, possibly followed by a \emph{tail} $V_1,\dots,V_r$: $R\,(c_1(\cdots(c_\ell\,K)))\,V_1\cdots V_r$. The combinator $K$ marks the end of the tape
+and is not pure. The \emph{arrival} $N(w)$ of a word $w=c_1\cdots c_\ell$ is the step of the first arrival of $K$.
+
+\begin{theorem}[the switch, S28 \inlean]\label{thm:switch}
+Let $\keep=\beta\,\beta\,[S(S\,S)S]\,S\,Q\,S$, $\flip=\beta\,\beta\,[S(S\,S)]\,S\,Q\,S$, $\clear=\beta\,\beta\,e\,S\,e\,S$, words of six cells. For every finite sequence $p$ of these blocks and every pure tail, $N(p\,\keep\,e)-N(p\,\keep)$ is $29$
+if $b(p)=1$ and $18$ if $b(p)=0$, where $b(p)$ is the parity of the number of $\flip$s after the last $\clear$ \textup(of all $\flip$s, if there is no $\clear$\textup).
+\end{theorem}
+
+For the proof see S28; Lean: \lean{ParitySwitch.switch\_keep\_hr}, \lean{bit\_spec}. The next theorem adds an instruction that stores a bit as an entry and later sets the switch from that entry.
+
+\begin{definition}
+$\mathsf{store}_1$ is the cell $X_\beta$, and $\mathsf{store}_0$ the two cells $X_S\,\beta$. For $v\in\{0,1\}$ and $m\ge0$ let $\mathsf{ld}_{v,m}=\mathsf{store}_v\,k^m\,L$. A \emph{mixed program} is a finite sequence of blocks $\keep,\flip,\clear$ and words $\mathsf{ld}_{v,m}$. Its bit starts at $0$;
+the blocks act as before, and $\mathsf{ld}_{v,m}$ sets it to $v$.
+\end{definition}
+
+\begin{theorem}[store, wait, load \inlean]\label{thm:load}
+For every mixed program $p$ and every pure tail, $N(p\,\keep\,e)-N(p\,\keep)$ is $29$ if the bit of $p$ is $1$ and $18$ if it is $0$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:rules} the store leaves on top the entry $\beta\,q$ for $1$, and $S\,(\beta\,q)$ for $0$, where $q$ is an address, and waits keep it. The cell $L$ gives the head to the top $x$ with two ways back,
+\[
+L\,q\,x\hs5 x\,A\,B,\qquad A=q\,(S\,S\,q)\,x,\quad B=q\,x\,A .
+\]
+Now $\beta\,q'$ hands the head to its first argument after $q'$, here $A$, and $S\,(\beta\,q')\,A\,B\to\beta\,q'\,B\,(A\,B)$ hands it to $B$. So the reading goes on with $S\,S\,q$ on top for $1$ and
+$S\,(\beta\,q')$ for $0$. From these two tops each of the three blocks leads to the state of the switch with the stored bit: six finite symbolic runs, evaluated by Lean's kernel. Induction on $p$ with
+the transitions of S28 gives the states, and the test cell $e$ reads the bit. Lean: \lean{load\_routes}, \lean{loaded\_trans}, \lean{mixed\_keep\_hr}.
+\end{proof}
+
+The value stored is chosen on the tape, so on the bit $\mathsf{ld}_{0,m}$ acts as $\clear$, and $\mathsf{ld}_{1,m}$ as $\clear\,\flip$ (\lean{ld\_false}, \lean{ld\_true}). What is new is the mechanism: a value held as an entry acts on the machine.
+
+\section{A stack of return addresses}\label{sec:stack}
+
+A \emph{stack program} is a list of instructions $\push_u$ (the two cells $S\,S\,X_u$ and $S$; $u$ any term), $\run$ (the cell $\beta$) and $\wait$ (the cell $k$). In the \emph{model}, $\push_u$ puts the rest of the program after it, its return
+address, on a stack of labels and goes on. $\run$ takes off the top label and goes on there; if the stack is empty, it goes on after itself. $\wait$ goes on.
+
+\begin{theorem}[simulation \inlean]\label{thm:stack}
+Set up by the two cells $X_S\,\beta$, which take $15$ steps on any nonempty stack, head reduction follows the model on every stack program: $3$ steps for $\push$, $3$ for $\wait$, $10$ for a $\run$ that pops and $11$ for a $\run$ on
+the empty stack. If $K$ is at the end of the tape, the converse holds too: head reduction represents a configuration of the model only when the model is there.
+\end{theorem}
+
+\begin{proof}
+The stack of labels is the top entry. The empty stack is $S\,(\beta\,q_0)$, and a label with code $u$ and return address $q$ on the stack $x$ is the layer $X_u\,(S\,q)\,x$. Pushing: $S\,S\,X_u\,(S\,q)\,x\hs3 q\,(X_u\,(S\,q)\,x)\cdots$. Popping: by the run rule the layer gets an
+argument $y$, and $X_u\,(S\,q)\,x\,y\hs4 S\,q\,(u\,(S\,q))\,x\cdots\to q\,x\cdots$. The other rules are similar. Lean: \lean{start}, \lean{sim}, \lean{visits}.
+\end{proof}
+
+\begin{theorem}[\inlean]\label{thm:loop}
+\begin{enumerate}
+\item $n$ pushes, $m$ waits and one $\run$, from the empty stack, execute the $\run$ exactly $2^n$ times and go on with the empty stack, after $2^n(13+3m)-2$ head steps.
+\item Every stack program of length $\ell$ ends, in the model after fewer than $2^\ell$ instructions, and the bound $2^\ell-1$ is attained. The stack never holds more labels than the program has pushes.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $c_n$ be the cost until $\run$ meets the stack present at the start. The code after the first push is run twice, once falling through and once on return, so $c_{n+1}=3+c_n+10+c_n$, with $c_0=3m$. Hence
+$c_n=2^n(13+3m)-13$; the last $\run$ adds $11$. The number of $\run$s doubles in the same way. (2) Give a place with $\ell$ instructions left the weight $2^\ell-1$, and a configuration the sum of the weights of its place and its labels. Each instruction lowers it. For the depth: the
+labels, from the top down, are return addresses of ever earlier pushes. Lean: \lean{loop\_count}, \lean{terminates}, \lean{bound\_sharp}, \lean{depth}.
+\end{proof}
+
+So this is not a pushdown automaton. No push depends on an input or a computed bit, the depth is bounded for each program, and nothing runs for ever.
+
+\section{An automaton on a register}\label{sec:fold}
+
+From here to the end of Section~\ref{sec:unit} there need be no tape. A \emph{letter} is a term $S\,(S\,h\,y)$, with \emph{handler} $h$ and rest $y$:
+\begin{equation}\label{eq:unit}
+S\,(S\,h\,y)\,B\,A\hs2 h\,A\,(y\,A)\,(B\,A).
+\end{equation}
+It passes over the stale argument $B$ and gives the fresh one, $A$, to the handler; the rest $y$ already holds $A$, as its own stale argument.
+
+\begin{definition}
+The \emph{states} are the closed codes $\code0=S\,S$, $\code{i+1}=E_{\code i}$. A letter that \emph{offers} $m$ has the handler $S\,(S\,(E_{\code m}\,Z))$, $Z$ any term. The \emph{register} of a word of letters $w$ is their nest, ended by $S\,(S\,T\,Y)$ with any terms $T$, $Y$.
+In the model, a letter that offers $m$ takes state $0$ to $m$ and state $i+1$ to $i$.
+\end{definition}
+
+So from state $0$ the automaton looks at a letter, skips as many as it offers, and looks at the next.
+
+\begin{theorem}[\inlean]\label{thm:fold}
+Let $G$ be the register of $w$, $i\ge0$, and $Z_0,B$ any terms. Then for some term $u$
+\[
+E_{\code i}\,Z_0\,(G\,B)\hs{7+\Sigma}T\,(\code j\,u)\,(Y\,(\code j\,u))\cdots,
+\]
+where $j$ is the state of the model after $w$ from $i$, and $\Sigma$ adds $11$ for each letter read in state $0$ and $14$ for every other. The final term determines $j$.
+If $n$ letters all offer $p-1$, $p\ge1$, and $i=0$, then $j=(p-(n\bmod p))\bmod p$, which determines $n\bmod p$, and $7+\Sigma=7+14n-3\lceil n/p\rceil$.
+\end{theorem}
+
+\begin{proof}
+The start is the offer rule and \eqref{eq:unit}. A letter in state $0$ and a letter in state $i+1$ are two head runs with all other terms free, of $11$ and $14$ steps; each ends with the next handler at the head and the new state on top. Induct on $w$. The codes are distinct terms, so the final term determines $j$.
+For equal offers $p-1$ the states run through $0,p-1,p-2,\dots,1,0,\dots$, and one letter in $p$ is read in state $0$. Lean: \lean{fold}, \lean{At.state}, \lean{fold\_mod\_p}, \lean{lab\_inj}.
+\end{proof}
+
+If $T$ has head $S$, $T$ can be at the head with a state on top earlier (\lean{not\_first}). The register is read once and nothing is written. This is finite control on an input of any length. A state other than $0$ ignores the letter.
+
+\section{Numerals that build, and what they build running}\label{sec:unit}
+
+Put the rest in the other place of \eqref{eq:unit}. A \emph{unit} is $S\,(S\,N\,g)$, with rest $N$ and code $g$:
+\[
+S\,(S\,N\,g)\,B\,A\hs2 N\,A\,(g\,A)\,(B\,A).
+\]
+The \emph{numeral} $[g_1,\dots,g_n]Z$ nests $n$ units, $g_1$ outermost, on a base $Z$.
+
+\begin{theorem}[\inlean]\label{thm:law}
+For all terms, with $A_i=g_i\,(\cdots(g_1\,A))$,
+\[
+[g_1,\dots,g_n]Z\;B\;A\hs{2n}Z\,A_{n-1}\,A_n\cdots\quad(n\ge1),
+\]
+followed by exactly $n$ leftovers: $A_{n-2}A_{n-1},\dots,A_0A_1,B\,A_0$.
+\end{theorem}
+
+\begin{proof}
+Induction on $n$ with the rule of the unit. Lean: \lean{law}, \lean{acc\_eq}, \lean{prev\_concat}, \lean{left}.
+\end{proof}
+
+The result $A_n$ is a tape with the cells $g_n,\dots,g_1$. So a numeral can build a program and start the reader on it.
+
+\begin{theorem}[\inlean]\label{thm:build}
+For a word $w=c_1\cdots c_\ell$ let $M_w=[c_\ell,\dots,c_1](S\,R)$. Then for all $B,U$
+\[
+M_w\,B\,U\hs{2\ell+1}R\,(c_1(\cdots(c_\ell\,U)))\cdots.
+\]
+If $p$ is a mixed program, $K$ first arrives at the head of $M_{p\,\keep}\,B\,K$ at some step $N$. At step $N+2$ the head of $M_{p\,\keep\,e}\,B\,K$ is at $e\,K$, and $K$ first arrives there at step $N+2+29$ if the bit of $p$ is $1$, and $N+2+18$ if it is $0$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:law}, and one step of the base: $S\,R\,A_{\ell-1}\,A_\ell\to R\,A_\ell\,(A_{\ell-1}A_\ell)$. The leftovers contain $U$, so for $U=K$ the reader's tail is not pure and Theorem~\ref{thm:load} does not apply as stated. But the reader reads $p\,\keep\,e$ with the empty tail, and further
+arguments are carried along. The $2$ is the unit of $e$. Lean: \lean{start}, \lean{switch\_unit\_K}, \lean{mixed\_unit\_K}.
+\end{proof}
+
+For pure $B$ the term is pure except for the marker. The step $N+2$ must be named, because the head can be at $e\,K$ again later (computed). The same holds for any end $U$ in place of $K$, with the step given by the run of the reader (\lean{switch\_unit}). But for $U$ with head $S$ the two numbers
+need not tell the bit: for $U=S$ and bit $1$ the head is at $U$ after $29$ steps and also after $18$ (\lean{ambiguous\_S}).
+
+With the cells $S$ and $S\,h$ in turn, the result is again a nest of terms $S\,(S\,h\,y)$. So what one numeral builds can run in its turn.
+
+\begin{theorem}[two rounds \inlean]\label{thm:two}
+Let $H,B,Y,T$ be any terms.
+\begin{enumerate}
+\item For every word of $n$ letters $w$ there is a numeral with $2(n+1)$ units which, applied to $B$ and $Y$, builds the register of $w$ with end $S\,(S\,T\,Y)$ in $4(n+1)$ steps and hands it to its base as second argument.
+\item If all letters offer $p-1$ and the base is $S\,(E_H\,\code0)$, the same head run goes on over that register and arrives at
+$T\,(\code j\,u)\,(Y\,(\code j\,u))\cdots$, $j=(p-(n\bmod p))\bmod p$, after exactly
+\[
+12+18n-3\lceil n/p\rceil
+\]
+steps from the start. For $T=K$ this is the first arrival of $K$.
+\item For every $m$ and every $C$, the numeral with the $2m$ codes $S\,(S\,S),S,\dots,S\,(S\,S),S$, outermost first, on the base $S\,(E_H\,C)$, applied to $B$ and $Y$, builds $m$ nested terms $S\,(S\,(S\,S)\,y)$ on $Y$, runs them down, and has $Y$ at the head after $8m+6$ steps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Theorem~\ref{thm:law} with the cells $S,\,S\,h_1,\,S,\,S\,h_2,\dots,S,\,S\,T$. (2) The base is a starter: $S\,(E_H\,C)\,s\,G\hs6 G\,(H\,G)\,(C\,G)\cdots$, by one step and the offer rule. With $C=\code0$, rule \eqref{eq:unit} then puts the first handler at the head
+with state $0$ on top. Now Theorem~\ref{thm:fold}, without its start: $4(n+1)+6+2+14n-3\lceil n/p\rceil$. (3) $S\,(S\,(S\,S)\,y)\,B'\,A'\hs4 y\,A'\,(B'A')\cdots$, so the total is $4m+6+4m$.
+Lean: \lean{makes\_reg}, \lean{count\_unit}, \lean{count\_unit\_K}, \lean{down\_unit}.
+\end{proof}
+
+For $T$ (in (3), $Y$) with head $S$, the arrival need not be the first. The units are given, two for each letter, and contain the letters; what is computed is the residue. Two rounds are proved, no third, and no iteration. A cell is applied to what is built so far, so in the nests built here the rest
+is in the second place of $S\,(S\,\cdot\,\cdot)$, never in the first, where a numeral has it.
+
+\section{A jump, and a pump}\label{sec:pump}
+
+\emph{From here on nothing is in Lean, and nothing has been reviewed.} The laws are proved for all $n$ as stated. The script \texttt{check\_machine.py} beside this document tests each of them with a separate reducer.
+
+The two values of a stored bit, $\beta\,t$ and $S\,t$, are each a code and an address. The jump cell tells them apart. By Lemma~\ref{lem:rules}, with $F=c\,x\,(q\,x)$,
+\begin{equation}\label{eq:jump}
+J_c\,q\,(S\,t)\hs4 t\,F\,(q\,x\,F)\ \ (x=S\,t),\qquad\quad J_c\,q\,(\beta\,t)\hs8 q\,(\beta\,t)\cdots .
+\end{equation}
+So $S\,t$ on top sends the head to $t$, and $\beta\,t$ lets it go on, with the top kept. The cell $X_S$ puts $S\,t$ on top, $t$ the address just after it; it marks the start of a loop.
+
+\begin{definition}
+For addresses $t$, $q$ let $B_0=S\,t$ and $B_{n+1}=S\,(B_n\,(q\,B_n))$.
+\end{definition}
+
+\begin{lemma}[unrolling \byhand]\label{lem:unroll}
+For all $A$, $C$ and $n\ge0$,
+\[
+B_n\,A\,C\hs{n+1}t\,C\,(q\,B_0\,C)\,(q\,B_1\,C)\cdots(q\,B_{n-1}\,C)\,(A\,C).
+\]
+\end{lemma}
+
+\begin{proof}
+$S\,t\,A\,C\to t\,C\,(A\,C)$, and $B_{n+1}\,A\,C\to B_n\,(q\,B_n)\,C\,(A\,C)$. Induct on $n$, for all $A$.
+\end{proof}
+
+\begin{theorem}[first pump \byhand]\label{thm:pump}
+Let $m\ge0$, $q$ any term and $t=k^m\,J_{S\beta}\,q$, as a tape. Run $X_S\,t$ on any nonempty stack. The head never reaches $q$. It is at $t$ infinitely often, and for every $n\ge0$ the
+arrival number $3n$ \textup(counting from $0$\textup) has $B_n$ on top. From there to the arrival number $3n+3$ it takes $9m+3n+18$ steps.
+\end{theorem}
+
+\begin{proof}
+By the push rule the first arrival has $S\,t=B_0$ on top and a second entry. At every arrival found below there is a second entry, so the waits pass, in $3m$ steps, with the top unchanged. Let $x=B_n$ be on top, $z=q\,x$ and $v=x\,z$, so that $B_{n+1}=S\,v$.
+
+(i) The jump gives $x\,z\,(S\,\beta\,x\,z)$. By Lemma~\ref{lem:unroll} the head is at $t$ after $n+1$ steps, with $y=S\,\beta\,x\,z$ on top.
+
+(ii) The jump gives $y\,(q\,y)\cdots$, and $y=S\,\beta\,x\,z\to\beta\,z\,(x\,z)=\beta\,z\,v$. By the run rule this goes on to $v\,D\cdots$ in $5$ steps, with $D=v\,(S\,v)\,(z\,v)$. Since $v\,D=x\,z\,D$, Lemma~\ref{lem:unroll} brings the head to $t$ with $D$ on top.
+
+(iii) The jump gives $D\cdots=x\,z\,(S\,v)\,(z\,v)\cdots$, and Lemma~\ref{lem:unroll} brings the head to $t$ with $S\,v=B_{n+1}$ on top.
+
+The steps are $3(3m+3+n+1)+1+5$. Between arrivals at $t$ no address other than $t$ and the cells after it is at the head, and $q$ is not.
+\end{proof}
+
+So a fixed pure tape makes an unbounded sequence of entries in closed form. By Lemma~\ref{lem:unroll}, running $B_n$ lays the number $n$ out as $n$ entries $q\,B_i\,C$, each a way out to $q$. But the state $C$ is copied to all of them, not handed from one to the next.
+
+\section{Countdown numerals}\label{sec:down}
+
+The write rule makes entries $S\,(t\,x)$, with $t$ the address after the cell $W$. Let this address begin with a shift, $t=S\,h$, and let the handler be $h=k^m\,[S\,S]\,q$.
+
+\begin{theorem}[\byhand]\label{thm:down}
+Let $N_0=Z$ and $N_{i+1}=S\,(S\,(t\,P_i))\,N_i$, with any terms $Z,P_i$. For all $A,B$ there is $A'$ with
+\[
+N_n\,B\,A\hs{(5+3m)n}Z\,B\,A'\cdots ,
+\]
+and each unit enters the handler once.
+\end{theorem}
+
+\begin{proof}
+With $u=N_i\,B$,
+\[
+N_{i+1}\,B\,A\to S\,(t\,P_i)\,B\,u\,A\to t\,P_i\,u\cdots=S\,h\,P_i\,u\cdots\to h\,u\,(P_i\,u)\cdots.
+\]
+The waits keep $u$ and $P_i\,u$ on top, and $S\,S\,q\,u\,a\to S\,u\,(q\,u)\,a\to u\,a\cdots=N_i\,B\,a\cdots$ with $a=P_i\,u$.
+\end{proof}
+
+So $B$ is carried along unused, as a way out, and the handler is entered $n$ times. Since $B$ is the same at every turn and the old $A$ sinks, these numerals keep no running result.
+
+\emph{Computed.} Such numerals are made by the machine itself. Take the loop $X_S\,W\,S\,[S\,S]\,J_c$ with $c=S\,(S\,S\,S)\,S$, started by $R$. Let $i$ count the arrivals at $W$ from $0$. For $2\le i\le30$ the top entry, run on opaque $B$, $A$ and three more entries, enters the handler exactly $i$ times and
+brings $B$ to the head after $5i$ steps. We have not proved this for all $i$.
+
+\section{Numbers with a running result, made by a loop}\label{sec:T}
+
+\begin{definition}
+For an address $t$ let $T_0=S\,t$ and $T_{n+1}=S\,(S\,S\,T_n\,D_n)$ with $D_n=S\,(S\,T_n\,(S\,S\,T_n))$.
+\end{definition}
+
+\begin{lemma}[\byhand]\label{lem:Trule}
+For all $A,B$, with $V=T_n\,D_n\,A$,\quad $T_{n+1}\,B\,A\hs5 T_n\,V\,(S\,S\,T_n\,V)\,(A\,V)\,(B\,A)$.
+\end{lemma}
+
+\begin{proof}
+\begin{align*}
+S\,(S\,S\,T_n\,D_n)\,B\,A&\to S\,S\,T_n\,D_n\,A\,(B\,A)\to S\,D_n\,(T_n\,D_n)\,A\,(B\,A)\\
+&\to D_n\,A\,V\,(B\,A)\to S\,T_n\,(S\,S\,T_n)\,V\,(A\,V)\,(B\,A)\\
+&\to T_n\,V\,(S\,S\,T_n\,V)\,(A\,V)\,(B\,A).\qedhere
+\end{align*}
+\end{proof}
+
+The stale $B$ is passed over, and the running result goes from $A$ to $S\,S\,T_n\,(T_n\,D_n\,A)$: two letters are put around it. So $T_n\,B\,A\hs{5n+1}t\,A^{(n)}\cdots$, where $A^{(n)}$ is $A$ inside $2n$ letters. What happens next depends on the tape at $t$.
+
+\begin{definition}
+An address $t$ \emph{hands over in $s$ steps} if for all terms $w,y$ there are $u,v$ with $t\,w\,y\hs s w\,u\,v\cdots$, and $t$ is not at the head in between.
+\end{definition}
+
+For example, $t=\beta\,q$ hands over in $5$ steps, by the run rule.
+
+\begin{theorem}[exit \byhand]\label{thm:exit}
+Let $t$ hand over in $s$ steps. For all $n\ge0$ and all $B,X$ there are $u,v$ with
+\[
+T_n\,B\,X\hs{a_n}X\,u\,v\cdots,\qquad a_n=2^n(s+8)-7,
+\]
+and on the way the head is sent to $t$ exactly $2^n$ times. The last time, the term is $t\,X\,y\cdots$ for some $y$.
+\end{theorem}
+
+\begin{proof}
+For $n=0$: $S\,t\,B\,X\to t\,X\,(B\,X)\hs s X\,u\,v\cdots$. From $n$ to $n+1$: by Lemma~\ref{lem:Trule} and the hypothesis for $T_n$,
+\begin{align*}
+T_{n+1}\,B\,X&\hs5 T_n\,V\,(S\,S\,T_n\,V)\cdots\hs{a_n}S\,S\,T_n\,V\,u'\,v'\cdots\\
+&\hs2 V\,u'\cdots=T_n\,D_n\,X\,u'\cdots,
+\end{align*}
+and the hypothesis applies once more, with the exit $X$. So $a_{n+1}=2a_n+7$, and the visits double.
+\end{proof}
+
+\emph{What this does not say.} The stretch of tape at $t$ is read $2^n$ times, not a whole loop. In the loops below, the stretch is one to four cells long and the jump cell is never in it. No visit is shown to do useful work or to pass anything to the next.
+
+\begin{theorem}[second pump \byrun]\label{thm:pump2}
+Let $c=S\,(S\,S\,S)\,(S\,S)$ and let $C_1C_2C_3$ be one of the $23$ words of Table~\ref{tab:loops}. Run $R$ on the tape $X_S\,C_1\,C_2\,C_3\,J_c\,q$, $q$ any term. The head never reaches $q$. It is at $J_c$ infinitely often, and for every $n\ge0$ the arrival number $n$ \textup(counting from $0$\textup) has $T_n$ on top, for the address $t$ of the table. The
+next arrival is $h\,a_n+g$ steps later.
+\end{theorem}
+
+\begin{table}[ht]
+\small
+\begin{tabular}{lllrrr}
+\toprule
+$C_1\,C_2\,C_3$ & & $t$ begins at & $s$ & $h$ & $g$\\
+\midrule
+$C\,\pi\,\beta$, & $C\in\{S,\,k,\,SSS,\,X_S,\,X_\beta,\,\pi,\,W\}$ & $C_3$ & $5$ & $10$ & $29$\\
+$C\,X_S\,\beta$, & $C\in\{\beta,\,e,\,SS,\,L,\,Q,\,J_\beta\}$ & $C_3$ & $5$ & $10$ & $29$\\
+$[SS]\,S\,\beta$ & & $X_S$ & $15$ & $10$ & $29$\\
+$C\,W\,\beta$, & $C\in\{X_S,\,\pi\}$ & $C_2$ & $11$ & $10$ & $29$\\
+$X_S\,Q\,\beta$ & & $C_2$ & $7$ & $15$ & $60$\\
+$k\,J_\beta\,\beta$ & & $C_1$ & $6$ & $15$ & $65$\\
+$W\,\beta\,C$, & $C\in\{\beta,\,e,\,L\}$ & $C_1$ & $11$ & $12$ & $41$\\
+$W\,\beta\,Q$ & & $C_1$ & $11$ & $12$ & $43$\\
+$W\,\beta\,J_\beta$ & & $C_1$ & $11$ & $12$ & $44$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The $23$ loops $X_S\,C_1\,C_2\,C_3\,J_c$; $\pi=S\,(S\,S)\,S$. The address $t$ is the tape from the named cell on.}\label{tab:loops}
+\end{table}
+
+\begin{proof}
+For each loop the script makes three finite runs. (a) From the start to the first arrival at $J_c$: the top is $S\,t$. (b) From $t\,w\,y$ with $w,y$ opaque: $t$ hands over in $s$ steps and $J_c$ is not reached. (c) One cycle, with $T_n$ replaced by an opaque symbol $T$ that obeys Theorem~\ref{thm:exit}: the run starts at $J_c$ with $T$ on top. When $T$ comes to the head with arguments $B,X$, the run goes on
+from $t\,X\,y$ with a new opaque $y$, and nothing below $y$ may be used. After $h$ such uses of $T$, $J_c$ is reached for the first time, with $S\,(S\,S\,T\,(S\,(S\,T\,(S\,S\,T))))$ on top. The run never uses an entry that it does not know, so it is the run for every $T=T_n$ and every stack below: the last visit to $t$ in Theorem~\ref{thm:exit} is of the
+form $t\,X\,y\cdots$, and by (b) $J_c$ is not reached before it. So $T_n$ on top at one arrival gives $T_{n+1}$ at the next. Induct from (a). The time follows by adding $a_n-s$ for each use of $T$.
+\end{proof}
+
+The letters that $T_n$ puts around its running result are fixed by the pump, not chosen.
+
+\section{Using a number again, and a gate}\label{sec:gate}
+
+Inside the pump, the jump $J_c$ runs $T_n$ with the exit $c\,T_n\,(p'\,T_n)$, $p'$ the address after $J_c$; this is what keeps the pump going. Another cell can feed another exit.
+
+\begin{theorem}[reuse \byhand]\label{thm:reuse}
+Let $t$ hand over in $s$ steps. For every $n$ and every $q$, $\;J_\beta\,q\,T_n\hs{a_n+8}q\,T_n\cdots$, with $2^n$ visits to $t$ on the way.
+\end{theorem}
+
+\begin{proof}
+The jump gives $T_n\,(q\,T_n)\,X$ with $X=\beta\,T_n\,(q\,T_n)$. By Theorem~\ref{thm:exit} $X$ comes to the head, and by the run rule $\beta\,T_n\,(q\,T_n)\hs5(q\,T_n)\cdots$.
+\end{proof}
+
+So $J_\beta$ uses the number and hands it on, and several such cells in a row each use it in full.
+
+\begin{theorem}[gate \byhand]\label{thm:gate}
+Let $t$ hand over in $s$ steps, let $a$ be any term, and let the three cells $S\,S\,J_\beta$, followed by $q$, be at the head, with a \emph{flag} $f$ on top and $T_n$ below it.
+\begin{enumerate}
+\item If $f=\beta\,a$, the term reached after $a_n+10$ steps is $a\,T_n\cdots$, with $2^n$ visits to $t$ on the way.
+\item If $f=S\,a$, the term reached after $6$ steps is $a\,(q\,x)\cdots$ with $x=S\,a\,T_n$, with no visit to $t$. If $a=J_c\,p'$, for any $c$ and $p'$, the term reached after $9$ steps is $q\,x\cdots$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Two shifts glue the flag to the number, $S\,(S\,r)\,f\,T_n\to S\,r\,T_n\,(f\,T_n)\to r\,x\cdots$ with $x=f\,T_n$ and $r=J_\beta\,q$, and the jump gives $x\,(q\,x)\,(\beta\,x\,(q\,x))$. (1) By the run rule $\beta\,a\,T_n\hs5T_n\,D\,(a\,T_n\,D)$ with $D=T_n\,(S\,T_n)\,(a\,T_n)$: the number is run with the exit $a\,T_n\,D$. Use
+Theorem~\ref{thm:exit}; the steps are $2+3+5+a_n$. (2) $S\,a\,T_n\,(q\,x)\to a\,(q\,x)\cdots$, and $J_c\,p'\,(q\,x)\hs3 q\,x\cdots$.
+\end{proof}
+
+\begin{corollary}[\byrun]\label{cor:gate}
+Put the gate after one of the $23$ loops, and let $a$ be the address of $J_c$. With $T_n$ below the flag, $\beta\,a$ makes the pump go on with $T_n,T_{n+1},\dots$ for ever. $S\,a$ makes the machine leave, for the cell after the gate, with $S\,a\,T_n$ on top.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:gate}, and step (c) of the proof of Theorem~\ref{thm:pump2}, which starts from $T_n$ on top and any stack below.
+\end{proof}
+
+\emph{The limits of the gate.} The flag and the number are put there by hand. The pump does not go to the gate by itself, and once the flag $\beta\,a$ has sent the machine back it never returns to the gate: the corollary proves this, since the pump never reaches the cell after $J_c$. So the gate decides once. And nothing here takes $T_n$ out of $S\,a\,T_n$ again.
+
+\section{Status, and what is open}\label{sec:status}
+
+The Lean results use no axioms beyond \texttt{propext} and \texttt{Quot.sound}~\citep{lean4,leanski}. Their statements have had an independent review within the project.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.47\textwidth}p{0.45\textwidth}}
+\toprule
+Result & Grade\\
+\midrule
+Prop.~\ref{prop:horizon}, horizon & Lean, \lean{Horizon}\\
+Thm.~\ref{thm:switch}, switch & Lean, \lean{ParitySwitch}; proof in S28\\
+Thm.~\ref{thm:load}, load & Lean, \lean{ParityLoad}\\
+Thms.~\ref{thm:stack}, \ref{thm:loop}, return addresses & Lean, \lean{ParityStack}\\
+Thm.~\ref{thm:fold}, automaton on a register & Lean, \lean{Fold}\\
+Thms.~\ref{thm:law}, \ref{thm:build}, \ref{thm:two}, numerals that build & Lean, \lean{Unit} (namespace \lean{UnitNum})\\
+\midrule
+Lemma~\ref{lem:rules}, jump and write; \eqref{eq:jump} & hand; script, opaque symbols\\
+Lemma~\ref{lem:unroll}, Thm.~\ref{thm:pump}, first pump, all $n$ and $m$ & hand; script for $n\le12$, $m\le4$\\
+Thm.~\ref{thm:down}, countdown, all $n$ and $m$ & hand; script for $n\le12$, $m\le3$\\
+Lemma~\ref{lem:Trule}, Thm.~\ref{thm:exit}, exit, all $n$ & hand; script for $n\le7$, $23$ loops\\
+Thm.~\ref{thm:pump2}, second pump makes every $T_n$ & finite symbolic runs by script, induction by hand; real runs for $n\le6$\\
+Thms.~\ref{thm:reuse}, \ref{thm:gate}, reuse and gate, all $n$ & hand; script for $n\le7$, $23$ loops\\
+Cor.~\ref{cor:gate} & as Thm.~\ref{thm:pump2}\\
+\midrule
+A loop makes countdown numerals (Section~\ref{sec:down}) & computed, $2\le i\le30$\\
+Stop signal on a computed bit: after $\keep$, the cell $E_F$, $F$ a fixed closed marker, brings $F$ to the head iff the bit is $1$ & computed, on programs of up to $40$ instructions with such tests in them, $1{,}764$ of $1{,}764$ (a research script, not \texttt{check\_machine.py})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Open.}
+\begin{enumerate}
+\item A loop that tests a flag at each pass: a pump whose stroke ends at the gate.
+\item A tape that computes a flag and puts it, with the right address, above a number.
+\item Taking $T_n$ out of $S\,a\,T_n$ after leaving.
+\item Work at $t$ that lasts from one visit to the next.
+\item Choosing the letters that a machine-made number puts around its running result. In Section~\ref{sec:unit} the letters can be chosen, but the units are given.
+\item A third round, and iteration of rounds.
+\item A loop that makes the countdown numerals, for all $i$.
+\item Whether $S$ alone is universal, under any reasonable convention for input and output. Nothing here decides it, and we draw no conclusion on how far the parts above are from a universal machine.
+\end{enumerate}
+
+\appendix
+\section{How this might be split}\label{app:split}
+
+S28 stays as it is. For the rest we see three ways.
+
+\emph{A. By proof status (recommended).} \emph{Paper~1: registers and numerals}, Sections~\ref{sec:fold} and~\ref{sec:unit}. One demonstration: a single term builds a register of $n$ letters and computes $n\bmod p$ from it, in an exact number of steps, for all $n$ and $p$. It needs no tape and no reader, apart from Theorem~\ref{thm:build}, which can be a closing section. It is all in Lean. \emph{Paper~2: pumps},
+Sections~\ref{sec:pump}, \ref{sec:T} and~\ref{sec:gate}. One demonstration: a fixed tape makes every $T_n$, each usable with a free exit. It should wait for a review, and preferably for Lean; the first pump and the exit theorem are short inductions. \emph{Paper~3: a stored bit and a stack of return addresses}, Sections~\ref{sec:bit} and~\ref{sec:stack}, a short sequel to S28.
+
+\emph{B. By machine.} One paper on what the tape does (Sections~\ref{sec:bit}, \ref{sec:stack}, \ref{sec:pump}--\ref{sec:gate}) and one on what needs no tape. The first would mix grades and have several demonstrations.
+
+\emph{C. One long paper}, once a pump is joined to the gate. It would tell the whole story, but it makes proved results wait for an open one.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

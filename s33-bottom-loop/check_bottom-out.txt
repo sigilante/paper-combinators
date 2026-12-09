@@ -19,5 +19,23 @@ Z  |C_k(B)| = 2^k (|B| + 20) - 17 for B = an atom, Z, S S S; k <= 25            
 Z  C_k(K) holds 2^k marks, k <= 25; W K d holds K once for d = S, S S                                                      ok
    |C_k(Z)| for k = 0..6: [24, 65, 147, 311, 639, 1295, 2607]  41 * 2^k - 17: [24, 65, 147, 311, 639, 1295, 2607]
    X (exploratory) whole term of the pure run of W Z S at the calls n = 0..12, in leaves: [116, 1195, 4062, 10890, 26353, 60455, 134516, 293800, 634083, 1357413, 2888878, 6120638, 12920981]
+rule T    4 steps                                                                                                          ok
+rule C    5 steps                                                                                                          ok
+rule A    2 steps                                                                                                          ok
+rule C'   8 steps                                                                                                          ok
+rule Y    4 steps                                                                                                          ok
+rule H0   9 steps                                                                                                          ok
+rule H1   9 steps                                                                                                          ok
+rule H2   9 steps                                                                                                          ok
+rule H3   9 steps                                                                                                          ok
+rule H4   9 steps                                                                                                          ok
+rule H5   9 steps                                                                                                          ok
+rule H    1 steps                                                                                                          ok
+D  marked run of K N_k(K, M) d, M = M          d = d   : calls at 0 and 12 + 13 (j - 1) on S N_{k-j} V_j, M at 13 k + 4 on V_{k+1}; k <= 14 ok
+D  marked run of K N_k(K, M) d, M = ('S', 'S') d = S   : calls at 0 and 12 + 13 (j - 1) on S N_{k-j} V_j, M at 13 k + 4 on V_{k+1}; k <= 14 ok
+   calls for k = 4: [0, 12, 25, 38, 51]  M at 56
+DP pure run of Y N_k(Y, S S) S: the marked run with Y for K at every step up to 13 k + 4, then M V_{k+1}(Y) ..; k <= 14    ok
+D2 (script only) in that pure run the form Y r_1 .. r_j occurs exactly at the call steps; k <= 14                          ok
+Z2 leaves: Y 6, c_X(P) 7 + |X| + |P|; K N_k(K, S S) S holds K k + 1 times; k <= 14                                         ok
 all checks: PASS
-GUARD peak 328 MB (exit 0)
+GUARD peak 334 MB (exit 0)

@@ -1,4 +1,4 @@
-"""Checks for the draft "A Loop Whose Program Sits at the Bottom of Its Counter" (S33, EMBARGOED).  Plain Python 3, standard library only.
+"""Checks for the draft "Two Loops in Pure S That Find Their Program Again" (S33, EMBARGOED).  Plain Python 3, standard library only.
     python3 -I check_bottom.py        last line: all checks: PASS
 Terms: an atom (a string; only 'S' has a rule) or a pair (function, argument).  All terms are hash-consed, so that equal terms are
 the same object and comparisons are cheap even when the terms share much.  Every step count is exact.  A rule checked with atoms
@@ -28,6 +28,26 @@ REGISTERED BEFORE THE FIRST RUN (2026-12-09).  Expected, from the Lean module Sk
 
 AFTER THE FIRST RUN (2026-12-09), recorded: every registered check held at the first run, Q2 included; nothing was changed in the
 code.  This paragraph was added afterwards, and the script was run once more to write check_bottom-out.txt for the final file.
+
+PART 2, THE COUNTDOWN.  REGISTERED BEFORE THE FIRST RUN OF THIS PART (2026-12-09).  Expected, from the Lean module
+Ski/PausedCounter.lean (pure-s-launch @ 4d6b619; the countdown is under review):
+  Parts: the unit that carries X: c_X(P) = S (T (S X)) (S P);  N_0(X, M) = M, N_{k+1}(X, M) = c_X(N_k(X, M));  the text Y = T (S S);
+         V_1 = S S N_k,  V_{j+1} = S S (S N_{k-j} V_j)  (Lean vz X M k (j - 1) = V_j).
+  R2 rules: (T) T X a z => a (X a) z (X a (a (X a)) z) 4 (X, a, z atoms: the general form of (F), (W), (Y));
+     (C) c_X(P) V => V (S X V) (S P V) (S X V (V (S X V)) (S P V)) 5;  (A) S S w A B => A B (w A B) 2;
+     (C') c_X(P) (S S w) => X (S P (S S w)) .. 8;  (Y) Y H z => H (S S H) z (S S H (H (S S H)) z) 4;
+     (H) S N_{i+1} a (S S w) => X (S N_i (S S w)) .. 9 (i <= 5);  S M a v -> M v (a v) 1.
+  D  marked run of K N_k(K, M) d (K the mark, at the head and in every unit; replaced by Y whenever it is at the head), M and d atoms,
+     and M = S S, d = S;  k = 0..14:  K at the head at step 0 on N_k, and for j = 1..k at step 12 + 13 (j - 1) with first argument
+     S N_{k-j}(K, M) V_j literally, and at no other step;  then M is at the head (M an atom: the run stops there) after exactly 13 k + 4
+     steps, with first argument V_{k+1};  k + 1 calls in all.  The head is S at every other step before 13 k + 4.
+  DP pure run of Y N_k(Y, M) d, M = S S, d = S, k <= 14: up to step 13 k + 4 it is the marked run with Y put for K, step by step
+     (Lean: countdown_same, M, d over S), and at 13 k + 4 it is M V_{k+1}(Y) .. (countdown_pure).
+  D2 (script only, NOT in Lean)  in that pure run, up to step 13 k + 4, the term has the form Y r_1 .. r_j exactly at the call steps.
+  Z2 leaves: |Y| = 6, |c_X(P)| = 7 + |X| + |P|;  K N_k(K, M) d holds K k + 1 times for M = S S, d = S, k <= 14.
+
+AFTER THE FIRST RUN OF PART 2 (2026-12-09), recorded: every registered check of part 2 held at the first run, D2 included; the
+code was not changed.  This paragraph was added afterwards, and the script was run once more for check_bottom-out.txt.
 """
 S = 'S'; fails = []
 TAB = {}
@@ -201,5 +221,91 @@ def sizes():
           [size(run(ap(W, Z, S), s(i)), {}) for i in range(13)])
 
 
-rules(); parts(); counters(); res = loop(); pure(res); sizes()
+# PART 2: the countdown
+Y = mk(T, SS)
+cu = lambda X, P: ap(S, mk(T, mk(S, X)), mk(S, P))
+
+
+def Nt(X, M, k):
+    t = M
+    for _ in range(k): t = cu(X, t)
+    return t
+
+
+def Vs(X, M, k):
+    """[None, V_1, .., V_{k+1}]"""
+    v = [None, ap(S, S, Nt(X, M, k))]
+    for j in range(1, k + 1): v.append(ap(S, S, ap(S, Nt(X, M, k - j), v[j])))
+    return v
+
+
+def rule_pre(name, left, n, want):
+    """left => want .. in exactly n steps (want a prefix of the result), head S before"""
+    t = left; ok = True
+    for _ in range(n):
+        ok = ok and spine(t)[0] == S; t = step1(t)
+        if t is None: ok = False; break
+    check('rule %-3s %2d steps' % (name, n), ok and has_prefix(t, want))
+
+
+def rules2():
+    rule('T', ap(T, 'X', 'a', 'z'), 4, ap('a', mk('X', 'a'), 'z', ap('X', 'a', ap('a', mk('X', 'a')), 'z')))
+    V = 'V'; SXV = ap(S, 'X', V); SPV = ap(S, 'P', V)
+    rule('C', ap(cu('X', 'P'), V), 5, ap(V, SXV, SPV, ap(SXV, mk(V, SXV), SPV)))
+    rule('A', ap(S, S, 'w', 'A', 'B'), 2, ap('A', 'B', ap('w', 'A', 'B')))
+    w = ap(S, S, 'w'); rule_pre("C'", ap(cu('X', 'P'), w), 8, mk('X', ap(S, 'P', w)))
+    rule('Y', ap(Y, 'H', 'z'), 4, ap('H', ap(S, S, 'H'), 'z', ap(ap(S, S, 'H'), mk('H', ap(S, S, 'H')), 'z')))
+    for i in range(6): rule_pre('H%d' % i, ap(S, Nt('X', 'M', i + 1), 'a', w), 9, mk('X', ap(S, Nt('X', 'M', i), w)))
+    rule('H', ap(S, 'M', 'a', 'v'), 1, ap('M', 'v', mk('a', 'v')))
+
+
+def marked2(M, d, k):
+    """marked run of K N_k(K, M) d up to step 13 k + 4: calls (step, first argument), the terms, and whether the head was S elsewhere"""
+    t = ap('K', Nt('K', M, k), d); calls = []; terms = []; n = 0; good = True; end = 13 * k + 4
+    while True:
+        h, a = spine(t)
+        if h == 'K': calls.append((n, a[0])); t = ap(Y, *a); h, a = spine(t)
+        terms.append(t)
+        if n == end: break
+        if h != S: good = False; break
+        t = step1(t)
+        if t is None: good = False; break
+        n += 1
+    return calls, terms, good
+
+
+def countdown(top=14):
+    for M, d in (('M', 'd'), (SS, S)):
+        ok = True; bad = None
+        for k in range(top + 1):
+            calls, terms, good = marked2(M, d, k); V = Vs('K', M, k)
+            want = [(0, Nt('K', M, k))] + [(12 + 13 * (j - 1), ap(S, Nt('K', M, k - j), V[j])) for j in range(1, k + 1)]
+            g = good and len(calls) == k + 1 and all(c[0] == w_[0] and c[1] is w_[1] for c, w_ in zip(calls, want)) and has_prefix(terms[-1], mk(M, V[k + 1]))
+            ok = ok and g; bad = bad or (None if g else (k, [c[0] for c in calls]))
+        check('D  marked run of K N_k(K, M) d, M = %-10s d = %-4s: calls at 0 and 12 + 13 (j - 1) on S N_{k-j} V_j, M at 13 k + 4 on V_{k+1}; k <= %d' % (str(M), str(d), top), ok)
+        if bad: print('   first failure', bad)
+    print('   calls for k = 4:', [c[0] for c in marked2('M', 'd', 4)[0]], ' M at', 13 * 4 + 4)
+    M, d = SS, S; ok = ok2 = True
+    for k in range(top + 1):
+        calls, terms, good = marked2(M, d, k); memo = {}; p = ap(Y, Nt(Y, M, k), d); at = []
+        sub = lambda t: subst2(t, memo)
+        for n, x in enumerate(terms):
+            ok = ok and p is sub(x)
+            if has_prefix(p, Y): at.append(n)
+            if n < len(terms) - 1: p = step1(p)
+        ok = ok and has_prefix(p, mk(M, Vs(Y, M, k)[k + 1]))
+        ok2 = ok2 and at == [c[0] for c in calls]
+    check('DP pure run of Y N_k(Y, S S) S: the marked run with Y for K at every step up to 13 k + 4, then M V_{k+1}(Y) ..; k <= %d' % top, ok)
+    check('D2 (script only) in that pure run the form Y r_1 .. r_j occurs exactly at the call steps; k <= %d' % top, ok2)
+    ok = size(Y, {}) == 6 and size(cu('X', 'P'), {}) == 9 and all(count(ap('K', Nt('K', SS, k), S), 'K', {}) == k + 1 for k in range(top + 1))
+    check('Z2 leaves: Y 6, c_X(P) 7 + |X| + |P|; K N_k(K, S S) S holds K k + 1 times; k <= %d' % top, ok)
+
+
+def subst2(t, memo):
+    if type(t) is not tuple: return Y if t == 'K' else t
+    if id(t) not in memo: memo[id(t)] = mk(subst2(t[0], memo), subst2(t[1], memo))
+    return memo[id(t)]
+
+
+rules(); parts(); counters(); res = loop(); pure(res); sizes(); rules2(); countdown()
 print('all checks: %s' % ('PASS' if not fails else 'FAIL: %s' % fails))

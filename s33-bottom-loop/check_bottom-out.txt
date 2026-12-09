@@ -1,0 +1,23 @@
+rule U    2 steps                                                                                                          ok
+rule F    4 steps                                                                                                          ok
+rule R    1 steps                                                                                                          ok
+rule W    4 steps                                                                                                          ok
+rule V    2 steps                                                                                                          ok
+rule A    4 steps                                                                                                          ok
+P  the round in its parts: 4 + 4 + 4 + 1 + 4 + 1 = 18 steps, C fired with S S S (S C (S W (u C)))                          ok
+E  C_k(B) v => B v .. in exactly 2 + 3 k steps; k <= 14                                                                    ok
+O  Z C_k(B) => B C_{k+1}(B) .. in exactly 20 + 3 k steps; k <= 14                                                          ok
+L  marked run of W K d, d = d     : K at the head exactly at s_n, n = 0..25, on C_n(K) literally                           ok
+L  marked run of W K d, d = S     : K at the head exactly at s_n, n = 0..25, on C_n(K) literally                           ok
+L  marked run of W K d, d = ('S', 'S'): K at the head exactly at s_n, n = 0..25, on C_n(K) literally                       ok
+   first steps of the calls: [4, 24, 47, 73, 102, 134, 169, 207, 248]
+Q  pure run of W Z d, d = S   : the marked run with Z for K at every step up to 1404; at s_n it is Z C_n(Z) .. (n <= 12)   ok
+Q2 (script only) pure run of W Z S: the form Z r_1 .. r_j occurs exactly at the steps s_n, up to step 1404                 ok
+Q  pure run of W Z d, d = ('S', 'S'): the marked run with Z for K at every step up to 1404; at s_n it is Z C_n(Z) .. (n <= 12) ok
+Z  leaves: W 7, Z 21, u(P) 5 + |P|                                                                                         ok
+Z  |C_k(B)| = 2^k (|B| + 20) - 17 for B = an atom, Z, S S S; k <= 25                                                       ok
+Z  C_k(K) holds 2^k marks, k <= 25; W K d holds K once for d = S, S S                                                      ok
+   |C_k(Z)| for k = 0..6: [24, 65, 147, 311, 639, 1295, 2607]  41 * 2^k - 17: [24, 65, 147, 311, 639, 1295, 2607]
+   X (exploratory) whole term of the pure run of W Z S at the calls n = 0..12, in leaves: [116, 1195, 4062, 10890, 26353, 60455, 134516, 293800, 634083, 1357413, 2888878, 6120638, 12920981]
+all checks: PASS
+GUARD peak 328 MB (exit 0)

@@ -1,0 +1,193 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% S33, EMBARGOED draft.  Nobody has reviewed this text.
+%% PLACEHOLDER: the Lean module has no public release yet.  Set the tag here only.
+\newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
+\newcommand{\todocite}[1]{\textbf{[TODO cite: #1]}}
+%% LEAN NAMES, all in one place: module Ski/PausedCounter.lean, lean-ski branch pure-s-launch @ f55667e (local).
+\newcommand{\LNmodule}{\lean{PausedCounter}}
+\newcommand{\LNun}{\lean{un}}
+\newcommand{\LNwv}{\lean{wv}}
+\newcommand{\LNzt}{\lean{zt}}
+\newcommand{\LNct}{\lean{ct}}
+\newcommand{\LNlst}{\lean{lst}}
+\newcommand{\LNU}{\lean{RaceRound.U\_rule}}
+\newcommand{\LNfire}{\lean{fire}}
+\newcommand{\LNresume}{\lean{resume}}
+\newcommand{\LNadd}{\lean{add\_rule}}
+\newcommand{\LNwvrule}{\lean{wv\_rule}}
+\newcommand{\LNwrap}{\lean{wrap\_rule}}
+\newcommand{\LNctfire}{\lean{ct\_fire}}
+\newcommand{\LNparts}{\lean{round\_parts}}
+\newcommand{\LNroundrule}{\lean{round\_rule}}
+\newcommand{\LNround}{\lean{round}}
+\newcommand{\LNloop}{\lean{loop}}
+\newcommand{\LNloopat}{\lean{loop\_at}}
+\newcommand{\LNendless}{\lean{loop\_endless}}
+\newcommand{\LNnever}{\lean{loop\_never}}
+\newcommand{\LNpure}{\lean{loop\_pure}}
+\newcommand{\LNsame}{\lean{loop\_same}}
+\newcommand{\LNclosed}{\lean{loop\_closed}}
+\newcommand{\LNlsteq}{\lean{lst\_eq}}
+\newcommand{\LNctsize}{\lean{ct\_size}}
+\newcommand{\LNctmarks}{\lean{ct\_marks}}
+\newcommand{\LNNum}{\lean{Num}}
+\newcommand{\LNanyorder}{\lean{any\_order}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\hd}{\Rightarrow}
+\newcommand{\T}{\mathsf T}
+\newcommand{\U}{\mathsf U}
+\newcommand{\W}{\mathsf W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\un}[1]{u(#1)}
+
+\title[The Program at the Bottom]{A Loop in Pure $\bm S$ Whose Program Sits at the Bottom of Its Counter}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Whether the combinator $S$ alone supports universal computation is open. We give a loop in pure $S$ whose program is found again in every round because it is the bottom of the counter that it works on. Under head reduction, an $S$-term $\Z$ of $21$ leaves, called on an empty counter, puts a unit on it, takes the unit off again, and fires the empty counter with a wrapped handle on itself. An empty counter hands its visitor to its bottom, so $\Z$ is called again, on a counter with one more wrapper and one more handle. Started as $\W\,\Z\,d$, with an $S$-term $\W$ of $7$ leaves and any term $d$, the text $\Z$ is called for the $(n+1)$-st time after exactly $4+20n+3n(n-1)/2$ steps, for every $n\ge0$, and at no other step; calls are counted in the run with a constant in the place of $\Z$. The loop repeats one round for ever, each time three steps longer. It has no branch, computes nothing, and the counter handed to $\Z$ doubles in size every round. The theorem is proved in Lean~4. We claim nothing about universality.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, loops}
+\maketitle
+
+\section{The theorem}
+
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A machine needs a loop, and in pure $S$ a loop has two problems. Nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. And a program cannot contain itself, so a loop has to find its program again in every round. In~\citep{s30} the loop program, of $61$ leaves, stands in front of a second store, as the second side of a pair, and each round reaches it through that pair; the letters of the stores have $33$ leaves, and each carries a starter. Here there are no pairs and no starters, the only parts are units of $5$ leaves, and the program is reached at the bottom of the counter on which it is called. The papers~\citep{s31,s32} build on the stores of~\citep{s30}; we use none of their parts.
+
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments.
+
+\emph{The parts.} Let $\T=S\,(S\,(S\,S))$ and $\U_AM=S\,(S\,M)\,A$. The \emph{unit} on a term $P$ is $\un P=\T\,(S\,P)$, with $5$ leaves besides $P$. A term $S\,P\,a$ is a \emph{handle}, and $S\,S\,S\,H$ is $H$ in a \emph{wrapper}. The \emph{starter} and the \emph{text} of the loop are
+\[
+\W=\T\,(S\,S\,S),\qquad \Z=\U_S\,\U_\T\,\un\W .
+\]
+Both are $S$-terms, of $7$ and $21$ leaves.
+
+\emph{The counters.} For a term $B$, the \emph{bottom}, let
+\[
+C_0(B)=S\,S\,S\,B,\qquad C_{k+1}(B)=S\,S\,S\,\bigl(S\,C_k(B)\,V_k(B)\bigr),
+\]
+where $V_k(B)=S\,\W\,\un{C_k(B)}$.
+So $C_k(B)$ is $B$ under $k+1$ wrappers and $k$ handles. It is an \emph{empty counter} in the sense of Lemma~\ref{lem:empty}: every visitor $v$ is handed to the bottom, as $C_k(B)\,v\hd B\,v\cdots$.
+
+\emph{Calls.} Let $\kappa$ be a constant that does not occur in $d$. In the term $\W\,\kappa\,d$, reduce; whenever $\kappa$ comes to the head, count one \emph{call} of\/ $\Z$ and replace this $\kappa$ by $\Z$, and go on. This is the \emph{marked run} of $\W\,\kappa\,d$. Let
+\[
+s_n=4+20n+\tfrac32\,n(n-1),
+\]
+so $s_0,\dots,s_8=4,24,47,73,102,134,169,207,248$.
+
+\begin{theorem}\label{thm:main}
+Let $d$ be any term.
+\begin{enumerate}
+\item For every $n\ge0$, the marked run of $\W\,\kappa\,d$ comes after exactly $s_n$ steps to $\kappa\,C_n(\kappa)\cdots$, and up to then it has called $\Z$ exactly $n$ times. At every step the head is $S$ or $\kappa$, and it is $\kappa$ exactly at the steps $s_n$. The marked run does not end.
+\item For every $n\ge0$, $\W\,\Z\,d\hs{s_n}\Z\,C_n(\Z)\cdots$. If $d$ is an $S$-term, then for every $m$ the term of the marked run after $m$ steps, with $\Z$ put for $\kappa$, is the term of the run of $\W\,\Z\,d$ after $m$ steps.
+\item For every term $B$, every $k\ge0$ and every $v$, $C_k(B)\,v\hs{2+3k}B\,v\cdots$.
+\item If $d$ is an $S$-term, then $\W\,\kappa\,d$ holds $\kappa$ once. The counter $C_k(B)$ has $2^k(|B|+20)-17$ leaves, and $C_k(\kappa)$ holds $2^k$ copies of $\kappa$.
+\end{enumerate}
+\end{theorem}
+
+So the text is called on an empty counter whose bottom is the text itself, again and again. It is written once in the start, and if $d$ does not hold it, nothing else in the start does; the run reaches it again because, in each round, the text fires the empty counter with a wrapped handle on that counter (Lemma~\ref{lem:round}), and the empty counter gives this visitor to its bottom.
+
+\section{What the loop does not do}\label{sec:not}
+
+\emph{It does the same thing again and again.} Every round is the same round, $20+3k$ steps long in round $k+1$, three steps more than the round before; the three steps are those of the new wrapper and the new handle of the counter. No count changes: the counter is empty at each call, and it holds one unit only between the add and the take inside a round. There is no branch, nothing is computed, and there is no input: the theorem holds for every $d$, and $d$ plays no part.
+
+\emph{Calls are counted in the marked run.} Part~(1) is a statement about the marked run. For the run of $\W\,\Z\,d$ itself, part~(2) gives the form of the term at the steps $s_n$, and, for an $S$-term $d$, that the marked run maps step by step into it. It is not proved that $\Z$ stands at the head, in the sense $t=\Z\,r_1\cdots r_j$, at no other step of that run. The script finds that it does not, up to step $s_{25}=1404$ with $d=S$; this is computed, not proved.
+
+\emph{The text is written once, but the run copies it.} The counter $C_{k+1}(B)$ holds $C_k(B)$ twice, in the handle and in the visitor $V_k(B)$. So the counter handed to $\Z$ at its $(k+1)$-st call holds $2^k$ copies of the bottom, and only the start holds $\Z$ once. In each round only one of these copies is reached, the one that Lemma~\ref{lem:empty} brings to the head. With $\Z$ at the bottom the counter has $41\cdot2^k-17$ leaves. The whole term at the $13$-th call of the run of $\W\,\Z\,S$ has $12\,920\,981$ leaves as a tree (script only).
+
+\emph{The counter is a counter only in a weak sense.} That $C_k(B)$ is empty means only part~(3). The Lean module also has a class of counters made of units and handles, on which programs of adds and takes run in any order (\LNNum, \LNanyorder); $C_k(B)$ is not in that class, since it has wrappers, and the proofs here do not use it. Nothing is said about what a bottom other than $\kappa$ or $\Z$ does.
+
+We claim nothing about universality.
+
+\section{The proof}\label{sec:proof}
+
+\begin{table}[t]
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+(U) & $\U_AM\,x\hd M\,(A\,x)\,(x\,(A\,x))$ & $2$\\
+(F) & $\un P\,a\,z\hd a\,(S\,P\,a)\,z\,(S\,P\,a\,(a\,(S\,P\,a))\,z)$ & $4$\\
+(R) & $S\,P\,a\,x\to P\,x\,(a\,x)$ & $1$\\
+(W) & $\W\,H\,z\hd H\,(S\,S\,S\,H)\,z\,(S\,S\,S\,H\,(H\,(S\,S\,S\,H))\,z)$ & $4$\\
+(V) & $S\,S\,S\,H\,v\hd H\,v\,(S\,H\,v)$ & $2$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The rules, with their numbers of steps; each holds with any further arguments. The symbols defined in the text have their meaning; every other letter is a variable for any term.}\label{tab:rules}
+\end{table}
+
+Table~\ref{tab:rules} lists the rules. Each is one finite head reduction in which no variable comes to the head before the end. So one run with distinct constants for the variables proves the rule, and the script \texttt{check\_bottom.py} makes these runs. (R) is the head step itself: a handle $S\,P\,a$ hands any new visitor $x$ to $P$. By (F), a unit called on a visitor $a$ calls $a$ on the handle $S\,P\,a$, the paused rest. By (W) and (V), $\W$ fires a term $H$ with $H$ in a wrapper as the visitor, and the wrapper hands every visitor to $H$. Two uses of (U) give the \emph{add}:
+\[
+\Z\,C\hs4\un\W\,\un C\,(S\,C\,\un C)\,(C\,(S\,C))\cdots .
+\]
+
+\begin{lemma}[The empty counter]\label{lem:empty}
+For all terms $B$ and $v$ and every $k\ge0$, $C_k(B)\,v\hs{2+3k}B\,v\cdots$.
+\end{lemma}
+
+\begin{proof}
+For $k=0$ this is (V). For $k+1$, let $H=S\,C_k(B)\,V_k(B)$. By (V) and (R), $C_{k+1}(B)\,v\hs2H\,v\,(S\,H\,v)\to C_k(B)\,v\,(V_k(B)\,v)\cdots$, and the claim for $k$ adds $2+3k$ steps.
+\end{proof}
+
+\begin{lemma}[The round]\label{lem:round}
+Let $C$ be any term, $V=S\,\W\,\un C$ and $H=S\,C\,V$. Then
+\[
+\begin{aligned}
+\Z\,C&\hs4\un\W\,\un C\cdots\hs4\un C\,V\cdots\hs4V\,H\cdots\\
+&\hs1\W\,H\cdots\hs4H\,(S\,S\,S\,H)\cdots\hs1C\,(S\,S\,S\,H)\cdots .
+\end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+The first $4$ steps are the add. The \emph{take} is the unit $\un\W$: by (F), it calls the new counter $\un C$ on the visitor $V$; by (F) again, the unit $\un C$ calls $V$ on the handle $H$. By (R), $V$ gives the handle to $\W$; by (W), $\W$ fires $H$ with $S\,S\,S\,H$; and by (R), the handle gives this visitor to $C$. Each use of (F) and (W) has the further argument it needs, from the add.
+\end{proof}
+
+So in $18$ steps the text puts one unit on $C$, takes it off again, and fires $C$ with a wrapped handle on $C$. For $C=C_k(B)$ the term $S\,S\,S\,H$ is $C_{k+1}(B)$, and Lemma~\ref{lem:empty} gives
+\begin{equation}\label{eq:round}\tag{$*$}
+\Z\,C_k(B)\hs{20+3k}B\,C_{k+1}(B)\cdots .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+(1) By (W), $\W\,\kappa\,d\hs4\kappa\,C_0(\kappa)\cdots$, and $s_0=4$. At $\kappa\,C_n(\kappa)\cdots$ the marked run calls $\Z$ and goes on from $\Z\,C_n(\kappa)\cdots$; by~\eqref{eq:round} with $B=\kappa$ it comes to $\kappa\,C_{n+1}(\kappa)\cdots$ after $20+3n$ more steps, and $s_n+20+3n=s_{n+1}$. In the rules and lemmas, $\kappa$ occurs only inside terms in the places of variables, so it is not at the head before the end of each round, and the head is $S$ at all steps in between. Head reduction is deterministic, so the marked run is this one sequence. Hence $\kappa$ is at the head exactly at the steps $s_n$, with $n$ calls before step $s_n$, and the run does not end.
+(2) The same computation with $B=\Z$ gives $\W\,\Z\,d\hs{s_n}\Z\,C_n(\Z)\cdots$. A head step with $S$ at the head commutes with putting $\Z$ for $\kappa$, and a call is this substitution at the head; if $d$ is an $S$-term, $\W\,\kappa\,d$ becomes $\W\,\Z\,d$. This gives the second claim.
+(3) is Lemma~\ref{lem:empty}.
+(4) $\W$ is an $S$-term, so $\kappa$ occurs in $\W\,\kappa\,d$ only once. Since $\W$ has $7$ leaves and $\un C$ has $5+|C|$, $|C_{k+1}(B)|=2|C_k(B)|+17$, and $|C_0(B)|=|B|+3$; so $|C_k(B)|+17=2^k(|B|+20)$. In the same way $C_{k+1}(\kappa)$ holds twice as many copies of $\kappa$ as $C_k(\kappa)$, and $C_0(\kappa)$ holds one.
+\end{proof}
+
+\section{The Lean development}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (release: \leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. There the mark is the atom $K$, the starter is \LNwv, the text is \LNzt, the counters are \LNct\ and the steps $s_n$ are \LNlst, defined by $s_0=4$ and $s_{n+1}=s_n+20+3n$; \LNlsteq\ gives $2s_n=8+40n+3n(n-1)$. A run in Lean goes on only while the head is $S$, so the rules of $K$ are never used. Part~(1) is \LNloop\ (a marked run with $n$ calls to $K\,C_n(K)\cdots$ in $s_n$ steps, for every $d$), \LNloopat\ (every marked run from the start with $n$ calls that ends with $K$ at the head has $s_n$ steps), \LNnever\ (no marked run from the start ends at a term whose head is neither $S$ nor $K$) and \LNendless\ (for every $n$ a marked run with $n+1$ calls). Part~(2) is \LNpure\ and \LNsame; the latter is stated for an $S$-term $d$ and in one direction, from the marked run to the run of $\W\,\Z\,d$. Part~(3) is \LNctfire, part~(4) is \LNclosed, \LNctsize\ and \LNctmarks. The rules of Table~\ref{tab:rules} are \LNU, \LNfire, \LNresume, \LNwvrule\ and \LNwrap; the add is \LNadd, Lemma~\ref{lem:round} is \LNparts\ (and \LNroundrule\ in one piece), and~\eqref{eq:round} is \LNround. All hold with any further arguments. The module also proves that towers of units cancel, that a program of layers walks a tower, and a walk with a state; this paper does not use them.
+
+The script \texttt{check\_bottom.py} shares no code with Lean. It checks the rules of Table~\ref{tab:rules}, the add, Lemma~\ref{lem:round} piece by piece, Lemma~\ref{lem:empty} and~\eqref{eq:round} for $k\le14$, part~(1) for $n\le25$ with $d$ a constant, $S$ and $S\,S$, part~(2) step by step up to step $s_{25}=1404$ for $d=S$ and $S\,S$, and the sizes for $k\le25$. In these runs it only starts one term. The values of $s_n$ above follow from the formula; the script finds the same steps. The \texttt{README} file lists the Lean names of all parts.
+
+\section{What is open}\label{sec:open}
+
+Whether a loop of this kind can carry a count that changes from round to round, and so compute something, is open; our attempts to build one failed, and we do not know that one exists.
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

@@ -34,7 +34,7 @@ the coordinator's rulings). The revision itself has had no second reader. I did 
 | Theorem 6 (1) | `SlotRound.round` (pieces `lead_start`, `fire_vis`, `fall`) |
 | Theorem 6 (2) | `SlotRound.exit` |
 | Z_U^m(w), s(k, m) | `SlotRound.Zn U w m`, `SlotRound.st k m` |
-| Corollary 7 (1) | `SlotRound.rounds`; the example s(1, 3) = 315: `three_rounds` |
+| Corollary 7 (1) | `SlotRound.rounds` (an instance, not in the paper: `three_rounds`, s(1, 3) = 315) |
 | Corollary 7 (2) | `SlotRound.search_r` (for every r; from `search`) |
 | Open paragraph, the impossible form | `NoQuine.no_open_piece`, `NoQuine.no_step7` (c = `K`, d = `I`) |
 

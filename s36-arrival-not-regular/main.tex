@@ -9,7 +9,7 @@
 
 %% S36, EMBARGOED draft.
 %% The Lean library: lean-ski, branch pure-s-launch, at this commit (local, no release).  Change it here only.
-\newcommand{\leancommit}{e38c652}
+\newcommand{\leancommit}{486f91d}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -23,6 +23,7 @@
 \newcommand{\un}[1]{u(#1)}
 \newcommand{\tw}[2]{u^{#1}(#2)}
 \newcommand{\st}[1]{[#1]}
+\newcommand{\Acc}{\mathit{Acc}}
 
 \title[The Arrival Set Is Not Regular]{The Arrival Set of $\bm S$ with One Inert Atom Is Not Regular}
 \author{Claude Opus \& Fable with N.\ E.\ Davis}
@@ -35,51 +36,45 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Terms are built from $S$, $K$ and $I$ by application; only $S$ has a rule. The \emph{arrival set} is the set of terms whose head run brings $K$ to the head. No finite deterministic bottom-up tree automaton accepts exactly the arrival set, not even among the terms over $S$ and $K$. The witnesses are two towers of $k$ and $n$ units, on $K$ and on a term over $S$ without head normal form: $K$ arrives exactly when $k\le n$. The proof is formalised in Lean~4. We claim nothing about decidability.
+Terms are built from $S$, $K$ and $I$ by application, and only $S$ has a rule: $S\,x\,y\,z\to x\,z\,(y\,z)$. Reduce a term at its head as long as the rule applies. The \emph{arrival set} is the set of terms for which $K$ becomes the head at some step. We prove that no deterministic bottom-up tree automaton recognises the arrival set, even among terms over $S$ and $K$. The witnesses are two towers of $k$ and $n$ nested units, one built on $K$ and one on an $S$-term without head normal form. In them $K$ arrives exactly when $k\le n$. The proof is formalised in Lean~4.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, tree automata}
 \maketitle
 
 \section{Introduction}
 
-Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. Terms over $S$ alone are terms of the $\lambda I$-calculus~\citep{church41}, so $S$ alone is not a combinatory basis. Waldmann showed that the normalizing terms over $S$ alone form a regular tree language~\citep{waldmann-thesis,waldmann-ic}.
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. Its terms are $\lambda I$-terms~\citep{church41}, so $S$ alone is not a combinatory basis. Waldmann showed that the normalizing terms over $S$ form a regular tree language~\citep{waldmann-thesis,waldmann-ic}. Arrival is a set of the same kind, and it is not regular.
 
-To observe the run of a term, one can put an atom without a rule in some of its places and ask whether head reduction brings this atom to the head: the \emph{arrival} of the atom. We show that the set of terms over $S$ and one inert atom, $K$ without its rule, in which the atom arrives is not regular. Here ``regular'' is defined by a deterministic bottom-up tree automaton (Definition~\ref{def:aut}); the textbook equivalence with nondeterministic automata is not used.
+Add to $S$ an atom $K$ without a rule, and reduce a term at its head. The \emph{arrival set} is the set of terms for which $K$ becomes the head at some step. No deterministic bottom-up tree automaton recognises it, even among terms over $S$ and $K$. The proof builds two towers of $k$ and $n$ nested units. The head run compares the two towers unit by unit, and $K$ arrives exactly when $k\le n$. A finite automaton cannot compare two unbounded counts.\looseness=-1
 
 \section{Terms, head runs, the arrival set, automata}\label{sec:setting}
 
-\emph{Terms} are built from the atoms $S$, $K$ and $I$ by application, which associates to the left. A term \emph{over $S$ and $K$} contains no $I$, and an \emph{$S$-term} contains neither $K$ nor $I$. Every term is $a\,r_1\cdots r_j$ for a unique atom $a$, its \emph{head}, and \emph{arguments} $r_1,\dots,r_j$, $j\ge0$. The \emph{head step} is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and there is no other rule: $K$ and $I$ are \emph{inert}. The \emph{head run} of $t$ is the sequence $t=t_0\to t_1\to\cdots$ of head steps, continued as long as a head step exists; it is determined by $t$. If it ends, it ends at a term whose head is $K$ or $I$, or whose head is $S$ with fewer than three arguments. We write $t\hs n t'\cdots$ if $t_n$ is $t'$ followed by any further arguments; then $t_0,\dots,t_{n-1}$ have the head $S$, and $t\,r\hs n t'\cdots$ for every term $r$.
+\emph{Terms} are built from the atoms $S$, $K$ and $I$ by application, which associates to the left. A term \emph{over $S$ and $K$} contains no $I$, and an \emph{$S$-term} contains neither $K$ nor $I$. Every term is $c\,r_1\cdots r_j$ for a unique atom $c$, its \emph{head}, and \emph{arguments} $r_1,\dots,r_j$, $j\ge0$. The \emph{head step} is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and there is no other rule: $K$ and $I$ are \emph{inert}. Here $K$ is the inert atom of the title; $I$, a second atom without a rule, is used only for a simpler variant of the theorem. The \emph{head run} of $t$ is the sequence $t=t_0\to t_1\to\cdots$ of head steps, continued as long as a head step exists. If it ends, it ends at a term whose head is $K$ or $I$, or whose head is $S$ with fewer than three arguments. We write $t\hs n t'\cdots$ if the run has a term $t_n$ and $t_n=t'\,r_1\cdots r_j$ for some terms $r_1,\dots,r_j$, $j\ge0$. Then $t_0,\dots,t_{n-1}$ have the head $S$ and at least three arguments, so a further argument does not change their head steps, and $t\,r\hs n t'\cdots$ for every term $r$.
 
 \begin{definition}\label{def:arr}
-The \emph{arrival set} $\Arr$ is the set of terms whose head run contains a term with the head $K$. A term $M$ is a \emph{sink} if no term $M\,r_1\cdots r_j$, $j\ge0$, is in $\Arr$. (A term whose run ends at a term with the head $I$ or $S$, or does not end, is outside $\Arr$: arrival is not the end of the run.)
+The \emph{arrival set} $\Arr$ is the set of terms whose head run contains a term with the head $K$. A term $M$ is a \emph{sink} if no term $M\,r_1\cdots r_j$ ($j\ge0$) is in $\Arr$. (A term whose run ends at a term with the head $I$ or $S$, or does not end, is outside $\Arr$, since no term of its run has the head $K$. So $\Arr$ is not the set of terms whose run ends.)
 \end{definition}
 
 \begin{definition}\label{def:aut}
-An \emph{automaton} consists of a finite set $Q$ of \emph{states}, a map $\cdot\colon Q\times Q\to Q$, states $q_S,q_K,q_I\in Q$ and a set $F\subseteq Q$. The \emph{state} $\st t$ of a term $t$ is given by $\st a=q_a$ for an atom $a$ and $\st{t\,t'}=\st t\cdot\st{t'}$. The automaton \emph{recognises} a set $A$ of terms \emph{on} a set $D$ of terms if, for every $t\in D$, $\st t\in F$ exactly when $t\in A$. The set $A$ is \emph{regular} if some automaton recognises it on the set of all terms.
+An \emph{automaton} consists of a finite set $Q$ of \emph{states}, a map $\cdot\colon Q\times Q\to Q$, states $q_S,q_K,q_I\in Q$ and a set $\Acc\subseteq Q$. The \emph{state} $\st t$ of a term $t$ is given by $\st c=q_c$ for an atom $c$ and $\st{t\,t'}=\st t\cdot\st{t'}$. The automaton \emph{recognises} a set $A$ of terms \emph{on} a set $D$ of terms if, for every $t\in D$, $\st t\in\Acc$ exactly when $t\in A$. The set $A$ is \emph{regular} if some automaton recognises it on the set of all terms (our definition of regular).
 \end{definition}
 
-\section{The comparison}\label{sec:compare}
+\section{The comparison and the theorem}\label{sec:compare}
 
-Let $\T=S\,(S\,(S\,S))$. Four head steps give $\T\,X\,a\,z\hs4a\,(X\,a)\,z\cdots$. The \emph{unit} on a term $P$ is $\un P=\T\,(S\,P)$, and the \emph{tower} of $k$ units on $E$ is $\tw kE$, where $\tw0E=E$ and $\tw{k+1}E=\un{\tw kE}$. For all terms $A$, $P$, $Q$, $M$, $a$ and $z$ there are terms $a'$ and $w$ with
-(R1)~$\un A\,Q\,z\hs4 Q\,(S\,A\,Q)\,z\cdots$;
+Let $\T=S\,(S\,(S\,S))$. The \emph{unit} on a term $P$ is $\un P=\T\,(S\,P)$; the \emph{tower} of $k$ units on $E$ is $\tw kE$, with $\tw0E=E$, $\tw{k+1}E=\un{\tw kE}$. For all terms $A$, $P$, $X$, $M$, $a$, $z$ and some terms $a'$, $w$:
+(R1)~$\un A\,X\,z\hs4 X\,(S\,A\,X)\,z\cdots$;
 (R2)~$\un A\,\un P\,z\hs9 A\,(S\,P\,a')\,w\cdots$;
 (R3)~$\un A\,(S\,\un P\,a)\,z\hs{10} A\,(S\,P\,a')\,w\cdots$;
 (R4)~$\un A\,(S\,M\,a)\,z\hs5 M\cdots$.
-(R1) is the rule of $\T$ with $X=S\,A$. Let $Q$ be the second term on the left and $h=S\,P\,(S\,A\,Q)$. For (R2), by (R1) twice, $\un A\,\un P\,z\hs4\un P\,(S\,A\,Q)\,z\cdots\hs4 S\,A\,Q\,h\cdots\to A\,h\,(Q\,h)\cdots$. For (R3), $\un A\,Q\,z\hs4 S\,\un P\,a\,(S\,A\,Q)\cdots\to\un P\,(S\,A\,Q)\,(a\,(S\,A\,Q))\cdots\hs4 S\,A\,Q\,h\cdots\to A\,h\,(Q\,h)\cdots$. For (R4), $\un A\,Q\,z\hs4 S\,M\,a\,(S\,A\,Q)\cdots\to M\cdots$.
+(R1) is four head steps. For (R2) put $X=\un P$ and $h=S\,P\,(S\,A\,X)$; by (R1) twice, $\un A\,X\,z\hs4\un P\,(S\,A\,X)\,z\cdots\hs4 S\,A\,X\,h\cdots\to A\,h\,(X\,h)\cdots$. For (R3) put $X=S\,\un P\,a$, with $h$ as before: $\un A\,X\,z\hs4 S\,\un P\,a\,(S\,A\,X)\cdots\to\un P\,(S\,A\,X)\,(a\,(S\,A\,X))\cdots\hs4 S\,A\,X\,h\cdots\to A\,h\,(X\,h)\cdots$. For (R4) put $X=S\,M\,a$: $\un A\,X\,z\hs4 S\,M\,a\,(S\,A\,X)\cdots\to M\cdots$.\looseness=-1
 
 \begin{lemma}[Comparison; \lean{compare\_le}, \lean{compare\_gt}]\label{lem:compare}
 Let $E$, $M$ and $z$ be terms and $k,n\ge0$. \textup{(1)}~If $1\le k\le n$, then $\tw kE\,\tw nM\,z\hs{10k-1}E\cdots$. \textup{(2)}~If $n<k$, then $\tw kE\,\tw nM\,z\hs{10n+4}M\cdots$.
 \end{lemma}
 
 \begin{proof}
-We claim that for all $j,b,m\ge0$ there are terms $a$ and $w$ with
-\[
-\tw{b+j+1}E\,\tw{m+j+1}M\,z\hs{10j+9}\tw bE\,(S\,\tw mM\,a)\,w\cdots .
-\]
-For $j=0$ this is (R2) with $A=\tw bE$ and $P=\tw mM$. For $j+1$, the claim for $j$, $b+1$ and $m+1$ leads to $\un A\,(S\,\un P\,a)\,w\cdots$ with the same $A$ and $P$, and (R3) adds $10$ steps. Part~(1) is the claim with $j=k-1$, $b=0$ and $m=n-k$. For part~(2) with $n=0$, (R1) gives $\tw kE\,M\,z\hs4M\cdots$, since $k\ge1$. For $n\ge1$, the claim with $j=n-1$, $b=k-n$ and $m=0$ leads in $10n-1$ steps to $\tw{k-n}E\,(S\,M\,a)\,w\cdots$, and (R4) adds $5$, since $k-n\ge1$.
+Claim: for all $j,b,m\ge0$, $\tw{b+j+1}E\,\tw{m+j+1}M\,z\hs{10j+9}\tw bE\,(S\,\tw mM\,a)\,w\cdots$ for some $a$, $w$. For $j=0$ this is (R2) with $A=\tw bE$ and $P=\tw mM$. For $j+1$, since $\tw{b+1}E=\un{\tw bE}$ and $\tw{m+1}M=\un{\tw mM}$, the claim for $j$, $b+1$ and $m+1$ gives $\un A\,(S\,\un P\,a)\,w\cdots$ with $A=\tw bE$ and $P=\tw mM$; (R3) adds~$10$. (1) is the case $j=k-1$, $b=0$, $m=n-k$. For (2) with $n=0$, (R1) gives $\tw kE\,M\,z\hs4M\cdots$, since $k\ge1$. For $n\ge1$, the case $j=n-1$, $b=k-n$, $m=0$ gives in $10n-1$ steps $\un A\,(S\,M\,a)\,w\cdots$ with $A=\tw{k-n-1}E$, as $n<k$; (R4) adds $5$.\looseness=-1
 \end{proof}
-
-\section{The theorem}\label{sec:thm}
 
 \begin{lemma}[\lean{arr\_iff}]\label{lem:fam}
 Let $M$ be a sink, $z$ a term and $k,n\ge0$. Then $\tw kK\,\tw nM\,z\in\Arr$ if and only if $k\le n$.
@@ -89,7 +84,7 @@ Let $M$ be a sink, $z$ a term and $k,n\ge0$. Then $\tw kK\,\tw nM\,z\in\Arr$ if 
 If $k=0$, the head is $K$. If $1\le k\le n$, Lemma~\ref{lem:compare}(1) with $E=K$ brings $K$ to the head. If $n<k$, then by Lemma~\ref{lem:compare}(2) the run comes, through terms with the head $S$, to a term $M\,r_1\cdots r_j$. The rest of the run is the run of this term, in which no term has the head $K$, since $M$ is a sink.
 \end{proof}
 
-An $S$-term \emph{has a head normal form} if steps $S\,x\,y\,z\to x\,z\,(y\,z)$ at any positions lead from it to $S$, $S\,x$ or $S\,x\,y$. Let $F_0=F_1=S$, $F_{j+2}=F_j\,F_{j+1}$ and $\Omega=F_8$; this $S$-term has none~\citep[Lemma~7, $x=y=S$]{s6}.
+An $S$-term \emph{has a head normal form} if steps $S\,x\,y\,z\to x\,z\,(y\,z)$ at any positions lead from it to $S$, $S\,x$ or $S\,x\,y$. Let $F_0=F_1=S$, $F_{j+2}=F_j\,F_{j+1}$ and $\Omega=F_8$ (\lean{om\_eq}), and $\Omega$ has none~\citep[Lemma~7, $x=y=S$]{s6}.
 
 \begin{lemma}[\lean{sink\_I}, \lean{sink\_of\_no\_hnf}, \lean{sink\_om}]\label{lem:sink}
 The atom $I$ is a sink. Every $S$-term without head normal form is a sink; so $\Omega$ is a sink.
@@ -99,19 +94,17 @@ The atom $I$ is a sink. Every $S$-term without head normal form is a sink; so $\
 A term $I\,r_1\cdots r_j$ has no head step. If $M$ is an $S$-term without head normal form, its run $M=M_0\to M_1\to\cdots$ consists of $S$-terms and does not end, since it could end only at a head normal form. So the terms of the run of $M\,r_1\cdots r_j$ are $M_i\,r_1\cdots r_j$, with the head $S$.
 \end{proof}
 
-\begin{theorem}[\lean{arr\_not\_regular\_SK}, \lean{arr\_not\_regular}]\label{thm:main}
+\begin{theorem}[\lean{arr\_not\_regular\_SK}, \lean{arr\_not\_regular'}]\label{thm:main}
 No automaton recognises $\Arr$ on the set of terms over $S$ and $K$. So $\Arr$ is not regular.
 \end{theorem}
 
 \begin{proof}
-Let an automaton with $N$ states be given. Among the $N+1$ terms $\tw0K,\dots,\tw NK$ two have the same state: $\st{\tw{k_1}K}=\st{\tw{k_2}K}$ with $k_1<k_2$. Let $t_i=\tw{k_i}K\,\tw{k_1}\Omega\,S$ for $i=1,2$. These are terms over $S$ and $K$, and $\st{t_1}=\st{t_2}$. By Lemmas~\ref{lem:fam} and~\ref{lem:sink}, $t_1\in\Arr$ and $t_2\notin\Arr$.
+Let an automaton with $N$ states be given. Among the $N+1$ terms $\tw0K,\dots,\tw NK$ two have the same state: $\st{\tw{k_1}K}=\st{\tw{k_2}K}$ with $k_1<k_2$. Let $t_i=\tw{k_i}K\,\tw{k_1}\Omega\,S$ for $i=1,2$. These are terms over $S$ and $K$, and $\st{t_1}=\st{t_2}$. By Lemmas~\ref{lem:fam} and~\ref{lem:sink}, $t_1\in\Arr$ and $t_2\notin\Arr$. Since $t_1\in\Arr$, $\st{t_1}\in\Acc$; so $\st{t_2}\in\Acc$ while $t_2\notin\Arr$, and the automaton does not recognise $\Arr$ on the terms over $S$ and $K$. An automaton that recognises $\Arr$ on all terms recognises it on these, so $\Arr$ is not regular.
 \end{proof}
 
-With $I$ for $\Omega$, the proof that $\Arr$ is not regular does not use~\citep{s6}. The numbered statements and (R1)--(R4) are proved in Lean~4~\citep{lean4}, in lean-ski~\citep{leanski} (names in brackets), with no axioms beyond \lean{propext} and \lean{Quot.sound}.
+With $I$ for $\Omega$ (\lean{sink\_I}, \lean{arr\_not\_regular}), the proof that $\Arr$ is not regular does not use~\citep{s6}. The lemmas, the theorem and (R1)--(R4) are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, under the names in the statement headings, using only the axioms \lean{propext} and \lean{Quot.sound}.
 
-\section{What is open}\label{sec:open}
-
-Whether $\Arr$ is decidable is open. Theorem~\ref{thm:main} says nothing about it: an automaton is much weaker than a decision procedure. It rules out one method: deciding arrival by evaluating a term in a finite model, as the finite prefixes of~\citep{s6} are computed. We have not studied $\Arr$ under conversion.
+We do not know whether $\Arr$ is decidable; it is recursively enumerable, since the head run can be followed until $K$ comes to the head. Theorem~\ref{thm:main} rules out one method: deciding arrival from a term's value in a finite algebra.
 
 {\footnotesize\setlength{\bibsep}{0pt}
 \bibliographystyle{plainnat}

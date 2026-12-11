@@ -91,7 +91,7 @@ The atom $I$ is a sink. Every $S$-term without head normal form is a sink; so $\
 \end{lemma}
 
 \begin{proof}
-A term $I\,r_1\cdots r_j$ has no head step. If $M$ is an $S$-term without head normal form, its run $M=M_0\to M_1\to\cdots$ consists of $S$-terms and does not end, since it could end only at a head normal form. So the terms of the run of $M\,r_1\cdots r_j$ are $M_i\,r_1\cdots r_j$, with the head $S$.
+A term $I\,r_1\cdots r_j$ has no head step. The run of an $S$-term $M$ without head normal form consists of $S$-terms $M_i$ and cannot end, as it could end only at one. So the $M_i\,r_1\cdots r_j$, with the head $S$, form the run of $M\,r_1\cdots r_j$.\looseness=-1
 \end{proof}
 
 \begin{theorem}[\lean{arr\_not\_regular\_SK}, \lean{arr\_not\_regular'}]\label{thm:main}

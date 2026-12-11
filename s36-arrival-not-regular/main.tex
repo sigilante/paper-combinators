@@ -102,7 +102,7 @@ No automaton recognises $\Arr$ on the set of terms over $S$ and $K$. So $\Arr$ i
 Let an automaton with $N$ states be given. Among the $N+1$ terms $\tw0K,\dots,\tw NK$ two have the same state: $\st{\tw{k_1}K}=\st{\tw{k_2}K}$ with $k_1<k_2$. Let $t_i=\tw{k_i}K\,\tw{k_1}\Omega\,S$ for $i=1,2$. These are terms over $S$ and $K$, and $\st{t_1}=\st{t_2}$. By Lemmas~\ref{lem:fam} and~\ref{lem:sink}, $t_1\in\Arr$ and $t_2\notin\Arr$. Since $t_1\in\Arr$, $\st{t_1}\in\Acc$; so $\st{t_2}\in\Acc$ while $t_2\notin\Arr$, and the automaton does not recognise $\Arr$ on the terms over $S$ and $K$. An automaton that recognises $\Arr$ on all terms recognises it on these, so $\Arr$ is not regular.
 \end{proof}
 
-With $I$ for $\Omega$ (\lean{sink\_I}, \lean{arr\_not\_regular}), the proof that $\Arr$ is not regular does not use~\citep{s6}. The lemmas, the theorem and (R1)--(R4) are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, under the names in the statement headings, using only the axioms \lean{propext} and \lean{Quot.sound}.
+With $I$ for $\Omega$ (\lean{sink\_I}, \lean{arr\_not\_regular}), the proof that $\Arr$ is not regular does not use~\citep{s6}. The lemmas, the theorem and (R1)--(R4) are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, under the names in the statement headings and, for (R1)--(R4), \lean{ReaderCompare.r1\_take}, \lean{r1\_unit}, \lean{r1\_handle} and \lean{r1\_bottom\_handle}, using only the axioms \lean{propext} and \lean{Quot.sound}.
 
 We do not know whether $\Arr$ is decidable; it is recursively enumerable, since the head run can be followed until $K$ comes to the head. Theorem~\ref{thm:main} rules out one method: deciding arrival from a term's value in a finite algebra.
 

@@ -7,8 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% S35, EMBARGOED draft.
-%% The Lean library is cited by repository, branch and commit (local tag pure-s-return-2026-12-11).
+%% The Lean library is cited by repository, branch, tag (pure-s-return-2026-12-11) and commit.
 %% Change the commit here only; refs.bib uses the same macro.
 \newcommand{\leancommit}{486f91d}
 
@@ -35,7 +34,7 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-We give a test over the combinator $S$ with two outcomes, each of which leaves a term at the head under head reduction. A counter of $k$ units is compared with an input of $n$ units over a term $M$, the exit. If $k<n$, a term chosen freely when the test is fired is at the head after an exact number of steps; if $n\le k$, the exit is. In a first format the counter is $k$ layers over the input, and the free term becomes the bottom of the tower that is compared. In a second, for $k\ge1$, the input is given inside a term $S\,U\,a$, and the free term is $a$. Nesting the second format gives a round that adds one unit to the count and calls any term, and a bounded search that has the exit at the head after exactly $17j^2+64j+34$ steps on an input of $j+3$ units. The bound is paid for in the start term, which holds one copy of the round's program and one copy of the input for each round. The theorems are proved in Lean~4.
+We give a test over the combinator $S$ with two outcomes, each of which leaves a term at the head under head reduction. A counter of $k$ units is compared with an input of $n$ units over a term $M$, the exit. If $k<n$, a freely chosen term is at the head after an exact number of steps; if $n\le k$, the exit is. In a first format the counter is $k$ layers over the input, and the free term becomes the bottom of the tower that is compared. In a second, for $k\ge1$, the input is given inside a term $S\,U\,a$, and the free term is $a$. Nesting the second format gives a round that adds one unit to the count and calls any term, and a bounded search that has the exit at the head after exactly $17j^2+64j+34$ steps on an input of $j+3$ units. The bound is paid for in the start term, which holds one copy of the round's program and one copy of the input for each round. The theorems are proved in Lean~4.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, head reduction, conditionals}
 \maketitle
@@ -44,7 +43,7 @@ We give a test over the combinator $S$ with two outcomes, each of which leaves a
 
 Whether the combinator $S$ alone supports universal computation is an open question of Wolfram~\citep{wolfram-cv}. Terms over $S$ are terms of the $\lambda I$-calculus, so $S$ alone is not a combinatory basis~\citep{church41}, and a run can discard nothing. A program that searches uses a test with two outcomes, each of which leaves a term at the head that can go on computing. A \emph{unit} $\un P$ is a fixed term built over a term $P$; a \emph{tower} of $k$ units over $e$ is $u$ applied $k$ times to $e$; and a \emph{handle} is a term $S\,P\,a$, with \emph{slot} $a$ (Section~\ref{sec:terms}).
 
-Applied to a counter of $k$ units and an input of $n$ units, the test puts a term of our choosing at the head if $k<n$, and the input's exit $M$ at the head if $n\le k$ (in the second format, for $k\ge1$). Theorems~\ref{thm:cond} and~\ref{thm:slot} give the test in two formats, which return by different mechanisms: the term of our choosing is at the bottom of the compared tower in the first, and in the slot of the input handle in the second. Theorem~\ref{thm:round} and Corollary~\ref{cor:search} nest the second format into a round and a bounded search. Each statement gives the head term after a stated number of steps; each is an implication, not an equivalence.
+Applied to a counter of $k$ units and an input of $n$ units, the test puts a term of our choosing at the head if $k<n$, and the input's exit $M$ at the head if $n\le k$ (in the second format, for $k\ge1$). Theorems~\ref{thm:cond} and~\ref{thm:slot} give the test in two formats, which reach the continuation by different mechanisms: the term of our choosing is at the bottom of the compared tower in the first, and in the slot of the input handle in the second. Theorem~\ref{thm:round} and Corollary~\ref{cor:search} nest the second format into a round and a bounded search. Each statement gives the head term after a stated number of steps; each is an implication, not an equivalence.
 
 \section{Terms, head runs, units and towers}\label{sec:terms}
 

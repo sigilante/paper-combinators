@@ -1,18 +1,16 @@
 # S35: A Two-Outcome Test in Pure S
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.**
-
 (The directory and the branch keep the working name `s35-test-that-returns`.)
 
 Lean: `Ski/ReaderCompare.lean`, `Ski/Rebase.lean`, `Ski/SlotLaw.lean`, `Ski/SlotRound.lean`, `Ski/NoQuine.lean` and
 the modules they import (`PausedCounter`, `ParityStack`), in lean-ski, branch pure-s-launch @ `486f91d`
-(local tag `pure-s-return-2026-12-11`, not yet public). The commit is the macro `\leancommit` in the preamble of
+(tag `pure-s-return-2026-12-11`). The commit is the macro `\leancommit` in the preamble of
 `main.tex`; `refs.bib` uses the same macro.
 
-## State of review (2026-12-11)
+## State of review (2026-12-12)
 
 First draft `5cb919b`; revised after one mathematical review (Wizard, binding) and one prose review (Grammarian, with
-the coordinator's rulings). The revision itself has had no second reader. I did not rebuild the library for this paper.
+the coordinator's rulings). The revision had a second reading (five fixes, `dcf6b69`). So the paper is reviewed for statement fidelity and for prose; a hostile final review on 2026-12-12 followed, whose findings are applied in this commit. I did not rebuild the library for this paper.
 
 ## Names in Lean
 

@@ -47,8 +47,8 @@ of $n$, and writes a word $C(n)$ made of two cells and pointers into the tape. S
 not depend on $n$, gave the word to the reader as a second round, and found $64$ fillings with which the second round loses the
 parity. We give two cells with which it keeps it. For every $n\ge3$ the reader reads the filled word, and a cell $e$
 after it sends the head along one of two paths, according to the parity of $n$. The same holds when the second round
-continues a first round of another length $m$, and for $n\ge4$ the path follows $n$, not $m$: the written word
-supplies the parity. A bounded search over pairs of cells finds $61$ more shapes of fillers with which the second round shows a binary digit of $n$,
+continues a first round of another length $m\ge2$, provided $m$ is odd when $n=3$; for $n\ge4$ the path follows $n$, not $m$:
+the written word supplies the parity. A bounded search over pairs of cells finds $61$ more shapes of fillers with which the second round shows a binary digit of $n$,
 the first or the second; we prove each for all $n\ge6$. With $32$ of them the reader, started afresh on the word, returns to its first letter from
 any distance; if the second round continues the first, the reader's state supplies the parity instead. The proofs are inductions over finite
 symbolic runs that a script evaluates, and rest on S24's Lean theorem; they are not mechanized. The search leaves $27{,}223$ branches open and

@@ -1,6 +1,6 @@
 """spiral_fig.py: draws Figure 1 of S27 (fig_spiral.tex), the reader of Example 7 on its tape for n = 5 and n = 6.
 
-Run (from ~/Code/ski):  notes/checks/s4/gcert/guard.sh 1000 python3 -I <this dir>/spiral_fig.py
+Run: python3 -I spiral_fig.py
 It imports check_feedback.py from its own directory for the terms and the two reducers.
 
 Convention of Barendregt, Endrullis, Klop and Waldmann ("Dance of the Starlings", p. 73): application nodes are

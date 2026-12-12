@@ -1,15 +1,13 @@
-# S33: Two Loops in Pure S That Find Their Program Again
+# S33: A Loop in Pure S That Finds Its Program Again, and a Countdown
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.**
-
-Lean: `Ski/PausedCounter.lean` (namespace `PausedCounter`) and the modules it imports, in lean-ski, branch pure-s-launch @ `8ad32b6` (local, no release). The first loop is unchanged since `f55667e`; the countdown was added at `4d6b619`, reviewed, and the review applied at `8ad32b6`. The names used in `main.tex` are collected in the macros `\LN...` in its preamble.
+Lean: `Ski/PausedCounter.lean` (namespace `PausedCounter`) and the modules it imports, on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet. The first loop is unchanged since `f55667e`; the countdown was added at `4d6b619`, reviewed, and the review applied (in `3fa9f03`). The names used in `main.tex` are collected in the macros `\LN...` in its preamble.
 
 ## State of review (2026-12-09)
 
 **Nobody has reviewed this text: not the mathematics, not the prose.** It is a first draft.
 
-- First loop: the Lean (`wv`, `zt`, `ct`, `round`, `loop`, `loop_pure`, `loop_endless`, `loop_never`, `loop_same`, `loop_closed`) was reviewed at `107a7f5` (sound with gaps, no false statement; notes `UNIV-P4-FEEDBACK.md` §193). The findings were applied at `f55667e` with four new theorems, `round_parts`, `loop_at`, `ct_size`, `ct_marks`, which **have had no second reader**.
-- Second loop (the countdown): the Lean of `4d6b619` was reviewed (sound; wording gaps; notes after §209). The seven corrections of that review were applied to this text. The four theorems added at `8ad32b6` in answer, `countdown_at_all`, `countdown_all_gen`, `countdown_no_more`, `countdown_at_pure`, **have had no second reader**, and I did not build `8ad32b6` myself (no heavy jobs for this agent).
+- First loop: the Lean (`wv`, `zt`, `ct`, `round`, `loop`, `loop_pure`, `loop_endless`, `loop_never`, `loop_same`, `loop_closed`) was reviewed at `107a7f5` (sound with gaps, no false statement). The findings were applied at `f55667e` with four new theorems, `round_parts`, `loop_at`, `ct_size`, `ct_marks`, which **have had no second reader**.
+- Second loop (the countdown): the Lean of `4d6b619` was reviewed (sound; wording gaps). The seven corrections of that review were applied to this text. The four theorems added in answer, `countdown_at_all`, `countdown_all_gen`, `countdown_no_more`, `countdown_at_pure`, **have had no second reader**; the modules are part of the public branch, whose full build and axiom gate pass in CI (sigilante/lean-ski#116).
 
 ## Names in Lean
 
@@ -44,7 +42,6 @@ Lean: `Ski/PausedCounter.lean` (namespace `PausedCounter`) and the modules it im
 | Theorem 5 (4), sizes of Y and of a unit | `countdown_closed` |
 | **Script only** | |
 | Z (resp. Y) in front of the pure run only at the call steps (n <= 25; k <= 14); size of the whole term at the calls of loop 1 | `check_bottom.py` |
-| Remark in Section 4 (an invariant that guided the second design) | NOT in the library (probe files outside it); not used, not part of the proved material |
 
 All of `PausedCounter` is in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
 
@@ -52,4 +49,4 @@ All of `PausedCounter` is in the axiom gate of `Ski/Audit.lean` (`#audit_clean`,
 
 Plain Python 3, standard library, shares no code with Lean or the research scripts: `python3 -I check_bottom.py`; last line `all checks: PASS`. Log: `check_bottom-out.txt`. Its docstring holds the predictions registered before the first run of each part; all held at the first run. Part 1: every rule of Table 1 and the add, Lemma 3 piece by piece, Lemma 2 and (*) for k <= 14, Theorem 1 (1) for n <= 25 with d an atom, S and S S, Theorem 1 (2) step by step up to step 1404, the sizes for k <= 25. Part 2: rules (T), (C), (A), (Y), Lemma 4 for i <= 5, Theorem 5 (1)-(4) for k <= 14 with M, d atoms and with M = S S, d = S, part (3) step by step.
 
-Before submission: the Lean release tag (macro `\leanrelease`); a second reading of the four theorems of `8ad32b6`. No citation is missing.
+Before submission: a second reading of the four theorems added after the review of the countdown. No citation is missing.

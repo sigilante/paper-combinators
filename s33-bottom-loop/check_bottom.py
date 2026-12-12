@@ -1,4 +1,4 @@
-"""Checks for the draft "Two Loops in Pure S That Find Their Program Again" (S33, EMBARGOED).  Plain Python 3, standard library only.
+"""Checks for "A Loop in Pure S That Finds Its Program Again, and a Countdown" (S33).  Plain Python 3, standard library only.
     python3 -I check_bottom.py        last line: all checks: PASS
 Terms: an atom (a string; only 'S' has a rule) or a pair (function, argument).  All terms are hash-consed, so that equal terms are
 the same object and comparisons are cheap even when the terms share much.  Every step count is exact.  A rule checked with atoms

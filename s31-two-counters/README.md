@@ -1,8 +1,6 @@
 # S31: Adding One Counter to Another in Pure S
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.**
-
-Lean: `Ski/CounterTransfer.lean` (namespace `CounterTransfer`) and the modules it imports, in lean-ski, branch pure-s-launch @ `f28f833` (local, no release). The names used in `main.tex` are collected in the macros `\LN...` in its preamble.
+Lean: `Ski/CounterTransfer.lean` (namespace `CounterTransfer`) and the modules it imports, on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet. The names used in `main.tex` are collected in the macros `\LN...` in its preamble.
 
 ## State of review (2026-12-09)
 
@@ -37,5 +35,3 @@ Nobody has reviewed the text, mathematics or prose. The Lean module was independ
 ## check_transfer.py
 
 Plain Python 3, standard library, shares no code with Lean or the research scripts: `python3 -I check_transfer.py`; last line `all checks: PASS`. Log: `check_transfer-out.txt`. It writes `o` for the exit e. It checks every rule of Table 1, the theorem for a <= 8 and b <= 5 (pure and marked runs, the pairs literally as in Definition 3), the count on each pair alone, the calls of D, the control, an exit that runs on (e = S calls P again), and prints the trace of the example.
-
-Before submission: the Lean release tag (macro `\leanrelease`) and one citation marked TODO in the text (Minsky, two-counter machines; no entry in the .bib files of this repository).

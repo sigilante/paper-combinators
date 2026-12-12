@@ -1,0 +1,247 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% Where the Lean modules are.  Set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\hd}{\Rightarrow}
+\newcommand{\T}{\mathsf T}
+\newcommand{\J}{\mathsf J}
+\newcommand{\U}{\mathsf U}
+\newcommand{\F}{\mathsf F}
+\newcommand{\G}{\mathsf G}
+\newcommand{\C}{\mathsf C}
+\newcommand{\Y}{\mathsf Y}
+\newcommand{\R}{\mathsf R}
+\newcommand{\pr}[2]{[#1\,|\,#2]}
+\newcommand{\hold}[2]{\langle #1,#2\rangle}
+
+\title[A Loop in Pure $S$]{A Loop with Two Stores in Pure $\bm S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Whether the combinator $S$ alone supports universal computation is open. We build a loop in pure $S$ that keeps its data. Under head reduction, a program of $61$ leaves, written once, takes the $m$ letters off a first store one by one, and at each of these calls the second store is still there, literally the same term.
+When the first store is empty, a separate end program takes one of the $k+1$ letters off the second store and hands over a store with $k$ letters to a program of our choice. This holds for all $m,k\ge0$, after exactly $516+104k+336m+65m^2$ steps and $m+2$ calls of the loop program. The number $k$ handed over does not depend on $m$: the loop does not yet compute. The theorem is checked in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, control, data structures}
+\maketitle
+
+\section{The theorem}
+
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A machine in pure $S$ would need a loop that keeps its data, and two things make this hard. Nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}; so a loop carries along all that it has used, and must still find its program and its data in every round. And stopping reports no more than a finite automaton reads off the starting $S$-term. Barendregt, Endrullis, Klop and Waldmann~\citep{dots} gave this automaton for head reduction, and~\citep{s1} proves it correct. So a machine should report by bringing a chosen program to the head.
+
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is
+\[
+S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j ,
+\]
+and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
+
+Our machine has two \emph{stores}. A store is a stack $\mu^n\beta_D=\mu\,(\cdots(\mu\,\beta_D))$ of $n$ equal \emph{letters} $\mu$ on a \emph{base} $\beta_D$, which holds a program $D$. A store is used by giving it an argument, a \emph{visitor}. A \emph{pair} $q$ has two \emph{sides} and passes a visitor on to one of them, according to the kind of the visitor; the simplest pair is $\pr YZ=S\,(\T\,Y)\,Z$ with $\T=S\,(S\,(S\,S))$. Section~\ref{sec:parts} defines all parts, among them the starter $\F$, the \emph{loop program} $\C$ and the \emph{end program} $\Y$. The machine starts as
+\begin{equation}\label{eq:start}
+M_{m,k}(D)=\F\,\pr{\mu^m\beta_\Y}{\,S\,\C\,B},\qquad B=\mu^{k+1}\beta_D .
+\end{equation}
+The loop program stands in front of the second store $B$, so that every visitor of the second side $S\,\C\,B$ calls it:
+\begin{equation}\label{eq:front}
+S\,\C\,B\,V\to\C\,V\,(B\,V).
+\end{equation}
+
+In~\eqref{eq:start}, $\C$ is \emph{written once}: no other part of the machine contains it, unless $D$ does. To count the calls of this copy, we put a constant $\kappa$ in its place and reduce. Whenever $\kappa$ comes to the head, we count one call and replace this $\kappa$ by $\C$. If we substitute $\C$ for $\kappa$ throughout, this becomes the run of $M_{m,k}(D)$, with the same steps. Below, a \emph{call of\/ $\C$} is a call counted in this way.
+
+\begin{theorem}\label{thm:main}
+Let $m,k\ge0$ and let $D$ be any term.
+\begin{enumerate}
+\item For $0\le i\le m$, the $(i+1)$-st call of\/ $\C$ has the arguments $\sigma(S\,q)$ and $B\,\sigma(S\,q)$, where $\sigma(S\,q)=S\,(\T\,(S\,q))$ and $q$ is a pair with first side $\mu^{m-i}\beta_\Y$ and second side $S\,\C\,B$.
+\item After $516+104k+336m+65m^2$ steps $D$ is called on a packet that holds a store with exactly $k$ letters on $\beta_D$. Until then $\C$ is called exactly $m+2$ times.
+\item $\C$ has $61$ leaves, and $M_{m,k}(D)$ has $182+33m+33k$ leaves besides those of $D$.
+\end{enumerate}
+\end{theorem}
+
+A \emph{packet} is a term from which $D$ can use the store; see Definition~\ref{def:store}. If $D$ is an $S$-term, then so is $M_{m,k}(D)$.
+
+\emph{Example.} For $m=2$ and $k=1$, $\C$ is called at steps $27$, $392$, $793$ and $1157$. At the first three calls the first store has $2$, $1$ and $0$ letters, and the fourth belongs to the end. $D$ is called at step $1552$, and its packet holds a store with one letter.
+
+\emph{Who does what.} $\F$, with $17$ leaves, starts the run. Each letter, with $33$ leaves, holds its own copy of $\F$, so the letters are not passive: they carry a visitor down to the base. When the first store is empty, the end program $\Y$ in its base, with $43$ leaves, sends a visitor that takes one letter off the second store and launches the rest. The loop program only lets this visitor through.
+
+\emph{Limits.} The end result alone is easy: the starter $\G$, applied to $\mu^k\beta_D$, already calls $D$ on a packet that holds this store, by (L3), Lemma~\ref{lem:visit} and (E3). The content of the theorem is part~(1) and the number of calls of one written program. During the rounds the second store is neither read nor written: $B$ does not come to the head before the end, and it is unchanged in the sense that the second side is literally $S\,\C\,B$ at each call. $D$ gets a store $\pr{\mu^k\beta_D}X$. The stack $\mu^k\beta_D$ does not depend on $m$; the term $X$ beside it does, and we make no use of it. If the second store is empty from the start, then $D$ is called on a term $S\,S\,u$ and not on a packet. There is one pass; we do not show that $D$ can start another. We claim nothing about universality.
+
+\section{The parts}\label{sec:parts}
+
+We abbreviate $\J_c=S\,(S\,S\,c)$, $\hold Pq=S\,S\,P\,(S\,S\,q)$ and $\U_AM=S\,(S\,M)\,A$. Since $\U_AM\,x\hs2M\,(A\,x)\,(x\,(A\,x))$, a chain $\U_{A_1}\U_{A_2}\cdots\U_{A_j}M$, bracketed to the right, makes $A_j(\cdots(A_2(A_1x)))$ from $x$ and calls $M$ on it. The visitors are
+\begin{align*}
+\nu_u&=S\,S\,u, & \rho_Q(h)&=\T\,(S\,(S\,(\T\,S)\,(S\,S\,Q\,(\T\,h)))),\\
+\sigma(w)&=S\,(\T\,w), & \tau_N&=S\,(S\,(\T\,S))\,(S\,S\,(S\,N)).
+\end{align*}
+A visitor $V$ is of the \emph{first kind} if $V\,a\,b\hd a\cdots$ for all $a$ and $b$, as $\nu_u$, the \emph{reader} $\rho_Q(h)$ and $\tau_N$ are. The visitors $\sigma(w)$ are of the \emph{second kind}: $\sigma(w)\,a\,b\hd b\cdots$. A \emph{starter} calls its argument on a visitor that holds this argument. The starters are
+\begin{align*}
+\F&=\U_S\,\U_\T\,(S\,(\U_{S\,S}(S\,S))\,S), & \Lambda_Q&=\U_\T\,\U_{S\,S\,Q}\,\U_{S\,(\T\,S)}\,\U_S\,(S\,(\T\,S)\,\T),\\
+\G&=\U_S\,\U_{S\,S}\,(S\,(\T\,S)\,(S\,(S\,(\T\,S)))), & \Sigma_P&=\U_{S\,S}\,\U_{S\,S\,P}\,\U_\T\,(S\,(\T\,S)\,S).
+\end{align*}
+The stacks and the programs are
+\begin{align*}
+\beta_D&=\U_{\J_D}(\J_S\,(S\,S)), & \mu\,y&=S\,(S\,\F)\,\J_{\varphi_y}\ \text{ with }\ \varphi_y=S\,(S\,(\T\,(S\,(\T\,y)))),\\
+\C&=\gamma_{\R},\quad\R=\Lambda_{S(S\,\F)}, & \gamma_Q&=S\,(S\,(S\,(S\,S\,S)\,\sigma(Q))),\qquad \Y=S\,\Sigma_{S\,\G}.
+\end{align*}
+So the \emph{round program} $\R$ is part of $\C$, and no program contains itself. For a visitor $V$ and a term $\nu=S\,S\,u$, which will be clear from the context, we put $y_V=\pr y{\nu\,(V\,\nu)}$.
+
+\begin{table}[t]
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llr@{\quad}llr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\emph{Visitors}}&\multicolumn{3}{l@{}}{\emph{Starters}}\\
+(V1) & $\nu_u\,a\,b\hd a\cdots$ & $2$ & (L1) & $\Lambda_Q\,h\hd h\,\rho_Q(h)\cdots$ & $38$\\
+(V2) & $\rho_Q(h)\,a\,b\hd a\cdots$ & $4$ & (L2) & $\F\,q\hd q\,\sigma(S\,q)\cdots$ & $16$\\
+(V3) & $\tau_N\,a\,b\hd a\cdots$ & $8$ & (L3) & $\G\,N\hd N\,\tau_N\cdots$ & $15$\\
+(V4) & $\sigma(w)\,a\,b\hd b\cdots$ & $5$\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Stacks}}&\multicolumn{3}{l@{}}{\emph{Pairs}; $q'=\T\,h\,(S\,y_\rho)$, $\rho=\rho_{S(S\,L)}(h)$}\\
+(S1) & $\mu\,y\,A\hd y\,(S\,(\J_{\varphi_y}A)\,*)\cdots$ & $46$ & (P1) & $\pr YZ\,x\hd x\,(Y\,x)\,(Z\,x)\cdots$ & $5$\\
+(S2) & $S\,(\J_cA)\,a\,\nu\hd A\,\nu\,(c\,\nu\,(A\,\nu))\cdots$ & $6$ & (P2) & $\pr YZ\,\sigma(w)\hd Z\,\sigma(w)\cdots$ & $10$\\
+(S3) & $\beta_D\,A\hd A\,\dot\nu\,(D\,\dot\nu\,(A\,\dot\nu))\cdots$ & $10$ & (P3) & $q'\,x\hd y_\rho\,x\cdots$ & $5$\\
+\multicolumn{3}{@{}l}{\emph{Reading}; $\rho=\rho_Q(h)$} & (P4) & $q'\,\sigma(w)\hd L\,(\T\,h\,\sigma(w))\cdots$ & $47$\\
+(R1) & $\rho\,\nu\,(\varphi_y\,\nu\,(\rho\,\nu))\hd Q\,(\T\,h)\,(S\,y_\rho)\cdots$ & $75$ & (P5) & $\rho\,\nu\,\sigma(w)\hd L\,(\T\,h\,\sigma(w))\cdots$ & $30$\\
+(R2) & $\rho\,\nu\,(D\,\nu\,x)\hd D\,\nu\,x\cdots$ & $12$ & (P6) & $\T\,h\,\sigma(w)\,\sigma(v)\hd h\,\sigma(w)\cdots$ & $14$\\
+(R3) & $S\,(S\,L)\,a\,b\hd L\,(a\,b)\cdots$ & $2$\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{The loop program}}&\multicolumn{3}{l@{}}{\emph{The end}; $\eta=\sigma(\hold{S\,\G}z)$}\\
+(C1) & $\gamma_Q\,\sigma(S\,q)\,t\hd q\,(Q\,(S\,q\,*))\cdots$ & $16$ & (E1) & $\Y\,\nu\,z\hd z\,\eta\cdots$ & $35$\\
+(C2) & $\gamma_{\Lambda_P}\,\eta\,t\hd t\cdots$ & $135$ & (E2) & $\eta\,\nu\,(\varphi_y\,\nu\,(\eta\,\nu))\hd{}$\\
+& & & & $\quad S\,\G\,(S\,S\,z)\,y_\eta\cdots$ & $32$\\
+& & & (E3) & $\tau_N\,\dot\nu\hd D\,(S\,(S\,S\,(S\,N)\,\dot\nu))\cdots$ & $23$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The rules, with their numbers of steps. A star stands for some term that depends on the left side; every other letter is a variable for any term. Here $\nu=S\,S\,u$ with any $u$, and $\dot\nu=S\,S\,(\J_D\,A)$.}\label{tab:rules}
+\end{table}
+
+Table~\ref{tab:rules} lists the rules. Each is one finite head reduction in which no variable comes to the head before the end. So one run with distinct constants for the variables proves the rule, and the script \texttt{check\_loop.py} makes these runs.
+
+\begin{lemma}\label{lem:visit}
+Let $V$ and $D$ be terms. Then $\beta_D\,V\hs{10}V\,\nu\,(D\,\nu\,(V\,\nu))\cdots$, and for $y=\mu^n\beta_D$
+\[
+\mu\,y\,V\hs{62+52n}V\,\nu\,(\varphi_y\,\nu\,(V\,\nu))\cdots ,
+\]
+where $\nu=S\,S\,(\J_D\,A)$ for some term $A$ that depends on the case.
+\end{lemma}
+
+\begin{proof}
+The first claim is (S3). By (S1) the top letter wraps $V$ in a layer $S\,(\J_{\varphi_y}V)\,*$, and each letter below wraps the result once more, until after $46\,(n+1)$ steps $\beta_D$ is called on a term $A$ of $n+1$ layers. By (S3), $10$ steps lead to $A\,\nu\cdots$. By (S2) each layer comes off in $6$ steps, and the term inside it gets $\nu$. The innermost layer gives $V$ the second argument $\varphi_y\,\nu\,(V\,\nu)$.
+\end{proof}
+
+So the second argument of $V$ begins with the program $D$ of the base if the store is empty, and otherwise with $\varphi_y$, which holds the rest $y$ of the store. By (R1) a reader at a letter calls its program $Q$ on two terms, one that holds $h$ and one that holds $y$. On the way the reader is called a second time, by $S\,y_\rho$ through the second side of $y_\rho$, and only then does it call $Q$.
+
+\begin{definition}\label{def:pair}
+Let $d_0=5$ and $d_j=10$ for $j\ge1$. A \emph{pair of depth $j$} with \emph{first side} $y$ and \emph{second side} $Z$ is a term $q$ such that for all $x$ and $w$
+\[
+q\,x\hs{d_j}x\,(y\,x)\cdots\quad\text{and}\quad q\,\sigma(w)\hs{10+78j}Z\,\sigma(w)\cdots.
+\]
+\end{definition}
+
+The first side is determined by $q$, as a constant $x$ shows. A head step that brings $x$ to the head leaves it at least two arguments, so $x\,(y\,x)$ is followed by at least one more. Hence, if $V$ is a visitor of the first kind, and $V\,a\,b\hs va\cdots$ for all $a$ and $b$, then $q\,V\hs{d_j+v}y\,V\cdots$. If $Z=S\,\C\,B$, then every visitor $\sigma(w)$ of $q$ arrives at $\C$, with $B\,\sigma(w)$ as the second argument. In this sense the second store stays in reach. Only for the visitor of the end program do we show that $\C$ lets it through to $B$.
+
+\begin{lemma}\label{lem:pair}
+\begin{enumerate}
+\item $\pr YZ$ is a pair of depth $0$ with sides $Y$ and $Z$.
+\item Let $q$ be a pair of depth $j$ with second side $Z$, let $b$, $y$ and $u$ be terms, and put $h=S\,q\,b$, $\rho=\rho_{S(S\,\F)}(h)$ and $\nu=S\,S\,u$. Then $\T\,h\,(S\,y_\rho)$ is a pair of depth $j+1$ with sides $y$ and $Z$, and $\rho\,\nu\,\sigma(w)\hs{71+78j}Z\,\sigma(w)\cdots$ for all $w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) This is (P1) and (P2). (2) Let $q'=\T\,h\,(S\,y_\rho)$. By (P3) and (P1), $q'\,x\hs5y_\rho\,x\cdots\hs5x\,(y\,x)\cdots$. A visitor $\sigma(w)$ goes back into the reader that made $q'$: by (P4) this reader calls $\F$ on $\T\,h\,\sigma(w)$. By (L2) and (P6) the run comes to $h\,\sigma(w)$, and one step leads to $q\,\sigma(w)\cdots$. These are $47+16+14+1=78$ steps, and $10+78j$ more lead to $Z\,\sigma(w)$. For $\rho\,\nu\,\sigma(w)$ use (P5) in place of (P4), with $30$ steps in place of $47$.
+\end{proof}
+
+\begin{definition}\label{def:store}
+The \emph{stores with $k$ letters on $\beta$} form the least classes $\mathcal S_k$ with $\beta\in\mathcal S_0$ such that $N\in\mathcal S_k$ implies $\mu\,N\in\mathcal S_{k+1}$ and, for every term $X$, that $\pr NX$, $S\,N\,X$ and $S\,S\,(S\,N)\,(S\,S\,X)$ are in $\mathcal S_k$. A \emph{packet} that holds $N$ is a term $S\,(S\,S\,(S\,N)\,(S\,S\,X))$.
+\end{definition}
+
+The last three forms pass every visitor of the first kind on to $N$. If $P$ is a packet that holds $N$, then $P\,a\,\nu\hs8N\,\nu\cdots$ for every $a$ and every $\nu=S\,S\,u$, so $D$ can visit the store. On $\beta=\beta_D$ the number $k$ is determined by the term. For each term in these classes is $S$ with two or three arguments. Three occur only in the last form. With two, the first argument is $S\,(\J_S\,(S\,S))$ for $\beta_D$, $S\,\F$ for $\mu\,N$, $\T\,N=S\,(S\,(S\,S))\,N$ for $\pr NX$, and itself in a class for $S\,N\,X$. The first three are different, and none of them is in a class: two are $S$ with one argument, and $\T\,N$ has the first argument $S\,(S\,S)$, which fits none of the forms. So each term shows how it was formed, and $k$ follows by induction.
+
+\section{The loop}\label{sec:loop}
+
+A \emph{round} begins when $\C$ is called on $\sigma(S\,q)$. By (C1), $\C$ takes the pair $q$ out of its visitor and starts $\R$ on it.
+
+\begin{lemma}[One round]\label{lem:round}
+Let $q$ be a pair of depth $j$ with sides $\mu\,y$ and $Z$, where $y=\mu^n\beta_\Y$, and let $t$ be a term. Then there is a pair $q'$ of depth $j+1$ with sides $y$ and $Z$ such that
+\[
+\C\,\sigma(S\,q)\,t\hs{302+2d_j+78j+52n}Z\,\sigma(S\,q')\cdots .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $h=S\,q\,*$ be the term in (C1), and $\rho=\rho_{S(S\,\F)}(h)$. By (C1), Definition~\ref{def:pair}, (L1), one step, and Definition~\ref{def:pair} with (V2),
+\[
+\C\,\sigma(S\,q)\,t\hs{16}q\,(\R\,h)\cdots\hs{d_j}\R\,h\cdots\hs{38}h\,\rho\cdots\hs1q\,\rho\cdots\hs{d_j+4}\mu\,y\,\rho\cdots .
+\]
+By Lemma~\ref{lem:visit}, (R1), (R3), (L2) and Lemma~\ref{lem:pair}(2), with $q'=\T\,h\,(S\,y_\rho)$,
+\[
+\begin{aligned}
+\mu\,y\,\rho&\hs{62+52n}\rho\,\nu\,(\varphi_y\,\nu\,(\rho\,\nu))\cdots\hs{75}S\,(S\,\F)\,(\T\,h)\,(S\,y_\rho)\cdots\\
+&\hs2\F\,q'\cdots\hs{16}q'\,\sigma(S\,q')\cdots\hs{88+78j}Z\,\sigma(S\,q')\cdots .\qedhere
+\end{aligned}
+\]
+\end{proof}
+
+\begin{lemma}[The end]\label{lem:end}
+Let $q$ be a pair of depth $j$ with sides $\beta_\Y$ and $S\,\C\,B$, where $B=\mu^{k+1}\beta_D$, and let $t$ be a term. After $479+2d_j+78j+104k$ steps the run of\/ $\C\,\sigma(S\,q)\,t$ calls $D$ on a packet that holds $\pr{\mu^k\beta_D}X$ for some $X$. On the way\/ $\C$ is called once more.
+\end{lemma}
+
+\begin{proof}
+As in the last proof, the run comes to $\beta_\Y\,\rho\cdots$ after $59+2d_j$ steps. Put $z=\rho\,\nu$ and $\eta=\sigma(\hold{S\,\G}z)$. By Lemma~\ref{lem:visit}, (R2), (E1), Lemma~\ref{lem:pair}(2) and~\eqref{eq:front},
+\[
+\begin{aligned}
+\beta_\Y\,\rho&\hs{10}\rho\,\nu\,(\Y\,\nu\,z)\cdots\hs{12}\Y\,\nu\,z\cdots\hs{35}z\,\eta\cdots\\
+&\hs{71+78j}S\,\C\,B\,\eta\cdots\hs1\C\,\eta\,(B\,\eta)\cdots .
+\end{aligned}
+\]
+By (C2), $\C$ lets $\eta$ through: $135$ steps lead to $B\,\eta\cdots$. Let $y=\mu^k\beta_D$. By Lemma~\ref{lem:visit}, (E2) and one more step, with $N=y_\eta=\pr y{\nu\,(\eta\,\nu)}$ for the $\nu$ of this visit,
+\[
+B\,\eta\hs{62+52k}\eta\,\nu\,(\varphi_y\,\nu\,(\eta\,\nu))\cdots\hs{32}S\,\G\,(S\,S\,z)\,N\cdots\hs1\G\,N\cdots .
+\]
+By (L3), (P1) and (V3), $\G\,N\hs{15}N\,\tau_N\cdots\hs{13}y\,\tau_N\cdots$. By Lemma~\ref{lem:visit}, $10+52k$ steps lead to $\tau_N\,\dot\nu\cdots$ with $\dot\nu=S\,S\,(\J_D\,A)$ for some $A$, and by (E3) $23$ more steps call $D$ on a packet that holds $N$. The steps add up to the number claimed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By (L2), (P2) and~\eqref{eq:front}, the first call of $\C$ comes after $16+10+1$ steps, on $\sigma(S\,q_0)$ and $B\,\sigma(S\,q_0)$ with $q_0=\pr{\mu^m\beta_\Y}{S\,\C\,B}$. After each round, one step~\eqref{eq:front} gives the next call. By induction with Lemma~\ref{lem:round}, the $(i+1)$-st call is on a pair of depth $i$, as (1) says. Lemma~\ref{lem:end} with $j=m$ gives the end. The number of steps is
+\[
+27+\sum_{j=0}^{m-1}\bigl(303+2d_j+78j+52(m-1-j)\bigr)+479+2d_m+78m+104k .
+\]
+Since $\sum_{j=0}^m2d_j=10+20m$, $\sum_{j=0}^m78j=39m(m+1)$ and $\sum_{j=0}^{m-1}52(m-1-j)=26m(m-1)$, this is $516+104k+336m+65m^2$.
+
+For the count of calls, the second side of the start is $S\,\kappa\,B$. The lemmas on pairs and Lemma~\ref{lem:round} hold for any $Z$, so also for $Z=S\,\kappa\,B$, and $\kappa$ comes to the head only through $S\,\kappa\,B\,V\to\kappa\,V\,(B\,V)$: once for each of the $m$ letters, once to find the first store empty, and once at the end. (3) is a count of leaves, with $11$ in a base besides its program.
+\end{proof}
+
+\emph{Two round programs in turn.} A visitor can also bring the text of the next round, since $\gamma_Q\,\sigma(\hold Pq)\,t\hs{24}P\,(S\,S\,q)\cdots$. Let $\R_1=\U_\pi\Lambda_{S(S\,\F)}$ with $\pi=S\,(S\,(\T\,S))$, and $\R_0=\Lambda_{S(S\,\Sigma_{\R_1})}$. With $\gamma_{\R_0}$, $124$ leaves, in place of $\C$, the rounds run $\R_0$ and $\R_1$ in turn, and again $D$ gets a store with $k$ letters after $m+2$ calls. Part~(1) changes: for odd $i$ the visitor is $\sigma(\hold{\R_1}q)$. This is the loop unrolled twice. Different written code runs in turn, but this has no effect on the number $k$. We prove this paragraph only in Lean (\lean{TwoStateLoop.called}, \lean{loop}, \lean{calls}).
+
+\section{The Lean development}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \lean{ReusedLoop} of lean-ski~\citep{leanski} (\leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Part~(1) is \lean{called\_lit}; it is proved in Lean for the class \lean{Lp}, which has the first property of Definition~\ref{def:pair} only for the terms the loop needs. Part~(2) is \lean{loop} and \lean{loop\_calls}, and part~(3) is \lean{cl\_closed} and \lean{start\_closed}. Lean states part~(2) with the class $\mathcal S_k$; the form $\pr{\mu^k\beta_D}X$ appears only in the proof. That $\C$ is not called again after $D$ is proved only for an inert constant $D$ (\lean{calls\_all}), where the run stops; otherwise it depends on $D$. The script \texttt{check\_loop.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $m\le8$ and $k\le4$, and the example. The \texttt{README} file lists the Lean names of all parts and lemmas.
+
+\section{What is open}\label{sec:open}
+
+The loop uses up a number and computes nothing from it that we can use. The next machine should halve a number, and tell whether it was even. Let $D_0$ and $D_1$ be constants. \emph{Are there a term $\beta$ over $S$, $D_0$ and $D_1$ and an $S$-term $X$ such that for every $n\ge0$ the run of $X\,(\mu^n\beta)$ calls $D_i$, where $i=n\bmod2$, on a packet that holds a store with $\lfloor n/2\rfloor$ letters on~$\beta$?}
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

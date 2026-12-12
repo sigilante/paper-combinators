@@ -1,0 +1,341 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% Where the Lean modules are.  Set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\TerK}{\mathcal S_\kappa}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\pass}{\mathrm{pass}}
+\newcommand{\tab}{\mathrm{T}}
+\newcommand{\hit}{\mathsf k}
+\newcommand{\stp}{\mathsf h}
+\newcommand{\up}[1]{\overline{#1}}
+\newcommand{\app}{\bullet}
+
+\title[$S$ with One Constant]{No Finite Automaton Decides Whether Head Reduction of $\bm S$ with One Constant Stops}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+For terms built from the combinator $S$ alone, a tree automaton with $35$ states decides whether head reduction stops, that is, whether the term has a head normal form. We add one constant $\kappa$ without a reduction rule, so that head reduction also stops when $\kappa$ reaches the head. We prove that no finite
+tree automaton decides whether head reduction of such a term stops, or whether $\kappa$ reaches the head, not even on the terms that contain $\kappa$ once. The proof sets two chains of $S$-terms against each other: $\kappa$ reaches the head if and only if the first chain is no longer than the second. A refinement simulates one counter that reads a list once.
+In the other direction, the terms whose head reduction stops are exhausted by sets that finite automata recognise, one automaton computed from each finite set of intersection types. If boundedly many types suffice for the terms $C[R^n[P]]$ that stop, where $C$ and $R$ are fixed contexts, then the set of these $n$ is eventually periodic. We do not know whether it
+always is, or whether stopping is decidable. The numbered results are checked in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, tree automaton, intersection types}
+\maketitle
+
+\section{The theorem}
+
+Let $\Ter$ be the set of terms built from the combinator $S$ by application. The head step is
+\[
+S\,x\,y\,z\,r_1\cdots r_m\to x\,z\,(y\,z)\,r_1\cdots r_m ,
+\]
+and head reduction of a term in $\Ter$ stops at $S$, $S\,x$ or $S\,x\,y$, the head normal forms. A finite automaton decides whether it does. Barendregt, Endrullis, Klop and Waldmann~\citep[Question~10]{dots} gave a tree automaton with $35$ states and asked whether it accepts exactly the terms in $\Ter$ that have a head normal form. It does, and these are the
+terms whose head reduction stops~\citep{s1}. Earlier, Waldmann had shown that a finite automaton recognises the normalizing terms in $\Ter$~\citep{waldmann-ic}.
+
+We add one constant $\kappa$ without a rule; a free variable would do as well. Let $\TerK$ be the set of terms over $S$ and $\kappa$. Head reduction of a term in $\TerK$ \emph{stops} if it arrives at a term with head $\kappa$, or at $S$, $S\,x$ or $S\,x\,y$. Otherwise it is \emph{endless}. Before it stops, every term has head $S$.
+
+A \emph{finite automaton} is a map $f$ from $\TerK$ to a finite set $Q$ such that $f(t\,u)$ depends only on $f(t)$ and $f(u)$, together with a set of accepting states in $Q$. This is a deterministic bottom-up tree automaton. Nondeterministic ones recognise the same sets, by the subset construction.
+
+\begin{theorem}\label{thm:main}
+No finite automaton recognises the set of terms in $\TerK$ whose head reduction stops, and none recognises the set of those whose head reduction brings $\kappa$ to the head. No finite automaton even answers either question correctly for all terms that contain $\kappa$ exactly once.
+\end{theorem}
+
+In short, the two sets are not regular tree languages. The proof does not use that $f$ is computable.
+
+\emph{Why this does not contradict the automaton for $\Ter$.} The constant stops head reduction whatever arguments follow it, and no term in $\Ter$ does that: from each of the $35$ states, appending at most three suitable arguments reaches the rejecting state (computed from the table in~\citep{dots}). So no $S$-term can take the place of $\kappa$. It is essential that $\kappa$ has no rule.
+If $\kappa$ were the combinator $K$ with its rule, then stopping would be undecidable, because $S$ and $K$ are a basis.
+
+\emph{Why the constant matters.} Whether $S$ alone supports universal computation is open~\citep{wolfram-cv}. In $\Ter$ a computation cannot report a result by stopping, since a finite automaton decides stopping. One may instead put a constant where the computation should arrive. Theorem~\ref{thm:main} says that the finite automaton does not survive this addition, and no more than that.
+We claim nothing about universality, and we leave open whether stopping is decidable on $\TerK$.
+
+\emph{Plan.} Section~\ref{sec:race} proves Theorem~\ref{thm:main}. Section~\ref{sec:counter} turns the construction into a counter that reads a list once. Section~\ref{sec:types} describes the terms that stop by finite automata computed from finite sets of types. Section~\ref{sec:open} has the open questions, with a partial result and computed evidence.
+
+\emph{Status.} Every theorem, lemma, corollary and proposition is proved in Lean~4~\citep{lean4,leanski}, with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Remarks marked \emph{by hand} or \emph{computed} are not. In Lean $\kappa$ is the combinator $K$, looked at only until it reaches the head, so that its rule is never used (\lean{Race.hd\_of\_firstK}). Section~\ref{sec:lean} gives the modules.
+
+\section{Two chains}\label{sec:race}
+
+We write $t\hs n t'$ if $n$ head steps lead from $t$ to $t'$ and every term before $t'$ has head $S$. Then $t\,r\hs n t'\,r$ as well. Dots in $u\,a\cdots$ stand for further arguments.
+
+For terms $c$ and $N$ let $L_c\,N=S\,(S\,(S\,S\,c)\,N)$, a \emph{link} with \emph{payload} $c$. For all terms $a$ and $b$,
+\begin{equation}\label{eq:link}
+\begin{aligned}
+L_c\,N\,b\,a&\to S\,(S\,S\,c)\,N\,a\,(b\,a)\to S\,S\,c\,a\,(N\,a)\cdots\\
+&\to S\,a\,(c\,a)\,(N\,a)\cdots\to a\,(N\,a)\,(c\,a\,(N\,a))\cdots.
+\end{aligned}
+\end{equation}
+So the link ignores $b$, and $a$ comes to the head with first argument $N\,a$. A \emph{chain} of length $k$ with \emph{foot} $P$ is a term $L_{c_1}(L_{c_2}(\cdots(L_{c_k}\,P)))$. If all payloads are $c$, we write $L_c^k(P)$.
+
+\begin{lemma}\label{lem:race}
+Let $U$ be a chain of length $k$ with foot $P$, and $V$ a chain of length $l$ with foot $Q$. For all terms $b$ and $x$ there are terms $b'$ and $x'$ such that
+\begin{align*}
+U\,b\,(V\,x)&\hs{8k}P\,b'\,(V'\,x')\cdots&&\text{if }k\le l,\\
+U\,b\,(V\,x)&\hs{8l+4}Q\,x'\,(U'\,(Q\,x'))\cdots&&\text{if }k>l,
+\end{align*}
+where $V'$ is $V$ without its first $k$ links, and $U'$ is $U$ without its first $l+1$ links.
+\end{lemma}
+
+\begin{proof}
+If $k=0$, there is nothing to show. Let $U=L_c\,U_1$. With $a=V\,x$, \eqref{eq:link} gives $U\,b\,a\hs4a\,(U_1\,a)\cdots=V\,x\,(U_1\,a)\cdots$. If $l=0$, this is the second claim. If $V=L_d\,V_1$, then \eqref{eq:link} again gives $U_1\,a\,(V_1\,(U_1\,a))\cdots$ after $4$ more steps, where both chains have lost a link. Induct.
+\end{proof}
+
+\begin{lemma}\label{lem:omega}
+Head reduction of $\Omega=S\,S\,S\,(S\,S\,S)\,(S\,S\,S)$ is endless.
+\end{lemma}
+
+\begin{proof}
+Let $G=S\,S\,S$, and let $\mathcal M$ be the least set that contains $G$ and, with $x$ and $y$, also $S\,x\,y$ and $x\,y$. We show that every term $x\,a\,b\cdots$ with $x,a,b\in\mathcal M$ reduces in one or two head steps to a term of the same kind. Indeed, $G\,a\,b\hs2a\,b\,(S\,a\,b)$ and $S\,x\,y\,a\to x\,a\,(y\,a)$, and if $x=x_1\,x_2$ with $x_1,x_2\in\mathcal M$,
+then $x\,a\,b\cdots$ is $x_1\,x_2\,a\cdots$ with a shorter $x_1$. Now $\Omega=G\,G\,G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $A_k=L_S^k(\kappa)\,S$ and $B_l=L_S^l(\Omega)\,S$. By the two lemmas, head reduction of $A_k\,B_l$ brings $\kappa$ to the head after $8k$ steps if $k\le l$, and is endless if $k>l$. Let $f$ be a finite automaton. Then $f(A_i)=f(A_j)$ for some $i<j$, so $f(A_i\,B_i)=f(A_j\,B_i)$. But head reduction of $A_i\,B_i$ brings $\kappa$ to the head and that of $A_j\,B_i$ is endless.
+Both terms contain $\kappa$ once.
+\end{proof}
+
+\emph{Equality tests} (by hand). The same proof excludes automata that also test whether two siblings are equal, so that $f(t\,u)$ depends on $f(t)$, on $f(u)$ and on whether $t=u$. For $A_i$ and $A_j$ contain $\kappa$ and $B_i$ does not. So the test fails at the root of both terms, and again $f(A_i\,B_i)=f(A_j\,B_i)$.
+
+\section{One counter, one pass}\label{sec:counter}
+
+In \eqref{eq:link} the second argument of $a$ begins with the payload. If the payload is itself a chain, then this argument sets a whole copy of that chain against what is left of the first one.
+
+\begin{definition}\label{def:T}
+Let $W=S\,(S\,(S\,(S\,(S\,S))\,S))$ and $\beta=S\,(S\,(S\,S)\,S)$. Let $w=W\,(S\,S\,\Omega)$, $v=\beta\,\kappa$ and $U_k=L_\Omega^k(S\,w)$. For $k,k_1,\dots,k_l\ge0$ let
+\[
+T(k;k_1,\dots,k_l)=U_k\;S\;\bigl(L_{U_{k_1}}(L_{U_{k_2}}(\cdots(L_{U_{k_l}}(S\,v))))\;S\bigr).
+\]
+$\pass(k;k_1,\dots,k_l)$ reads the list once, with a counter that starts at $k$. If the counter is $0$, it is set to the next entry. Otherwise it is lowered by $1$, and the entry is ignored. The pass \emph{accepts} if the counter is $0$ at the end.
+\end{definition}
+
+\begin{theorem}[counter law]\label{thm:counter}
+Head reduction of $T(k;k_1,\dots,k_l)$ stops if and only if $\pass(k;k_1,\dots,k_l)$ accepts. It then stops with $\kappa$ at the head.
+\end{theorem}
+
+\begin{proof}
+Write $[a]=S\,(S\,S\,\Omega\,a)$. For all terms $q$, $x$, $a$, $p$ one computes
+\begin{gather*}
+w\,a\hs8a\,[a]\,(\Omega\,a\,[a])\cdots,\qquad [x]\,p\,a\hs3x\,a\cdots,\\
+\beta\,q\,x\hs5x\,D\,(q\,x\,D)\quad\text{with }D=x\,(S\,x)\,(q\,x).
+\end{gather*}
+We prove the theorem, by induction on $l$, for $U_k\,b\,(V\,s)\cdots$ with any terms $b$, $s$ and any further arguments, where $V$ is the chain in Definition~\ref{def:T}.
+
+\emph{Case $k<l$.} Lemma~\ref{lem:race} and $S\,w\,b'\,x\to w\,x\cdots$ give $w\,x\cdots$ with $x=L_c\,N\,s'$, where $c=U_{k_j}$, $j=k+1$, and $N$ is the chain for the entries after $k_j$. With $a=[x]$ and $q=c\,a\,(N\,a)$,
+\begin{equation}\label{eq:restore}
+\begin{aligned}
+w\,x&\hs8x\,a\cdots\hs4a\,(N\,a)\,q\cdots\hs3x\,q\cdots\\
+&\hs4q\cdots=U_{k_j}\,a\,(N\,a)\cdots .
+\end{aligned}
+\end{equation}
+The counter also has ignored $k$ entries and then loaded $k_j$. Use the induction hypothesis.
+
+\emph{Case $k>l$.} The pass does not accept. Lemma~\ref{lem:race} and $S\,v\,b'\,x\to v\,x\cdots$ give $v\,x\cdots$, where $x$ is $U_{k-l-1}$ with one argument. If $k-l-1>0$, then for every $a$ there is $p$ with $x\,a\hs4a\,p\,(\Omega\,a\,p)\cdots$, by \eqref{eq:link}. If $k-l-1=0$, the same holds with $9$ steps in place of $4$, because $x\,a\to w\,a\cdots$. Let $m$ be $4$ or $9$ accordingly. We use this three times, with $D$ for $q=\kappa$ and $e=\Omega\,(S\,x)\,p$:
+\[
+v\,x\hs5x\,D\cdots\hs mD\cdots=x\,(S\,x)\cdots\hs mS\,x\,p\,e\cdots\to x\,e\cdots\hs me\cdots .
+\]
+So $\Omega$ is at the head, and the reduction is endless by Lemma~\ref{lem:omega}.
+
+\emph{Case $k=l$.} The pass accepts. Now $w$ meets $y=S\,v\,s'$, and $w\,y\hs8y\,[y]\cdots\to v\,[y]\cdots$. With $e=\kappa\,[y]\,D$ and $D$ for $q=\kappa$, $x=[y]$,
+\[
+v\,[y]\hs5[y]\,D\,e\hs3y\,e\cdots\to v\,e\cdots\hs5e\cdots=\kappa\cdots. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:div}
+Let $T_{k,l}=T(k;k,\dots,k)$ with $l$ entries. Its head reduction stops if and only if $k+1$ divides $l+1$. It then takes $\lfloor l/(k+1)\rfloor(8k+20)+8k+24$ steps.
+\end{corollary}
+
+\begin{proof}
+When all entries are $k$, a round of the pass takes $k+1$ entries, and the pass accepts if and only if $k$ are left at the end. A round takes $8k+1+19$ head steps, and the last part $8k+1+9+14$.
+\end{proof}
+
+\emph{What the corollary does not show.} The relation $k+1\mid l+1$ is not semilinear (by hand). For a semilinear relation is definable in Presburger arithmetic~\citep[Theorem 1.3]{ginsburg-spanier}. Then so would be the set of all $l\ge1$ for which no $k$ with $1\le k<l$ has $k+1\mid l+1$, that is, for which $l+1$ is prime; and it would be eventually periodic. But $T_{k,l}$ has $13kl+13k+23l+28$ leaves and contains
+$U_k$ in $l+1$ places. One counter that reads such a term once decides whether it stops, as the counter law says. So the corollary excludes no class of automata that can run this counter. It adds nothing to Theorem~\ref{thm:main} about the set of all terms that stop.
+
+\emph{Lists can hold any pattern} (by hand). Let $n_0<n_1<\cdots$ be any infinite set of numbers. Let $k_j=n_{i+1}-n_i-1$ if $j=n_i+1$, and $k_j=0$ otherwise. Then head reduction of $T(n_0;k_1,\dots,k_l)$ stops if and only if $l$ is one of the $n_i$. The pattern is written into the terms, not computed.
+
+\section{Finite automata from finite sets of types}\label{sec:types}
+
+\begin{definition}\label{def:types}
+\emph{Types} are $\tau::=\hit\mid\stp\mid\sigma\Rightarrow\tau$ with $\sigma$ a finite set of types. We read $\hit$ as ``$\kappa$ reaches the head'' and $\stp$ as ``head reduction stops''. For a set $F$ of types let $\up F=F\cup\{\stp,\emptyset\Rightarrow\hit\}$ if $\hit\in F$, and $\up F=F$ otherwise. For sets $F$ and $A$ let
+\[
+F\app A=\up{\{\tau\mid(\sigma\Rightarrow\tau)\in\up F\text{ and }\sigma\subseteq\up A\text{ for some }\sigma\}} .
+\]
+The judgments $t:\tau$, for $t\in\TerK$, are generated as follows.
+\begin{itemize}
+\item $\kappa:\tau$ for $\tau\in\up{\{\hit\}}$.
+\item $S:\stp$, $S:\emptyset\Rightarrow\stp$ and $S:\emptyset\Rightarrow\emptyset\Rightarrow\stp$.
+\item $S:\sigma_1\Rightarrow\sigma_2\Rightarrow\sigma_3\Rightarrow\tau$ if $\tau\in(\sigma_1\app\sigma_3)\app(\sigma_2\app\sigma_3)$.
+\item $t\,u:\tau$ if $\tau\in F\app A$ for sets $F$ and $A$ with $t:\tau'$ for all $\tau'\in F$ and $u:\tau'$ for all $\tau'\in A$.
+\end{itemize}
+\end{definition}
+
+In the third rule, $\tau$ is a type that $x\,z\,(y\,z)$ gets if $x$, $y$ and $z$ have the types in $\sigma_1$, $\sigma_2$ and $\sigma_3$.
+
+\begin{theorem}\label{thm:types}
+Let $t\in\TerK$. Head reduction of $t$ brings $\kappa$ to the head if and only if $t:\hit$. It stops if and only if $t:\stp$.
+\end{theorem}
+
+\begin{proof}
+\emph{If.} Let $[\hit]$ and $[\stp]$ be the sets of terms whose head reduction brings $\kappa$ to the head, or stops. Let $[\sigma\Rightarrow\tau]$ be the set of terms $t$ such that $t\,u\in[\tau]$ for every $u$ that lies in $[\tau']$ for all $\tau'\in\sigma$. Every head step of $t$ is one of $t\,u$. So, by induction on $\tau$, if $t\to t'$ is a head step and $t'\in[\tau]$, then $t\in[\tau]$. We show that $t:\tau$ implies $t\in[\tau]$. A term with
+$\kappa$ at the head keeps it there when arguments are added, which justifies $\up F$. The terms $S$, $S\,x$ and $S\,x\,y$ have no head step. For the third rule, $S\,x\,y\,z\to x\,z\,(y\,z)\in[\tau]$.
+
+\emph{Only if.} We use induction on the number of head steps. A term with head $\kappa$ has the types $\hit$ and $\stp$, and $S$, $S\,x$ and $S\,x\,y$ have the type $\stp$. Now let $x\,z\,(y\,z)\,r_1\cdots r_m$ have the type $\hit$ or $\stp$. Its derivation uses finite sets $\sigma_1$, $\sigma_2$ and $\sigma_3$ of types of $x$, of $y$ and of the two copies of $z$. By the third rule, $S\,x\,y\,z$ has every type that the derivation uses for
+$x\,z\,(y\,z)$. The arguments $r_i$ are typed as before.
+\end{proof}
+
+Intersection types that characterise head normalization are well known for the $\lambda$-calculus~\citep{coppo-dezani78,coppo-dezani80}; see~\citep{accattoli-guerrieri}. Here $\stp$ characterises termination of \emph{weak} head reduction.
+
+\begin{definition}
+For a finite set $\Theta$ of types let $\tab_\Theta(S)$ and $\tab_\Theta(\kappa)$ be the sets of types in $\Theta$ that $S$ and $\kappa$ have, and let $\tab_\Theta(t\,u)=\Theta\cap\bigl(\tab_\Theta(t)\app\tab_\Theta(u)\bigr)$. We say that $\Theta$ \emph{accepts} $t$ if $\stp\in\tab_\Theta(t)$.
+\end{definition}
+
+So $\tab_\Theta$ is a finite automaton with at most $2^{|\Theta|}$ states, and it is computed from $\Theta$.
+
+\begin{corollary}\label{cor:union}
+Head reduction of $t\in\TerK$ stops if and only if some finite $\Theta$ accepts $t$. No single finite $\Theta$ accepts all terms whose head reduction stops.
+\end{corollary}
+
+\begin{proof}
+The types in $\tab_\Theta(t)$ are types of $t$. Conversely, a derivation of $t:\stp$ uses finitely many types; take them for $\Theta$. The last claim is Theorem~\ref{thm:main}.
+\end{proof}
+
+Now let $C$ and $R$ be contexts over $S$ and $\kappa$, with any number of holes, and let $P\in\TerK$. The \emph{stopping set} of the family $(C,R,P)$ is the set of all $n$ such that head reduction of $C[R^n[P]]$ stops.
+
+\begin{theorem}\label{thm:periodic}
+Let $N$ be a number such that for every $n$ in the stopping set of $(C,R,P)$ some $\Theta$ with at most $N$ types accepts $C[R^n[P]]$. Then the stopping set is eventually periodic.
+\end{theorem}
+
+\begin{proof}
+For each $\Theta$ with at most $N$ types, $\tab_\Theta(R^{n+1}[P])$ is a function of $\tab_\Theta(R^n[P])$, with at most $M=2^N$ values. So from $n=M$ on, this sequence has a period at most $M$, and hence also the period $\pi=\mathrm{lcm}(1,\dots,M)$. If $n\ge M$ is in the stopping set, then the $\Theta$ that accepts $C[R^n[P]]$ also accepts $C[R^{n+\pi}[P]]$, and $n+\pi$ is in the stopping set. The same argument leads from $n+\pi$ to $n$.
+\end{proof}
+
+A family whose stopping set is not eventually periodic therefore needs unboundedly many types. But needing unboundedly many types is no sign of such a stopping set:
+
+\begin{proposition}\label{prop:converse}
+Let $C=[\,]\,S\,([\,]\,S)$, $R=L_\Omega\,[\,]$ and $P=S\,v$. Then head reduction of $C[R^n[P]]$ brings $\kappa$ to the head for every $n$. But for no $N$ is each of these terms accepted by some $\Theta$ with at most $N$ types.
+\end{proposition}
+
+\begin{proof}
+Let $x_n=R^n[P]$. In $C[x_n]=x_n\,S\,(x_n\,S)$ a chain meets its own copy. By Lemma~\ref{lem:race} we arrive at $v\,z\cdots$ with $z=S\,v\,x'$. Note that $z\,a\to v\,a\cdots$. With $D=z\,(S\,z)\,(\kappa\,z)$ and $D'$, $e=\kappa\,(S\,z)\,D'$ from $\beta\,\kappa\,(S\,z)$,
+\begin{align*}
+v\,z&\hs5z\,D\cdots\to v\,D\cdots\hs5D\cdots\to v\,(S\,z)\cdots\\
+&\hs5S\,z\,D'\,e\cdots\to z\,e\cdots\to v\,e\cdots\hs5\kappa\cdots.
+\end{align*}
+Suppose that $N$ exists, and take $M$ and $\pi$ as in the last proof. Let $\Theta$, with at most $N$ types, accept $C[x_M]$. Then $\tab_\Theta(x_M)=\tab_\Theta(x_{M+\pi})$, so $\Theta$ accepts $x_M\,S\,(x_{M+\pi}\,S)$. But here we arrive at $v\,x\cdots$, where $x$ is a chain with at least one link and one argument, and the reduction is endless, as in the case $k>l$ of Theorem~\ref{thm:counter}.
+\end{proof}
+
+\section{What is open}\label{sec:open}
+
+\begin{question}\label{q:dec}
+Is it decidable whether head reduction of a term in $\TerK$ stops?
+\end{question}
+
+The terms whose head reduction stops are recursively enumerable. The set $\tab_\Theta(t)$ grows with $\Theta$. So, by Corollary~\ref{cor:union}, stopping is decidable if one can compute from $t$ a finite set of types that contains a suitable $\Theta$ whenever there is one. A bound on the number of types alone does not obviously suffice, since infinitely many $\Theta$ have a given size.
+
+\begin{question}\label{q:one}
+Is the stopping set of every family $(C,R,P)$ eventually periodic?
+\end{question}
+
+If $\kappa$ does not occur in $C$, $R$ and $P$, the answer is yes, by the automaton for $\Ter$. The terms of Section~\ref{sec:counter} do not answer the question, because their lists may depend on the position.
+
+\subsection*{A partial result}
+A second number does not help, at least in the plainest setting. Let $\theta=S\,S\,(S\,S)$. Head reduction of $S\,\theta\,V\,U\cdots$ sets the chains $U$ and $V$ against each other: after nine steps $V$ is in front and meets $U$ without its first link.
+
+\begin{proposition}\label{prop:diff}
+Let $c,P,Q$ be terms, $U=L_c^k(P)$ and $V=L_c^l(Q)$, with $k\ge2$ and $l\ge1$. Whether head reduction brings $\kappa$ to the head of $S\,\theta\,V\,U\,r_1\cdots r_m$ depends only on $c$, $P$, $Q$ and $l-k$.
+\end{proposition}
+
+We refer to Lean for the proof. Its idea is that one round of Lemma~\ref{lem:race} puts three terms on top of the older arguments that keep them from ever being used. A second invariant shows that the argument ignored by the last link is never used either.
+
+\subsection*{Computed evidence}
+Our searches found no family whose stopping set is not eventually periodic. Table~\ref{tab:search} lists five of them, the last for the rule of Proposition~\ref{prop:exp} below. Two more, with $197{,}472$ and $4{,}608$ one-number families built from chains of small terms, also found none. The programs are not part of this paper's artifact, so these counts cannot be reproduced from it. Except in the fourth row they use two or more constants and record which one reaches the head first; a family over several constants gives one over $\kappa$ if all but one are replaced by $\Omega$. \emph{Fitted} means that the recorded answers agree with an eventually periodic
+sequence whose preperiod and period are bounded as stated. It is not a proof of periodicity.
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{p{0.36\textwidth}p{0.29\textwidth}p{0.25\textwidth}}
+\toprule
+Families & Test & Outcome\\
+\midrule
+$R=L_c\,[\,]$, where the payload $c$ may contain the hole: $c=g_1(\cdots(g_j\,e))$ with $j\le3$, six closed terms for the $g_i$ and four terms for $e$; five contexts $C$, two feet $P$; $10{,}360$ families & $n\le40$; preperiod $\le14$, period $\le10$; cap $4{,}000$ head steps & $9{,}988$ fitted; $372$ set aside, with more than four capped runs\\[3pt]
+$R$ any context over $S$ with at most six leaves ($3{,}172$, holes repeated); $P$ any term with at most four leaves that contains the first constant once ($29$); $C=[\,]\,S\,t$, with $t$ of at most three leaves and the second constant at most once ($13$), or one of six with a hole in $t$; $1{,}747{,}772$ families & $n<64$; preperiod $\le28$, period $\le12$, or period $\le3$ on $6\le n\le23$; cap $1{,}500$ steps of a reducer with sharing & All but $33$ fitted. These have one rule in common; with cap $10^6$ they are constant for $1\le n\le63$\\[3pt]
+$R=S\,(S\,t\,[\,])$, $t\in\Ter$ with at most six leaves, or two such layers with at most four leaves each; $P$ and $C$ as in the second row; $35{,}815$ and $44{,}631$ families & as in the second row & All fitted\\[3pt]
+Two numbers: $U_k\,S\,(V_l\,S)$ with chains $U_k=L_c^k(P)$ and $V_l=L_d^l(Q)$, $k,l<15$; six payloads and $46$ feet; one constant; $76{,}176$ tables of answers & only $k,l\ge4$ compared; cap $3{,}000$ head steps, $10^6$ where nothing fitted & $69{,}232$ constant, $6{,}944$ functions of $k-l$\\[3pt]
+$R=S\,S\,S\,(S\,[\,])$, the rule of Proposition~\ref{prop:exp}; $P\in\Ter$ with at most seven leaves, five contexts $C$; $985$ families & $n\le12$; preperiod $\le5$, period $\le4$; cap $10^6$ head steps & $422$ fitted; $563$ set aside, with a capped run\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Searches. A run that reaches the cap counts as an answer of its own.}\label{tab:search}
+\end{table}
+
+This evidence is weak, because one rule can make exponentially long reductions.
+
+\begin{proposition}\label{prop:exp}
+Let $C=[\,]\,\kappa\,S$, $R=S\,S\,S\,(S\,[\,])$ and $P=S\,S\,S$. Head reduction of $C[R^n[P]]$ brings $\kappa$ to the head after exactly $7\cdot2^n-5$ steps.
+\end{proposition}
+
+\begin{proof}
+Let $y_n=R^n[P]$. We show $y_n\,a\,b\hs{t_n}a\cdots$ for all terms $a$ and $b$, with at least one argument after $a$ and $t_n=7\cdot2^n-5$. First, $S\,S\,S\,a\,b\hs2a\,b\cdots$. Next, with $T=S\,(S\,y_n)\,a$, we have $y_{n+1}\,a\hs3y_n\,T\,(a\,T)$ and $T\,b'\hs2y_n\,(a\,b')\,(b'\,(a\,b'))$. So
+\[
+y_{n+1}\,a\,b\hs3y_n\,T\,(a\,T)\,b\hs{t_n}T\,b'\cdots\hs2y_n\,(a\,b')\cdots\hs{t_n}a\,b'\cdots,
+\]
+and $t_{n+1}=2t_n+5$.
+\end{proof}
+
+From $n=10$ on this is more than $4{,}000$, and with sharing the reductions are exponentially long as well. A search with such a cap takes the family for one that stops only finitely often, although its stopping set contains every $n$. Other families may have been misjudged, or set aside, in the same way.
+
+\section{The Lean development}\label{sec:lean}
+
+The modules are on the branch \texttt{pure-s-launch} of lean-ski~\citep{leanski}, commit \texttt{3fa9f03}. Table~\ref{tab:lean} gives the names; the Lean names keep the working terms \emph{letter}, \emph{code}, \emph{base} and \emph{number} for link, payload, foot and chain. The script \texttt{check\_stop.py}, which shares no code with them, tests the step counts and the statements of Sections~\ref{sec:race}, \ref{sec:counter}
+and~\ref{sec:open} and Proposition~\ref{prop:converse} on small cases.
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Here & Lean\\
+\midrule
+$L_c\,N$; chain; \eqref{eq:link} & \lean{Race.L}; \lean{num}; \lean{letter}\\
+Lemma~\ref{lem:race} & \lean{Race.race\_le}, \lean{race\_lt}\\
+Lemma~\ref{lem:omega}; Theorem~\ref{thm:main} & \lean{Race.endless\_O}; \lean{no\_table\_stops}, \lean{no\_table\_K}\\
+\eqref{eq:restore}; case $k<l$ & \lean{Divide.restore}; \lean{jump}\\
+Theorem~\ref{thm:counter} & \lean{Divide.counter\_stops}, \lean{counter}\\
+Corollary~\ref{cor:div}; size of $T_{k,l}$ & \lean{Divide.divides\_stops}, \lean{yes}; \lean{sz\_T}\\
+Theorem~\ref{thm:types} & \lean{HeadTypes.hits\_iff}, \lean{stops\_iff}\\
+$\tab_\Theta$; Corollary~\ref{cor:union} & \lean{HeadTypes.tab}, \lean{table}; \lean{stops\_union}, \lean{no\_single}\\
+Theorem~\ref{thm:periodic}; Proposition~\ref{prop:converse} & \lean{HeadTypes.stops\_bounded}; \lean{self\_hits}, \lean{no\_bound}\\
+Proposition~\ref{prop:diff}; Proposition~\ref{prop:exp} & \lean{Forget.diff\_any}; \lean{DoubleLetter.doubles}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Names in Lean. There, finite sets of types are lists.}\label{tab:lean}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

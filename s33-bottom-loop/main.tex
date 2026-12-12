@@ -1,0 +1,300 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% S33.  Where the Lean module is: set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+%% LEAN NAMES, all in one place: module Ski/PausedCounter.lean, lean-ski branch pure-s-launch @ 3fa9f03.
+%% The first loop is unchanged since f55667e; the countdown (4d6b619) was reviewed and its findings applied.
+\newcommand{\LNmodule}{\lean{PausedCounter}}
+\newcommand{\LNwv}{\lean{wv}}
+\newcommand{\LNzt}{\lean{zt}}
+\newcommand{\LNct}{\lean{ct}}
+\newcommand{\LNlst}{\lean{lst}}
+\newcommand{\LNU}{\lean{RaceRound.U\_rule}}
+\newcommand{\LNfire}{\lean{fire}}
+\newcommand{\LNresume}{\lean{resume}}
+\newcommand{\LNadd}{\lean{add\_rule}}
+\newcommand{\LNwvrule}{\lean{wv\_rule}}
+\newcommand{\LNwrap}{\lean{wrap\_rule}}
+\newcommand{\LNctfire}{\lean{ct\_fire}}
+\newcommand{\LNparts}{\lean{round\_parts}}
+\newcommand{\LNroundrule}{\lean{round\_rule}}
+\newcommand{\LNround}{\lean{round}}
+\newcommand{\LNloop}{\lean{loop}}
+\newcommand{\LNloopat}{\lean{loop\_at}}
+\newcommand{\LNendless}{\lean{loop\_endless}}
+\newcommand{\LNnever}{\lean{loop\_never}}
+\newcommand{\LNpure}{\lean{loop\_pure}}
+\newcommand{\LNsame}{\lean{loop\_same}}
+\newcommand{\LNclosed}{\lean{loop\_closed}}
+\newcommand{\LNlsteq}{\lean{lst\_eq}}
+\newcommand{\LNctsize}{\lean{ct\_size}}
+\newcommand{\LNctmarks}{\lean{ct\_marks}}
+\newcommand{\LNNum}{\lean{Num}}
+\newcommand{\LNanyorder}{\lean{any\_order}}
+\newcommand{\LNuz}{\lean{uz}}
+\newcommand{\LNtz}{\lean{tz}}
+\newcommand{\LNzc}{\lean{zc}}
+\newcommand{\LNvz}{\lean{vz}}
+\newcommand{\LNuzrule}{\lean{uz\_rule}}
+\newcommand{\LNuzgen}{\lean{uz\_calls\_gen}}
+\newcommand{\LNssw}{\lean{ssw\_applies}}
+\newcommand{\LNuzcalls}{\lean{uz\_calls}}
+\newcommand{\LNzcrule}{\lean{zc\_rule}}
+\newcommand{\LNtzhandle}{\lean{tz\_handle}}
+\newcommand{\LNcd}{\lean{countdown}}
+\newcommand{\LNcdat}{\lean{countdown\_at}}
+\newcommand{\LNcdall}{\lean{countdown\_all}}
+\newcommand{\LNcdpure}{\lean{countdown\_pure}}
+\newcommand{\LNcdsame}{\lean{countdown\_same}}
+\newcommand{\LNcdclosed}{\lean{countdown\_closed}}
+\newcommand{\LNwalk}{\lean{walk}}
+\newcommand{\LNatcall}{\lean{at\_call}}
+\newcommand{\LNcdatall}{\lean{countdown\_at\_all}}
+\newcommand{\LNcdnomore}{\lean{countdown\_no\_more}}
+\newcommand{\LNcdallgen}{\lean{countdown\_all\_gen}}
+\newcommand{\LNcdatpure}{\lean{countdown\_at\_pure}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\hd}{\Rightarrow}
+\newcommand{\T}{\mathsf T}
+\newcommand{\U}{\mathsf U}
+\newcommand{\W}{\mathsf W}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\Y}{\mathsf Y}
+\newcommand{\un}[1]{u(#1)}
+\newcommand{\cu}[2]{c_{#1}(#2)}
+
+\title[A Loop That Finds Its Program Again]{A Loop in Pure $\bm S$ That Finds Its Program Again, and a Countdown}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Whether the combinator $S$ alone supports universal computation is open. A loop in pure $S$ must find its program again in every round, and a program cannot contain itself. We give two loops, under head reduction, in which an $S$-term, the \emph{text}, is called again and again. In the first, the text $\Z$, of $21$ leaves, is written once in the start term $\W\,\Z\,d$. It is the bottom of an empty counter, and in each round it fires this counter with a wrapped handle on the counter, so that the counter hands the next counter back to $\Z$. The text is called for the $(n+1)$-st time after exactly $4+20n+3n(n-1)/2$ steps, for every $n$, for ever; but no count changes, and the counter doubles in size every round. In the second, every unit of a counter carries a copy of the text $\Y$, of $6$ leaves. Fired by the text, a unit calls the copy that it carries on a handle on the rest of the counter. On a counter of $k$ units there is a marked run in which the text is called $k+1$ times, first on the counter itself and then each time on a handle whose tower has one unit less, and after $13k+4$ steps the run is at the exit. But the start holds $k+1$ copies of the text, one for each call, so this text is not written once as in the first loop; and the loop adds no unit. Calls are counted in the run with a constant in the place of the text. Both theorems are proved in Lean~4. Neither loop computes more than this, and we claim nothing about universality.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, loops}
+\maketitle
+
+\section{Introduction}
+
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A machine needs a loop, and in pure $S$ a loop has two problems. Nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. And a program cannot contain itself, so a loop has to find its program again in every round. In~\citep{s30} the loop program, of $61$ leaves, stands in front of a second store, as the second side of a pair, and each round reaches it through that pair; the letters of the stores have $33$ leaves, and each carries a starter. The papers~\citep{s31,s32} build on the stores of~\citep{s30}. Here we use none of these parts. There are no pairs and none of the starters of~\citep{s30}, and the counters are made of units of $5$ or $7$ leaves.
+
+We give two loops. In the first (Section~\ref{sec:bottom}) the text is written once, and it is found again at the bottom of the counter on which it is called. In the second (Section~\ref{sec:countdown}) every unit of the counter carries a copy of the text, one copy for each call, and the tower in the handle handed to the text has one unit less at every call, until an exit is reached. Section~\ref{sec:compare} compares them: each has what the other lacks, and neither computes.
+
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments; we also say that it is \emph{fired} with its first argument, the \emph{visitor}.
+
+Let $\T=S\,(S\,(S\,S))$ and $\U_AM=S\,(S\,M)\,A$. A term $S\,P\,a$ is a \emph{handle} on $P$, and $S\,S\,S\,H$ is $H$ in a \emph{wrapper}.
+
+\emph{Calls.} The text of a loop is an $S$-term, and so it is never itself at the head. To count its calls we put a constant $\kappa$, the \emph{mark}, in some of its places, and reduce; whenever $\kappa$ comes to the head, we count one \emph{call} of the text and replace this $\kappa$ by the text, and go on. This is the \emph{marked run}. Each loop says where the marks stand.
+
+\begin{table}[t]
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+(U) & $\U_AM\,x\hd M\,(A\,x)\,(x\,(A\,x))$ & $2$\\
+(T) & $\T\,X\,a\,z\hd a\,(X\,a)\,z\,(X\,a\,(a\,(X\,a))\,z)$ & $4$\\
+(R) & $S\,P\,a\,x\to P\,x\,(a\,x)$ & $1$\\
+(V) & $S\,S\,S\,H\,v\hd H\,v\,(S\,H\,v)$ & $2$\\
+(A) & $S\,S\,w\,A\,B\hd A\,B\,(w\,A\,B)$ & $2$\\
+(C) & $\cu XP\,V\hd V\,(S\,X\,V)\,(S\,P\,V)\,(S\,X\,V\,(V\,(S\,X\,V))\,(S\,P\,V))$ & $5$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The rules, with their numbers of steps; each holds with any further arguments. The term $\cu XP$ is defined in Section~\ref{sec:countdown}. Every other letter is a variable for any term.}\label{tab:rules}
+\end{table}
+
+Table~\ref{tab:rules} lists the rules. Each is one finite head reduction in which no variable comes to the head before the end. So one run with distinct constants for the variables proves the rule, and the script \texttt{check\_bottom.py} makes these runs. (R) is the head step itself: a handle on $P$ hands any new visitor $x$ to $P$. By (T), the term $\T\,X$ fires its argument $a$ with the visitor $X\,a$. By (V) the wrapper hands every visitor to $H$, and by (A) the term $S\,S\,w$, for any $w$, applies its first argument to its second.
+
+\section{The first loop: the program at the bottom}\label{sec:bottom}
+
+The \emph{unit} on a term $P$ is $\un P=\T\,(S\,P)$, with $5$ leaves besides $P$. By (T), $\un P\,a\,z\hs4a\,(S\,P\,a)\,z\cdots$: a unit fired with $a$ calls $a$ on the handle $S\,P\,a$, the paused rest. The \emph{starter} and the \emph{text} are
+\[
+\W=\T\,(S\,S\,S),\qquad \Z=\U_S\,\U_\T\,\un\W ,
+\]
+$S$-terms of $7$ and $21$ leaves. By (T), $\W\,H\,z\hs4H\,(S\,S\,S\,H)\,z\cdots$: the starter fires $H$ with $H$ in a wrapper. Two uses of (U) give the \emph{add},
+\[
+\Z\,C\hs4\un\W\,\un C\,(S\,C\,\un C)\,(C\,(S\,C))\cdots ,
+\]
+and the unit $\un\W$ is the \emph{take}.
+
+\emph{The counters.} For a term $B$, the \emph{bottom}, let
+\[
+C_0(B)=S\,S\,S\,B,\qquad C_{k+1}(B)=S\,S\,S\,\bigl(S\,C_k(B)\,V_k(B)\bigr),
+\]
+where $V_k(B)=S\,\W\,\un{C_k(B)}$. So $C_k(B)$ is $B$ under $k+1$ wrappers and $k$ handles. It is an \emph{empty counter} in the sense of Lemma~\ref{lem:empty}: every visitor is handed to the bottom.
+
+The marked run here is that of $\W\,\kappa\,d$, with the mark in the place of the text. Let
+\[
+s_n=4+20n+\tfrac32\,n(n-1),
+\]
+so $s_0,\dots,s_8=4,24,47,73,102,134,169,207,248$.
+
+\begin{theorem}\label{thm:bottom}
+Let $d$ be any term in which $\kappa$ does not occur.
+\begin{enumerate}
+\item For every $n\ge0$, the marked run of $\W\,\kappa\,d$ comes after exactly $s_n$ steps to $\kappa\,C_n(\kappa)\cdots$, and up to then it has called $\Z$ exactly $n$ times. At every step the head is $S$ or $\kappa$, and it is $\kappa$ exactly at the steps $s_n$. The marked run does not end.
+\item For every $n\ge0$, $\W\,\Z\,d\hs{s_n}\Z\,C_n(\Z)\cdots$. If $d$ is an $S$-term, then for every $m$ the term of the marked run after $m$ steps, with $\Z$ put for $\kappa$, is the term of the run of $\W\,\Z\,d$ after $m$ steps.
+\item For every term $B$, every $k\ge0$ and every $v$, $C_k(B)\,v\hs{2+3k}B\,v\cdots$.
+\item If $d$ is an $S$-term, then $\W\,\kappa\,d$ holds $\kappa$ once. The counter $C_k(B)$ has $2^k(|B|+20)-17$ leaves, and $C_k(\kappa)$ holds $2^k$ copies of $\kappa$.
+\end{enumerate}
+\end{theorem}
+
+So the text is called on an empty counter whose bottom is the text itself, again and again. It is written once in the start, and if $d$ does not hold it, nothing else in the start does. The run reaches it again because, in each round, the text fires the empty counter with a wrapped handle on that counter (Lemma~\ref{lem:round}), and the empty counter gives this visitor to its bottom.
+
+\begin{lemma}[The empty counter]\label{lem:empty}
+For all terms $B$ and $v$ and every $k\ge0$, $C_k(B)\,v\hs{2+3k}B\,v\cdots$.
+\end{lemma}
+
+\begin{proof}
+For $k=0$ this is (V). For $k+1$, let $H=S\,C_k(B)\,V_k(B)$. By (V) and (R), $C_{k+1}(B)\,v\hs2H\,v\,(S\,H\,v)\to C_k(B)\,v\,(V_k(B)\,v)\cdots$, and the claim for $k$ adds $2+3k$ steps.
+\end{proof}
+
+\begin{lemma}[The round]\label{lem:round}
+Let $C$ be any term, $V=S\,\W\,\un C$ and $H=S\,C\,V$. Then
+\[
+\begin{aligned}
+\Z\,C&\hs4\un\W\,\un C\cdots\hs4\un C\,V\cdots\hs4V\,H\cdots\\
+&\hs1\W\,H\cdots\hs4H\,(S\,S\,S\,H)\cdots\hs1C\,(S\,S\,S\,H)\cdots .
+\end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+The first $4$ steps are the add. The take $\un\W$ calls the new counter $\un C$ on the visitor $V$, by (T); the unit $\un C$ calls $V$ on the handle $H$, by (T) again. By (R), $V$ gives the handle to $\W$; by (T), $\W$ fires $H$ with $S\,S\,S\,H$; and by (R), the handle gives this visitor to $C$. Each use of (T) has the further argument it needs, from the add.
+\end{proof}
+
+So in $18$ steps the text puts one unit on $C$, takes it off again, and fires $C$ with a wrapped handle on $C$. For $C=C_k(B)$ the term $S\,S\,S\,H$ is $C_{k+1}(B)$, and Lemma~\ref{lem:empty} gives
+\begin{equation}\label{eq:round}\tag{$*$}
+\Z\,C_k(B)\hs{20+3k}B\,C_{k+1}(B)\cdots .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bottom}]
+(1) By (T), $\W\,\kappa\,d\hs4\kappa\,C_0(\kappa)\cdots$, and $s_0=4$. At $\kappa\,C_n(\kappa)\cdots$ the marked run calls $\Z$ and goes on from $\Z\,C_n(\kappa)\cdots$; by~\eqref{eq:round} with $B=\kappa$ it comes to $\kappa\,C_{n+1}(\kappa)\cdots$ after $20+3n$ more steps, and $s_n+20+3n=s_{n+1}$. In the rules and lemmas, $\kappa$ occurs only inside terms in the places of variables, so it is not at the head before the end of each round, and the head is $S$ at all steps in between. Head reduction is deterministic, so the marked run is this one sequence. Hence $\kappa$ is at the head exactly at the steps $s_n$, with $n$ calls before step $s_n$, and the run does not end.
+(2) The same computation with $B=\Z$ gives $\W\,\Z\,d\hs{s_n}\Z\,C_n(\Z)\cdots$. A head step with $S$ at the head commutes with putting $\Z$ for $\kappa$, and a call is this substitution at the head; if $d$ is an $S$-term, $\W\,\kappa\,d$ becomes $\W\,\Z\,d$.
+(3) is Lemma~\ref{lem:empty}.
+(4) $\W$ is an $S$-term, so $\kappa$ occurs in $\W\,\kappa\,d$ only once. Since $\W$ has $7$ leaves and $\un C$ has $5+|C|$, $|C_{k+1}(B)|=2|C_k(B)|+17$, and $|C_0(B)|=|B|+3$; so $|C_k(B)|+17=2^k(|B|+20)$. In the same way $C_{k+1}(\kappa)$ holds twice as many copies of $\kappa$ as $C_k(\kappa)$, and $C_0(\kappa)$ holds one.
+\end{proof}
+
+\emph{What the first loop does not do.} Every round is the same round, $20+3k$ steps long in round $k+1$; the three steps more are those of the new wrapper and the new handle of the counter. No count changes: the counter is empty at each call, and it holds one unit only between the add and the take inside a round. There is no branch, no exit and no input; the theorem holds for every $d$, and $d$ plays no part.
+Part~(1) is a statement about the marked run. For the run of $\W\,\Z\,d$ itself, part~(2) gives the form of the term at the steps $s_n$ and, for an $S$-term $d$, that the marked run maps step by step into it. It is not proved that $\Z$ stands at the head, in the sense $t=\Z\,r_1\cdots r_j$, at no other step of that run; the script finds that it does not, up to step $s_{25}=1404$ with $d=S$.
+The text is written once, but the run copies it. The counter $C_{k+1}(B)$ holds $C_k(B)$ twice, in the handle and in the visitor $V_k(B)$. So the counter handed to $\Z$ at its $(k+1)$-st call holds $2^k$ copies of the bottom, and only the start holds $\Z$ once. In each round only one of these copies is reached, the one that Lemma~\ref{lem:empty} brings to the head. With $\Z$ at the bottom the counter has $41\cdot2^k-17$ leaves, and the whole term at the $13$-th call of the run of $\W\,\Z\,S$ has $12\,920\,981$ leaves as a tree (script only).
+That $C_k(B)$ is empty means only part~(3). The Lean module also has a class of counters made of units and handles, on which programs of adds and takes run in any order (\LNNum, \LNanyorder); $C_k(B)$ is not in that class, since it has wrappers, and the proofs here do not use it.
+
+\section{The second loop: the unit carries the way back}\label{sec:countdown}
+
+For terms $X$ and $P$, the \emph{unit on $P$ that carries $X$} is
+\[
+\cu XP=S\,(\T\,(S\,X))\,(S\,P),
+\]
+with $7$ leaves besides $X$ and $P$. Let $N_0(X,M)=M$ and $N_{k+1}(X,M)=\cu X{N_k(X,M)}$: a counter of $k$ units on the \emph{exit} $M$. Rule (C) holds because $\cu XP\,V\to\T\,(S\,X)\,V\,(S\,P\,V)$, and then (T) applies: the unit gives its visitor the way back $S\,X\,V$ before the handle $S\,P\,V$. The \emph{text} is
+\[
+\Y=\T\,(S\,S),
+\]
+an $S$-term of $6$ leaves. By (T), $\Y\,H\,z\hs4H\,(S\,S\,H)\,z\cdots$: the text fires its argument $H$ with the visitor $S\,S\,H$, which by (A) applies its first argument to its second.
+
+\begin{lemma}[The unit calls the text]\label{lem:carry}
+Let $X$, $P$, $M$, $a$ and $w$ be any terms.
+\begin{enumerate}
+\item If a term $V$ satisfies $V\,A\,B\hs nA\,B\cdots$ for all $A$ and $B$, with one $n$ for all of them, then $\cu XP\,V\hs{n+6}X\,(S\,P\,V)\cdots$. In particular $\cu XP\,(S\,S\,w)\hs8X\,(S\,P\,(S\,S\,w))\cdots$.
+\item For every $i\ge0$,
+\[
+S\,N_{i+1}(X,M)\,a\,(S\,S\,w)\hs9X\,\bigl(S\,N_i(X,M)\,(S\,S\,w)\bigr)\cdots ,
+\]
+and $S\,N_0(X,M)\,a\,v\to M\,v\,(a\,v)$ for every $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) By (C), $\cu XP\,V\hs5V\,(S\,X\,V)\,(S\,P\,V)\cdots$; by assumption $n$ steps lead to $S\,X\,V\,(S\,P\,V)\cdots$, and by (R) one more to $X\,(S\,P\,V)\cdots$. For $V=S\,S\,w$, $n=2$ by (A). (2) One step (R) leads to $N_{i+1}(X,M)\,(S\,S\,w)\cdots$, and~(1) adds $8$. The second claim is (R).
+\end{proof}
+
+So the unit calls any text $X$ on the handle on the rest, whatever $X$ is; the data of the handle is never asked for. If the head of $X$ is $S$, this says only that the term has that form after that many steps. That a handle $S\,N_i(X,M)\,a$ acts as the tower $N_i(X,M)$ is the one rule~(2), for visitors of the form $S\,S\,w$; it is not a class of counters. In the countdown the mark stands at the head and in every unit. Let $k\ge0$, write $N_i=N_i(\kappa,M)$, and let
+\[
+V_1=S\,S\,N_k,\qquad V_{j+1}=S\,S\,\bigl(S\,N_{k-j}\,V_j\bigr)\quad(1\le j\le k).
+\]
+The terms $V_j(\Y)$ are defined in the same way with $N_i(\Y,M)$.
+
+\begin{theorem}\label{thm:countdown}
+Let $M$ and $d$ be terms in which $\kappa$ does not occur, and $k\ge0$. Consider the marked run of $\kappa\,N_k\,d$.
+\begin{enumerate}
+\item The first call is at step $0$, on the tower $N_k$ itself. For $1\le j\le k$, the run is at $\kappa\,(S\,N_{k-j}\,V_j)\cdots$ after exactly $12+13(j-1)$ steps and $j$ calls: the $(j+1)$-st call is on a handle whose tower has one unit less. The handle itself grows, since its data $V_j$ holds the earlier towers. With at most $k$ calls before it, $\kappa$ is at the head at these steps and at no others.
+\item After exactly $13k+4$ steps and $k+1$ calls, the run is at $M\,V_{k+1}\cdots$. If the head of $M$ is not $S$, this is the arrival of $M$: the run ends there, and $\kappa$ is never at the head after more than $k$ calls. If the head of $M$ is $S$, (2) gives only the form of the term at that step.
+\item $\Y\,N_k(\Y,M)\,d\hs{13k+4}M\,V_{k+1}(\Y)\cdots$, and for $1\le j\le k$, $\Y\,N_k(\Y,M)\,d\hs{12+13(j-1)}\Y\,(S\,N_{k-j}(\Y,M)\,V_j(\Y))\cdots$. If $M$ and $d$ are $S$-terms, then for every $m$ the term of the marked run after $m$ steps, with $\Y$ put for $\kappa$, is the term of the run of $\Y\,N_k(\Y,M)\,d$ after $m$ steps.
+\item If $M$ and $d$ are $S$-terms, then the start $\kappa\,N_k\,d$ holds $\kappa$ exactly $k+1$ times.
+\end{enumerate}
+\end{theorem}
+
+For example, for $k=4$ the text is called at steps $0$, $12$, $25$, $38$ and $51$, and the run is at $M$ at step $56$.
+
+\begin{proof}
+If $k=0$, the call at step $0$ gives $\Y\,M\,d$, and by (T) $\Y\,M\,d\hs4M\,(S\,S\,M)\cdots$, with $V_1=S\,S\,M$. Let $k\ge1$. After the call at step $0$, by (T) and Lemma~\ref{lem:carry}(1),
+\[
+\Y\,N_k\,d\hs4N_k\,V_1\cdots\hs8\kappa\,(S\,N_{k-1}\,V_1)\cdots ,
+\]
+since $N_k=\cu\kappa{N_{k-1}}$: this is the second call, after $12$ steps. Let $H_j=S\,N_{k-j}\,V_j$ be the argument of the $(j+1)$-st call. Then $V_{j+1}=S\,S\,H_j$, and by (T) and Lemma~\ref{lem:carry}(2)
+\begin{align*}
+\Y\,H_j\cdots&\hs4H_j\,V_{j+1}\cdots\hs9\kappa\,(S\,N_{k-j-1}\,V_{j+1})\cdots\qquad(j<k),\\
+\Y\,H_k\cdots&\hs4H_k\,V_{k+1}\cdots\to M\,V_{k+1}\cdots .
+\end{align*}
+So the calls follow each other at intervals of $13$ steps, and $M$ comes $5$ steps after the last call: $12+13(k-1)+5=13k+4$. Each use of (T) has the further argument it needs, from $d$ or from the earlier steps. In the rules and lemmas $\kappa$ and $M$ occur only inside terms in the places of variables, so the head is $S$ at every step in between, and since head reduction is deterministic, the marked run is this sequence. If the head of $M$ is not $S$, it is a constant other than $\kappa$, which has no rule, and the run ends at $M\,V_{k+1}\cdots$. This gives (1) and (2). (3) The same computation with $\Y$ in the place of $\kappa$ gives the first two claims, and the last follows as in Theorem~\ref{thm:bottom}(2). (4) The mark stands at the head and once in each of the $k$ units.
+\end{proof}
+
+\emph{What the second loop does not do.} The text only goes on: it changes nothing but the visitor. The tower goes down once, to the exit, and the number of calls is fixed by the copies of the text in the start. There is no input other than the tower. Parts~(1) and~(2) are statements about the marked run. For the run of $\Y\,N_k(\Y,M)\,d$ itself, part~(3) gives the form of the term at the steps of the calls and at the end, and, for $S$-terms $M$ and $d$, that the marked run maps step by step into it. That $\Y$ stands in front, in the sense $t=\Y\,r_1\cdots r_j$, only at those steps is found by the script for $k\le14$, with $M=S\,S$ and $d=S$; it is not proved. The exit $M$ is arbitrary, and nothing is said after its arrival. The handles grow, and what stands behind the first argument is not described.
+
+\section{The two loops compared}\label{sec:compare}
+
+In both loops an $S$-term, the text, is called again and again. They differ in how many copies of it the start holds, and in where the run finds them.
+
+\emph{The first loop} has the text once in the start term. The run finds it at the bottom of the counter, because the text fires the counter with a wrapped handle on the counter. This is a fixed program in the strict sense: one written copy, called for ever. But no state changes: every round is the same, the counter is empty at every call, and there is no exit. The counter also doubles in size every round, and with it the number of copies of the text that the run makes.
+
+\emph{The second loop} is not a fixed program in this sense. Its text is one term of six leaves, but the start holds $k+1$ copies of it, one copy per call: the first call is the copy at the head, and call $j+1$ is the copy in the outermost unit that is still there. The number of calls is fixed by the copies in the start. This is the pattern of the used-up layered program of the walk in the same Lean module (\LNwalk, \LNatcall), which has one copy of its text per layer; here the copies stand in the units instead of in the visitor. What is new is that the visitor is made afresh by the text at every call, and that the unit calls any text on the handle (Lemma~\ref{lem:carry}). What the loop gains is a tower that has one unit less at every call, and an exit when it is empty. This loop adds no unit, and whether a text can add a unit of this kind is open. In this loop the count can only go down.
+
+Neither loop computes more than this. A loop built from these units that keeps the text once in its start and still changes a count, and such a loop that adds a unit to its counter, are open.
+
+\begin{remark}
+We do not know whether the text can fire its argument with a closed visitor; the visitor $S\,S\,H$ of $\Y$ ends in its argument $H$, and Lemma~\ref{lem:carry} needs no more.
+\end{remark}
+
+We claim nothing about universality.
+
+\section{The Lean development}\label{sec:lean}
+
+Both theorems are proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (\leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. The mark is the atom $K$; a run in Lean goes on only while the head is $S$, so the rules of $K$ are never used. The rule (T) is stated in Lean only in its instances: \LNfire\ for units, \LNwvrule, \LNzcrule, and inside \LNuzrule, which is (C). The other rules are \LNU, \LNresume, \LNwrap\ and \LNssw.
+
+\emph{The first loop.} The starter is \LNwv, the text \LNzt, the counters \LNct\ and the steps $s_n$ are \LNlst, defined by $s_0=4$ and $s_{n+1}=s_n+20+3n$; \LNlsteq\ gives $2s_n=8+40n+3n(n-1)$. Theorem~\ref{thm:bottom}(1) is \LNloop\ (a marked run with $n$ calls to $K\,C_n(K)\cdots$ in $s_n$ steps, for every $d$), \LNloopat\ (every marked run from the start with $n$ calls that ends with $K$ at the head has $s_n$ steps), \LNnever\ (no marked run from the start ends at a term whose head is neither $S$ nor $K$) and \LNendless\ (for every $n$ a marked run with $n+1$ calls). Part~(2) is \LNpure\ and \LNsame; the latter is stated for an $S$-term $d$ and in one direction, from the marked run to the run of $\W\,\Z\,d$. Part~(3) is \LNctfire, part~(4) is \LNclosed, \LNctsize\ and \LNctmarks. The add is \LNadd, Lemma~\ref{lem:round} is \LNparts\ (and \LNroundrule\ in one piece), and~\eqref{eq:round} is \LNround.
+
+\emph{The second loop.} The unit is \LNuz, the counters \LNtz, the text \LNzc\ and the visitors \LNvz, with $V_j$ the term \lean{vz K M k (j-1)}. Lemma~\ref{lem:carry}(1) is \LNuzgen\ and \LNuzcalls, (2) is \LNtzhandle. Theorem~\ref{thm:countdown}(1) is \LNcdat\ (a marked run with $j$ calls to the handle, in $12+13(j-1)$ steps) and \LNcdatall\ (every marked run from the start with $n\le k$ calls that ends with $K$ at the head has $0$ steps if $n=0$ and $12+13(n-1)$ otherwise). Part~(2) is \LNcd\ (a marked run with $k+1$ calls to $M\,V_{k+1}\cdots$ in $13k+4$ steps, for all $M$ and $d$), and, for an exit whose head is neither $S$ nor $K$, \LNcdallgen\ (no marked run from the start has more calls or steps; \LNcdall\ is the case $M=I$) and \LNcdnomore\ (no arrival of $K$ after more than $k$ calls). Part~(3) is \LNcdpure, \LNcdatpure\ and \LNcdsame, the last for $S$-terms $M$ and $d$ and in one direction. Part~(4) and the sizes are \LNcdclosed. The theorems of the countdown were reviewed once; \LNcdatall, \LNcdallgen, \LNcdnomore\ and \LNcdatpure\ were added after that review and have had no second reader.
+
+The module also proves that towers of units cancel, that a program of layers walks a tower (used only for the comparison in Section~\ref{sec:compare}), and a walk with a state; this paper does not use them otherwise.
+
+The script \texttt{check\_bottom.py} shares no code with Lean, and in its runs it only starts one term. It checks the rules of Table~\ref{tab:rules} and the rules of both loops; for the first loop, Lemma~\ref{lem:round} piece by piece, Lemma~\ref{lem:empty} and~\eqref{eq:round} for $k\le14$, Theorem~\ref{thm:bottom}(1) for $n\le25$ with $d$ a constant, $S$ and $S\,S$, part~(2) step by step up to step $1404$, and the sizes for $k\le25$; for the second loop, Lemma~\ref{lem:carry}(2) for $i\le5$, and Theorem~\ref{thm:countdown}(1)--(4) for $k\le14$, with $M$, $d$ constants and with $M=S\,S$, $d=S$, part~(3) step by step. All numbers of steps and leaves in this paper are proved in Lean, except the size $12\,920\,981$ and the two findings marked as found by the script. The values of $s_n$ and the example for $k=4$ follow from the formulas, and the script finds the same steps. The \texttt{README} file lists the Lean names of all parts.
+
+\section{What is open}\label{sec:open}
+
+Whether a loop built from the units of this paper can keep its text once in the start and still carry a count that changes from round to round, and whether such a loop can add a unit to its counter, is open. Our attempts to build such loops failed, and we do not know that one exists.
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

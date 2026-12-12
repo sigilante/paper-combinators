@@ -1,0 +1,271 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% S31.  Where the Lean module is: set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+%% LEAN NAMES, all in one place: module Ski/CounterTransfer.lean, lean-ski branch pure-s-launch @ 3fa9f03.
+\newcommand{\LNmodule}{\lean{CounterTransfer}}
+\newcommand{\LNone}{\lean{at\_call}}
+\newcommand{\LNsame}{\lean{same\_run}}
+\newcommand{\LNmore}{\lean{more}}
+\newcommand{\LNunit}{\lean{at\_unit}, \lean{passes\_lu}, \lean{units}}
+\newcommand{\LNtwo}{\lean{loop}, \lean{calls}}
+\newcommand{\LNall}{\lean{calls\_before}}
+\newcommand{\LNinert}{\lean{calls\_all}}
+\newcommand{\LNthree}{\lean{pr\_unique}}
+\newcommand{\LNfour}{\lean{closed}, \lean{start\_size}, \lean{start\_pure}}
+\newcommand{\LNcontrol}{\lean{control}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\hd}{\Rightarrow}
+\newcommand{\T}{\mathsf T}
+\newcommand{\J}{\mathsf J}
+\newcommand{\U}{\mathsf U}
+\newcommand{\F}{\mathsf F}
+\newcommand{\C}{\mathsf C}
+\newcommand{\D}{\mathsf D}
+\newcommand{\K}{\mathsf K}
+\newcommand{\Lo}{\mathsf L}
+\newcommand{\Pt}{\mathsf P}
+\newcommand{\X}{\mathsf X}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\pr}[2]{[#1\,|\,#2]}
+\newcommand{\hold}[2]{\langle #1,#2\rangle}
+\newcommand{\pack}[2]{\lfloor #1\rfloor_{#2}}
+
+\title[Adding One Counter to Another in Pure $S$]{Adding One Counter to Another in Pure $\bm S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Whether the combinator $S$ alone supports universal computation is open. A machine with two counters and a finite program would be enough, if the input is suitably coded, so we ask what can be done with two counters in pure $S$. We build a loop that adds one to the other, as one run of one term under head reduction. For all $a,b\ge0$ the run calls an exit of our choice after exactly $501+781a+78a^2+128b$ steps. Up to then, one program of $82$ leaves, written once and fetched again in every round, is called $a+1$ times: it takes the $a$ letters off the first counter one by one, writes a unit for each on the pair that holds both counters, and finds the first counter empty. Then a visitor walks through the second counter, which had $b$ units at the start, and a marked copy of a text is called once at each unit, exactly $a+b$ times. The second counter is so far only counted through; we do not yet take one unit off it and use the rest in another way. The theorem is proved in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, counter machines}
+\maketitle
+
+\section{The theorem}
+
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. Two counters and a finite program suffice for universal computation, if the input is suitably coded~\citep[Sect.~14.1]{minsky67}. Such a program adds one to a counter, takes one off, tests whether a counter is empty, and chooses its next step by the answer. How much of this can be done in pure $S$? One obstacle is that nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. Another is that a program cannot contain itself, so a loop has to find its program again in every round. In~\citep{s30} a loop uses up one store of any size while a second store stays in reach; it does not change the second store during the rounds, and at the end it takes one letter off it. Here the loop moves the first counter into the second.
+
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
+
+\emph{The two counters.} The first counter is a \emph{stack} $A_n=\mu^n\alpha$ of $n$ equal \emph{letters} $\mu$ on a bottom $\alpha$. The bottom is the same for all $n$. It holds two programs: the \emph{loop program} $\C$ and the \emph{end program} $\X$, which is called when the first counter is empty. The second counter is $B_b=\ep^b(e)=\ep\,(\cdots(\ep\,e))$, with $b$ \emph{units} $\ep=S\,(S\,S\,(S\,(S\,S)))$ on an arbitrary term $e$, the \emph{exit}. A unit is put on any term $q$ by a writer: for $\U_\ep M=S\,(S\,M)\,\ep$ we have $\U_\ep M\,q\hs2M\,(\ep\,q)\cdots$.
+
+\emph{The start.} Data are used by giving them an argument, a \emph{visitor}. A \emph{pair} has two \emph{sides} and passes a visitor on to one of them, according to the kind of the visitor. The simplest pair is $\pr YZ=S\,(\T\,Y)\,Z$ with $\T=S\,(S\,(S\,S))$. The machine starts as
+\begin{equation}\label{eq:start}
+M_{a,b}(e)=\Lo\,\pr{A_a}{B_b},
+\end{equation}
+where the \emph{loader} $\Lo$ takes a pair to the bottom of its first side and calls the program $\C$ there on a \emph{packet}, a term that holds this pair. Section~\ref{sec:parts} defines all parts.
+
+\emph{Counting calls.} In~\eqref{eq:start} the program $\C$ has one written copy, in $\alpha$. The program $\X$, also in $\alpha$, contains in one place a short program $\Pt=S\,g$, and we shall count the calls of this copy. (The same six leaves also occur in other programs; those are not counted.) Let $e$ contain neither of two constants $\kappa$ and $\pi$. Put $\kappa$ in the place of this $\C$ and $\pi$ in the place of this $\Pt$, and reduce. Whenever $\kappa$ or $\pi$ comes to the head, we note a call and replace this $\kappa$ by $\C$ or this $\pi$ by $\Pt$. If we substitute $\C$ for $\kappa$ and $\Pt$ for $\pi$ throughout, this becomes the run of $M_{a,b}(e)$, with the same steps: a head step commutes with the substitution. Below, a call of $\C$ or $\Pt$ is a call noted in this way, and a call of $e$ is one of the copy of $e$ at the bottom of $B_b$; it is the first time that this copy comes to the head.
+
+\begin{theorem}\label{thm:main}
+Let $a,b\ge0$ and let $e$ be any term. In the run of $M_{a,b}(e)$ the exit $e$ is called after $501+781a+78a^2+128b$ steps. Up to this first call of $e$ the following holds.
+\begin{enumerate}
+\item For $0\le i\le a$, the $(i+1)$-st call of\/ $\C$ is on a packet that holds a pair $q_i$ with $i$ units on $B_b$ and first side $A_{a-i}$ (Definition~\ref{def:pair}). Up to the last of these calls, $\Pt$ is not called.
+\item After these $a+1$ calls of\/ $\C$, $\Pt$ is called exactly $a+b$ times, and $\C$ is not called again. If $e$ is a constant, the run stops at $e$, and these are all the calls (in Lean for $e=I$).
+\item $\C$ has $82$ leaves, and $M_{a,b}(e)$ has $188+33a+6b$ leaves besides those of $e$. If $e$ is an $S$-term, then so is $M_{a,b}(e)$.
+\end{enumerate}
+\end{theorem}
+
+\emph{What a unit more is.} A round does not change the second counter in its place. It builds a new pair, with the old one inside, and writes one unit on the whole new pair. So $q_i$ has $i$ units around the term $B_b$, with other terms between them; Definition~\ref{def:pair} makes this exact. Nothing is erased either: the old pair, with its longer first counter, stays inside, but the visitors to the first side now get $A_{a-i}$. The number of units belongs to the pair and not to the history of the run. By Lemma~\ref{lem:pair}(3) the visitor that the end program sends, started on $q_i$ alone, calls $\Pt$ exactly $i+b$ times, and the term $q_i$ determines $i$ and both sides (\LNthree\ in Lean).
+
+\emph{Example.} For $a=2$ and $b=1$, $\C$ is called at steps $361$, $917$ and $1327$, and $\Pt$ at steps $1766$, $2111$ and $2466$. The exit $e$ is called at step $2503$.
+
+\emph{Units, not rounds.} The calls of $\Pt$ count units: by the rules (D1)--(D3) below, the visitor calls $\Pt$ once at a unit and not at the other terms on its way. For comparison, if the loop program puts no unit on, that is, if $\Lo$ replaces $\U_\ep\Lo$ in~\eqref{eq:progs}, then $\C$ is again called $a+1$ times, but $\Pt$ only $b$ times. This is proved only in Lean (\LNcontrol).
+
+\emph{What the machine does not do.} The numbers of calls are those up to the first call of $e$. An exit that runs on may call $\C$ and $\Pt$ again. This must be so: $M_{a,b}(\ep\,e)=M_{a,b+1}(e)$, so in one and the same run $\Pt$ is called $a+b$ times up to the exit $\ep\,e$ and $a+b+1$ times up to the exit $e$. For $e=S$ and $a=b=0$ the script finds the next call of $\Pt$ $108$ steps after that of $e$. The machine makes no choice: it runs one fixed plan, and the bottom $\alpha$ ends the first phase. The second counter is \emph{walked through}: one and the same visitor goes from unit to unit and calls one and the same text $\Pt$ at each. No program takes one unit off and then uses the rest in another way. The text $\Pt$ is part of a larger text $\D$, which tells the units from the other terms on the way and is called more often ($2+4a+2b$ times in our tests). The bottom $\alpha$ is a special letter, $\omega_\X$, on a base, so the first counter ends in a letter that holds the text of the last visitor; the exit $e$ is at the bottom of the second counter. The terms grow, since nothing is discarded. We claim nothing about universality.
+
+\section{The parts}\label{sec:parts}
+
+We abbreviate $g=\T\,S$, $\J_c=S\,(S\,S\,c)$, $\hold Pz=S\,S\,P\,(S\,S\,z)$ and $\U_AM=S\,(S\,M)\,A$. Since $\U_AM\,x\hs2M\,(A\,x)\,(x\,(A\,x))$, a chain $\U_{A_1}\U_{A_2}\cdots\U_{A_j}M$, bracketed to the right, makes $A_j(\cdots(A_2(A_1x)))$ from $x$ and calls $M$ on it. We write $\nu$ for any term $S\,S\,u$.
+
+\emph{Visitors.} A visitor $V$ is \emph{of the first kind}, with $v$ steps, if $V\,x\,y\hs vx\cdots$ for all $x$ and $y$. The three that we need are the \emph{reader} $\rho_Q(h)$, with $4$ steps, and two visitors $\lambda_q$ and $\lambda'_{q,\nu}$ that hold a pair $q$ for the loader, with $6$ and $3$ steps:
+\begin{align*}
+\rho_Q(h)&=\T\,(S\,(S\,(\T\,S)\,(S\,S\,Q\,(\T\,h)))), & \lambda'_{q,\nu}&=S\,m_q\,\nu, \\
+\lambda_q&=S\,x_q\,(S\,q\,(S\,m_q\,(S\,x_q))), & m_q&=S\,S\,(S\,(S\,g)\,(S\,(\T\,(S\,q)))),
+\end{align*}
+where $x_q=S\,(\T\,(S\,q))\,(S\,m_q)$. The visitors $\sigma(w)=S\,(\T\,w)$ are \emph{of the second kind}. The packet that holds $q$ is $\pack q\nu=S\,(S\,(\T\,(S\,q))\,\nu)$.
+
+\emph{Starters.} A starter calls its argument on a visitor that holds this argument:
+\begin{align*}
+\Lambda_Q&=\U_\T\,\U_{S\,S\,Q}\,\U_{S\,(\T\,S)}\,\U_S\,(S\,(\T\,S)\,\T), & \Sigma_P&=\U_{S\,S}\,\U_{S\,S\,P}\,\U_\T\,(S\,g\,S),\\
+\Lo&=\U_S\,\U_\T\,\U_S\,\U_{S\,(S\,g)}\,(S\,(S\,g)\,(S\,S)).
+\end{align*}
+
+\emph{Programs.} The \emph{round program} is $\K$, and
+\begin{equation}\label{eq:progs}
+\begin{aligned}
+\K&=\Lambda_{Q},\quad Q=S\,(S\,(\U_\ep\Lo)), & \C&=S\,g\,\sigma(\K),\\
+\D&=S\,(S\,(S\,S\,g)\,\sigma(S\,S\,\Pt\,(\T\,(S\,S)))),\quad\Pt=S\,g, & \X&=S\,\Sigma_\D .
+\end{aligned}
+\end{equation}
+From here on $Q$ denotes this term, except in the rules (V1), (L1) and (R1), where it is a variable. No program contains itself: $\C$ contains $\K$, and $\K$ contains $\Lo$, which contains none of the others.
+
+\emph{The first counter.} Let $\F=\U_S\,\U_\T\,(S\,(\U_{S\,S}(S\,S))\,S)$. The letter, the \emph{end letter}, the base and the bottom are
+\begin{align*}
+\mu\,y&=S\,(S\,\F)\,\J_{\varphi_y}\ \text{ with }\ \varphi_y=S\,(S\,(\T\,(S\,(\T\,y)))), & \beta&=\U_{\J_\C}(\J_S\,(S\,S)),\\
+\omega_\X\,y&=\U_{\J_\X}(\U_{S\,S\,S}\,y), & \alpha&=\omega_\X\,\beta .
+\end{align*}
+The letter $\mu$, the reader and $\Lambda_Q$ are those of~\citep{s30}. For a visitor $V$ and a term $\nu$ we put $y_V=\pr y{\nu\,(V\,\nu)}$.
+
+\begin{table}[t]
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llr@{\quad}llr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\emph{Visitors}}&\multicolumn{3}{l@{}}{\emph{Starters and the loader}}\\
+(V1) & $\rho_Q(h)\,x\,y\hd x\cdots$ & $4$ & (L1) & $\Lambda_Q\,h\hd h\,\rho_Q(h)\cdots$ & $38$\\
+(V2) & $\lambda_q\,x\,y\hd x\cdots$ & $6$ & (L2) & $\Lo\,q\hd q\,\lambda_q\cdots$ & $40$\\
+(V3) & $\lambda'_{q,\nu}\,x\,y\hd x\cdots$ & $3$ & (L3) & $\lambda_q\,\nu\,x\hd q\,\lambda'_{q,\nu}\cdots$ & $9$\\
+& & & (L4) & $\lambda'_{q,\nu}\,\dot\nu\,x\hd\C\,\pack q{\dot\nu}\,{*}\cdots$ & $43$\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{The first counter}}&\multicolumn{3}{l@{}}{\emph{Pairs and units}}\\
+(S1) & $\mu\,y\,V\hd y\,(S\,(\J_{\varphi_y}V)\,{*})\cdots$ & $46$ & (P1) & $\pr YZ\,V\hd V\,(Y\,V)\,(Z\,V)\cdots$ & $5$\\
+(S2) & $S\,(\J_cV)\,x\,\nu\hd V\,\nu\,(c\,\nu\,(V\,\nu))\cdots$ & $6$ & (P2) & $\pr YZ\,\sigma(w)\hd Z\,\sigma(w)\cdots$ & $10$\\
+(S3) & $\omega_\X\,y\,V\hd y\,(S\,S\,S\,(\J_\X V))\cdots$ & $4$ & (P3) & $\ep\,q\,V\hd V\,(q\,V)\,{*}\cdots$ & $3$\\
+(S4) & $S\,S\,S\,(\J_\X V)\,\nu\,x\hd V\,\nu\,(\X\,\nu\,(V\,\nu))\cdots$ & $7$ & (P4) & $\T\,h\,(S\,y_\rho)\,V\hd y_\rho\,V\cdots$ & $5$\\
+(S5) & $\beta\,G\hd G\,\dot\nu\,(\C\,\dot\nu\,(G\,\dot\nu))\cdots$ & $10$\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Reading}; $\rho=\rho_Q(h)$}&\multicolumn{3}{l@{}}{\emph{The last visitor}; $\rho=\rho_Q(h)$ with $Q$ of~\eqref{eq:progs}}\\
+(R1) & $\rho\,\nu\,(\varphi_y\,\nu\,(\rho\,\nu))\hd Q\,(\T\,h)\,(S\,y_\rho)\cdots$ & $75$ & (D1) & $\rho\,\nu\,\eta_z\hd h\,\eta_z\cdots$ & $199$\\
+(R2) & $\rho\,\nu\,(\X\,\nu\,x)\hd\X\,\nu\,x\cdots$ & $12$ & (D2) & $\T\,h\,(S\,y_\rho)\,\eta_z\hd h\,\eta_z\cdots$ & $216$\\
+(R3) & $S\,(S\,M)\,x\,y\hd M\,(x\,y)\cdots$ & $2$ & (D3) & $\ep\,q\,\eta_z\hd\Pt\,{*}\cdots$ & $91$\\
+(C1) & $\C\,\pack q\nu\,x\hd q\,(\K\,(S\,q\,{*}))\cdots$ & $17$ & & $\phantom{\ep\,q\,\eta_z}\hd q\,\eta_z\cdots$ & $+37$\\
+(E1) & $\X\,\nu\,z\hd z\,\eta_z\cdots$ & $35$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The rules, with their numbers of steps. A star stands for some term that depends on the left side. The symbols defined in the text have their meaning; every other letter is a variable for any term. In (S3), (S4), (S5), (L4) and (R2) also $\C$ and $\X$ are variables, and in (D1), (D2) and the first part of (D3) also $\Pt$ is. Here $\nu=S\,S\,u$ with any $u$, $\dot\nu=S\,S\,(\J_\C\,G)$ with any $G$, and $\eta_z=\sigma(\hold\D z)$.}\label{tab:rules}
+\end{table}
+
+Table~\ref{tab:rules} lists the rules. Each is one finite head reduction in which no variable comes to the head before the end. So one run with distinct constants for the variables proves the rule, and the script \texttt{check\_transfer.py} makes these runs. That $\C$, $\X$ and $\Pt$ are variables where the caption says so allows us to put $\kappa$ for $\C$ and $\pi$ for $\Pt$: the rules then show that (D1) and (D2) contain no call of $\Pt$, that (D3) contains one, and that $\C$ is called at the end of (L4) and nowhere else.
+
+\begin{lemma}\label{lem:visit}
+Let $V$ be a term and $n\ge0$. Then $A_n\,V\hs{21+52n}V\,\nu\,(c\,\nu\,(V\,\nu))\cdots$ with $\nu=S\,S\,(\J_\C\,G)$ for some $G$, where $c=\X$ if $n=0$, and $c=\varphi_y$ with $y=A_{n-1}$ if $n\ge1$.
+\end{lemma}
+
+\begin{proof}
+By (S1) the top letter wraps $V$ in a layer and calls the stack below on it, and each letter below wraps the result once more. After $46n$ steps the end letter adds its layer by (S3), in $4$ steps, and $\beta$ is called on a term $G$ of $n+1$ layers. By (S5), $10$ steps lead to $G\,\nu\cdots$. The layer of the end letter comes off in $7$ steps by (S4), and the others in $6$ steps each by (S2); each time the term inside gets $\nu$. The innermost layer gives $V$ the second argument in the lemma.
+\end{proof}
+
+So a visitor learns from its second argument whether the counter is empty: then this argument begins with $\X$, and otherwise with $\varphi_y$, which holds the rest $y$ of the counter. And it gets $\C$, inside $\nu$. This is how the program is fetched.
+
+\begin{definition}\label{def:pair}
+Let $Z$ be a term. The \emph{pairs with $j$ units on $Z$}, and their \emph{first sides}, are the following terms. For every term $Y$, $\pr YZ$ is a pair with $0$ units on $Z$ and first side $Y$. If $q$ is a pair with $j$ units on $Z$ and first side $\mu\,y$, then for all terms $x$ and $\nu=S\,S\,u$
+\[
+\ep\,(\T\,h\,(S\,y_\rho)),\qquad h=S\,q\,x,\quad\rho=\rho_Q(h),
+\]
+is a pair with $j+1$ units on $Z$ and first side $y$.
+\end{definition}
+
+So a round does not open the second side. It builds a new pair around the old one and puts one unit on top. Between two units stands a \emph{join} $\T\,h\,(S\,y_\rho)$, and $h=S\,q\,x$ passes every visitor $V$ on to $q$, because $h\,V\to q\,V\,(x\,V)$. If $Z=B_b$, the second side has $j+b$ units in all.
+
+\begin{lemma}\label{lem:pair}
+Let $q$ be a pair with $j$ units on $Z$ and first side $y$. Put $\ell_0=5$ and $f_0(v)=5+v$, and $\ell_j=3$ and $f_j(v)=13+2v$ for $j\ge1$.
+\begin{enumerate}
+\item $q\,W\hs{\ell_j}W\cdots$ for every term $W$.
+\item If $V$ is of the first kind with $v$ steps, then $q\,V\hs{f_j(v)}y\,V\cdots$.
+\item For every $z$, $q\,\eta_z\hs{10+345j}Z\,\eta_z\cdots$, with exactly $j$ calls of\/ $\Pt$. If $Z=B_b$, then $128b$ more steps lead to $e\,\eta_z\cdots$, with exactly $b$ more calls of\/ $\Pt$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) This is (P1) for $j=0$ and (P3) for $j\ge1$.
+(2) For $j=0$ use (P1) and $V\,(y\,V)\,x'\hs vy\,V\cdots$. For $j\ge1$ let $q=\ep\,t$ with the join $t$. By (P3), $\ep\,t\,V\hs3V\,(t\,V)\,{*}\cdots\hs vt\,V\cdots$. By (P4) and (P1), $t\,V\hs5y_\rho\,V\cdots\hs5V\,(y\,V)\cdots$, and $v$ more steps lead to $y\,V$.
+(3) By induction on $j$. For $j=0$ this is (P2), since $\eta_z$ is of the second kind. For $j\ge1$ let $q=\ep\,t$ as before, with $h=S\,q'\,x$ in the join $t$. By (D3) the run calls $\Pt$ once and comes to $t\,\eta_z$, after $91+37$ steps. By (D2) it comes to $h\,\eta_z$ after $216$ more, with no call of $\Pt$, and one step leads to $q'\,\eta_z\cdots$. These are $345$ steps. On $B_b$ use (D3) $b$ times.
+\end{proof}
+
+\section{The loop}\label{sec:loop}
+
+A round has two parts. The loader takes the pair to the bottom of its first side, where $\C$ is called on a packet; and $\C$ opens the packet and takes one letter off.
+
+\begin{lemma}[The program is fetched]\label{lem:fetch}
+Let $q$ be a pair with $j$ units on $Z$ and first side $A_n$. Then $\Lo\,q\hs N\C\,\pack q\nu\,{*}\cdots$ for some $\nu=S\,S\,u$, with $N=134+f_j(6)+f_j(3)+104n$.
+\end{lemma}
+
+\begin{proof}
+By (L2), Lemma~\ref{lem:pair}(2) with (V2), and Lemma~\ref{lem:visit}, the first visitor reaches the bottom and comes back with $\nu$. By (L3) it sends the second one, which makes the same way with (V3):
+\[
+\begin{aligned}
+\Lo\,q&\hs{40}q\,\lambda_q\cdots\hs{f_j(6)}A_n\,\lambda_q\cdots\hs{21+52n}\lambda_q\,\nu\,x\cdots\\
+&\hs9q\,\lambda'_{q,\nu}\cdots\hs{f_j(3)}A_n\,\lambda'_{q,\nu}\cdots\hs{21+52n}\lambda'_{q,\nu}\,\dot\nu\,x'\cdots\hs{43}\C\,\pack q{\dot\nu}\,{*}\cdots .
+\end{aligned}
+\]
+The last step is (L4).
+\end{proof}
+
+\begin{lemma}[One round]\label{lem:round}
+Let $q$ be a pair with $j$ units on $Z$ and first side $A_n$, $n\ge1$. For all $\nu=S\,S\,u$ and $x$ there is a pair $q'$ with $j+1$ units on $Z$ and first side $A_{n-1}$ such that
+\[
+\C\,\pack q\nu\,x\hs{156+\ell_j+f_j(4)+52n}\Lo\,q'\cdots .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $h=S\,q\,{*}$ be the term in (C1), and $\rho=\rho_Q(h)$. By (C1), Lemma~\ref{lem:pair}(1), (L1), one step, and Lemma~\ref{lem:pair}(2) with (V1),
+\begin{equation}\label{eq:down}
+\C\,\pack q\nu\,x\hs{17}q\,(\K\,h)\cdots\hs{\ell_j}\K\,h\cdots\hs{38}h\,\rho\cdots\hs1q\,\rho\cdots\hs{f_j(4)}A_n\,\rho\cdots .
+\end{equation}
+Let $y=A_{n-1}$. By Lemma~\ref{lem:visit}, (R1), (R3) with $Q=S\,(S\,(\U_\ep\Lo))$, and the writer $\U_\ep$,
+\[
+\begin{aligned}
+A_n\,\rho&\hs{21+52n}\rho\,\nu'\,(\varphi_y\,\nu'\,(\rho\,\nu'))\cdots\hs{75}Q\,(\T\,h)\,(S\,y_\rho)\cdots\\
+&\hs2\U_\ep\Lo\,(\T\,h\,(S\,y_\rho))\cdots\hs2\Lo\,(\ep\,(\T\,h\,(S\,y_\rho)))\cdots .
+\end{aligned}
+\]
+The argument of $\Lo$ is $q'$.
+\end{proof}
+
+\begin{lemma}[The end]\label{lem:end}
+Let $q$ be a pair with $j$ units on $Z$ and first side $A_0=\alpha$. For all $\nu=S\,S\,u$ and $x$ there is a $z$ with $\C\,\pack q\nu\,x\hs{324+\ell_j+f_j(4)}q\,\eta_z\cdots$.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:down} the run comes to $\alpha\,\rho\cdots$ after $56+\ell_j+f_j(4)$ steps. Put $z=\rho\,\nu'$ for the $\nu'$ of Lemma~\ref{lem:visit}. By Lemma~\ref{lem:visit}, (R2), (E1), (D1) and one step,
+\[
+\alpha\,\rho\hs{21}\rho\,\nu'\,(\X\,\nu'\,z)\cdots\hs{12}\X\,\nu'\,z\cdots\hs{35}z\,\eta_z\cdots\hs{199}h\,\eta_z\cdots\hs1q\,\eta_z\cdots .\qedhere
+\]
+\end{proof}
+
+So the last visitor first passes through the reader that found the counter empty. It is the text $\D$ that passes a reader and a join without a call of $\Pt$, and calls $\Pt$ at a unit.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $q_0=\pr{A_a}{B_b}$, a pair with $0$ units on $B_b$. By Lemmas~\ref{lem:fetch} and~\ref{lem:round} in turn, the run comes to $\Lo\,q_i$ for $i\le a$, where $q_i$ is a pair with $i$ units on $B_b$ and first side $A_{a-i}$, and to the $(i+1)$-st call of $\C$ on a packet that holds $q_i$. After the last of these calls Lemma~\ref{lem:end} leads to $q_a\,\eta_z$, and Lemma~\ref{lem:pair}(3) to $e\,\eta_z$, with $a+b$ calls of $\Pt$. By the remark after Table~\ref{tab:rules} there are no other calls on the way; and if $e$ is a constant, the run ends there. This proves (1) and (2) up to the number of steps, which is
+\[
+\sum_{i=0}^{a-1}\bigl(290+s_i+156(a-i)\bigr)+\bigl(134+324+s_a\bigr)+(10+345a)+128b,
+\]
+where $s_i=\ell_i+f_i(3)+f_i(4)+f_i(6)$, so that $s_0=33$ and $s_i=68$ for $i\ge1$. Since $\sum_{i=0}^as_i=33+68a$ and $\sum_{i=0}^{a-1}156(a-i)=78a^2+78a$, the sum is $501+781a+78a^2+128b$. Part~(3) is a count of leaves: $\Lo$ has $30$, $\alpha$ has $71$ besides the $82$ of $\C$, a letter $\mu$ has $33$, a unit $6$, and the pair $5$ besides its sides.
+\end{proof}
+
+\section{The Lean development}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (\leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. The number of steps and the calls in their order are \LNtwo. For an $S$-term $e$, \LNsame\ says that every marked run, whole or partial, is the run of $M_{a,b}(e)$ after the substitution. Part~(1) is \LNone, for each of the $a+1$ calls; in part~(2), \LNall\ excludes other calls before $e$, \LNinert\ bounds the number of calls for a constant $e$ (in Lean for $e=I$), and \LNmore\ is the remark on $\ep\,e$; part~(3) is \LNfour. That units are counted is \LNunit, and that the pair determines their number is \LNthree. The script \texttt{check\_transfer.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $a\le8$ and $b\le5$ with the pairs $q_i$ literally as in Definition~\ref{def:pair}, the example, the comparison with rounds that put no unit on, and the exit $e=S$. In these runs the script only starts one term and notes the calls. The \texttt{README} file lists the Lean names of all parts.
+
+\section{What is open}\label{sec:open}
+
+The instructions of a two-counter machine act on each counter separately and in any order. Our loop performs one fixed sequence of them, and the second counter can be filled and counted, but not used up step by step. The next instruction is to take one unit off the second counter and go on with the rest. \emph{Is there a machine like $M_{a,b}(e)$, a fixed $S$-term applied to the two counters, with one written loop program that moves the first counter into the second, such that then, in the same run, a program of our choice is called at the first unit and can send a new visitor, with another text, to the next one?} With the unit $\ep$ this seems hard, because in (P3) the rest $q$ of the counter occurs only applied to the old visitor.
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

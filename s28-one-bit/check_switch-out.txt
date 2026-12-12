@@ -1,0 +1,75 @@
+   keep  0 --keep --> keep  0  gaps [18, 12, 4, 1, 14, 1] = 50: True
+   keep  0 --flip --> flip  1  gaps [18, 12, 3, 1, 48, 1] = 83: True
+   keep  0 --clear--> clear 0  gaps [18, 12, 12, 1, 18, 1] = 62: True
+   keep  1 --keep --> keep  1  gaps [38, 8, 4, 1, 10, 1] = 62: True
+   keep  1 --flip --> flip  0  gaps [38, 8, 3, 1, 36, 1] = 87: True
+   keep  1 --clear--> clear 0  gaps [38, 8, 8, 1, 29, 1] = 85: True
+   flip  0 --keep --> keep  0  gaps [24, 12, 4, 1, 14, 1] = 56: True
+   flip  0 --flip --> flip  1  gaps [24, 12, 3, 1, 48, 1] = 89: True
+   flip  0 --clear--> clear 0  gaps [24, 12, 12, 1, 18, 1] = 68: True
+   flip  1 --keep --> keep  1  gaps [21, 8, 4, 1, 10, 1] = 45: True
+   flip  1 --flip --> flip  0  gaps [21, 8, 3, 1, 36, 1] = 70: True
+   flip  1 --clear--> clear 0  gaps [21, 8, 8, 1, 29, 1] = 68: True
+   clear 0 --keep --> keep  0  gaps [33, 11, 4, 1, 13, 1] = 63: True
+   clear 0 --flip --> flip  1  gaps [33, 11, 3, 1, 47, 1] = 96: True
+   clear 0 --clear--> clear 0  gaps [33, 11, 11, 1, 18, 1] = 75: True
+1. STEPS: True; largest block time 96
+   start --keep --> keep 0  gaps [16, 11, 4, 1, 13, 1]: True
+   start --flip --> flip 1  gaps [16, 11, 3, 1, 47, 1]: True
+   start --clear--> clear 0  gaps [16, 11, 11, 1, 18, 1]: True
+2. FIRST: first read event after 18 steps: True
+   keep  0: e, e gaps [18, 12]; path of e [-1, 0, -1, 0, 1]: True
+   keep  1: e, e gaps [29, 12]; path of e [-3, -2, -1, 0, 1]: True
+   flip  0: e, e gaps [55, 11]; path of e [-1, 0, -1, 0, 1]: True
+   flip  1: e, e gaps [12, 12]; path of e [1]: True
+   clear 0: e, e gaps [49, 11]; path of e [-1, 0, 1]: True
+3. PROBES: True
+   second beta, g = S: gap [8], stack v, v (S v) (k v), ..: True
+   second beta, g = A: gap [11], stack v, v (S v) (k v), ..: True
+   second beta, g = pointer to beta: gap [12], stack v, v (S v) (k v), ..: True
+   X of keep (4 steps) and of flip (3 steps): True
+   Q k x0: after 7 steps x0 (k x0) w (k x0 (x0 (k x0)) w), w = k x0 (S S (k x0)) (x0 (k x0)): True
+   Q in keep, g = S: gap [10], then v w and w k: True
+   Q in keep, g = A: gap [13], then v w and k (S k) (z k): True
+   Q in keep, g = pointer to beta: gap [14], then v w and k (S k) (z k): True
+   start: v after the first beta is S (the whole tape): True
+   start: flip makes 3 passes and ends as printed: True
+   start: clear ends as printed: True
+   keep  0: v after the first beta; flip ends after 3 passes; clear: True
+   keep  1: v after the first beta; flip ends after 2 passes; clear: True
+   flip  0: v after the first beta; flip ends after 3 passes; clear: True
+   flip  1: v after the first beta; flip ends after 2 passes; clear: True
+   clear 0: v after the first beta; flip ends after 3 passes; clear: True
+4. HOW: True
+   keep, e: 40 S, bit 0
+      S (S S) S S S S (S (S (S S) S) (S (S (S S) S) (S (S S) S (S (S (S (S (S S) (S S))) (S (S (S (S (S S)) (S (S (S S) S))) K)))))))
+      first arrival at  0: step  18
+      first arrival at  1: step  34, gap 16, arrivals [0, 0, 1]
+      first arrival at  2: step  45, gap 11, arrivals [0, 2]
+      first arrival at  3: step  49, gap 4, arrivals [3]
+      first arrival at  4: step  50, gap 1, arrivals [4]
+      first arrival at  5: step  63, gap 13, arrivals [0, 5]
+      first arrival at  6: step  64, gap 1, arrivals [6]
+      first arrival at  7: step  82, gap 18, arrivals [5, 6, 5, 6, 7]
+   flip keep, e: 62 S, bit 1
+      S (S S) S S S S (S (S (S S) S) (S (S (S S) S) (S (S S) (S (S (S (S (S S) (S S))) (S (S (S (S S) S) (S (S (S S) S) (S (S S) S (S (S (S (S (S S) (S S))) (S (S (S (S (S S)) (S (S (S S) S))) K)))))))))))))
+      first arrival at  0: step  18
+      first arrival at  1: step  34, gap 16, arrivals [0, 0, 1]
+      first arrival at  2: step  45, gap 11, arrivals [0, 2]
+      first arrival at  3: step  48, gap 3, arrivals [3]
+      first arrival at  4: step  49, gap 1, arrivals [4]
+      first arrival at  5: step  96, gap 47, arrivals [0, 2, 3, 4, 2, 3, 4, 2, 3, 4, 5]
+      first arrival at  6: step  97, gap 1, arrivals [6]
+      first arrival at  7: step 118, gap 21, arrivals [5, 6, 7]
+      first arrival at  8: step 126, gap 8, arrivals [8]
+      first arrival at  9: step 130, gap 4, arrivals [9]
+      first arrival at 10: step 131, gap 1, arrivals [10]
+      first arrival at 11: step 141, gap 10, arrivals [11]
+      first arrival at 12: step 142, gap 1, arrivals [12]
+      first arrival at 13: step 171, gap 29, arrivals [9, 10, 11, 12, 13]
+5. EXAMPLE: True
+6. DIRECT: 1392 programs, 0 mismatches
+   keep e keep, then e: gap 49
+   keep e clear, then e: gap 18
+7. PROBE DESTROYS: True
+all checks: PASS

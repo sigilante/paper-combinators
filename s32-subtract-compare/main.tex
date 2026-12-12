@@ -1,0 +1,225 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% S32.  Where the Lean module is: set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+%% LEAN NAMES, all in one place: module Ski/Subtract.lean, lean-ski branch pure-s-launch @ 3fa9f03 (the module is unchanged since 1ab9445).
+\newcommand{\LNmodule}{\lean{Subtract}}
+\newcommand{\LNcompare}{\lean{compare}}
+\newcommand{\LNhanded}{\lean{handed}}
+\newcommand{\LNverdict}{\lean{verdict}}
+\newcommand{\LNfirst}{\lean{first}}
+\newcommand{\LNms}{\lean{compare\_ms}}
+\newcommand{\LNboth}{\lean{both}}
+\newcommand{\LNput}{\lean{put\_rule}}
+\newcommand{\LNputs}{\lean{puts\_rule}}
+\newcommand{\LNpmu}{\lean{StackTable.mu\_push}}
+\newcommand{\LNpop}{\lean{nu\_pop}}
+\newcommand{\LNempty}{\lean{FirstReader.pop\_empty}}
+\newcommand{\LNlqpop}{\lean{FirstReader.pop}}
+\newcommand{\LNsize}{\lean{nu\_size}, \lean{StackTable.mu\_size}}
+\newcommand{\LNclosed}{\lean{put\_closed}, \lean{nus\_closed}}
+\newcommand{\LNunique}{\lean{ReusedLoop.ms\_unique}, \lean{ReusedLoop.ms\_unique2}}
+\newcommand{\LNnus}{\lean{nus\_unique}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\hd}{\Rightarrow}
+\newcommand{\T}{\mathsf T}
+\newcommand{\J}{\mathsf J}
+\newcommand{\U}{\mathsf U}
+\newcommand{\F}{\mathsf F}
+\newcommand{\C}{C}
+\newcommand{\Pt}{\mathsf P}
+\newcommand{\W}{\mathsf W}
+\newcommand{\pr}[2]{[#1\,|\,#2]}
+\newcommand{\br}[1]{\langle #1\rangle}
+
+\title[Subtract and Compare in Pure $S$]{Subtract and Compare in Pure $\bm S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Whether the combinator $S$ alone supports universal computation is open. We show that under head reduction of $S$ one number can be a program that runs on another. The number $a$ is a stack of $a$ letters on a base that holds a program $C$. The number $b$ is $b$ letters of another kind in front of a program $M$, and it is applied to the stack. For all $a,b\ge0$ and all terms $M$ and $C$, one run subtracts and compares. If $b\le a$, then $M$ is called after $26b^2+160b+52(a-b)b-10$ steps ($0$ steps if $b=0$), on a store with $a-b$ letters. If $a<b$, then $C$ is called after $26a^2+160a+55$ steps. Neither program is called before. A program $\Pt_M$, an $S$-term if $M$ is, writes a letter of the second kind on any term in $10$ steps. The theorem is proved in Lean~4. We do not show that the result can be used again freely, and we claim nothing about universality.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, counters}
+\maketitle
+
+\section{The theorem}
+
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A machine with counters must take one off a counter, test whether a counter is empty, and choose its next step by the answer. Here we compare two numbers and subtract one from the other, in one run of pure $S$. Nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. In~\citep{s30,s31} both numbers are stores inside one term, and a program reads them. Here the second number is itself the program: it stands at the head and is applied to the first.
+
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
+
+\emph{The two numbers.} The first number is the stack $A_a=\mu^a(\beta)$ of $a$ letters $\mu$ on the base $\beta=\beta_{e,\C}$; the base holds a program $\C$ and a term $e$, both arbitrary. The letter is that of~\citep{s30,s31}, and so is the base for $e=S$. The second number is $\nu^b(M)$, that is, $b$ letters $\nu$ in front of a program $M$; here $\nu^0(M)=M$ and $\nu^{b+1}(M)=\nu(\nu^b(M))$. Section~\ref{sec:parts} defines $\mu$, $\nu$ and $\beta$. Both letters are terms with a hole: $\mu(y)$ and $\nu(q)$ are not applications. We write $\br u=S\,S\,u$ and $\pr YX=S\,(\T\,Y)\,X$ with $\T=S\,(S\,(S\,S))$.
+
+\emph{Calls.} Let $\kappa$ and $\iota$ be two constants that do not occur in $e$. Put $\kappa$ in the place of $M$ and $\iota$ in the place of $\C$ in $\nu^b(M)\,A_a$, and reduce. If the head is $S$ at every step before $\kappa$ or $\iota$ comes to the head, then up to that step the run of $\nu^b(M)\,A_a$ is this \emph{marked run} with $M$ put for $\kappa$ and $\C$ for $\iota$: a head step with $S$ at the head commutes with the substitution. We say that $M$ or $\C$ is called at that step, and that neither is called before.
+
+\begin{theorem}\label{thm:main}
+Let $a,b\ge0$, let $M$, $\C$, $e$ be any terms, and $t=\nu^b(M)\,A_a$.
+\begin{enumerate}
+\item If $b\le a$, then $t\hs{s}M\,N\cdots$, where $s=0$ and $N=A_a$ if $b=0$, and for $b\ge1$
+\[
+s=26b^2+160b+52(a-b)b-10\quad\text{and}\quad N=S\,\pr{A_{a-b}}X\,n
+\]
+for some terms $X$ and $n$.
+\item If $a<b$, then $t\hs{26a^2+160a+55}\C\,\br u\,(r_{\pi_q}(N)\,\br u)\cdots$ for some $u$, with $q=\nu^{b-a-1}(M)$ and $N=\beta$ if $a=0$, $N=S\,\pr\beta X\,n$ for some $X$ and $n$ if $a\ge1$.
+\item In both cases neither $M$ nor $\C$ is called before the step given. So the marked run stops at $\kappa$ if $b\le a$, and at $\iota$ if $a<b$.
+\end{enumerate}
+\end{theorem}
+
+The reader $r_P(h)$ and the term $\pi_q$ are defined in Section~\ref{sec:parts}. In~(2), $a+1$ letters $\nu$ are used up, the last one to find the stack empty, and $\C$ gets two arguments: a term $\br u$ and a reader, already applied to $\br u$, that holds the $b-a-1$ letters left in front of $M$.
+
+\emph{Example.} For $a=4$ and $b=2$, $M$ is called at step $622$; for $a=2$ and $b=4$, $\C$ is called at step $479$. For $b\ge1$ the number in~(1) is also $52ab-26b^2+160b-10$; the $i$-th letter costs $134+52(a-i+1)$ steps, less $10$ for the first one.
+
+\emph{Programs write the numbers.} Both kinds of letter are written by closed programs, on a term they need not know. For the writers $\Pt_M$ and $\W_M$ of Section~\ref{sec:parts},
+\[
+\Pt_M\,q\hs{10}M\,\nu(q)\cdots,\qquad \W_M\,y\hs{16}M\,\mu(y)\cdots
+\]
+for all terms $q$, $y$ and $M$. So $b$ writers, one inside the other, put $b$ letters $\nu$ on any term in $10b$ steps. If $M$, $\C$, $e$ are $S$-terms, then so are $\Pt_M$, $\W_M$, $\nu^b(M)$, $A_a$ and $t$. The letter $\nu(q)$ has $36$ leaves besides $q$, and $\mu(y)$ has $33$ besides $y$. The start $t$ has $10+36b+33a$ leaves besides those of $M$, $\C$ and $e$.
+
+\emph{The store is a number.} The store $N$ in~(1) determines its number $a-b$, even with a base that holds other terms in place of $e$ and $\C$ (\LNunique\ in Lean). It is in the class of stores of~\citep[Definition~5]{s30}, letters under wrappers, and from every store of this class on the base $\beta$ both cases of the theorem hold again (\LNms\ in Lean, without numbers of steps). Likewise $\nu^b(M)$ determines $b$ if $M$ is not itself of the form $\nu(q)$ (\LNnus).
+
+\section{What the machine does not do}\label{sec:not}
+
+\emph{The second number is a program, not a store.} It runs on the first, and it is used up. No third program reads it, and no program is fetched again: each letter $\nu$ acts once, and there is no loop and no state. The two numbers are of two kinds, and the result $a-b$ is of the first kind.
+
+\emph{Writing and running are not joined.} Each number can be written by a program, but each one separately. No run proved here writes $\nu^b(M)$ and then applies it to a stack, or writes the stack and then runs the number on it. Moreover $\Pt_M\,q$ leaves five new arguments behind $M\,\nu(q)$, in front of the old ones; the script shows this, and it is in the Lean proof but not in the statement.
+
+\emph{Subtraction by itself is not new.} The letters $L_Q=\Lambda_{S\,(S\,(S\,Q))\,S}$ of the Lean library carry a program $Q$; on a store of the class they take one letter off and call $Q$ on the rest, and on an empty store they call $\C$ (\LNlqpop, \LNempty). A letter $\nu$ costs $6$ steps more. What is new is that $\nu(q)$ is a chain of closed prefixes on $q$, so that $\Pt_M$ can write it on a term $q$ it does not know. In $L_Q$ the program $Q$ stands to the left of a closed $S$, so $L_Q$ is not a chain of prefixes on $Q$.
+
+\emph{The two cases exclude each other only for the first call.} Programs that run can call the other one later. With $a=b=0$ and the program $\nu(M')$ in the place of $M$, the program is called at step $0$, and the same run calls $\C$ at step $55$ (\LNboth). A constant stops the run; $\kappa$ and $\iota$ are such marks, and no $S$-term is shown to stop.
+
+\emph{The result is not yet reusable at will.} The store $N$ is not the stack $A_{a-b}$ but this stack under two wrappers. A visitor passes the wrappers only if it calls its first argument; all that the class promises is for such visitors. So a second number $\nu^{b'}(M')$ can run on $N$, but we show nothing for other visitors, and in particular not that the loop of~\citep{s31} runs on $N$. In the case $a<b$ the letters that are left stand literally in the reader, but nothing here uses them as a number again. The terms grow, since nothing is discarded: written out as a tree, the store handed to $M$ for $a=6$ and $b=1$ has $7\,805\,198$ leaves (with constants for $M$, $\C$ and $e$), while the start has $247$.
+
+We claim nothing about universality.
+
+\section{The parts}\label{sec:parts}
+
+We abbreviate $g=\T\,S$, $\J_c=S\,(S\,S\,c)$ and $\U_AM=S\,(S\,M)\,A$. Since $\U_AM\,x\hs2M\,(A\,x)\,(x\,(A\,x))$, a chain $\U_{A_1}\U_{A_2}\cdots\U_{A_j}M$, bracketed to the right, makes $A_j(\cdots(A_2(A_1x)))$ from $x$ in $2j$ steps and calls $M$ on it. Such a chain is a \emph{writer}, and $A_j(\cdots(A_1\,x))$ is a \emph{chain of prefixes} on $x$.
+
+\emph{The first number}~\citep{s30,s31}. Let $\F=\U_S\,\U_\T\,(S\,(\U_{S\,S}(S\,S))\,S)$. The letter, its writer and the base are
+\begin{align*}
+\mu(y)&=S\,(S\,\F)\,\J_{\varphi_y}\ \text{ with }\ \varphi_y=S\,(S\,(\T\,(S\,(\T\,y)))), & \beta_{e,\C}&=\U_{\J_\C}(\J_e\,(S\,S)),\\
+\W_M&=\U_\T\,\U_S\,\U_\T\,\U_S\,\U_S\,\U_{S\,S}\,\U_S\,\U_{S\,(S\,\F)}\,M .
+\end{align*}
+
+\emph{The second number.} Let $\Phi=\U_{S\,(\T\,S)}\,\U_S\,(S\,(\T\,S)\,\T)$. The \emph{starter} $\Lambda_P$ and the \emph{reader} $r_P(h)$ that it starts are
+\[
+\Lambda_P=\U_{S\,(S\,S\,P)}\,\Phi,\qquad r_P(h)=\T\,(S\,(S\,(\T\,S)\,(S\,(S\,S\,P)\,h))).
+\]
+The letter, the program it carries and its writer are
+\begin{gather*}
+\nu(q)=\Lambda_{\pi_q},\qquad \pi_q=S\,(S\,(S\,(S\,g)))\,(S\,q),\\
+\Pt_M=\U_S\,\U_{S\,(S\,(S\,(S\,g)))}\,\U_{S\,S}\,\U_S\,\U_{S\,(S\,\Phi)}\,M .
+\end{gather*}
+Indeed $\nu(q)=S\,(S\,\Phi)\,(S\,(S\,S\,(S\,(S\,(S\,(S\,g)))\,(S\,q))))$ is a chain of the five prefixes of $\Pt_M$ on $q$. The starter $\Lambda_Q$ of~\citep{s30,s31} and its reader are different terms.
+
+\begin{table}[t]
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\emph{The stack and its wrappers}}\\
+(A1) & $\mu(y)\,V\hd y\,(S\,(\J_{\varphi_y}V)\,{*})\cdots$ & $46$\\
+(A2) & $S\,(\J_cV)\,x\,\br u\hd V\,\br u\,(c\,\br u\,(V\,\br u))\cdots$ & $6$\\
+(A3) & $\beta_{e,\C}\,G\hd G\,\br{u}\,(\C\,\br{u}\,(G\,\br{u}))\cdots$ with $u=\J_\C G$ & $10$\\
+(H1) & $\pr YX\,V\hd V\,(Y\,V)\,(X\,V)\cdots$ & $5$\\
+(H2) & $S\,N\,n\,V\hd N\,V\,(n\,V)\cdots$ & $1$\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{The reader}; $\rho=r_P(h)$, $r=r_{\pi_q}(h)$, $R=\pr y{\br u\,(r\,\br u)}$}\\
+(B1) & $\Lambda_P\,h\hd h\,\rho\cdots$ & $33$\\
+(B2) & $\rho\,x\,y\hd x\cdots$ & $4$\\
+(B3) & $r\,\br u\,(\varphi_y\,\br u\,(r\,\br u))\hd q\,(S\,R\,(S\,q\,(S\,R)))\cdots$ & $81$\\
+(B4) & $\rho\,\br u\,(\C\,\br u\,(\rho\,\br u))\hd\C\,\br u\,(\rho\,\br u)\cdots$ & $12$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The rules, with their numbers of steps. A star stands for some term that depends on the left side. The symbols defined in the text have their meaning; every other letter is a variable for any term, and so are $\C$ and $e$.}\label{tab:rules}
+\end{table}
+
+Table~\ref{tab:rules} lists the rules. Each is one finite head reduction in which no variable comes to the head before the end. So one run with distinct constants for the variables proves the rule, and the script \texttt{check\_compare.py} makes these runs. The writers follow from the rule for $\U$: $\Pt_M$ is a chain of five writers and $\W_M$ one of eight.
+
+\begin{lemma}[The visit]\label{lem:visit}
+Let $V$ be a term and $k\ge0$. Then $A_k\,V\hs{10+52k}V\,\br u\,(c\,\br u\,(V\,\br u))\cdots$ for some $u$, where $c=\C$ if $k=0$ and $c=\varphi_{A_{k-1}}$ if $k\ge1$.
+\end{lemma}
+
+\begin{proof}
+By (A1) the top letter wraps $V$ in a layer $S\,(\J_{\varphi_y}V)\,{*}$ and calls the stack below on it, in $46$ steps; each letter below wraps the result once more. After $46k$ steps $\beta$ is called on a term $G$ of $k$ layers, and by (A3) $10$ steps lead to $G\,\br u\cdots$ with $u=\J_\C G$. By (A2) each layer comes off in $6$ steps, and each time the term inside gets $\br u$. The innermost layer, that of the top letter, gives $V$ the second argument in the lemma. For $k=0$, (A3) alone gives it.
+\end{proof}
+
+So a visitor learns from its second argument whether the stack is empty, and it gets $\C$ inside $\br u$.
+
+\begin{definition}
+A \emph{store with $k$ letters} is either the stack $A_k$, with \emph{cost} $0$, or a term $S\,\pr{A_k}X\,n$ with any $X$ and $n$, with cost $10$.
+\end{definition}
+
+The reader $r_P(h)$ passes the two wrappers of a store of cost $10$: by (H2), (H1) and (B2),
+\[
+S\,\pr{A_k}X\,n\,\rho\hs1\pr{A_k}X\,\rho\cdots\hs5\rho\,(A_k\,\rho)\cdots\hs4A_k\,\rho\cdots,\qquad \rho=r_P(h).
+\]
+
+\begin{lemma}[One letter]\label{lem:letter}
+Let $N$ be a store with $k+1$ letters and cost $w$, and $q$ a term. Then $\nu(q)\,N\hs{124+w+52(k+1)}q\,N'\cdots$, where $N'=S\,\pr{A_k}X\,n$ for some $X$ and $n$.
+\end{lemma}
+
+\begin{proof}
+Let $r=r_{\pi_q}(N)$ and $y=A_k$. By (B1), the passage above, Lemma~\ref{lem:visit} and (B3),
+\[
+\begin{aligned}
+\nu(q)\,N&\hs{33}N\,r\cdots\hs{w}A_{k+1}\,r\cdots\hs{10+52(k+1)}r\,\br u\,(\varphi_y\,\br u\,(r\,\br u))\cdots\\
+&\hs{81}q\,(S\,R\,(S\,q\,(S\,R)))\cdots
+\end{aligned}
+\]
+with $R=\pr y{\br u\,(r\,\br u)}$. So $N'=S\,R\,(S\,q\,(S\,R))$ has the form claimed.
+\end{proof}
+
+\begin{lemma}[The empty store]\label{lem:empty}
+Let $N$ be a store with $0$ letters and cost $w$, and $P$ a term. Then $\Lambda_P\,N\hs{55+w}\C\,\br u\,(r_P(N)\,\br u)\cdots$ for some $u$.
+\end{lemma}
+
+\begin{proof}
+By (B1), the passage above, Lemma~\ref{lem:visit} with $k=0$, and (B4), in $33+w+10+12$ steps.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+(1) For $b=0$ there is nothing to prove. For $b\ge1$ apply Lemma~\ref{lem:letter} $b$ times, the $i$-th time with $q=\nu^{b-i}(M)$ on a store with $a-i+1$ letters. This store is $A_a$ for $i=1$, and of cost $10$ after that, so the number of steps is
+\[
+\sum_{i=1}^{b}\bigl(134+52(a-i+1)\bigr)-10=26b^2+160b+52(a-b)b-10 .
+\]
+(2) Write $\nu^b(M)=\nu^a(\nu^{b-a}(M))$. By (1) with $\nu^{b-a}(M)$ in the place of $M$ and $a$ in the place of $b$, the run comes to $\nu^{b-a}(M)\,N\cdots$, where $N$ is a store with $0$ letters, of cost $0$ if $a=0$ and $10$ if $a\ge1$, after $0$ or $26a^2+160a-10$ steps. Now $\nu^{b-a}(M)=\Lambda_{\pi_q}$ with $q=\nu^{b-a-1}(M)$, and Lemma~\ref{lem:empty} takes $55$ or $65$ more steps.
+(3) The runs in (1) and (2) are made of the rules of Table~\ref{tab:rules}, and up to the last step $M$ and $\C$ occur in them only inside terms in the places of variables. So with $\kappa$ and $\iota$ in their places the head is $S$ at every earlier step, and the last step brings $\kappa$ in case (1) and $\iota$ in case (2) to the head.
+\end{proof}
+
+\section{The Lean development}\label{sec:lean}
+
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (\leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Parts (1) and (2), with these numbers of steps, are \LNcompare. There the store in~(1) is stated to be in the class of stores with $a-b$ letters, and \LNhanded\ adds that for $0<b\le a$ it is $A_{a-b}$ under two wrappers in one of four orders; the form $S\,\pr{A_{a-b}}X\,n$ is the first of them. In~(2) Lean names no form of $N$. The forms of $N$ in Theorem~\ref{thm:main} come from the proof above, and the script confirms them for $a,b\le12$. Part~(3) is \LNverdict, for every $e$, and \LNfirst, for $e=S$: up to the call, the run with any $M$ and $\C$ is the marked run after the substitution, step by step. In Lean the marks are the atoms $K$ and $I$; their rules are never used, since the runs there go on only while the head is $S$. Lemma~\ref{lem:letter} is a case of \LNpop, which holds on every store of the class, and Lemma~\ref{lem:empty} a case of \LNempty. The writers are \LNput, \LNputs\ and \LNpmu; the sizes of the letters are \LNsize, and \LNclosed\ say that $\Pt_M$ and $\nu^b(M)$ are $S$-terms if $M$ is; for $\W_M$, $A_a$ and $t$ this is seen by inspection. The other numbers of leaves, the five new arguments of $\Pt_M$ and the size of the store for $a=6$, $b=1$ are computed by the script only.
+
+The script \texttt{check\_compare.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules} and the two writers, Lemmas~\ref{lem:visit}--\ref{lem:empty} for $k\le10$, parts (1) and (2) of Theorem~\ref{thm:main} for $a,b\le12$ with the forms of $N$, and part~(3) step by step for $a,b\le5$, with $e=S$ and two pairs of $S$-terms $M$, $\C$. In these runs it only starts one term. The \texttt{README} file lists the Lean names of all parts.
+
+\section{What is open}\label{sec:open}
+
+A program that writes the number $\nu^b(M)$ and then runs it on a stack, in one run, would join the two halves of this paper. We have not found one. We do not know whether a closed program that is given only a term $x$ can apply a number to a stack that does not contain $x$. The other question is the reuse of the result: \emph{is there a fixed program that, called with $\br u$ and the reader in case~(2), or with the store $N$ in case~(1), turns it back into a number of the same kind as at the start, so that the comparison can be repeated in a loop?}
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

@@ -8,11 +8,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% S31, EMBARGOED draft.
-%% PLACEHOLDER: the Lean module has no public release yet.  Set the tag here only.
-\newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
-\newcommand{\todocite}[1]{\textbf{[TODO cite: #1]}}
-%% LEAN NAMES, all in one place: module Ski/CounterTransfer.lean, lean-ski branch pure-s-launch @ f28f833 (local).
+%% S31.  Where the Lean module is: set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+%% LEAN NAMES, all in one place: module Ski/CounterTransfer.lean, lean-ski branch pure-s-launch @ 3fa9f03.
 \newcommand{\LNmodule}{\lean{CounterTransfer}}
 \newcommand{\LNone}{\lean{at\_call}}
 \newcommand{\LNsame}{\lean{same\_run}}
@@ -59,14 +57,14 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Whether the combinator $S$ alone supports universal computation is open. A machine with two counters and a finite program would be enough, so we ask what can be done with two counters in pure $S$. We build a loop that adds one to the other, as one run of one term under head reduction. For all $a,b\ge0$ the run calls an exit of our choice after exactly $501+781a+78a^2+128b$ steps. Up to then, one program of $82$ leaves, written once and fetched again in every round, is called $a+1$ times: it takes the $a$ units off the first counter one by one, writes a unit for each on the pair that holds both counters, and finds the first counter empty. Then a visitor walks through the second counter, which had $b$ units at the start, and a marked copy of a text is called once at each unit, exactly $a+b$ times. The second counter is so far only counted through; we cannot yet take one unit off it and use the rest in another way. The theorem is proved in Lean~4.
+Whether the combinator $S$ alone supports universal computation is open. A machine with two counters and a finite program would be enough, if the input is suitably coded, so we ask what can be done with two counters in pure $S$. We build a loop that adds one to the other, as one run of one term under head reduction. For all $a,b\ge0$ the run calls an exit of our choice after exactly $501+781a+78a^2+128b$ steps. Up to then, one program of $82$ leaves, written once and fetched again in every round, is called $a+1$ times: it takes the $a$ letters off the first counter one by one, writes a unit for each on the pair that holds both counters, and finds the first counter empty. Then a visitor walks through the second counter, which had $b$ units at the start, and a marked copy of a text is called once at each unit, exactly $a+b$ times. The second counter is so far only counted through; we do not yet take one unit off it and use the rest in another way. The theorem is proved in Lean~4.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, head reduction, counter machines}
 \maketitle
 
 \section{The theorem}
 
-Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. Two counters and a finite program suffice for universal computation, if the input is suitably coded~\todocite{Minsky}. Such a program adds one to a counter, takes one off, tests whether a counter is empty, and chooses its next step by the answer. How much of this can be done in pure $S$? One obstacle is that nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. Another is that a program cannot contain itself, so a loop has to find its program again in every round. In~\citep{s30} a loop uses up one store of any size while a second store stays in reach, but it never changes the second store. Here the loop moves the first counter into the second.
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. Two counters and a finite program suffice for universal computation, if the input is suitably coded~\citep[Sect.~14.1]{minsky67}. Such a program adds one to a counter, takes one off, tests whether a counter is empty, and chooses its next step by the answer. How much of this can be done in pure $S$? One obstacle is that nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. Another is that a program cannot contain itself, so a loop has to find its program again in every round. In~\citep{s30} a loop uses up one store of any size while a second store stays in reach; it does not change the second store during the rounds, and at the end it takes one letter off it. Here the loop moves the first counter into the second.
 
 \emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
 
@@ -83,8 +81,8 @@ where the \emph{loader} $\Lo$ takes a pair to the bottom of its first side and c
 \begin{theorem}\label{thm:main}
 Let $a,b\ge0$ and let $e$ be any term. In the run of $M_{a,b}(e)$ the exit $e$ is called after $501+781a+78a^2+128b$ steps. Up to this first call of $e$ the following holds.
 \begin{enumerate}
-\item For $0\le i\le a$, the $(i+1)$-st call of\/ $\C$ is on a packet that holds a pair $q_i$ with first side $A_{a-i}$, whose second side is $B_b$ with $i$ units more. Up to the last of these calls, $\Pt$ is not called.
-\item After these $a+1$ calls of\/ $\C$, $\Pt$ is called exactly $a+b$ times, and $\C$ is not called again. If $e$ is a constant, the run stops at $e$, and these are all the calls.
+\item For $0\le i\le a$, the $(i+1)$-st call of\/ $\C$ is on a packet that holds a pair $q_i$ with $i$ units on $B_b$ and first side $A_{a-i}$ (Definition~\ref{def:pair}). Up to the last of these calls, $\Pt$ is not called.
+\item After these $a+1$ calls of\/ $\C$, $\Pt$ is called exactly $a+b$ times, and $\C$ is not called again. If $e$ is a constant, the run stops at $e$, and these are all the calls (in Lean for $e=I$).
 \item $\C$ has $82$ leaves, and $M_{a,b}(e)$ has $188+33a+6b$ leaves besides those of $e$. If $e$ is an $S$-term, then so is $M_{a,b}(e)$.
 \end{enumerate}
 \end{theorem}
@@ -261,7 +259,7 @@ where $s_i=\ell_i+f_i(3)+f_i(4)+f_i(6)$, so that $s_0=33$ and $s_i=68$ for $i\ge
 
 \section{The Lean development}\label{sec:lean}
 
-Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (release: \leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. The number of steps and the calls in their order are \LNtwo. For an $S$-term $e$, \LNsame\ says that every marked run, whole or partial, is the run of $M_{a,b}(e)$ after the substitution. Part~(1) is \LNone, for each of the $a+1$ calls; in part~(2), \LNall\ excludes other calls before $e$, \LNinert\ bounds the number of calls for a constant $e$, and \LNmore\ is the remark on $\ep\,e$; part~(3) is \LNfour. That units are counted is \LNunit, and that the pair determines their number is \LNthree. The script \texttt{check\_transfer.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $a\le8$ and $b\le5$ with the pairs $q_i$ literally as in Definition~\ref{def:pair}, the example, the comparison with rounds that put no unit on, and the exit $e=S$. In these runs the script only starts one term and notes the calls. The \texttt{README} file lists the Lean names of all parts.
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (\leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. The number of steps and the calls in their order are \LNtwo. For an $S$-term $e$, \LNsame\ says that every marked run, whole or partial, is the run of $M_{a,b}(e)$ after the substitution. Part~(1) is \LNone, for each of the $a+1$ calls; in part~(2), \LNall\ excludes other calls before $e$, \LNinert\ bounds the number of calls for a constant $e$ (in Lean for $e=I$), and \LNmore\ is the remark on $\ep\,e$; part~(3) is \LNfour. That units are counted is \LNunit, and that the pair determines their number is \LNthree. The script \texttt{check\_transfer.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $a\le8$ and $b\le5$ with the pairs $q_i$ literally as in Definition~\ref{def:pair}, the example, the comparison with rounds that put no unit on, and the exit $e=S$. In these runs the script only starts one term and notes the calls. The \texttt{README} file lists the Lean names of all parts.
 
 \section{What is open}\label{sec:open}
 

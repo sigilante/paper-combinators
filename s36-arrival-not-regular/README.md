@@ -1,8 +1,6 @@
 # S36: The Arrival Set of S with One Inert Atom Is Not Regular
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.**
-
-Lean: `Ski/ArrNotRegular.lean` (namespace `ArrNotRegular`) and `Ski/ReaderCompare.lean`, in lean-ski, branch pure-s-launch @ `486f91d` (local tag `pure-s-return-2026-12-11`, not yet public). The commit is the macro `\leancommit` in `main.tex`. All names below are in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
+Lean: `Ski/ArrNotRegular.lean` (namespace `ArrNotRegular`) and `Ski/ReaderCompare.lean`, in lean-ski, branch pure-s-launch @ `486f91d` (tag `pure-s-return-2026-12-11`). The commit is the macro `\leancommit` in `main.tex`. All names below are in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
 
 Build: `make` (latexmk). Page budget: 3 pages.
 
@@ -24,4 +22,4 @@ Build: `make` (latexmk). Page budget: 3 pages.
 
 Not in the library: the equivalence of deterministic and nondeterministic tree automata (not mentioned in the paper; "regular" is defined by Definition 2). In the rules the paper writes X for the second term (Lean: `Q`), Acc for the accepting set (Lean: `acc`).
 
-Reviewed once (mathematics: sound, corrections applied; prose: edits applied), 2026-12-11. The revised text has had no second reading.
+Reviewed for statement fidelity (mathematics: sound, corrections applied) and for prose (edits applied), 2026-12-11, with a second reading of the revised text. A hostile final review on 2026-12-12; its findings are applied in this commit.

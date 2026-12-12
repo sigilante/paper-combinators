@@ -7,8 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% S36, EMBARGOED draft.
-%% The Lean library: lean-ski, branch pure-s-launch, at this commit (local, no release).  Change it here only.
+%% The Lean library: lean-ski, branch pure-s-launch, tag pure-s-return-2026-12-11, at this commit.  Change it here only.
 \newcommand{\leancommit}{486f91d}
 
 \newtheorem{theorem}{Theorem}
@@ -43,16 +42,16 @@ Terms are built from $S$, $K$ and $I$ by application, and only $S$ has a rule: $
 
 \section{Introduction}
 
-Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. Its terms are $\lambda I$-terms~\citep{church41}, so $S$ alone is not a combinatory basis. Waldmann showed that the normalizing terms over $S$ form a regular tree language~\citep{waldmann-thesis,waldmann-ic}. Arrival is a set of the same kind, and it is not regular.
+Whether $S$ alone supports universal computation is open~\citep{wolfram-cv}. Its terms are $\lambda I$-terms~\citep{church41}, so it is not a combinatory basis. Waldmann showed that the normalizing terms over $S$ form a regular tree language~\citep{waldmann-thesis,waldmann-ic}. The arrival set, defined by the head run on terms with an inert atom, is not regular.
 
-Add to $S$ an atom $K$ without a rule, and reduce a term at its head. The \emph{arrival set} is the set of terms for which $K$ becomes the head at some step. No deterministic bottom-up tree automaton recognises it, even among terms over $S$ and $K$. The proof builds two towers of $k$ and $n$ nested units. The head run compares the two towers unit by unit, and $K$ arrives exactly when $k\le n$. A finite automaton cannot compare two unbounded counts.\looseness=-1
+Add to $S$ an atom $K$ without a rule, and reduce a term at its head. The \emph{arrival set} is the set of terms for which $K$ becomes the head at some step. No deterministic bottom-up tree automaton recognises it, even among terms over $S$ and $K$. The proof builds two towers of $k$ and $n$ nested units. The head run compares them unit by unit, and $K$ arrives exactly when $k\le n$. A finite automaton cannot compare two unbounded counts: the proof is a fooling-set (Myhill--Nerode) argument whose content is the comparison family.\looseness=-1
 
 \section{Terms, head runs, the arrival set, automata}\label{sec:setting}
 
 \emph{Terms} are built from the atoms $S$, $K$ and $I$ by application, which associates to the left. A term \emph{over $S$ and $K$} contains no $I$, and an \emph{$S$-term} contains neither $K$ nor $I$. Every term is $c\,r_1\cdots r_j$ for a unique atom $c$, its \emph{head}, and \emph{arguments} $r_1,\dots,r_j$, $j\ge0$. The \emph{head step} is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and there is no other rule: $K$ and $I$ are \emph{inert}. Here $K$ is the inert atom of the title; $I$, a second atom without a rule, is used only for a simpler variant of the theorem. The \emph{head run} of $t$ is the sequence $t=t_0\to t_1\to\cdots$ of head steps, continued as long as a head step exists. If it ends, it ends at a term whose head is $K$ or $I$, or whose head is $S$ with fewer than three arguments. We write $t\hs n t'\cdots$ if the run has a term $t_n$ and $t_n=t'\,r_1\cdots r_j$ for some terms $r_1,\dots,r_j$, $j\ge0$. Then $t_0,\dots,t_{n-1}$ have the head $S$ and at least three arguments, so a further argument does not change their head steps, and $t\,r\hs n t'\cdots$ for every term $r$.
 
 \begin{definition}\label{def:arr}
-The \emph{arrival set} $\Arr$ is the set of terms whose head run contains a term with the head $K$. A term $M$ is a \emph{sink} if no term $M\,r_1\cdots r_j$ ($j\ge0$) is in $\Arr$. (A term whose run ends at a term with the head $I$ or $S$, or does not end, is outside $\Arr$, since no term of its run has the head $K$. So $\Arr$ is not the set of terms whose run ends.)
+The \emph{arrival set} $\Arr$ is the set of terms whose head run contains a term with the head $K$. A term $M$ is a \emph{sink} if no term $M\,r_1\cdots r_j$ ($j\ge0$) is in $\Arr$. (A term whose run ends with the head $I$ or $S$, or does not end, is outside $\Arr$; so $\Arr$ is not the set of terms whose run ends.)
 \end{definition}
 
 \begin{definition}\label{def:aut}
@@ -99,7 +98,7 @@ No automaton recognises $\Arr$ on the set of terms over $S$ and $K$. So $\Arr$ i
 \end{theorem}
 
 \begin{proof}
-Let an automaton with $N$ states be given. Among the $N+1$ terms $\tw0K,\dots,\tw NK$ two have the same state: $\st{\tw{k_1}K}=\st{\tw{k_2}K}$ with $k_1<k_2$. Let $t_i=\tw{k_i}K\,\tw{k_1}\Omega\,S$ for $i=1,2$. These are terms over $S$ and $K$, and $\st{t_1}=\st{t_2}$. By Lemmas~\ref{lem:fam} and~\ref{lem:sink}, $t_1\in\Arr$ and $t_2\notin\Arr$. Since $t_1\in\Arr$, $\st{t_1}\in\Acc$; so $\st{t_2}\in\Acc$ while $t_2\notin\Arr$, and the automaton does not recognise $\Arr$ on the terms over $S$ and $K$. An automaton that recognises $\Arr$ on all terms recognises it on these, so $\Arr$ is not regular.
+Let an automaton with $N$ states be given. Among the $N+1$ terms $\tw0K,\dots,\tw NK$ two have the same state: $\st{\tw{k_1}K}=\st{\tw{k_2}K}$ with $k_1<k_2$. Let $t_i=\tw{k_i}K\,\tw{k_1}\Omega\,S$ for $i=1,2$. These are terms over $S$ and $K$, and $\st{t_1}=\st{t_2}$. By Lemmas~\ref{lem:fam} and~\ref{lem:sink}, $t_1\in\Arr$ and $t_2\notin\Arr$. Since $t_1\in\Arr$, $\st{t_1}\in\Acc$; so $\st{t_2}\in\Acc$ while $t_2\notin\Arr$, and the automaton does not recognise $\Arr$ on the terms over $S$ and $K$, hence not on all terms.
 \end{proof}
 
 With $I$ for $\Omega$ (\lean{sink\_I}, \lean{arr\_not\_regular}), the proof that $\Arr$ is not regular does not use~\citep{s6}. The lemmas, the theorem and (R1)--(R4) are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, under the names in the statement headings and, for (R1)--(R4), \lean{ReaderCompare.r1\_take}, \lean{r1\_unit}, \lean{r1\_handle} and \lean{r1\_bottom\_handle}, using only the axioms \lean{propext} and \lean{Quot.sound}.

@@ -1,0 +1,200 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
+\definecolor{treehl}{HTML}{E8760C}
+\definecolor{stubgray}{HTML}{8A8A8A}
+
+%% The Lean library: lean-ski, branch pure-s-launch, at this commit.  Change it here only.
+\newcommand{\leancommit}{7b72654}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hto}{\to_h}
+\newcommand{\f}{\mathsf{f}}
+\newcommand{\rr}{\mathsf{r}}
+\newcommand{\p}{\mathsf{p}}
+\newcommand{\dn}{{\downarrow}}
+\newcommand{\up}{{\uparrow}}
+\newcommand{\Zo}{Z^1}
+\newcommand{\Zt}{Z^2}
+\newcommand{\orig}{\mathrm{orig}}
+\newcommand{\e}{\varepsilon}
+
+\title{A Token Machine for the Combinator $S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Terms are built by application from the combinator $S$ and two constants $K$ and $I$. The constants are inert: no rule fires on them, so this is not $SKI$ reduction. The head run of a term applies the rule $S\,a\,b\,c\to a\,c\,(b\,c)$ at the head until the head is a constant or an $S$ with fewer than three arguments. We define a token machine that walks the term and never rewrites it. It is the interaction abstract machine of Accattoli, Dal Lago and Vanoni, after Danos and Regnier and Mackie, specialised to $S=\lambda xyz.\,xz(yz)$, with the passage through an occurrence of $S$ given by a table of four pairs. We prove that the token halts exactly when the head run ends; that it then stands, in the original term, at the occurrence from which the final head descends, with one mark on its tape for each argument of that head; and that it runs for ever exactly when the head run does. The proof is a step-by-step simulation, formalised in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, geometry of interaction, token machine, head reduction}
+\maketitle
+
+\section{Introduction}
+
+A token machine evaluates a term without rewriting it: one token walks the syntax tree and carries a small store. Token machines come from Girard's geometry of interaction~\citep{girard89}. The interaction abstract machine goes back to Danos and Regnier~\citep{dr99} and to Mackie~\citep{mackie95}; Accattoli, Dal Lago and Vanoni state it directly on $\lambda$-terms, as the $\lambda$-IAM~\citep{adv20}. We state such a machine on the terms of a calculus with one combinator, $S$, and give a machine-checked proof that it follows head reduction step by step.
+
+The setting is not $SKI$ reduction. Terms are built by application from $S$ and two constants, $K$ and $I$, and the constants are \emph{inert}: no rule fires on them. The term $K\,S\,K$ has no step here; it is $K$ on two arguments, where the rule of $K$ would give $S$. The one rule is $S\,a\,b\,c\to a\,c\,(b\,c)$, and we apply it at the head only.
+
+The machine and its rules at an application are those of the $\lambda$-IAM, applied to $S=\lambda xyz.\,xz(yz)$; the walk of the token through the body of $S$ is replaced by one table at each occurrence of $S$ (Section~\ref{sec:machine}). The result has precedents, and we state them. The soundness theorem of~\citep{adv20} is the invariance of the result of the machine under a step of linear head evaluation, and their adequacy theorem already returns, for a normal form whose head variable is free, that variable with its number of arguments; an inert constant is a free variable. Danos and Regnier note that in a proof net of ground type with constants the successful run ends at the constant that is the value~\citep{dr99}. So that a token halts at an inert head with a count of the arguments is known, for the name of the head.
+
+We claim three things. First, the table for $S$, written out: we have not found it in print. Second, a token machine stated on the terms of a combinator calculus, here a calculus with a single combinator, over a term that never changes: we have not found one. Third, Theorem~\ref{thm:main}: a simulation of head reduction, one head step at a time and in both directions, that identifies the \emph{occurrence} at which the token halts, as the origin of the final head; it is checked in Lean. Section~\ref{sec:remarks} relates the table to the reading of combinators as partial involutions, and says what we do not claim.
+
+\section{Terms, head runs and origins}\label{sec:setting}
+
+\emph{Terms} are built from the \emph{leaves} $S$, $K$ and $I$ by application, which associates to the left. Every term is $x\,r_1\cdots r_k$ for a unique leaf $x$, its \emph{head}, on $k\ge0$ \emph{arguments}. The \emph{head step} is
+\[S\,a\,b\,c\,r_1\cdots r_m\hto a\,c\,(b\,c)\,r_1\cdots r_m .\]
+A term has at most one head step, and none exactly when its head is $K$ or $I$, or is $S$ on fewer than three arguments. The \emph{head run} of $t$ is the sequence $t=w_0\hto w_1\hto\cdots$, continued while a head step exists. It \emph{ends at} $w_n$ if $w_n$ has no head step, and is \emph{infinite} if $w_n$ exists for every $n$.
+
+A \emph{node} of $t$ is a word over $\{\f,\rr\}$, read from the root: $\e$ is the root, and if the node $o$ \emph{holds} (is the root of) the subterm $u\,v$, then $o\f$ holds the function part $u$ and $o\rr$ the argument $v$. An \emph{occurrence} of a leaf is a node that holds it. The head occurrence of $x\,r_1\cdots r_k$ is the node $\f^k$.
+
+Consider one head step, from $t=S\,a\,b\,c\,r_1\cdots r_m$ to $t_1=a\,c\,(b\,c)\,r_1\cdots r_m$, and let $\beta=\f^m$; it holds $S\,a\,b\,c$ in $t$ and $a\,c\,(b\,c)$ in $t_1$. The \emph{origin} of a node of $t_1$ is the node of $t$ it is copied from:
+\begin{align*}
+\orig(\beta\f\f q)&=\beta\f\f\rr q, & \orig(\beta\f\rr q)&=\beta\rr q,\\
+\orig(\beta\rr\f q)&=\beta\f\rr q, & \orig(\beta\rr\rr q)&=\beta\rr q
+\end{align*}
+for the nodes in $a$, in the first copy of $c$, in $b$ and in the second copy of $c$, and $\orig(o)=o$ for the nodes $\f^j$ and $\f^j\rr q$ with $j<m$, which lie outside the contractum. The three nodes $\beta$, $\beta\f$ and $\beta\rr$ of $t_1$ hold the new applications $a\,c\,(b\,c)$, $a\,c$ and $b\,c$ and have no origin. Every occurrence of a leaf in $t_1$ has an origin, and its origin holds the same leaf (\lean{orig\_leaf}). For a term $w_n$ of the head run of $t$, the \emph{origin in $t$ of the head of $w_n$} is the node of $t$ obtained from the head occurrence of $w_n$ by applying the maps $\orig$ of the $n$ steps, last step first (\lean{HdO}).
+
+\section{The machine}\label{sec:machine}
+
+Fix a term $t$. An \emph{address} is $X_o$, $\Zo_o[\ell]$, $Y_o[\ell]$ or $\Zt_o[\ell,\ell']$, where $o$ is a node and $\ell,\ell'$ are addresses: one form for each occurrence of a variable in the body $x\,z\,(y\,z)$ of $S$. A \emph{state} $(o,d,T,L)$ consists of a node $o$, a direction $d$, down ($\dn$) or up ($\up$), a \emph{tape} $T$, which is a word over the mark $\p$ and the addresses, and a \emph{log} $L$, which is a word of addresses. Both are stacks with the top on the left. The \emph{start state} is $(\e,\dn,\e,\e)$. There are five rules; $\ell$ is an address.
+\begin{align*}
+(o,\dn,T,L)&\to(o\f,\dn,\p T,L) &&\text{if $o$ holds an application;}\\
+(o,\dn,uT,L)&\to(o,\up,vT,L) &&\text{if $o$ holds $S$ and $u\leftrightarrow v$ is in the table at $o$;}\\
+(o\f,\up,\p T,L)&\to(o,\up,T,L);\\
+(o\f,\up,\ell T,L)&\to(o\rr,\dn,T,\ell L);\\
+(o\rr,\up,T,\ell L)&\to(o\f,\dn,\ell T,L).
+\end{align*}
+The \emph{table at $o$} consists of four pairs, each read in both directions:
+\begin{equation}\label{eq:table}
+\begin{aligned}
+\p\,\p\,\p&\leftrightarrow X_o\,\p\,\p, & X_o\,\ell&\leftrightarrow \p\,\p\,\Zo_o[\ell],\\
+X_o\,\p\,\ell&\leftrightarrow \p\,Y_o[\ell]\,\p, &\qquad \p\,Y_o[\ell]\,\ell'&\leftrightarrow \p\,\p\,\Zt_o[\ell,\ell'].
+\end{aligned}
+\end{equation}
+The subscript of the address that a line reads must be the node $o$ itself; the addresses $\ell$, $\ell'$ are arbitrary. No tape matches two of the eight sides of~\eqref{eq:table}, so each state has at most one transition. A state is \emph{final} if it has none: for example going down at $K$ or $I$, going down at an $S$ where no line of the table applies, going up at the root, or where a rule would read an empty tape or log. The \emph{token run} of $t$ is the sequence of states from the start state. It \emph{halts} if it reaches a final state, and is \emph{infinite} if it has $N$ transitions for every $N$. The term $t$ is never rewritten. (Lean: \lean{Ad}, \lean{Sym}, \lean{St}, \lean{sLeaf}, \lean{step}, \lean{stepN}, \lean{init}.)
+
+The first, third, fourth and fifth rules are the rules of the $\lambda$-IAM~\citep{adv20} at an application, with its tape and its log. In the $\lambda$-IAM the term $S$ would be $\lambda xyz.\,xz(yz)$ and the token would walk through this body; we obtained the table by following that walk from the moment the token enters the body to the moment it leaves, so that $X_o$, $\Zo_o$, $Y_o$ and $\Zt_o$ stand for the occurrences of $x$, of the first $z$, of $y$ and of the second $z$ in the copy of the body at $o$. This derivation is not formalised. Theorem~\ref{thm:main} is about the machine as defined above and does not depend on it.
+
+\section{The theorem}\label{sec:theorem}
+
+\begin{theorem}[\lean{simulation}, \lean{halt\_shape}, \lean{complete}, \lean{blind\_runs},\newline \lean{divergence}, \lean{sound}]\label{thm:main}
+Let $t$ be a term.
+\begin{enumerate}
+\item[\textup{(1)}] Let $o$ be an occurrence of a leaf $x$ in $t$, and let $k\ge0$, with $k<3$ if $x=S$. The head run of $t$ ends at a term $x\,r_1\cdots r_k$ whose head has origin $o$ in $t$ if and only if the token run of $t$ reaches the state $(o,\dn,\p^k,L)$ for some log $L$. Such a state is final.
+\item[\textup{(2)}] Every final state that the token run of $t$ reaches is $(o,\dn,\p^k,L)$ for an occurrence $o$ of a leaf $x$, with $k<3$ if $x=S$; so it is a state of \textup{(1)}. The machine whose table omits the condition on the subscript has the same run from the start state.
+\item[\textup{(3)}] The head run of $t$ is infinite if and only if the token run of $t$ is infinite.
+\item[\textup{(4)}] For every term $x\,r_1\cdots r_k$ of the head run of $t$, with $x$ its head and $o$ the origin in $t$ of its head, the node $o$ holds $x$ and the token run of $t$ reaches $(o,\dn,\p^k,L)$ for some log $L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[\lean{halts\_iff\_end}, \lean{arrival}, \lean{stuck}]\label{cor:halt}
+The token run of $t$ halts if and only if the head run of $t$ ends. The head run ends at $K$ on $k$ arguments if and only if the token run reaches some state $(o,\dn,\p^k,L)$ with $o$ an occurrence of $K$; the same holds for $I$, and for $S$ when $k<3$.
+\end{corollary}
+
+A run reaches at most one final state, because the machine is deterministic (\lean{halt\_det}). The theorem does not say that every token run halts or is infinite: that is an instance of excluded middle, and the proof does not use it. Part~(4) says that the token passes the origin of every head of the head run, with the right count. It does not say that these visits come in the order of the head run, nor that there are no others.
+
+\section{Proof}\label{sec:proof}
+
+Fix a head step from $t=S\,a\,b\,c\,r_1\cdots r_m$ to $t_1=a\,c\,(b\,c)\,r_1\cdots r_m$, and let $\beta=\f^m$ as in Section~\ref{sec:setting}. Let $s=\beta\f\f\f$ be the occurrence of the contracted $S$ in $t$. For an address, a tape or a log $w$ of the machine on $t_1$, let $\varphi w$ be $w$ with every subscript $o$ replaced by $\orig(o)$. Each of $a$, $b$, the two copies of $c$ and the $r_i$ is a \emph{region}: a subterm of $t_1$ at a node $\sigma'$, equal to the subterm of $t$ at the node $\sigma=\orig(\sigma')$.
+\begin{center}\small
+\begin{tabular}{lllll}
+region & $\sigma'$ in $t_1$ & $\sigma$ in $t$ & $\Lambda'$ & $\Lambda$\\\hline
+$a$ & $\beta\f\f$ & $\beta\f\f\rr$ & $\e$ & $X_s$\\
+$c$, first copy & $\beta\f\rr$ & $\beta\rr$ & $\ell$ & $\Zo_s[\varphi\ell]$\\
+$b$ & $\beta\rr\f$ & $\beta\f\rr$ & $\ell$ & $Y_s[\varphi\ell]$\\
+$c$, second copy & $\beta\rr\rr$ & $\beta\rr$ & $\ell'\,\ell$ & $\Zt_s[\varphi\ell,\varphi\ell']$\\
+argument at $\f^j\rr$, $j<m$ & $\f^j\rr$ & $\f^j\rr$ & $\ell$ & $\varphi\ell$
+\end{tabular}
+\end{center}
+The relation $R$ between states of the machine on $t_1$ and states of the machine on $t$ (\lean{Reg}, \lean{R}) relates
+\[(\sigma'q,\,d,\,T,\,L\Lambda')\quad\text{to}\quad(\sigma q,\,d,\,\varphi T,\,(\varphi L)\Lambda)\]
+for each row of the table, each word $q$, direction $d$ and tape $T$, each choice of the addresses $\ell,\ell'$, and each log $L$ whose length is the number of letters $\rr$ in $q$. So inside a region the two tokens are at corresponding nodes with the same tape up to $\varphi$, and the bottom of the log records the region: on $t$, by an address at the contracted leaf $s$. Further, $R$ relates $(\f^j,d,T,\e)$ to $(\f^j,d,\varphi T,\e)$ for $j\le m$, and it has five more clauses for the states of $t_1$ at the new nodes $\beta\f$ and $\beta\rr$. The start state is related to itself.
+
+\begin{lemma}[\lean{sim1}, \lean{simN}]\label{lem:step}
+If $s'\mathrel R s_0$ and the machine on $t_1$ has the transition $s'\to s''$, then the machine on $t$ goes from $s_0$ in at least one transition to a state $s_2$ with $s''\mathrel R s_2$. Hence, if the machine on $t_1$ goes from $s'$ to $s''$ in $n$ transitions, the machine on $t$ goes from $s_0$ in at least $n$ transitions to such an $s_2$.
+\end{lemma}
+
+\begin{proof}
+Inside a region both tokens make the same move. At a node that holds $S$ this uses two facts: the table commutes with every renaming of subscripts (\lean{sLeaf\_map}), and $\orig(\sigma'q)=\sigma q$ (\lean{orig\_reg}), so that the condition on the subscript holds on $t$ when it holds on $t_1$. The token on $t_1$ leaves a region going up at its root $\sigma'$, with nothing left on the log but $\Lambda'$. For the four regions of the contractum the token on $t$ then goes to $s$, where the address $\Lambda$ meets a line of the table. For example, let the token on $t_1$ leave $a$ with an address $\ell$ on top of the tape and enter the first copy of $c$: $(\beta\f\f,\up,\ell T,\e)\to(\beta\f\rr,\dn,T,\ell)$. On $t$, with $T_0=\varphi T$ and $\ell_0=\varphi\ell$,
+\begin{align*}
+(\beta\f\f\rr,\up,\ell_0T_0,X_s)&\to(s,\dn,X_s\,\ell_0\,T_0,\e)\to(s,\up,\p\,\p\,\Zo_s[\ell_0]\,T_0,\e)\\
+&\to(\beta\f\f,\up,\p\,\Zo_s[\ell_0]\,T_0,\e)\to(\beta\f,\up,\Zo_s[\ell_0]\,T_0,\e)\\
+&\to(\beta\rr,\dn,T_0,\Zo_s[\ell_0]),
+\end{align*}
+five transitions, and the two end states are related by the second row. The Lean proof checks the cases; each transition on $t_1$ is matched there by one to six transitions on $t$. The second statement follows by induction on $n$.
+\end{proof}
+
+\begin{lemma}[\lean{R\_leaf}, \lean{leaf\_final}]\label{lem:leaf}
+Let $s'=(o',\dn,\p^k,L')$ with $o'$ an occurrence of a leaf $x$ in $t_1$, and let $s'\mathrel R s_0$. Then $s_0=(\orig(o'),\dn,\p^k,L)$ for some $L$, and $\orig(o')$ holds $x$ in $t$. If moreover $k<3$ when $x=S$, then $s_0$ is final.
+\end{lemma}
+
+\begin{proof}
+The clauses of $R$ outside the regions have the token on $t_1$ at an application or going up. In a region, $\orig(\sigma'q)=\sigma q$, the subterms agree, and $\varphi$ fixes $\p^k$. No line of~\eqref{eq:table} applies to $\p^k$ with $k<3$, and no rule applies going down at $K$ or $I$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Part \textup{(4)}} (\lean{sound}), by induction on the index $n$ of the term in the head run. If $n=0$, then $t=x\,r_1\cdots r_k$ and the first rule takes the token down to $(\f^k,\dn,\p^k,\e)$ in $k$ transitions. If $n>0$, the term is at index $n-1$ in the head run of $t_1$; by induction the token run of $t_1$ reaches $(o',\dn,\p^k,L')$ with $o'$ the origin in $t_1$ of its head. By Lemma~\ref{lem:step}, applied from the start states, the token run of $t$ reaches a state related to it, and by Lemma~\ref{lem:leaf} this state is $(\orig(o'),\dn,\p^k,L)$, and $\orig(o')$ holds $x$.
+
+\emph{Part \textup{(2)}, first sentence, with the converse in \textup{(1)}} (\lean{complete}). Let the token run of $t$ reach a final state $z$ after $N$ transitions. We show by induction on $N$ that $z=(o,\dn,\p^k,L)$, where the head run of $t$ ends at a term $x\,r_1\cdots r_k$, with $k<3$ if $x=S$, whose head has origin $o$ in $t$. Let $t=x\,r_1\cdots r_k$. If $t$ has no head step, the token goes down to $(\f^k,\dn,\p^k,\e)$, which is final; a run reaches at most one final state, so this is $z$. Otherwise $t$ and $t_1$ are as above. The token run of $t_1$ does not have $N+1$ transitions: by Lemma~\ref{lem:step} the run of $t$ would have at least $N+1$, and no transition follows $z$. So the run of $t_1$ halts, after $N_1\le N$ transitions, in a state $z_1$. Both runs begin with a forced prefix. On $t_1$ the token goes down in $m+2$ transitions to $(\beta\f\f,\dn,\p^{m+2},\e)$. On $t$ it goes down in $m+3$ transitions to $(s,\dn,\p^{m+3},\e)$, and the first line of the table and the fourth rule take it in two more to $(\beta\f\f\rr,\dn,\p^{m+2},X_s)$. These two states are related, by the first row. The prefix on $t_1$ is part of its run, so $N_1=m+2+n'$ with $n'\ge0$, and by Lemma~\ref{lem:step} the run of $t$ reaches a state $z_2$ with $z_1\mathrel R z_2$ after $m+5+N'$ transitions, where $N'\ge n'$. As no transition follows $z$, $m+5+N'\le N$, and so $N_1\le N-3<N$. By induction $z_1=(o',\dn,\p^k,L')$ with the head run of $t_1$ ending at $x\,r_1\cdots r_k$ and $o'$ the origin in $t_1$ of its head. By Lemma~\ref{lem:leaf}, $z_2=(\orig(o'),\dn,\p^k,L)$ and $z_2$ is final; so $z=z_2$, and the head run of $t$ ends at the same term, with head origin $\orig(o')$.
+
+\emph{Part \textup{(1)}} (\lean{simulation}). The state is final: no line of~\eqref{eq:table} applies to $\p^k$ with $k<3$, and no rule applies going down at $K$ or $I$ (\lean{leaf\_final}). The direct implication is \textup{(4)}. For the converse, the state is final, so by the previous paragraph the head run ends at a term $x'\,r_1\cdots r_{k'}$ whose head has origin $o$, with $\p^{k'}=\p^k$; by \textup{(4)} the node $o$ holds $x'$, so $x'=x$.
+
+\emph{Part \textup{(2)}, second sentence} (\lean{blind\_agrees}, \lean{blind\_runs}). Where the table with the condition has a line, the table without it has the same line. Where the machine with the condition has no transition on a state of the run, that state is $(o,\dn,\p^k,L)$ as above, and the machine without the condition has none either.
+
+\emph{Part \textup{(3)}} (\lean{divergence}). Let the head run be infinite. If the token run halted, the head run would end, by \textup{(2)}; so the token run has $N$ transitions for every $N$. Conversely, let the token run of $t$ be infinite; we show by induction on $n$ that the head run of $t$ has $n$ steps. The term $t$ has a head step: otherwise the token halts at its head. The token run of $t_1$ is infinite: if it halted, in a state $z_1$, then by \textup{(2)} and Lemmas~\ref{lem:step} and~\ref{lem:leaf} the run of $t$ would reach a final state. So the head run of $t_1$ has $n-1$ steps, and that of $t$ has $n$.
+\end{proof}
+
+Corollary~\ref{cor:halt} follows from (1), (2) and (4): the origin of a head exists, and a term of the head run without a head step is $x\,r_1\cdots r_k$ with $k<3$ if $x=S$.
+
+\section{An example}\label{sec:example}
+
+Let $T_3=S\,(S\,S)\,S\,K\,K$. Its head run has four steps (\lean{hd3}):
+\begin{align*}
+S\,(S\,S)\,S\,K\,K&\hto S\,S\,K\,(S\,K)\,K\hto S\,(S\,K)\,(K\,(S\,K))\,K\\
+&\hto S\,K\,K\,(K\,(S\,K)\,K)\\
+&\hto K\,(K\,(S\,K)\,K)\,(K\,(K\,(S\,K)\,K)).
+\end{align*}
+It ends at $K$ on two arguments. The term $T_3$ has two occurrences of $K$, at the nodes $\f\rr$ and $\rr$. The first step has $a=S\,S$, $b=S$ and $c=K$ at $\f\rr$, and it makes two copies of $c$. Following the steps, the final head descends from the second copy, the $K$ of $S\,K$ in the second term; the origin in $T_3$ of the final head is $\f\rr$. The token run of $T_3$ halts in a state $(\f\rr,\dn,\p\,\p,L)$ (\lean{tok3}): at that occurrence, with two marks; in particular it does not halt at $\rr$ (\lean{tok3\_not\_other}). The log $L$ contains an address of the form $\Zt$, the form of the second $z$ (\lean{z2\_in\_log}). Figure~\ref{fig:t3} shows $T_3$ and the leaves the token comes to.
+
+\begin{figure}[tb]\centering
+\input{fig_spiral}
+\caption{The term $T_3=S\,(S\,S)\,S\,K\,K$, drawn as in \emph{Dance of the Starlings}~\citep[p.~73]{dots}: application nodes are unmarked, green edges lead to function parts and blue edges to arguments, red dots are occurrences of $S$; each green edge turns left, each blue edge turns right, and edges shrink. The two occurrences of $K$ are written out. The token starts at the root and comes eight times to a leaf going down; the numbers at a leaf say which of the eight arrivals are at that leaf. At an $S$ it turns; at the eighth arrival it halts, at the ringed $K$. It is never at the other $K$. The route between the leaves is not drawn. The run has $24$ transitions and its final log is the single address $\Zt_A[\Zo_B[X_C],X_D]$, where $A$, $B$, $C$, $D$ are the occurrences of $S$ in the order of their first visits. The run was unfolded by hand from the rules and each of its states checked in Lean against the definitions of the library (\texttt{route\_check.lean}, with the source of this paper); these checks are not part of the library.}
+\label{fig:t3}
+\end{figure}
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[Partial involutions; our reading]\label{rem:inv}
+Reading a combinator as a self-inverse table is not new. Abramsky interprets combinators as partial involutions given by rules $u\leftrightarrow v$, with explicit rules for a linear basis and for the combinators of the exponential~\citep{abramsky05}; the construction is that of Abramsky, Haghverdi and Scott~\citep{ahs02}, and Abramsky and Lenisa use the same algebra for realizability~\citep{al05}. In these works $S$ is a derived element and its involution is not displayed. Ciaffaglione, Honsell, Lenisa and Scagnetto show that the involution of an affine combinator can be read off its principal type, each pair of occurrences of a type variable giving one rule~\citep{chls18,hls25}; with Di~Gianantonio they extend this to a calculus with the exponential, typed with intersection types~\citep{cdhls19}. The principal type of $S$ is $(\alpha\to\beta\to\gamma)\to(\alpha\to\beta)\to\alpha\to\gamma$, and $S$ is not affine: $\alpha$ occurs three times. Read in the same way, the four pairs of~\eqref{eq:table} are the four identifications in this type. The pair $\p\,\p\,\p\leftrightarrow X_o\,\p\,\p$ is $\gamma$: the result of $S\,x\,y\,z$ is the result of $x$ on two arguments. The pair with $\Zo$ is $\alpha$: the first argument of $x$ is $z$. The pair $X_o\,\p\,\ell\leftrightarrow\p\,Y_o[\ell]\,\p$ is $\beta$: the second argument of $x$ is the result of $y$ on one argument. The pair with $\Zt$ is $\alpha$ again: the argument of $y$ is $z$. The two forms $\Zo$ and $\Zt$ keep the two uses of $z$ apart, and $\Zt$ carries two addresses because the second $z$ lies inside an argument. This is our reading and not a theorem. The cited works code the exponential differently, and we have not established a correspondence between their involution for $S$ and the table.
+\end{remark}
+
+\emph{What is not claimed.} We do not prove that the machine is reversible or injective on these terms; that the table consists of pairs is a property of the table. We prove nothing about the number of transitions, about the size of the tape or the log, or about the order of the visits in Theorem~\ref{thm:main}(4). The proofs use of $K$ and $I$ only that they are neither $S$ nor applications, but the theorem is checked for these two constants and no others. The derivation of the table from the $\lambda$-IAM is not formalised, and we do not derive Theorem~\ref{thm:main} from the theorems of~\citep{adv20}; in their machine the side condition that corresponds to the condition on the subscript never blocks a reachable state, which is the precedent for the second sentence of Theorem~\ref{thm:main}(2).
+
+\emph{Formalisation.} Theorem~\ref{thm:main}, Corollary~\ref{cor:halt}, Lemmas~\ref{lem:step} and~\ref{lem:leaf}, and the statements of Section~\ref{sec:example} that carry a name are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, module \lean{Ski/Token.lean}, under the names given with them, using only the axioms \lean{propext} and \lean{Quot.sound}. In the Lean source a node is the reversed word, from the node up to the root, and $\orig$ is a total function whose value at the three new nodes is not used. Not in the library: Remark~\ref{rem:inv}, the derivation of the table, and the run described in the caption of Figure~\ref{fig:t3}.
+
+{\footnotesize\setlength{\bibsep}{0pt}
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

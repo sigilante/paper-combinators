@@ -425,7 +425,7 @@ are stable frames.
 \end{entry}
 
 \begin{entry}{g:burying}{burying rule}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S13}
+\src{Unpublished notes}
 \lean{\texttt{Forget.three\_bury}, \texttt{SlotToll.never\_run}}
 Theorem. Three consecutive entries of the stack that are not towers of $S$ (\see{g:tower-s}) keep everything below them in its place for ever, whatever the head is. So a race (\see{g:race}) puts all older data out of reach, except what the codes and bases of the numbers hold.
 \end{entry}
@@ -620,7 +620,7 @@ are the notes' $\Hc^{x}$, $\Hc^{x}_2$ and $\Gc^{x}$ (\see{g:wl-calHx}), not the 
 \end{entry}
 
 \begin{entry}{g:counter-law}{counter law}{2026-12-08}
-\src{Draft \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops} (unnumbered), \S3}
+\src{S29, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, \S3}
 \lean{\texttt{Divide.counter}, \texttt{Divide.counter\_stops}, \texttt{Divide.divides}}
 Theorem. If the letters of a racing number (\see{g:race}) have the numbers $k_1,\dots,k_l$ as codes and a number $k$ races it, the head run stops exactly if one counter, started at $k$, ends at $0$ after one pass over the list; at $0$ it loads the next entry, otherwise it drops by one. For equal entries $k$ this means $k+1\mid l+1$.
 The terms are given, with $k$ written once for each letter.
@@ -846,7 +846,7 @@ of the frame-model run (S24, Lemma~3). \see{g:read-event}, \see{g:nested-tape}
 \end{entry}
 
 \begin{entry}{g:first-taker}{first-taker, $J^k(b)$}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S11}
+\src{Unpublished notes}
 \lean{\texttt{SelfCount.pass}, \texttt{SelfCount.count}, \texttt{SteeredLoop.arrive}}
 A term $J_c\,q$ with $J_c=S\,(S\,S\,c)$: it gives the head to its first argument. A number $k$ of first-takers $J^k(b)$ lets a first-taker pass whole to the base $b$, in $6k$ steps. With $g=S\,(S\,(S\,S))\,J$, head reduction of $g\,g\,S$ is at $g$ with $J^n(g)$ on top after $n(3n+1)$ steps; the term has $17$ leaves for $c=S$.
 \end{entry}
@@ -937,7 +937,7 @@ unreachable, and no invariant built from those node clauses proves Law~H (pencil
 \end{entry}
 
 \begin{entry}{g:gate}{gate, flag}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S9}
+\src{Unpublished notes}
 The three cells $S\,S\,J_\beta$, with $J_c=S\,(S\,S\,c)$, read with a flag on top of a number $T_n$ (\see{g:pump}). The flag $\beta\,a$ sends the head to the address $a$ with $T_n$ on top, after a run of $T_n$; the flag $S\,a$ sends it
 to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand; not mechanized.
 \end{entry}
@@ -972,7 +972,7 @@ would make $\mathrm{FIN}_{\mathrm{BT}}=h^{-1}(F)$ regular. \see{g:md}, \see{g:fi
 \end{entry}
 
 \begin{entry}{g:hand-over}{hands over in $s$ steps}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S8}
+\src{Unpublished notes}
 Of an address $t$: for all terms $w,y$, head reduction leads from $t\,w\,y$ in $s$ steps to $w\,u\,v\cdots$ for some $u,v$, without coming to $t$ in between. Theorem: then $T_n\,B\,X$ (\see{g:pump}) brings the exit $X$ to the head after
 $2^n(s+8)-7$ steps and $2^n$ visits to $t$. The visits read the stretch of tape at $t$, not a whole loop. By hand; not mechanized.
 \end{entry}
@@ -1366,10 +1366,10 @@ subterm of a normalizing term normalizes, and the term has an hnf.
 \end{entry}
 
 \begin{entry}{g:numeral}{numeral $[g_1,\dots,g_n]Z$, unit}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S5}
+\src{Unpublished notes}
 \lean{\texttt{UnitNum.law}, \texttt{UnitNum.switch\_unit\_K}, \texttt{UnitNum.count\_unit}}
 A unit is $S\,(S\,N\,g)$, with $S\,(S\,N\,g)\,B\,A\to^2N\,A\,(g\,A)\,(B\,A)$; a numeral nests $n$ units, $g_1$ outermost, on a base $Z$. It takes $A$ to $g_n\,(\cdots(g_1\,A))$ in $2n$ head steps and hands the result to $Z$. So it
-builds a tape for the parity reader, or a register (\see{g:register}), which the same head run then goes on to run. The units are given. Not the countdown numerals of \S7, which keep no running result.
+builds a tape for the parity reader, or a register (\see{g:register}), which the same head run then goes on to run. The units are given. Not the countdown numerals, which keep no running result.
 \end{entry}
 
 \begin{entry}{g:sym-o}{$o$}{2026-11-26}
@@ -1585,7 +1585,7 @@ frame. The proof uses ranks on the graphs $G_1$, $G_2$ (\see{g:sym-G}). \see{g:t
 \end{entry}
 
 \begin{entry}{g:pump}{pump, $B_n$, $T_n$}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S\S6 and~8}
+\src{Unpublished notes}
 A fixed tape on which head reduction never ends and whose top entry, at successive arrivals at one cell, runs through an unbounded sequence in closed form. First pump: $B_0=S\,t$, $B_{n+1}=S\,(B_n\,(q\,B_n))$, by hand. Second pump, $23$ tapes: $T_0=S\,t$,
 $T_{n+1}=S\,(S\,S\,T_n\,D_n)$, $D_n=S\,(S\,T_n\,(S\,S\,T_n))$, by finite symbolic runs and induction. Here $t,q$ are addresses, that is, tails of the tape. Unreviewed; not mechanized. \see{g:hand-over}, \see{g:gate}
 \end{entry}
@@ -1631,10 +1631,10 @@ block is not $\bot$ reduces to an hnf (S1, Thm.~9, \texttt{HnfSound.sound}).
 \end{entry}
 
 \begin{entry}{g:race}{race, racing letter, half number}{2026-12-08}
-\src{Draft \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops} (unnumbered), \S2}
+\src{S29, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, \S2}
 \lean{\texttt{Race.letter}, \texttt{Race.race\_le}, \texttt{Race.race\_lt}, \texttt{Race.no\_table\_stops}}
-The draft says link, payload, foot and chain for letter, code, base and number.
-A racing letter is $L_c\,N=S\,(S\,(S\,S\,c)\,N)$, with code $c$ and rest $N$ ($\Lambda_c$ in the working document): $L_c\,N\,B\,A\to^4A\,(N\,A)\,(c\,A\,(N\,A))\,(B\,A)$. A number is a row of such letters on a base; a half number is a number with one argument, which fills its slot. Two numbers run on each other lose a letter each every $8$ steps, and the base of the
+S29 says link, payload, foot and chain for letter, code, base and number.
+A racing letter is $L_c\,N=S\,(S\,(S\,S\,c)\,N)$, with code $c$ and rest $N$: $L_c\,N\,B\,A\to^4A\,(N\,A)\,(c\,A\,(N\,A))\,(B\,A)$. A number is a row of such letters on a base; a half number is a number with one argument, which fills its slot. Two numbers run on each other lose a letter each every $8$ steps, and the base of the
 shorter one comes to the head. Consequence: no finite tree automaton decides whether head reduction stops for terms over $S$ and one constant without a rule, not even for those that contain the constant exactly once.
 \end{entry}
 
@@ -1694,7 +1694,7 @@ refills recur. \see{g:conj-entry}, \see{g:wl-refill}
 \end{entry}
 
 \begin{entry}{g:register}{register, letter, handler, offer}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S4}
+\src{Unpublished notes}
 \lean{\texttt{Fold.fold}, \texttt{Fold.fold\_mod\_p}}
 A letter is $S\,(S\,h\,y)$ with handler $h$ and rest $y$; a register is a nest of letters. With the states $\mathbf c_0=S\,S$, $\mathbf c_{i+1}=S\,(S\,(S\,(S\,S))\,\mathbf c_i)$, a letter that offers $m$ takes state $0$ to $m$ and state $i+1$ to $i$. Theorem: head
 reduction runs this automaton over every register; $n$ letters that offer $p-1$ lead from state $0$ to the state $(p-(n\bmod p))\bmod p$.
@@ -1830,7 +1830,7 @@ window by $\args(x)\app[z,\,y\,z]$. A step fires iff its seat is $F$. \see{g:fir
 \end{entry}
 
 \begin{entry}{g:selector}{selectors $S$ and $S\,S$}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S13}
+\src{Unpublished notes}
 $S\,x\,y\,r\to x\,r\,(y\,r)$ and $S\,S\,x\,y\,r\to^2y\,r\,(x\,y\,r)$: $S$ chooses the first of two entries and $S\,S$ the second, on the next argument; the other one sinks into the stack. Not $K$ and its counterpart, as nothing is erased. \see{g:tower-s}
 \end{entry}
 
@@ -1880,7 +1880,7 @@ $\sz{y}=\sz{t}-2$; (LA) $t\to_h^{*}S\,(S\,S)\,y$ gives $\sz{y}\le\sz{t}-2$.
 \end{entry}
 
 \begin{entry}{g:slot-law}{slot law}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S13}
+\src{Unpublished notes}
 \lean{\texttt{SlotToll.slot\_iff}, \texttt{SlotToll.slot\_when}}
 Theorem. In a head run from $L_c\,N\,B\,g\cdots$ (\see{g:race}) the entry $B\,g$, the slot with the visitor, is ever used if and only if $g$ is a tower of $S$ (\see{g:tower-s}), for all $c,N,B$. So nothing that holds a number gets past a slot. It depends on the letter: $S\,(S\,S\,N)$ has a free slot.
 \end{entry}
@@ -1944,13 +1944,13 @@ senses agree in substance, and the first stable frame defines the first tooth an
 \end{entry}
 
 \begin{entry}{g:address-stack}{stack of addresses}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S10}
+\src{Unpublished notes}
 \lean{\texttt{AddrStack.inc}, \texttt{AddrStack.test}, \texttt{AddrStack.dec}, \texttt{AddrStack.settles}}
 An entry that represents, by its behaviour on two arguments, a list of addresses of the tape. Cells push the address after them, go to the top address, or pop and go to the new top address. On one tape a program of these cells is a row of pushes or ends in a loop of at most two instructions. Not the labels of \see{g:stack-program}.
 \end{entry}
 
 \begin{entry}{g:stack-program}{stack program, label}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S3}
+\src{Unpublished notes}
 \lean{\texttt{ParityStack.sim}, \texttt{ParityStack.terminates}, \texttt{ParityStack.depth}}
 A list of the instructions push, run and wait, each one or two cells, which act on a stack of return addresses (labels) held in one entry. Head reduction simulates every such program; every one ends, and its stack never holds more labels than it has pushes. Not a
 pushdown automaton: no push depends on data.
@@ -1994,7 +1994,7 @@ under weak reduction, not under head reduction.
 \end{entry}
 
 \begin{entry}{g:store-load}{store, wait, load; mixed program}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S2}
+\src{Unpublished notes}
 \lean{\texttt{ParityLoad.mixed\_keep\_hr}}
 Cells for the parity reader that put a bit on the stack as the entry $\beta\,q$ or $S\,(\beta\,q)$, keep it for $m$ cells, and set the bit of the switch from it. A mixed program is a sequence of these and the blocks of \see{g:program}. The stored value is chosen on the tape.
 \end{entry}
@@ -2114,7 +2114,7 @@ argument that uses Markov's principle (Cor.~14); the corollaries are not mechani
 \end{entry}
 
 \begin{entry}{g:tower-s}{tower of $S$}{2026-12-08}
-\src{Working document \emph{Computing with $S$ Alone} (unnumbered), \S13}
+\src{Unpublished notes}
 \lean{\texttt{SlotToll.Sig}}
 One of $S$, $S\,S$, $S\,(S\,S)$, $S\,(S\,(S\,S))$, \dots. The only terms that get past the slot of a racing letter (\see{g:slot-law}). Not the tower $M_d$ of \see{g:tower}.
 \end{entry}
@@ -2152,7 +2152,7 @@ Prefix regularity rests on them. \see{g:productive-runs}, \see{g:psi-skeleton}
 \end{entry}
 
 \begin{entry}{g:type-table}{type table $\mathrm T_\Theta$, stopping set}{2026-12-08}
-\src{Draft \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops} (unnumbered), \S4}
+\src{S29, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, \S4}
 \lean{\texttt{HeadTypes.table}, \texttt{HeadTypes.stops\_union}, \texttt{HeadTypes.stops\_bounded}, \texttt{HeadTypes.no\_bound}}
 For a finite set $\Theta$ of intersection types, the finite automaton that gives each subterm only types in $\Theta$. A term over $S$ and one constant without a rule has a head reduction that stops exactly if some $\mathrm T_\Theta$ accepts it. The stopping set of contexts $C,R$ and a term $P$ is the set of $n$ for which the head reduction of $C[R^n[P]]$ stops;
 it is eventually periodic if sets $\Theta$ of bounded size serve all its members. The converse fails. Whether it always is eventually periodic, is open.

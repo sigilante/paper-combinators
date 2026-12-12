@@ -1369,7 +1369,7 @@ subterm of a normalizing term normalizes, and the term has an hnf.
 \src{Unpublished notes}
 \lean{\texttt{UnitNum.law}, \texttt{UnitNum.switch\_unit\_K}, \texttt{UnitNum.count\_unit}}
 A unit is $S\,(S\,N\,g)$, with $S\,(S\,N\,g)\,B\,A\to^2N\,A\,(g\,A)\,(B\,A)$; a numeral nests $n$ units, $g_1$ outermost, on a base $Z$. It takes $A$ to $g_n\,(\cdots(g_1\,A))$ in $2n$ head steps and hands the result to $Z$. So it
-builds a tape for the parity reader, or a register (\see{g:register}), which the same head run then goes on to run. The units are given. Not the countdown numerals, which keep no running result.
+builds a tape for the parity reader, or a register (\see{g:register}), which the same head run then goes on to run. The units are given.
 \end{entry}
 
 \begin{entry}{g:sym-o}{$o$}{2026-11-26}
@@ -1945,8 +1945,8 @@ senses agree in substance, and the first stable frame defines the first tooth an
 
 \begin{entry}{g:address-stack}{stack of addresses}{2026-12-08}
 \src{Unpublished notes}
-\lean{\texttt{AddrStack.inc}, \texttt{AddrStack.test}, \texttt{AddrStack.dec}, \texttt{AddrStack.settles}}
-An entry that represents, by its behaviour on two arguments, a list of addresses of the tape. Cells push the address after them, go to the top address, or pop and go to the new top address. On one tape a program of these cells is a row of pushes or ends in a loop of at most two instructions. Not the labels of \see{g:stack-program}.
+\lean{\texttt{AddrStack.inc}, \texttt{AddrStack.test}, \texttt{AddrStack.dec}}
+An entry that represents, by its behaviour on two arguments, a list of addresses of the tape. Cells push the address after them, go to the top address, or pop and go to the new top address. Not the labels of \see{g:stack-program}.
 \end{entry}
 
 \begin{entry}{g:stack-program}{stack program, label}{2026-12-08}

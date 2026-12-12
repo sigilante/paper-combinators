@@ -8,9 +8,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% EMBARGOED draft.  No series number; numbering is N. E. Davis's decision.
-%% PLACEHOLDER: the Lean modules have no public release yet.  Set the tag here only.
-\newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
+%% Where the Lean modules are.  Set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -69,7 +68,7 @@ No finite automaton recognises the set of terms in $\TerK$ whose head reduction 
 
 In short, the two sets are not regular tree languages. The proof does not use that $f$ is computable.
 
-\emph{Why this does not contradict the automaton for $\Ter$.} The constant stops head reduction whatever arguments follow it, and no term in $\Ter$ does that: from each of the $35$ states at most three suitable arguments lead to the rejecting state (computed from the table in~\citep{dots}). So no $S$-term can take the place of $\kappa$. It is essential that $\kappa$ has no rule.
+\emph{Why this does not contradict the automaton for $\Ter$.} The constant stops head reduction whatever arguments follow it, and no term in $\Ter$ does that: from each of the $35$ states, appending at most three suitable arguments reaches the rejecting state (computed from the table in~\citep{dots}). So no $S$-term can take the place of $\kappa$. It is essential that $\kappa$ has no rule.
 If $\kappa$ were the combinator $K$ with its rule, then stopping would be undecidable, because $S$ and $K$ are a basis.
 
 \emph{Why the constant matters.} Whether $S$ alone supports universal computation is open~\citep{wolfram-cv}. In $\Ter$ a computation cannot report a result by stopping, since a finite automaton decides stopping. One may instead put a constant where the computation should arrive. Theorem~\ref{thm:main} says that the finite automaton does not survive this addition, and no more than that.
@@ -274,7 +273,7 @@ Let $c,P,Q$ be terms, $U=L_c^k(P)$ and $V=L_c^l(Q)$, with $k\ge2$ and $l\ge1$. W
 We refer to Lean for the proof. Its idea is that one round of Lemma~\ref{lem:race} puts three terms on top of the older arguments that keep them from ever being used. A second invariant shows that the argument ignored by the last link is never used either.
 
 \subsection*{Computed evidence}
-Our searches found no family whose stopping set is not eventually periodic. Table~\ref{tab:search} lists five of them, the last for the rule of Proposition~\ref{prop:exp} below. Two more, with $197{,}472$ and $4{,}608$ one-number families built from chains of small terms, also found none. The programs are not part of this paper's artifact. Except in the fourth row they use two or more constants and record which one reaches the head first; a family over several constants gives one over $\kappa$ if all but one are replaced by $\Omega$. \emph{Fitted} means that the recorded answers agree with an eventually periodic
+Our searches found no family whose stopping set is not eventually periodic. Table~\ref{tab:search} lists five of them, the last for the rule of Proposition~\ref{prop:exp} below. Two more, with $197{,}472$ and $4{,}608$ one-number families built from chains of small terms, also found none. The programs are not part of this paper's artifact, so these counts cannot be reproduced from it. Except in the fourth row they use two or more constants and record which one reaches the head first; a family over several constants gives one over $\kappa$ if all but one are replaced by $\Omega$. \emph{Fitted} means that the recorded answers agree with an eventually periodic
 sequence whose preperiod and period are bounded as stated. It is not a proof of periodicity.
 
 \begin{table}[ht]
@@ -312,7 +311,7 @@ From $n=10$ on this is more than $4{,}000$, and with sharing the reductions are 
 
 \section{The Lean development}\label{sec:lean}
 
-The modules are part of lean-ski~\citep{leanski}. They have no public release yet. Table~\ref{tab:lean} gives the names; the Lean names keep the working terms \emph{letter}, \emph{code}, \emph{base} and \emph{number} for link, payload, foot and chain. The script \texttt{check\_stop.py}, which shares no code with them, tests the step counts and the statements of Sections~\ref{sec:race}, \ref{sec:counter}
+The modules are on the branch \texttt{pure-s-launch} of lean-ski~\citep{leanski}, commit \texttt{3fa9f03}. Table~\ref{tab:lean} gives the names; the Lean names keep the working terms \emph{letter}, \emph{code}, \emph{base} and \emph{number} for link, payload, foot and chain. The script \texttt{check\_stop.py}, which shares no code with them, tests the step counts and the statements of Sections~\ref{sec:race}, \ref{sec:counter}
 and~\ref{sec:open} and Proposition~\ref{prop:converse} on small cases.
 
 \begin{table}[ht]

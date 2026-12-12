@@ -10,7 +10,7 @@
 | Theorem 2 (2), every nonempty program | Lean: `ParitySwitch.switch_hr`; on the frame model with any tail, `switch` |
 | The bit is the parity of the flips after the last clear (Definition 1) | Lean: `ParitySwitch.bit_spec` |
 | Lemma 4 (15 runs, gaps), Lemma 5 (first block), Lemma 6 (test cell) | Lean: `K0_keep` .. `E0_clear`, `lift`, `trans`; `first`; `probes` |
-| Proposition 10 (two-argument horizon) | Lean: `Horizon.horizon`, `Horizon.horizon_total` (branch pure-s-launch); for distinct variables, m >= 1, already `WriteOnlyMono.hnf_head` (release v1.33.0) |
+| Proposition 10 (two-argument horizon) | Lean: `Horizon.horizon`, `Horizon.horizon_total` (branch pure-s-launch @ `e5f1052`); for distinct variables and m >= 1, up to renaming, also `WriteOnlyMono.hnf_head` (release v1.33.0) |
 | The bound of Visser and van Oostrom from its proof (text after Proposition 10) | By hand, with standardization; the theorem is theirs |
 | Corollary 7 (time; the second cell of a block shows the bit) | By hand from Lemma 4; the gaps of the first block are computed (item 2) |
 | The test cell does not preserve the state; Example 8 | Script, concrete terms without a tail (items 7, 5) |
@@ -22,7 +22,7 @@
 Theorem numbers are those of the built PDF (one shared counter). The Lean claims use no axiom beyond `propext` and `Quot.sound`; the claims by hand and by script
 are outside that gate.
 
-The Lean development is `Ski/ParitySwitch.lean` in lean-ski, on top of `Ski/ParityReader.lean`. It is on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet. Proposition 10 is `Ski/Horizon.lean`, on branch pure-s-launch.
+The Lean development is `Ski/ParitySwitch.lean` in lean-ski, on top of `Ski/ParityReader.lean`. It is on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet. Proposition 10 is `Ski/Horizon.lean`, on branch pure-s-launch @ `e5f1052`.
 
 ## check_switch.py
 

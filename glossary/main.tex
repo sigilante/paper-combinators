@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -184,6 +184,8 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$N(w)$}{first arrival of the end marker $K$}{S24, \S1}{g:first-arrival}
 \sym{$l\overset{t}{\Longrightarrow}l'$}{a read of gap $t$ in the frame model}{S24, \S2}{g:read-event}
 \sym{$P_{\mathrm e}$, $P_{\mathrm o}$, $P_2$}{even and odd patterns; a tape pointer}{S24, \S3}{g:parity-reader}
+\sym{$C(n)$, $p_j$}{output word of the parity reader after $(de)^n$; its pointer letters}{S26, \S1}{g:output-word}
+\sym{$\varphi_T$}{the $n$-uniform reading with table $T=(T_0,T_1,T_2,T_3)$}{S26, Def.~1}{g:reading}
 \sym{$\mathrm{node}(w)$, $\xi_j$}{first variable head of the bare run; fresh variable}{S25, Def.~1}{g:bare-run}
 \sym{$\mathrm{seg}(w)$}{trace of the last cell of $w$}{S25, Def.~4}{g:datum}
 \sym{$\mathcal L$}{$\{S,S\,S\}\cup\{S\,S\,A\,S^j\}$, programs of chains with a node at every length}{S25, \S3}{g:conveyor}
@@ -422,6 +424,12 @@ u\,P_k\,Q_k$ in $k$ head steps. For $k\ge8$ neither $P_k$ nor $Q_k$ has an hnf, 
 are stable frames.
 \end{entry}
 
+\begin{entry}{g:burying}{burying rule}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{Forget.three\_bury}, \texttt{SlotToll.never\_run}}
+Theorem. Three consecutive entries of the stack that are not towers of $S$ (\see{g:tower-s}) keep everything below them in its place for ever, whatever the head is. So a race (\see{g:race}) puts all older data out of reach, except what the codes and bases of the numbers hold.
+\end{entry}
+
 \begin{entry}{g:sym-c}{$c$, $c_j$}{2026-11-26}
 Overloaded.
 \sense{S1, \S4} The weight table on pairs (h-block, block) (\see{g:weight}).
@@ -439,6 +447,14 @@ in neither, $M\,w_1\cdots w_r\red N\,w_1\cdots w_r$ iff $M\red N$. It follows fr
 a node $P\,v$, with $v$ a variable that occurs once, back to the original application node of $v$; the
 law fails over $\{S,K\}$, and over $\{S,B,C\}$ at $I_3=B\,C\,C$. The notes call it Theorem PEEL or Theorem RC
 (\see{g:wl-rc}); it is not Lemma PEEL of LOCK1-CT.
+\end{entry}
+
+\begin{entry}{g:censored}{censored read, status}{2026-12-08}
+\src{S26, \S4}
+A read is censored if it takes more than a stated cap of head steps; whether it ends is then unknown.
+The status of a read in S26 is finished (the marker reaches the head within the cap) or censored. A
+status that stays the same when old cells are replaced does not show that they have no influence on control: in the range computed, the status after $(de)^n$ does not show the parity that the gaps
+show. \see{g:gap}, \see{g:parity-reader}
 \end{entry}
 
 \begin{entry}{g:certificate}{certificate}{2026-11-26}
@@ -601,6 +617,13 @@ one-item $P\in\Hc$, $Q\in\Hc\cup\Ic\cup\{S\}$; (H4) $S\,(S\,P')\,\sigma\in\Hc$ f
 $\sigma\in\Cc$; (I) $S\,\sigma\,Q\in\Ic$ for $Q\in\Hc$, $\sigma\in\Cc$. $\Zc$ is the set of two-item
 members of $\Hc$, and $\Gc=\Zc\times\Hc$; every member of $\Gc$ is a normal pair (S12, Lemma~16). These
 are the notes' $\Hc^{x}$, $\Hc^{x}_2$ and $\Gc^{x}$ (\see{g:wl-calHx}), not the notes' $\Hc$.
+\end{entry}
+
+\begin{entry}{g:counter-law}{counter law}{2026-12-08}
+\src{S29, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, \S3}
+\lean{\texttt{Divide.counter}, \texttt{Divide.counter\_stops}, \texttt{Divide.divides}}
+Theorem. If the letters of a racing number (\see{g:race}) have the numbers $k_1,\dots,k_l$ as codes and a number $k$ races it, the head run stops exactly if one counter, started at $k$, ends at $0$ after one pass over the list; at $0$ it loads the next entry, otherwise it drops by one. For equal entries $k$ this means $k+1\mid l+1$.
+The terms are given, with $k$ written once for each letter.
 \end{entry}
 
 \begin{entry}{g:counter-run}{counter run}{2026-11-26}
@@ -822,6 +845,12 @@ the combinator $K$ marking the end of the tape. For pure-$S$ cells and tail it e
 of the frame-model run (S24, Lemma~3). \see{g:read-event}, \see{g:nested-tape}
 \end{entry}
 
+\begin{entry}{g:first-taker}{first-taker, $J^k(b)$}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{SelfCount.pass}, \texttt{SelfCount.count}, \texttt{SteeredLoop.arrive}}
+A term $J_c\,q$ with $J_c=S\,(S\,S\,c)$: it gives the head to its first argument. A number $k$ of first-takers $J^k(b)$ lets a first-taker pass whole to the base $b$, in $6k$ steps. With $g=S\,(S\,(S\,S))\,J$, head reduction of $g\,g\,S$ is at $g$ with $J^n(g)$ on top after $n(3n+1)$ steps; the term has $17$ leaves for $c=S$.
+\end{entry}
+
 \begin{entry}{g:fold}{fold, block of a term, class of a term}{2026-11-26}
 \sense{S1, \S2} The block of a term: $b(S)=0$, $b(u\,v)=\beta(b(u),b(v))$, a homomorphism into the
 block model that is invariant under reduction (S1, Lemma~3). S12, \S5 writes $\fold(t)$, with
@@ -907,6 +936,12 @@ unreachable, and no invariant built from those node clauses proves Law~H (pencil
 \see{g:law-h}
 \end{entry}
 
+\begin{entry}{g:gate}{gate, flag}{2026-12-08}
+\src{Unpublished notes}
+The three cells $S\,S\,J_\beta$, with $J_c=S\,(S\,S\,c)$, read with a flag on top of a number $T_n$ (\see{g:pump}). The flag $\beta\,a$ sends the head to the address $a$ with $T_n$ on top, after a run of $T_n$; the flag $S\,a$ sends it
+to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand; not mechanized.
+\end{entry}
+
 \begin{entry}{g:ground-loop}{ground loop}{2026-11-26}
 \src{S7, \S1; S8, \S1}
 \lean{\texttt{HeadRec.no\_ground\_loop}}
@@ -934,6 +969,12 @@ Theorem. If $M_{\mathsf d}$ rejects a closed $S$-term $t$, then $t\notin\mathrm{
 B\"ohm tree of $t$ is infinite. Lean proves the first conclusion; the second uses S23, Lemma~3, by hand.
 Half (B), that every accepted term has a finite B\"ohm tree, is S23, Conj.~10; both halves together
 would make $\mathrm{FIN}_{\mathrm{BT}}=h^{-1}(F)$ regular. \see{g:md}, \see{g:fin-bt}
+\end{entry}
+
+\begin{entry}{g:hand-over}{hands over in $s$ steps}{2026-12-08}
+\src{Unpublished notes}
+Of an address $t$: for all terms $w,y$, head reduction leads from $t\,w\,y$ in $s$ steps to $w\,u\,v\cdots$ for some $u,v$, without coming to $t$ in between. Theorem: then $T_n\,B\,X$ (\see{g:pump}) brings the exit $X$ to the head after
+$2^n(s+8)-7$ steps and $2^n$ visits to $t$. The visits read the stretch of tape at $t$, not a whole loop. By hand; not mechanized.
 \end{entry}
 
 \begin{entry}{g:head-run}{head run}{2026-11-26}
@@ -1324,6 +1365,13 @@ every term convertible with it reduces to that form and is no larger (S8, S9). B
 subterm of a normalizing term normalizes, and the term has an hnf.
 \end{entry}
 
+\begin{entry}{g:numeral}{numeral $[g_1,\dots,g_n]Z$, unit}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{UnitNum.law}, \texttt{UnitNum.switch\_unit\_K}, \texttt{UnitNum.count\_unit}}
+A unit is $S\,(S\,N\,g)$, with $S\,(S\,N\,g)\,B\,A\to^2N\,A\,(g\,A)\,(B\,A)$; a numeral nests $n$ units, $g_1$ outermost, on a base $Z$. It takes $A$ to $g_n\,(\cdots(g_1\,A))$ in $2n$ head steps and hands the result to $Z$. So it
+builds a tape for the parity reader, or a register (\see{g:register}), which the same head run then goes on to run. The units are given.
+\end{entry}
+
 \begin{entry}{g:sym-o}{$o$}{2026-11-26}
 \src{S5, Thm.~2}
 \lean{\texttt{D2.out2}}
@@ -1383,6 +1431,14 @@ by the prefix theorem the state is the image of a reduct of $(t\,D_1\cdots D_m)\
 $j>m+1$. Smallest case: $t=S\,S$, $D=(S,\,S\,S,\,S)$. \see{g:prefix-theorem}, \see{g:law-m}
 \end{entry}
 
+\begin{entry}{g:output-word}{output word $C(n)$}{2026-12-08}
+\src{S26, \S1, Lemma~5}
+After $(de)^n$, $n\ge2$, the first entry of the parity reader's frame is $S\,(c_1\,(\cdots(c_m\,p_0)))$ with
+$c_1\cdots c_m=C(n)$, a word in the letters $S$, $\beta$ and $p_j$. Here $p_j$ is the suffix of $(de)^n$ after $j$ cells, $C(2k+1)=B_k\cdots B_1$,
+$C(2k+2)=p_{4k+2}\,S\,B_k\cdots B_1$ and $B_i=\beta\,\beta\,p_{4i}\,S\,p_{4i-2}\,S$, with
+$\beta=S\,(S\,(S\,S)\,S)$. \see{g:reading}
+\end{entry}
+
 \begin{entry}{g:sym-P}{$P$, $P_k$, $\mathcal P$}{2026-12-05}
 Overloaded.
 \sense{S2, Def.~3} $P_k$, the approximants of productivity (\see{g:pk}).
@@ -1392,6 +1448,9 @@ function part of block $\bot$ reached by head reduction.
 \sense{S6, Lemma~7} $P_k$, with $Q_k$, the burst pair (\see{g:bursts}).
 \sense{S24, \S3} $P_{\mathrm e}$, $P_{\mathrm o}$, the even and odd patterns of the parity reader;
 $P_2=d\,(e\,K)$, the pointer two cells behind the frontier (\see{g:parity-reader}).
+\sense{S26, \S2} $P_j$, the last $j$ cells read, applied in turn to $K$; the lower-case $p_j$ is the suffix of
+$(de)^n$ after $j$ cells (\see{g:output-word}).
+\sense{S28, \S2} $P_1,P_3,P_4$, the same after a block (\see{g:program}).
 \end{entry}
 
 \begin{entry}{g:parity-reader}{parity reader}{2026-12-05}
@@ -1495,6 +1554,15 @@ Lemma. There is a map $\varpi$ from the blocks other than $\bot$ to $\{0,\dots,1
 run of a term $t$ with an hnf has at most $\varpi(\bar t)$ non-free steps. \see{g:two-bounds}
 \end{entry}
 
+\begin{entry}{g:program}{program of blocks, $\mathsf{keep}$, $\mathsf{flip}$, $\mathsf{clear}$, bit $b(p)$}{2026-12-08}
+\src{S28, Def.~1, Thm.~2, Lemma~4}
+\lean{\texttt{ParitySwitch.switch}, \texttt{ParitySwitch.switch\_keep\_hr}, \texttt{ParitySwitch.bit\_spec}}
+The blocks are words of six cells $\beta\,\beta\,X\,S\,Y\,S$ for the parity reader, with $\beta=S\,(S\,(S\,S)\,S)$: $\mathsf{keep}$ has $X=S\,(S\,S)\,S$, $\mathsf{flip}$ has
+$X=S\,(S\,S)$, both with $Y=S\,(S\,(S\,(S\,S)\,(S\,S)))$, and $\mathsf{clear}$ has $X=Y=e$. A program $p$ is a finite sequence of blocks;
+$b(p)$ is the parity of the number of $\mathsf{flip}$s after its last $\mathsf{clear}$, or of all $\mathsf{flip}$s if $p$ has no $\mathsf{clear}$. Theorem (Lean): for every tail of $S$-terms, including the empty one, the reader reads every nonempty program to
+its end, and for every program $p$ the gap of $e$ after $p\,\mathsf{keep}$ is $29$ if $b(p)=1$ and $18$ if $b(p)=0$. This is one bit of finite control on a given tape, not universality. The proof closes five patterns under the three blocks. Not the blocks of the block model (\see{g:block-model}). \see{g:parity-reader}, \see{g:gap}
+\end{entry}
+
 \begin{entry}{g:prop-bot}{Prop.~BOT${}={}$CT; CT at the next state}{2026-11-28}
 \src{S15, Prop.~9, Prop.~10}
 Proposition. For $R$ without an hnf, $\mathrm{CT}(R)$ holds iff $\mathrm{CT}(\rest(R))$ holds, and CT at $R$
@@ -1514,6 +1582,12 @@ The pair $(\bar f,\bar w)$ of values of the first stable frame $f\,w$ of a term 
 \lean{\texttt{GCert.psi\_skeleton}, \texttt{PsiSkel.root\_head\_not\_comb}}
 Lemma. The head run of a term without an hnf has at most $77$ non-free steps before its first stable
 frame. The proof uses ranks on the graphs $G_1$, $G_2$ (\see{g:sym-G}). \see{g:two-bounds}
+\end{entry}
+
+\begin{entry}{g:pump}{pump, $B_n$, $T_n$}{2026-12-08}
+\src{Unpublished notes}
+A fixed tape on which head reduction never ends and whose top entry, at successive arrivals at one cell, runs through an unbounded sequence in closed form. First pump: $B_0=S\,t$, $B_{n+1}=S\,(B_n\,(q\,B_n))$, by hand. Second pump, $23$ tapes: $T_0=S\,t$,
+$T_{n+1}=S\,(S\,S\,T_n\,D_n)$, $D_n=S\,(S\,T_n\,(S\,S\,T_n))$, by finite symbolic runs and induction. Here $t,q$ are addresses, that is, tails of the tape. Unreviewed; not mechanized. \see{g:hand-over}, \see{g:gate}
 \end{entry}
 
 \begin{entry}{g:sym-Q}{$Q$, $\mathcal Q$, $Q_k$, $q_n$}{2026-11-26}
@@ -1556,6 +1630,14 @@ a head normal form. S1 proves that it does: rejection gives no hnf (S1, Cor.~5),
 block is not $\bot$ reduces to an hnf (S1, Thm.~9, \texttt{HnfSound.sound}).
 \end{entry}
 
+\begin{entry}{g:race}{race, racing letter, half number}{2026-12-08}
+\src{S29, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, \S2}
+\lean{\texttt{Race.letter}, \texttt{Race.race\_le}, \texttt{Race.race\_lt}, \texttt{Race.no\_table\_stops}}
+S29 says link, payload, foot and chain for letter, code, base and number.
+A racing letter is $L_c\,N=S\,(S\,(S\,S\,c)\,N)$, with code $c$ and rest $N$: $L_c\,N\,B\,A\to^4A\,(N\,A)\,(c\,A\,(N\,A))\,(B\,A)$. A number is a row of such letters on a base; a half number is a number with one argument, which fills its slot. Two numbers run on each other lose a letter each every $8$ steps, and the base of the
+shorter one comes to the head. Consequence: no finite tree automaton decides whether head reduction stops for terms over $S$ and one constant without a rule, not even for those that contain the constant exactly once.
+\end{entry}
+
 \begin{entry}{g:sym-r}{$r$, $R$}{2026-12-05}
 Overloaded.
 \sense{S1, \S4} $r(t)$, the weight of a term (\see{g:weight}).
@@ -1572,6 +1654,17 @@ A moment at which the unread rest of the tape, the frontier, reaches the head. I
 the frontier is the marker $K$; $l\overset{t}{\Longrightarrow}l'$ says that from the frame $l$ the
 first $t-1$ seats have head $S$ and the $t$-th has head $K$, and $l'$ is the stack then. To read the
 next cell $c$, the frontier $K$ becomes $c\,K$ in every pointer. \see{g:gap}, \see{g:first-arrival}
+\end{entry}
+
+\begin{entry}{g:reading}{reading of the output word, $n$-uniform, table}{2026-12-08}
+\src{S26, Def.~1, Thm.~2, Cor.~3}
+A reading replaces each pointer letter $p_j$ of $C(n)$ by a cell in $\Ter$; it is $n$-uniform if the
+cell depends only on $j$. The table $T=(T_0,T_1,T_2,T_3)$ gives the reading $\varphi_T$, which replaces
+$p_j$ by $T_{(j/2)\bmod4}$. Theorem, proved by hand from finite runs checked by a script and from S24's Lean theorem:
+for $64$ tables and every $n\ge5$, the parity reader reads $\varphi_T(C(n))$, and the gaps of six
+probes after it do not depend on $n$ (for $d\,e$, up to $5000$ steps). A reading that depends on $2n-j$ can show
+the parity of $n$: the gap of $e$ is $31$ for even $n$ and $49$ for odd $n$. An $n$-uniform reading need not lose $n$:
+with $S\,S\,(S\,S)$ for every pointer the gap of $e$ grows linearly (computed, $6\le n\le25$). \see{g:output-word}, \see{g:parity-reader}
 \end{entry}
 
 \begin{entry}{g:realizable}{realizable prefixes}{2026-11-26}
@@ -1598,6 +1691,13 @@ bound on consumption, Dance of the Starlings, Thm.~22). \see{g:spare-args}, \see
 \src{S12, \S8}
 A move of a normal pair with at least one non-literal entry. All-literal moves shrink the stack, so
 refills recur. \see{g:conj-entry}, \see{g:wl-refill}
+\end{entry}
+
+\begin{entry}{g:register}{register, letter, handler, offer}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{Fold.fold}, \texttt{Fold.fold\_mod\_p}}
+A letter is $S\,(S\,h\,y)$ with handler $h$ and rest $y$; a register is a nest of letters. With the states $\mathbf c_0=S\,S$, $\mathbf c_{i+1}=S\,(S\,(S\,(S\,S))\,\mathbf c_i)$, a letter that offers $m$ takes state $0$ to $m$ and state $i+1$ to $i$. Theorem: head
+reduction runs this automaton over every register; $n$ letters that offer $p-1$ lead from state $0$ to the state $(p-(n\bmod p))\bmod p$.
 \end{entry}
 
 \begin{entry}{g:replay}{replay}{2026-11-26}
@@ -1729,6 +1829,11 @@ The first entry $x$ of a frame $[x,y,z]\app r$ with at least three entries; the 
 window by $\args(x)\app[z,\,y\,z]$. A step fires iff its seat is $F$. \see{g:firing}
 \end{entry}
 
+\begin{entry}{g:selector}{selectors $S$ and $S\,S$}{2026-12-08}
+\src{Unpublished notes}
+$S\,x\,y\,r\to x\,r\,(y\,r)$ and $S\,S\,x\,y\,r\to^2y\,r\,(x\,y\,r)$: $S$ chooses the first of two entries and $S\,S$ the second, on the next argument; the other one sinks into the stack. Not $K$ and its counterpart, as nothing is erased. \see{g:tower-s}
+\end{entry}
+
 \begin{entry}{g:self-dead}{self-dead}{2026-11-26}
 \src{S12, \S3}
 \lean{\texttt{Lock1Tables.self\_dead}}
@@ -1772,6 +1877,12 @@ $\sz{t}\le\sz{u}$ (S4, \texttt{WordProblem.sz\_wstep}; S12, \S1).
 Lemma. Four laws on how head reduction changes sizes: (F) factors a head reduction; (L0) a head
 reduction that ends in a spine of at most one item is empty; (L1) $t\to_h^{*}S\,S\,y$ gives
 $\sz{y}=\sz{t}-2$; (LA) $t\to_h^{*}S\,(S\,S)\,y$ gives $\sz{y}\le\sz{t}-2$.
+\end{entry}
+
+\begin{entry}{g:slot-law}{slot law}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{SlotToll.slot\_iff}, \texttt{SlotToll.slot\_when}}
+Theorem. In a head run from $L_c\,N\,B\,g\cdots$ (\see{g:race}) the entry $B\,g$, the slot with the visitor, is ever used if and only if $g$ is a tower of $S$ (\see{g:tower-s}), for all $c,N,B$. So nothing that holds a number gets past a slot. It depends on the letter: $S\,(S\,S\,N)$ has a free slot.
 \end{entry}
 
 \begin{entry}{g:join-bound}{Small Join, join bound}{2026-11-26}
@@ -1832,6 +1943,19 @@ senses agree in substance, and the first stable frame defines the first tooth an
 \see{g:f2}, \see{g:tooth}
 \end{entry}
 
+\begin{entry}{g:address-stack}{stack of addresses}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{AddrStack.inc}, \texttt{AddrStack.test}, \texttt{AddrStack.dec}}
+An entry that represents, by its behaviour on two arguments, a list of addresses of the tape. Cells push the address after them, go to the top address, or pop and go to the new top address. Not the labels of \see{g:stack-program}.
+\end{entry}
+
+\begin{entry}{g:stack-program}{stack program, label}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{ParityStack.sim}, \texttt{ParityStack.terminates}, \texttt{ParityStack.depth}}
+A list of the instructions push, run and wait, each one or two cells, which act on a stack of return addresses (labels) held in one entry. Head reduction simulates every such program; every one ends, and its stack never holds more labels than it has pushes. Not a
+pushdown automaton: no push depends on data.
+\end{entry}
+
 \begin{entry}{g:state}{state}{2026-11-26}
 \sense{S11, \S1} A term $\rest^n(t)$, $n\ge0$, of a term $t$ without an hnf.
 \sense{S12, \S2} A normal pair $(A_n,W_n)$ of the run of a normal pair; it stands for a term
@@ -1867,6 +1991,12 @@ a stable frame are head steps of its stem. \see{g:stable-frame}, \see{g:frame}
 Lemma of~\citep[Lemma~5.1]{davis-si}: the interpreter's \texttt{step} answers \texttt{nothing} on a
 weak head normal form and \texttt{just} of the contracted term on a head redex. It holds as stated
 under weak reduction, not under head reduction.
+\end{entry}
+
+\begin{entry}{g:store-load}{store, wait, load; mixed program}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{ParityLoad.mixed\_keep\_hr}}
+Cells for the parity reader that put a bit on the stack as the entry $\beta\,q$ or $S\,(\beta\,q)$, keep it for $m$ cells, and set the bit of the switch from it. A mixed program is a sequence of these and the blocks of \see{g:program}. The stored value is chosen on the tape.
 \end{entry}
 
 \begin{entry}{g:strong-s7}{strong S7 conjecture}{2026-11-26}
@@ -1983,6 +2113,12 @@ context $C$, and $t\approx_F u$ means equal folds in every $M_d$; each relation 
 argument that uses Markov's principle (Cor.~14); the corollaries are not mechanized. \see{g:prefix-regularity}, \see{g:wl-cl1}
 \end{entry}
 
+\begin{entry}{g:tower-s}{tower of $S$}{2026-12-08}
+\src{Unpublished notes}
+\lean{\texttt{SlotToll.Sig}}
+One of $S$, $S\,S$, $S\,(S\,S)$, $S\,(S\,(S\,S))$, \dots. The only terms that get past the slot of a racing letter (\see{g:slot-law}). Not the tower $M_d$ of \see{g:tower}.
+\end{entry}
+
 \begin{entry}{g:trace}{TRACE (S16, Lemma~14)}{2026-11-28}
 \src{S16, Lemma~14}
 Lemma. Over $X\subseteq\{S,B,C,I\}$, if $f\hred S\,a\,b$ in at least one head step, the last step is
@@ -2000,12 +2136,26 @@ Reading $\approx$ as $t^\infty=u^\infty$ rests on S3 and is not mechanized. \see
 \see{g:wl-bad-pair}
 \end{entry}
 
+\begin{entry}{g:two-argument-horizon}{two-argument horizon}{2026-12-08}
+\src{S28, Prop.~10}
+\lean{\texttt{Horizon.horizon}, \texttt{Horizon.horizon\_total}; for distinct variables, $m\ge1$, \texttt{WriteOnlyMono.hnf\_head}}
+Proposition. For a closed $S$-term $x$, variables $a,b$ and any terms $r_1,\dots,r_m$ built from $S$ and variables, if the head reduction of $x\,a\,b\,r_1\cdots r_m$ brings a variable to the
+head, it is $a$ or $b$; if $m\ge1$, the head reduction is infinite or does so.
+\end{entry}
+
 \begin{entry}{g:two-bounds}{two bounds on head reduction}{2026-11-26}
 \src{S6, \S3 (Lemmas~6 and~8)}
 \lean{\texttt{BExp.r1\_le}, \texttt{GCert.psi\_skeleton}}
 Lemmas. The head run of a term with an hnf has at most $\varpi(\bar t)\le10$ non-free steps, and the
 head run of a term without an hnf has at most $77$ non-free steps before its first stable frame.
 Prefix regularity rests on them. \see{g:productive-runs}, \see{g:psi-skeleton}
+\end{entry}
+
+\begin{entry}{g:type-table}{type table $\mathrm T_\Theta$, stopping set}{2026-12-08}
+\src{S29, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, \S4}
+\lean{\texttt{HeadTypes.table}, \texttt{HeadTypes.stops\_union}, \texttt{HeadTypes.stops\_bounded}, \texttt{HeadTypes.no\_bound}}
+For a finite set $\Theta$ of intersection types, the finite automaton that gives each subterm only types in $\Theta$. A term over $S$ and one constant without a rule has a head reduction that stops exactly if some $\mathrm T_\Theta$ accepts it. The stopping set of contexts $C,R$ and a term $P$ is the set of $n$ for which the head reduction of $C[R^n[P]]$ stops;
+it is eventually periodic if sets $\Theta$ of bounded size serve all its members. The converse fails. Whether it always is eventually periodic, is open.
 \end{entry}
 
 \begin{entry}{g:sym-U}{$U$, $U_j$}{2026-11-26}

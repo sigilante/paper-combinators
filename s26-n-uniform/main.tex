@@ -1,0 +1,369 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski release cited throughout.  Change it here only (it is also used in refs.bib).
+\newcommand{\leancommit}{\texttt{v1.32.0} (commit \texttt{b9c38fc})}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\app}{\mathbin{+\!\!+}}
+\newcommand{\Pe}{P_{\mathrm e}}
+\newcommand{\Po}{P_{\mathrm o}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[Readings That Lose the Count]{Sixty-Four Uniform Readings That Lose the Parity Reader's Count}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The parity reader of S24 is a closed term built from the combinator $S$. On the tape $(de)^n$ of cells
+$d$ and $e$ it shows the parity of $n$ in the number of head steps that the next cell takes, and it
+writes a word $C(n)$ into its state. We ask whether the parity survives when the reader takes $C(n)$ as
+its next tape. The letters of $C(n)$ are two cells and pointers $p_j$ into the old tape, so each
+pointer must first be replaced by a closed cell. We choose that cell from a table of four, by $j/2$
+modulo $4$, so the choice does not depend on $n$. For $64$ such tables we prove that, for every
+$n\ge5$, the reader reads the whole word, whether it starts on the word or continues from $(de)^n$ or
+$(de)^n\,e$, and that the step counts of the probes $d,e,dd,de,ed,ee$ after it do not depend
+on $n$ (for $de$, up to a cap of $5000$ steps). So these probes do not show the parity. The proof is an
+induction over finite symbolic runs that a script checks; it rests on the Lean theorem of S24 for
+the first round. A choice that depends on $2n-j$ does show the parity: $31$ steps for even $n$, $49$
+for odd $n$. Nor does every choice independent of $n$ lose it: with $S\,S\,(S\,S)$ for every pointer, the
+step count grows with $n$ in the range computed, $6\le n\le25$. We know no $S$-term that
+extracts $C(n)$ from the state and lays it out as a tape.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, tape reader, feedback}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\Ter$ be the set of closed terms built from $S$ by application, with head step
+$S\,x\,y\,z\,r_1\cdots r_m\to x\,z\,(y\,z)\,r_1\cdots r_m$. Whether $S$ alone is computationally
+universal is a question raised by Wolfram~\citep{wolfram-cv}; we know of no answer. It is not a basis, since it cannot erase~\citep{church41}. S24~\citep{s24}
+gives a reader that stores one bit of its input and keeps reading. A machine must also compute from
+what it has stored. This paper tests the simplest way to do so: give the reader its own output as
+input. Call reading $(de)^n$ the \emph{first round} and reading the output the \emph{second}. The output
+contains pointers, which we must first replace by cells. For $64$ replacements that do not depend on $n$ we
+show that the second round loses the parity of $n$ on six short probes. Some other replacements do not lose it.
+
+\emph{The reader.} As in~\citep{s24}, let $R=S\,(S\,S)\,S\,S\,S\,S$, $\beta=S\,(S\,(S\,S)\,S)$, $d=S$ and
+$e=S\,(S\,(S\,(S\,S))\,\beta)$. Fix a tail $V_1,\dots,V_r\in\Ter$ with $r\ge6$. For a word
+$w=c_1\cdots c_L$ of cells $c_i\in\Ter$, let $N(w)$ be the first step at which the marker $K$
+reaches the head in the head reduction of $R\,(c_1\,(\cdots(c_L\,K)))\,V_1\cdots V_r$, if there is one.
+The \emph{gap} of $c$ after $w$ is $N(wc)-N(w)$. By~\citep[Thm.~1]{s24} the gap of $e$ after $(de)^n$,
+$n\ge2$, is $12$ if $n$ is even and $11$ if $n$ is odd.
+
+\emph{Its output.} Let $p_j$ be the suffix of the tape $(de)^n$ after its first $j$ cells. When the
+reader has read $(de)^n$, $n\ge2$, the term is $K$ applied to a list of arguments, and the first
+argument is $S\,(c_1\,(c_2\,(\cdots(c_m\,p_0))))$,
+where $c_1\cdots c_m$ is the word $C(n)$ given, for $k\ge0$, by
+\begin{equation}\label{eq:C}
+\begin{gathered}
+C(2k+1)=B_k\cdots B_1,\qquad C(2k+2)=p_{4k+2}\,S\,B_k\cdots B_1,\\
+B_i=\beta\,\beta\,p_{4i}\,S\,p_{4i-2}\,S.
+\end{gathered}
+\end{equation}
+Lemma~\ref{lem:chain} proves this. Every pointer index in $C(n)$ is even.
+
+\begin{definition}\label{def:phi}
+A \emph{reading} replaces each letter $p_j$ of $C(n)$ by a cell in $\Ter$ and keeps the letters $S$
+and $\beta$. A reading is \emph{$n$-uniform} if the cell depends only on $j$, not on $n$. The reading
+$\varphi_T$ of a \emph{table} $T=(T_0,T_1,T_2,T_3)$ replaces $p_j$ by $T_{(j/2)\bmod4}$; it is
+$n$-uniform.
+\end{definition}
+
+\begin{theorem}\label{thm:main}
+Let $T_0,T_2\in\{e,\beta,S\,S,S\,(S\,S)\}$ and $T_1,T_3\in\{e,\beta\}$. Let $n\ge5$, and let $w$ be one of
+$\varphi_T(C(n))$, $(de)^n\,\varphi_T(C(n))$ and $(de)^n\,e\,\varphi_T(C(n))$. Then $N(w')$ exists for every
+prefix $w'$ of $w$. After $w$ the reader reads $d$, $e$, $dd$, $ed$ and $ee$, with gaps
+\[
+1;\qquad g;\qquad 1,1;\qquad g,1;\qquad g,h,
+\]
+and $N(wde)$, if it exists, is greater than $N(wd)+5000$. Here $g$ and $h$ depend on $T$ only:
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+& $T_1=e$ & \multicolumn{4}{c}{$T_1=\beta$}\\
+\cmidrule(l){3-6}
+& & $T_2\in\{e,\beta\}$ & $T_2=S\,(S\,S)$ & $T_2=S\,S,\ T_3=e$ & $T_2=S\,S,\ T_3=\beta$\\
+\midrule
+$g$ & $49$ & $31$ & $34$ & $39$ & $40$\\
+$h$ & $11$ & $12$ & $12$ & $12$ & $12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+So these probes do not show the parity of $n$, or anything else about $n$, after the second
+round. This holds even when the second round continues the first, whose state does
+hold the parity. Theorem~\ref{thm:main} says nothing about longer probes, or about $de$ beyond the cap.
+
+A reading that depends on $n$ can show the parity. Let $\psi$ replace $p_j$ by $e$ if $n-j/2$ is even and
+by $\beta$ if it is odd; a finite automaton that scans $(de)^n$ from its right end can compute $\psi$.
+
+\begin{corollary}\label{cor:split}
+Let $n\ge5$, and let $w$ be $\psi(C(n))$, $(de)^n\,\psi(C(n))$ or $(de)^n\,e\,\psi(C(n))$. The gap
+of $e$ after $w$ is $31$ if $n$ is even and $49$ if $n$ is odd.
+\end{corollary}
+
+\begin{proof}
+For even $n$, $\psi=\varphi_T$ with $T=(e,\beta,e,\beta)$; for odd $n$, $\psi=\varphi_T$ with
+$T=(\beta,e,\beta,e)$. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+Here the reading, not the reader, supplies the parity: it replaces $p_2$, near the end of every $C(n)$, by $\beta$ or
+$e$ according to the parity of $n$, and the gap reports that cell.
+
+An $n$-uniform reading need not lose the count. If every pointer is replaced by $S\,S\,(S\,S)$, the gap of
+$e$ after the word grows linearly with $n$ in the range computed. And there are tables for which the second round,
+when it continues the first, has a read of more than $5000$ steps for every even $n\ge5$ and for no odd
+one (Section~\ref{sec:scope}).
+
+\emph{Status.} Theorem~\ref{thm:main} is proved by hand from finitely many symbolic runs, which the
+script \texttt{check\_uniform.py} beside this paper evaluates; these runs are not mechanized. The
+first round is mechanized: S24~\citep{s24} proves in Lean~4~\citep{lean4,leanski} that the reader reads
+$(de)^n$ and ends in one of two patterns. It also proves there the bridge from completed reads of
+frames to head reduction; we extend it by hand to the unfinished read of $de$. No step is classical.
+
+\section{Frames and the output word}\label{sec:frames}
+
+We use the frames of~\citep[\S2]{s24}. A frame is a list of terms over $S$ and the marker $K$, standing
+for $S$ applied to its entries in order; its first entry is its \emph{seat}. A step needs three entries and
+replaces $[x,y,z]\app r$ by $\mathrm{args}(x)\app[z,\,y\,z]\app r$, where $\mathrm{args}(x)$ lists the arguments
+of the head of $x$. A read ends with the step whose seat has head $K$; the list $l$ after it stands for $K$
+applied to $l$. To read the next cell $c$, replace $K$ by $c\,K$ in every entry of $l$ and start from the frame
+$\mathrm{args}(c)\app[K]\app l[c\,K/K]$. The gap is the number of steps of the read. For cells
+$c_1,\dots,c_L$ already read, let $P_j=c_{L-j+1}\,(\cdots(c_L\,K))$. So $P_0=K$, and after $(de)^n$ the
+suffix $p_j$ is $P_{2n-j}$. Reading a cell $c$ replaces $K$ by $c\,K$, and so turns the old $P_j$ into the new
+$P_{j+1}$.
+
+A \emph{pattern} is a list of terms with variables, and an \emph{instance} of it is $l\app J$, where
+$l$ is a substitution instance of the list and $J$ is any list.
+
+\begin{lemma}[symbolic runs]\label{lem:sym}
+Suppose that a run of reads from a pattern never has a variable at the head of its seat and never has
+fewer than three entries at a step. Then every instance has the same run, with the same gaps, and ends at
+an instance of the final list. If the run makes $s$ steps without completing a read, so does every
+instance.
+\end{lemma}
+
+\begin{proof}
+A step uses only the head and arguments of the seat and the next two entries, so it commutes with
+substitution and leaves $J$ in place. For a substitution $\sigma$ we have
+$(t\sigma)[c\,K/K]=t[c\,K/K]\,\sigma'$ with $\sigma'(x)=\sigma(x)[c\,K/K]$, so the start of the next read is again
+an instance, with $J[c\,K/K]$ for $J$.
+\end{proof}
+
+The patterns of~\citep[\S3]{s24} are, with $P_2=d\,(e\,K)$ and $f=S\,(\beta\,x_0)$,
+\begin{align*}
+\Pe&=[S\,(P_2\,x_0),\;\beta\,(K\,(S\,(P_2\,x_0))),\;x_1,\;x_2,\;x_3,\;x_4],\\
+\Po&=[f,\;K\,f\,(S\,(K\,f))\,x_1,\;x_2,\;x_3,\;x_4,\;x_5].
+\end{align*}
+By~\citep[Thm.~9]{s24} (Lean), the reader reads $(de)^n$ for $n\ge2$ and ends at an instance of $\Pe$ if $n$ is
+even and of $\Po$ if $n$ is odd.
+
+\begin{lemma}[output]\label{lem:chain}
+For $n\ge2$ the first entry of the frame after $(de)^n$ is $S\,(c_1\,(\cdots(c_m\,p_0)))$ with
+$c_1\cdots c_m=C(n)$ as in~\eqref{eq:C}.
+\end{lemma}
+
+\begin{proof}
+The script computes the cases $n=2,3$, where $C(2)=p_2\,S$ and $C(3)=\beta\,\beta\,p_4\,S\,p_2\,S$,
+and two symbolic runs. Reading $d\,e\,d\,e$ takes $\Pe$ to an instance of $\Pe$ and $\Po$ to an instance of $\Po$, with $x_0$
+replaced respectively by
+\[
+S\,(\beta\,(\beta\,(P_4\,(S\,(P_6\,x_0)))))\quad\text{and}\quad
+\beta\,(P_2\,(S\,(P_4\,(S\,(\beta\,x_0))))).
+\]
+The first entries of $\Pe$ and $\Po$ are $S\,(P_2\,x_0)$ and $S\,(\beta\,x_0)$. After $(de)^{n+2}$ we have
+$P_2=p_{2n+2}$, $P_4=p_{2n}$ and $P_6=p_{2n-2}$, and the last of these is the $P_2$ of the frame after $(de)^n$. So,
+by Lemma~\ref{lem:sym},
+\[
+C(n+2)=\begin{cases}
+p_{2n+2}\,S\,\beta\,\beta\,p_{2n}\,S\,C(n)&(n\text{ even}),\\
+\beta\,\beta\,p_{2n+2}\,S\,p_{2n}\,S\,C(n)&(n\text{ odd}),
+\end{cases}
+\]
+and~\eqref{eq:C} follows by induction.
+\end{proof}
+
+\section{The certificates}\label{sec:cert}
+
+Fix $T$ as in Theorem~\ref{thm:main}. By~\eqref{eq:C}, $\varphi_T(B_i)$ depends only on the parity of $i$: it is
+\[
+E=\beta\,\beta\,T_0\,S\,T_3\,S\ \ (i\text{ even}),\qquad O=\beta\,\beta\,T_2\,S\,T_1\,S\ \ (i\text{ odd}).
+\]
+The two letters before the blocks, for $n=2k+2$, become $T_1\,S$ if $k$ is even and $T_3\,S$ if $k$ is odd.
+Hence, for $n\ge5$,
+\begin{equation}\label{eq:words}
+\begin{gathered}
+\varphi_T(C(n))=u\,(E\,O)^m\quad\text{with }m\ge0\text{ and}\\
+u\in\{E\,O,\ O\,E\,O\}\ (n\text{ odd}),\qquad u\in\{T_1\,S\,E\,O,\ T_3\,S\,O\,E\,O\}\ (n\text{ even}).
+\end{gathered}
+\end{equation}
+
+\begin{lemma}[certificate]\label{lem:cert}
+There is a pattern $W_T$ of four entries, over $S$, $K$ and one variable $y$, such that:
+\begin{enumerate}
+\item[(B)] reading $u$ leads to an instance of $W_T$, for both $u$ of each parity in~\eqref{eq:words}, from each
+of these frames: the reader's first read event; every instance of $\Po$ ($n$ odd) or $\Pe$ ($n$ even)
+after $(de)^n$; and the frame that such an instance reaches by reading $e$;
+\item[(C)] reading $E\,O$ from any instance of $W_T$ leads to an instance of $W_T$;
+\item[(P)] from any instance of $W_T$, the words $d,e,dd,ed,ee$ are read with the gaps of
+Theorem~\ref{thm:main}, and $de$ is read with gap $1$ for $d$ and more than $5000$ steps for $e$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each of the $64$ tables the script constructs $W_T$ by anti-unification, a step that need not be trusted, and then
+evaluates the $12$ runs of~(B), the run of~(C) and the $6$ runs of~(P), with $V_1,\dots,V_6$,
+$x_0,\dots,x_5$ and $y$ as free variables. In every run no variable reaches the head and at least three
+entries are present at each step, and the first four entries of each final frame in~(B) and~(C) are
+a substitution instance of $W_T$. Lemma~\ref{lem:sym} extends the runs to all instances. The script
+writes $W_T$ with pointers $P_j$, all with $j\le10$. Each such $P_j$ is a fixed term, the last $j$ cells of $E\,O$ applied
+to $K$, since all the runs of~(B) and~(C) end by reading $E\,O$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $\varphi_T(C(n))=u\,(E\,O)^m$ as in~\eqref{eq:words}. If $w=\varphi_T(C(n))$, start at the reader's first
+read event. Otherwise, by~\citep[Thm.~9]{s24}, the reader reads $(de)^n$ and ends at an instance of $\Pe$ or $\Po$
+by the parity of $n$; if $w$ begins with $(de)^n\,e$, start at the frame reached by reading $e$. By~(B) the
+reader reads up to the end of $u$ and reaches an instance of $W_T$. By~(C), applied $m$ times, it reads the rest
+of $w$ and is again at an instance of $W_T$. Now~(P) gives the gaps. The bridge~\citep[Lemma~3]{s24} turns
+completed reads and their gaps into first arrivals $N$.
+
+The read of $e$ after $wd$ need not end. Apply the bridge to the word $wd$ with $e\,K$ as the rest of the tape: after $N(wd)$ steps
+the term is $e\,K$ applied to $l[e\,K/K]$, where $l$ is the list after $wd$, and every earlier term has head $S$.
+This term has the frame from which $e$ is read. By~(P) the seats of its next $5000$ steps have head $S$, so these
+are head steps and each leaves $S$ at the head. Hence $K$ does not reach the head by step $N(wd)+5000$.
+\end{proof}
+
+\begin{example}[$T=(e,e,e,e)$]\label{ex:e}
+Every pointer is read as $e$, and $E=O=\beta\,\beta\,e\,S\,e\,S$. Put
+\[
+M=S\,(P_3\,(S\,(\beta\,(P_7\,(S\,(P_9\,(S\,y))))))),\qquad Q=P_1\,M .
+\]
+The pattern is
+\[
+W_T=[\,\beta\,Q,\quad M\,(\beta\,Q),\quad P_1\,Q,\quad \beta\,Q\,(Q\,(\beta\,Q))\,(P_1\,Q)\,],
+\]
+where $P_1=S\,K$, $P_3=S\,(e\,(S\,K))$, $P_7=S\,(\beta\,(\beta\,(e\,P_3)))$ and
+$P_9=S\,(e\,P_7)$. For this table a single block already closes the pattern. It is read with gaps
+$33,11,11,1,18,1$, and it takes $W_T$ to the instance of $W_T$ with
+\[
+y\;\mapsto\;\beta\,(P_{13}\,(S\,(P_{15}\,(S\,y)))).
+\]
+So each block pushes $\beta\,P\,S\,P\,S$, with two pointers $P$, onto the chain $M$, and $y$ is what has been
+pushed below the last pointer that $W_T$ shows. What the frame still holds of $n$ and of the first round lies in $y$
+and in the entries below the fourth. Neither is seated while the rest of the word and the probes are
+read, the last one up to the cap. Here $g=49$ and $h=11$.
+\end{example}
+
+\section{What the theorem does not cover}\label{sec:scope}
+
+Everything in this section is computed unless we say otherwise; the script recomputes it. A read is
+\emph{finished} if the marker reaches the head within a stated cap of steps, and \emph{censored} if it takes more; we
+do not know whether a censored read ends. This is the \emph{status} of the read. A read could also stop with too few
+arguments or at a variable of the tail, but no word or probe of this section did.
+
+\emph{Other tables.} Over the five cells $d,e,\beta,S\,S,S\,(S\,S)$ there are $625$ tables, of which
+Theorem~\ref{thm:main} covers $64$. For each of the other $561$ and each $n\ge8$, the reader started on
+$\varphi_T(C(n))$ has a read of more than $5000$ steps. This is computed for $8\le n\le11$ and follows
+for larger $n$: by~\eqref{eq:C}, $C(n+4)$ begins with $C(n)$, with every index raised by $8$, so
+$\varphi_T(C(n))$ is a prefix of $\varphi_T(C(n+4))$. These tables remain open.
+
+Add the six other closed $S$-terms with at most four leaves. Of the $14{,}641$ tables over these
+$11$ cells, the started reader is censored at cap $5000$ for $12{,}337$, for every $n\ge12$, and reads $\varphi_T(C(n))$
+to the end for $2304$, for $8\le n\le15$. Of these $2304$:
+\begin{itemize}
+\item $1228$ (with the $64$ of Theorem~\ref{thm:main}) have a certificate of the same kind: for every $n\ge5$ and the
+three forms of $w$, the reader reads $w$, and the gaps and statuses of the six probes depend only on $T$;
+\item $1012$ are \emph{uncertified}: they have no certificate of this kind, but after the started reader the gaps of the six probes
+are the same for all $8\le n\le15$;
+\item $64$ give gaps that differ for all eight values of $n$.
+\end{itemize}
+
+\emph{The uncertified tables.} For $780$ of the $1012$, only the continued runs of~(B) fail, by censoring at cap $5000$. Without
+those runs the certificate holds, so for every $n\ge5$ the started reader reads $\varphi_T(C(n))$ and the gaps of the
+probes do not depend on $n$. For the other $232$ a variable of the pattern reaches the head. Call a word censored if one of its reads is. After $(de)^n$ or
+$(de)^n\,e$, the status of $u$ depends on $n$ modulo $4$ for $860$ tables, the $780$ and $80$ of the $232$. It is censored for
+\begin{center}
+\small
+\begin{tabular}{ll}
+$n\equiv0,2\pmod4$ & for $100$ tables, such as $(d,\,S\,(S\,(S\,S)),\,d,\,S\,(S\,(S\,S)))$,\\
+$n\equiv0\pmod4$ & for $380$ tables, such as $(d,\,e,\,e,\,S\,(S\,(S\,S)))$,\\
+$n\equiv2\pmod4$ & for $380$ tables, such as $(d,\,S\,(S\,(S\,S)),\,d,\,S\,(S\,S\,S))$,
+\end{tabular}
+\end{center}
+and finished in the other classes; by Lemma~\ref{lem:sym} this holds for every $n\ge5$. For the $780$, the certificate with only
+the finished runs holds, so in those classes the whole word is read for every $n\ge5$. The $100$ tables are among the $780$. Hence, for the $100$ tables and $n\ge5$, the
+reader that continues from $(de)^n$ reads every cell of $\varphi_T(C(n))$ within $5000$ steps if and only if $n$ is
+odd: at this cap, the status of the second round shows the parity. The word supplies it,
+not the parity held in the state: $C(n)$ begins with a pointer and $S$ exactly when $n$ is even. In runs of $\varphi_T(C(n))$,
+$8\le n\le15$, after $(de)^m$ and $(de)^m\,e$, $8\le m\le11$, the status depends on the parity of $n$ and not on $m$
+(computed). The started reader reads both kinds of word.
+
+\emph{A uniform reading whose gaps grow.} The $64$ tables of the third item include $T_i=S\,S\,(S\,S)$ for all $i$. Start the
+reader on $w_n=\varphi_T(C(n))$, with cap $20000$ per read. It reads $w_n$ to the end for $6\le n\le25$, and the gap of $e$ after
+$w_n$ is $25n+73$ for even $n$ and $25n+70$ for odd $n$. The old tape is run again: for $n=12,13$, in each block after
+the first, the first $\beta$ runs the tape from its first cell five times and the second $\beta$ once.
+Each pass runs the first, fourth, fifth and sixth cell of every older block and skips the second and third.
+
+To test whether the content of old cells matters, or only their number, we replaced one cell of $w_n$, for
+$10\le n\le13$, by each of the ten other cells; at least two full blocks follow the block of the replaced cell. Of the $760$ words, $198$ are
+censored and $562$ are read to the end. For these $562$ we compared the reads of all words of length at most $3$ over
+$\{d,e,\beta\}$ after the word. The replacement changes some gap in $462$ cases, each time also one of a probe, and a status in none. Among
+$1200$ random pairs of such replacements, $664$ are read to the end, and again no status changes. In $242$ of the $462$
+cases neither a later read of the word nor a probe runs the replaced cell again, so there its content acts only through its
+first read.
+
+We did not compare which old cells the later reads run before and after a replacement. And unchanged
+statuses do not show that old cells have no influence on control. After $(de)^n$ the status does not show
+even the parity that this reader is proved to hold: a word over $\{d,e\}$ of length at most $8$ is read to the end
+(cap $5000$) exactly when $d\,d\,e$ does not occur in it, so, within this range, whether
+a continuation of $(de)^n$ is read does not depend on $n$. The parity shows in the gaps.
+
+\emph{Open.} We do not know whether the censored reads end, whether the started reader loses the count on the probes for
+all $n$ with the $232$ tables, or whether the gaps of the last $64$ tables follow a law for all $n$.
+Theorem~\ref{thm:main} concerns one reader, one output word and tables of period $4$. It also
+assumes that $C(n)$ has been extracted from the state and laid out as a tape; we know no $S$-term that does this.
+Other readers, other cells and other ways to return the output are not covered, and the theorem
+says nothing about the universality of $S$.
+
+\section*{Data availability}
+The script \texttt{check\_uniform.py} beside this paper is plain Python~3 and shares no code with
+\texttt{lean-ski}. Without arguments it evaluates the runs of Lemmas~\ref{lem:chain}
+and~\ref{lem:cert}, compares the results with the table of Theorem~\ref{thm:main} and with Example~\ref{ex:e}, and
+recomputes the five-cell count and the growing gaps of Section~\ref{sec:scope}. It also compares the gaps of
+Theorem~\ref{thm:main}, for the $64$ tables, $5\le n\le8$ and the three forms of $w$, and those of
+Corollary~\ref{cor:split}, for $5\le n\le12$, with a separate head reducer on the concrete terms; there
+is no difference. The modes \texttt{wide} and \texttt{boundary} recompute the rest of Section~\ref{sec:scope}. The logs are included. The results of~\citep{s24} used here are
+\lean{even\_state}, \lean{odd\_state} (the patterns after $(de)^n$), \lean{Run.terms} and
+\lean{Run.firstK} (the bridge), in the namespace \lean{ParityReader} of
+\texttt{lean-ski}~\citep{leanski}, release~\leancommit, whose axiom gate admits only \texttt{propext}
+and \texttt{Quot.sound} for them.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

@@ -1,4 +1,4 @@
-"""Checks for the draft "Subtract and Compare in Pure S" (S32, EMBARGOED).  Plain Python 3, standard library only.
+"""Checks for "Subtract and Compare in Pure S" (S32).  Plain Python 3, standard library only.
     python3 -I check_compare.py        last line: all checks: PASS
 Terms: an atom (a string; only 'S' has a rule) or a pair (function, argument).  Every step count is exact.  A rule checked with
 atoms for its variables holds for all terms in their places, because no atom comes to the head before the end.

@@ -1,6 +1,5 @@
 # S35: A Two-Outcome Test in Pure S
 
-(The directory and the branch keep the working name `s35-test-that-returns`.)
 
 Lean: `Ski/ReaderCompare.lean`, `Ski/Rebase.lean`, `Ski/SlotLaw.lean`, `Ski/SlotRound.lean`, `Ski/NoQuine.lean` and
 the modules they import (`PausedCounter`, `ParityStack`), in lean-ski, branch pure-s-launch @ `486f91d`

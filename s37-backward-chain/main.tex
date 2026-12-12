@@ -37,7 +37,7 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Terms are built from $S$, $K$ and $I$ by application. For a set $L$ of terms and a reduction relation, stage $n$ of the \emph{backward chain} is the set of terms that reach $L$ in at most $n$ steps, and the \emph{limit} is the union of the stages. We give two chains that behave alike: every stage is recognised by a finite deterministic bottom-up tree automaton (the first, here and below, on the terms built from $S$ alone); the stages strictly increase; and no such automaton with at most $n$ states recognises stage $n$. On the terms built from $S$ alone, the limit of the first chain is the set of terms that reduce to a normal form, and by a theorem of Waldmann such an automaton recognises it there. The limit of the second, the set of terms whose head reduction reaches a term headed by $K$, is recognised by no such automaton. So that the stages need unboundedly many states, even the same lower bound $n+1$ at stage $n$, does not show whether an automaton recognises the limit. The statements about the stages are formalised in Lean~4.
+Terms are built from $S$, $K$ and $I$ by application. For a set $L$ of terms and a reduction relation, stage $n$ of the \emph{backward chain} is the set of terms that reach $L$ in at most $n$ steps, and the \emph{limit} is the union of the stages. We give two chains that behave alike: every stage is recognised by a finite deterministic bottom-up tree automaton (the first, here and below, on the terms built from $S$ alone); the stages strictly increase; and no such automaton with at most $n$ states recognises stage $n$. On the terms built from $S$ alone, the limit of the first chain is the set of terms that reduce to a normal form, and by a theorem of Waldmann such an automaton recognises it there. The limit of the second, the set of terms whose head reduction reaches a term headed by $K$, is recognised by no such automaton. So that the stages need unboundedly many states, even the same lower bound $n+1$ at stage $n$, does not show whether an automaton recognises the limit. The theorems about the stages are formalised in Lean~4.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, tree automata}
 \maketitle
@@ -84,14 +84,14 @@ Let $R$ be any relation on terms and $L$ any set of terms. If $L_{n+1}\subseteq 
 By induction on $m$: if $L_{n+m}=L_n$, then $L_{n+m+1}=L\cup\pre(L_{n+m})=L\cup\pre(L_n)=L_{n+1}$, and $L_{n+1}=L_n$ by hypothesis and monotonicity. So $L_\infty=L_0\cup\dots\cup L_n=L_n$.
 \end{proof}
 
-The stages of a chain, all regular on $D$, agree on $D$ from some stage on if and only if, for some $N$, automata with at most $N$ states recognise them on $D$: up to renaming the states, there are finitely many such automata.
+The stages of a chain, all regular on $D$, agree on $D$ from some stage on if and only if, for some $N$, automata with at most $N$ states recognise them on $D$: the stages increase, and up to renaming there are finitely many such automata.
 
 \section{Two strictly increasing chains}\label{sec:two}
 
 The \emph{normal-form chain} $U_n$ is the backward chain from the set of normal terms for the step. A term is in $U_\infty$ exactly when it is normalizing; so the $S$-terms in $U_\infty$ are the normalizing $S$-terms. The \emph{head chain} $V_n$ is the backward chain from the set of terms headed by $K$ for the head step. So $V_\infty=\Arr$ (\lean{arr\_iff\_stage}).
 
 \begin{theorem}[\lean{nf\_chain}, \lean{stages\_and\_arr}, \lean{head\_chain\_strict},\newline \lean{head\_stage\_index\_SK}]\label{thm:main}
-Let $n\ge0$. \textup{(1)}~The stage $U_n$ is regular on the $S$-terms; some $S$-term is in $U_{n+1}$ and not in $U_n$; and no automaton with at most $n$ states recognises $U_n$ on the $S$-terms. \textup{(2)}~The stage $V_n$ is regular; some term is in $V_{n+1}$ and not in $V_n$; and no automaton with at most $n$ states recognises $V_n$, or recognises it on the terms over $S$ and $K$.
+Let $n\ge0$. \textup{(1)}~The stage $U_n$ is regular on the $S$-terms; some $S$-term is in $U_{n+1}$ and not in $U_n$; and no automaton with at most $n$ states recognises $U_n$ on the $S$-terms. \textup{(2)}~The stage $V_n$ is regular; some term is in $V_{n+1}$ and not in $V_n$; and no automaton with at most $n$ states recognises $V_n$, even on the terms over $S$ and $K$.
 \end{theorem}
 
 \begin{proof}

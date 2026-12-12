@@ -1,10 +1,8 @@
 # S34: A Pure S Term Is Not Reborn in a Head Run on Opaque Inputs
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.**
+Lean: `Ski/NoQuine.lean` (namespace `NoQuine`) and the modules it imports, in lean-ski, branch pure-s-launch, commit `486f91d` (tag `pure-s-return-2026-12-11`). The commit is set once in `main.tex`, macro `\leancommit`.
 
-Lean: `Ski/NoQuine.lean` (namespace `NoQuine`) and the modules it imports, in lean-ski, branch pure-s-launch, commit `486f91d` (local tag `pure-s-return-2026-12-11`; no release). The commit is set once in `main.tex`, macro `\leancommit`.
-
-State (2026-12-11): first draft revised after one mathematical review (proof sound; framing corrected) and one prose review. The paper's proof of Theorem 3 proves item (1) from item (2), whereas Lean proves `never_arg` directly.
+State: first draft (2026-12-11) reviewed for statement fidelity (proof sound; framing corrected) and for prose, and revised; a hostile final review on 2026-12-12, whose findings are applied in this commit. The paper's proof of Theorem 3 proves item (1) from item (2), whereas Lean proves `never_arg` directly.
 
 ## Names in Lean
 

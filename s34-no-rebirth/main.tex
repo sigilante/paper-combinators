@@ -7,7 +7,6 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% S34, EMBARGOED draft.
 %% The Lean library is cited by repository, branch and commit.  Change the commit here only.
 \newcommand{\leancommit}{486f91d}
 
@@ -37,13 +36,13 @@ Let $w$ be a term built from the combinator $S$ alone. Start a head reduction fr
 
 \section{Introduction}
 
-Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A loop must, in some form, recover its program in every round. This paper shows that, in one setting, a head run cannot rebuild it. Call a term \emph{pure} if it is built from $S$ alone, and \emph{tainted} if $K$ or $I$ occurs in it. A \emph{program} is a pure term $w$. An \emph{argument} of a term is the right part $x$ of an application $f\,x$ in it, at any depth. We run $w$ by head reduction from a start term, for example $w\,(S\,K)\,I$, in which $w$ is applied to \emph{inputs} that contain the atoms $K$ or $I$, which have no rule here. We call $w$ \emph{reborn} if some term of the run has $w$ as an argument although the start term does not. If $w$ is not an argument of the start, then any term of the run in which $w$ is an argument contains it as a node $b\,c$ built by a head step: a step creates no other new argument. Theorem~\ref{thm:main} says that $w$ is never reborn if, in the start term, (i)~no tainted term is applied to a pure one (the \emph{prefix condition}), and (ii)~every pure subterm is a subterm of $w$. An input is \emph{opaque for $w$} if it is tainted, satisfies the prefix condition, and has no pure subterm outside $w$. The terms $S\,K$ and $I$ are opaque for every pure $w$; the term $K\,S$ is not. A pure term applied to inputs that are opaque for it is not reborn (Corollary~\ref{cor:opaque}).
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. One way for a loop to keep its program is to rebuild it in every round. This paper shows that, in one setting, a head run cannot rebuild it. Call a term \emph{pure} if it is built from $S$ alone, and \emph{tainted} if $K$ or $I$ occurs in it. A \emph{program} is a pure term $w$. An \emph{argument} of a term is the right part $x$ of an application $f\,x$ in it, at any depth. We run $w$ by head reduction from a start term, such as $w\,(S\,K)\,I$, in which $w$ is applied to \emph{inputs} that contain the atoms $K$ or $I$, which have no rule here. We call $w$ \emph{reborn} if some term of the run has $w$ as an argument although the start term does not. If $w$ is not an argument of the start, then the first term of the run in which $w$ is an argument has it as the node $b\,c$ that the last step built: a step creates no other new argument. Theorem~\ref{thm:main} says that $w$ is never reborn if, in the start term, (i)~no tainted term is applied to a pure one (the \emph{prefix condition}), and (ii)~every pure subterm is a subterm of $w$. An input is \emph{opaque for $w$} if it is tainted, satisfies the prefix condition, and has no pure subterm outside $w$. The terms $S\,K$ and $I$ are opaque for every pure $w$; $K\,S$ is not. A pure term applied to inputs opaque for it is not reborn (Corollary~\ref{cor:opaque}).
 
-Waldmann's theorem~\citep[Cor.~17]{waldmann-ic}, proved constructively in~\citep{s7}, is Theorem~\ref{thm:W} below. Theorem~\ref{thm:main} is the analogue for head runs from terms that contain $K$ and $I$; its proof ends by applying Theorem~\ref{thm:W}. We claim nothing about universality.
+Waldmann's theorem~\citep[Cor.~17]{waldmann-ic}, proved constructively in~\citep{s7}, is Theorem~\ref{thm:W} below. Theorem~\ref{thm:main} is the analogue for head runs from terms that contain $K$ and $I$; its proof ends by applying Theorem~\ref{thm:W}. For the start $w$ itself, Theorem~\ref{thm:main} follows at once from Theorem~\ref{thm:W}; the content is that inputs satisfying (i) and (ii) add nothing Theorem~\ref{thm:W} does not exclude. We claim nothing about universality.
 
 \section{Terms, head runs, arguments, the prefix condition}\label{sec:terms}
 
-\emph{Terms} are built from the atoms $S$, $K$ and $I$ by application, which associates to the left. The \emph{subterms} of $t$ are $t$ itself and, if $t=f\,x$, the subterms of $f$ and of $x$; so $x$ is an argument of $t$ exactly if some $f\,x$ is a subterm of $t$. A term $f\,x$ is pure exactly if $f$ and $x$ are, and every subterm of a pure term is pure.
+\emph{Terms} are built from the atoms $S$, $K$ and $I$ by application, associating to the left. The \emph{subterms} of $t$ are $t$ itself and, if $t=f\,x$, those of $f$ and of $x$; so $x$ is an argument of $t$ exactly if some $f\,x$ is a subterm of $t$. A term $f\,x$ is pure exactly if $f$ and $x$ are, and every subterm of a pure term is pure.
 
 Every term is uniquely $h\,e_1\cdots e_n$ with $h$ an atom, its \emph{head}; the $e_i$ are its \emph{entries}. The \emph{head step} is
 \[
@@ -55,7 +54,7 @@ Each subterm of $u'$ either lies inside $a$, $b$, $c$ or some $r_i$, and so is a
 \begin{equation}\label{eq:new}\tag{$*$}
 b\,c,\qquad a\,c,\qquad a\,c\,(b\,c)\,r_1\cdots r_i\quad(0\le i\le j).
 \end{equation}
-We call these the \emph{new terms} of the step. The right parts of the terms~\eqref{eq:new} are $c$, $c$, $b\,c$ (for $i=0$) and $r_i$ (for $1\le i\le j$); $c$ and each $r_i$ are arguments of $u$. So we have $(**)$: \emph{every argument of $u'$ other than $b\,c$ is an argument of $u$.}
+We call these the \emph{new terms} of the step. The right parts of the terms~\eqref{eq:new} are $c$, $c$, $b\,c$ (for $i=0$) and $r_i$ (for $1\le i\le j$); $c$ and each $r_i$ are arguments of $u$. Hence $(**)$: \emph{every argument of $u'$ other than $b\,c$ is an argument of $u$.}
 
 A term satisfies the prefix condition~(i) if, for every subterm $f\,x$ of it, $x$ is tainted whenever $f$ is. In words: in every subterm $h\,e_1\cdots e_n$ the pure entries come first, and none is pure when $h$ is $K$ or $I$. Every pure term satisfies it.
 
@@ -105,7 +104,7 @@ Neither (i) nor (ii) can be dropped. Let $w=S\,S$.
 
 \emph{Without (ii).} Let $t_0=S\,S\,S\,S$. The start is pure, so it satisfies~(i), and its only argument is the atom $S$, so $w$ is not an argument of $t_0$. But $S\,S\,S\,S\hto S\,S\,(S\,S)$, of which $w$ is an argument; the pure subterm $S\,S\,S$ of $t_0$ is not a subterm of $w$. Tainted inputs do not help: $w$ is not an argument of $S\,S\,K\,(S\,S\,S\,S\,K)\,I$, whose arguments are $S$, $K$, $I$ and $S\,S\,S\,S\,K$, but this term reaches in three head steps $S\,S\,(S\,S)\,K\,I\,(K\,(S\,S\,S\,S\,K)\,I)$, of which $w$ is an argument; the inputs $K$, $S\,S\,S\,S\,K$ and $I$ are tainted and (i) holds, but the second input has the pure subterm $S\,S\,S$.
 
-\emph{Without (i).} Let $t_0=S\,K\,S\,S$, in which the tainted term $S\,K$ is applied to $S$. Its only pure subterm is the atom $S$, so it satisfies~(ii), and its arguments are $K$ and $S$, so again $w$ is not one. But $S\,K\,S\,S\hto K\,S\,(S\,S)$, of which $w$ is an argument.
+\emph{Without (i).} Let $t_0=S\,K\,S\,S$, where the tainted $S\,K$ is applied to $S$. Its only pure subterm is $S$, so (ii)~holds, and its arguments are $K$ and $S$, so $w$ is not one. But $S\,K\,S\,S\hto K\,S\,(S\,S)$, of which $w$ is an argument.
 
 \section{The Lean development}
 

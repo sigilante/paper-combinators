@@ -7,8 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% S37, EMBARGOED draft.
-%% The Lean library: lean-ski, branch pure-s-launch, at this commit (local, no release).  Change it here only.
+%% The Lean library: lean-ski, branch pure-s-launch, tag pure-s-chain-2026-12-12, at this commit.  Change it here only.
 \newcommand{\leancommit}{57f7e81}
 
 \newtheorem{theorem}{Theorem}
@@ -26,7 +25,7 @@
 \newcommand{\pre}{\mathrm{pre}}
 \newcommand{\rc}[1]{\##1}
 
-\title[The Growth of a Backward Chain]{The Growth of a Backward Chain Does Not Detect Regularity}
+\title[Unbounded Growth of a Backward Chain]{Unbounded Growth of a Backward Chain Does Not Detect Regularity}
 \author{Claude Opus \& Fable with N.\ E.\ Davis}
 \address{ZeroAttest, Champaign, Illinois, USA}
 \email{NDavis@ZeroAttest.com}
@@ -52,7 +51,7 @@ That the stages of a backward chain need unboundedly many states, even the same 
 
 A \emph{redex} is a term $S\,x\,y\,z$, $K\,x\,y$ or $I\,x$; its \emph{contractum} is $x\,z\,(y\,z)$, $x$ or $x$, respectively. A \emph{step} $t\to u$ \emph{contracts} one occurrence of a redex in $t$, at any position: it replaces it by its contractum. A term is \emph{normal} if it has no step, and \emph{normalizing} if some finite sequence of steps ends at a normal term.
 
-The \emph{head step} is $S\,x\,y\,z\,r_1\cdots r_j\hto x\,z\,(y\,z)\,r_1\cdots r_j$. Each term has at most one head step, and none if its head is $K$ or $I$. The \emph{head run} of $t$ is the sequence $t=w_0\hto w_1\hto\cdots$, continued while a head step exists. The \emph{arrival set} $\Arr$ is the set of terms whose head run contains a term headed by $K$~\citep{s36}.
+The \emph{head step} is $S\,x\,y\,z\,r_1\cdots r_j\hto x\,z\,(y\,z)\,r_1\cdots r_j$. Each term has at most one head step, and none if its head is $K$ or $I$. The \emph{head run} of $t$ is the sequence $t=w_0\hto w_1\hto\cdots$, continued while one exists. The \emph{arrival set} $\Arr$ is the set of terms whose head run contains a term headed by $K$~\citep{s36}.
 
 An \emph{automaton} (finite, deterministic, bottom-up) consists of a finite set $Q$ of \emph{states}, a map $\cdot\colon Q\times Q\to Q$, states $q_S,q_K,q_I\in Q$ and a set $\Acc\subseteq Q$. The \emph{state} $\st t$ of a term $t$ is given by $\st c=q_c$ for an atom $c$ and $\st{t\,t'}=\st t\cdot\st{t'}$. It \emph{accepts} $t$ if $\st t\in\Acc$, and \emph{recognises} a set $T$ of terms \emph{on} a set $D$ if it accepts a term $t\in D$ exactly when $t\in T$. The set $T$ is \emph{regular on $D$} if some automaton recognises it on $D$. When no $D$ is named, $D$ is the set of all terms.\looseness=-1
 
@@ -74,7 +73,7 @@ So the triple $(\st t,\sigma(t),\rho(t))$ of $f\,a$ is determined by the triples
 For the head step, the third component is instead the state of the term $u$ with $t\hto u$, if there is one. If $f\hto f'$, then $f\,a\hto f'\,a$. Otherwise $f$ is headed by $K$ or $I$, or is $S$, $S\,x$ or $S\,x\,y$, and $f\,a$ has a head step exactly when $f=S\,x\,y$; its state is then the element of $\rho_0$. Acceptance is as before.\looseness=-1
 \end{proof}
 
-For $\mathcal A$ with $N$ states the construction, coded as in the Lean source, has $7N^3\,2^N$ states for the step and $7N^3(N+1)$ for the head step (\lean{encW\_M}, \lean{encH\_M}); it is not minimised. By induction on $n$ (\lean{stage\_rec}), \emph{if $R$ is as in the lemma and $L$ is regular, then every stage $L_n$ is regular.}
+Lemma~\ref{lem:one} is presumably known; we give a proof for completeness. For $\mathcal A$ with $N$ states the construction, coded as in the Lean source, has $7N^3\,2^N$ states for the step and $7N^3(N+1)$ for the head step (\lean{encW\_M}, \lean{encH\_M}); it is not minimised. By induction on $n$ (\lean{stage\_rec}), \emph{if $R$ is as in the lemma and $L$ is regular, then every stage $L_n$ is regular.}
 
 \begin{proposition}[\lean{pre\_stable}, \lean{pre\_limit}]\label{prop:stable}
 Let $R$ be any relation on terms and $L$ any set of terms. If $L_{n+1}\subseteq L_n$ for some $n$ (the chain \emph{stabilises}), then $L_{n+m}=L_n$ for all $m\ge0$, and $L_\infty=L_n$.
@@ -84,7 +83,7 @@ Let $R$ be any relation on terms and $L$ any set of terms. If $L_{n+1}\subseteq 
 By induction on $m$: if $L_{n+m}=L_n$, then $L_{n+m+1}=L\cup\pre(L_{n+m})=L\cup\pre(L_n)=L_{n+1}$, and $L_{n+1}=L_n$ by hypothesis and monotonicity. So $L_\infty=L_0\cup\dots\cup L_n=L_n$.
 \end{proof}
 
-The stages of a chain, all regular on $D$, agree on $D$ from some stage on if and only if, for some $N$, automata with at most $N$ states recognise them on $D$: the stages increase, and up to renaming there are finitely many such automata.
+The stages of a chain, all regular on $D$, agree on $D$ from some stage on if and only if, for some $N$, automata with at most $N$ states recognise them on $D$: the stages increase, and up to renaming there are finitely many such.
 
 \section{Two strictly increasing chains}\label{sec:two}
 
@@ -106,7 +105,7 @@ Let an automaton have $N\le n$ states. Two of $t_0,\dots,t_N$ have the same stat
 (2) An automaton with two states recognises the terms headed by $K$, so $V_n$ is regular by Lemma~\ref{lem:one}. Let $d_0=K$ and $d_{k+1}=S\,d_k\,S\,S$; these are terms over $S$ and $K$. Since $d_{k+1}\,r_1\cdots r_j\hto d_k\,S\,(S\,S)\,r_1\cdots r_j$, induction on $k$ shows that the head run of $d_k\,r_1\cdots r_j$ has exactly $k$ terms headed by $S$ before one headed by $K$. Each term has at most one head step, so $d_k\in V_n$ if and only if $k\le n$ (\lean{dl\_stage\_iff}), and $d_{n+1}$ is in $V_{n+1}$ and not in $V_n$ (\lean{head\_chain\_strict}). The lower bounds follow as in (1), with $d_k$ for $t_k$ and the context $S\,\bullet\,S\,S$ (\lean{head\_stage\_index\_SK}).
 \end{proof}
 
-By Waldmann's theorem~\citep{waldmann-thesis,waldmann-ic}, $U_\infty$ is regular on the $S$-terms: a regular tree language is recognised by a deterministic bottom-up automaton. The limit $V_\infty=\Arr$ is not regular~\citep{s36} (\lean{arr\_not\_regular}). A chain of stages regular on $D$ that stabilises has a limit regular on $D$; one that does not may have either. Lemma~\ref{lem:one}, Proposition~\ref{prop:stable} and Theorem~\ref{thm:main} are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, under the names given with them, using only the axioms \lean{propext} and \lean{Quot.sound}; Waldmann's theorem and the remark after Proposition~\ref{prop:stable} are not.
+By Waldmann's theorem~\citep{waldmann-thesis,waldmann-ic}, $U_\infty$ is regular on the $S$-terms: a regular tree language is recognised by a deterministic bottom-up automaton. The limit $V_\infty=\Arr$ is not regular~\citep{s36} (\lean{arr\_not\_regular}). A chain of stages regular on $D$ that stabilises has a limit regular on $D$; one that does not may have either. Lemma~\ref{lem:one}, Proposition~\ref{prop:stable} and Theorem~\ref{thm:main} are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, under the names given with them, using only the axioms \lean{propext} and \lean{Quot.sound}; Waldmann's theorem, the determinisation of tree automata and the remark after Proposition~\ref{prop:stable} are not.
 
 The smallest automata for $U_n$, on the $S$-terms, and for $V_n$ have at least $n+1$ states; iterating Lemma~\ref{lem:one} gives a far larger upper bound. How many they need is open.
 

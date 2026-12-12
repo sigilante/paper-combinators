@@ -1,8 +1,6 @@
-# S37: The Growth of a Backward Chain Does Not Detect Regularity
+# S37: Unbounded Growth of a Backward Chain Does Not Detect Regularity
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.**
-
-Lean: `Ski/Koopman.lean` (namespace `Koopman`; the file name is historical and the paper does not use the word), with `Ski/ArrNotRegular.lean` (`FinAlg`, `Rec`, `Arr`, `arr_not_regular`), in lean-ski, branch pure-s-launch @ `57f7e81` (not yet public). The commit is the macro `\leancommit` in `main.tex`. All names below are in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
+Lean: `Ski/Koopman.lean` (namespace `Koopman`; the file name is historical and the paper does not use the word), with `Ski/ArrNotRegular.lean` (`FinAlg`, `Rec`, `Arr`, `arr_not_regular`), in lean-ski, branch pure-s-launch @ `57f7e81` (tag `pure-s-chain-2026-12-12`). The commit is the macro `\leancommit` in `main.tex`. All names below are in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
 
 Build: `make` (latexmk). Page budget: 4 pages.
 
@@ -24,9 +22,11 @@ Build: `make` (latexmk). Page budget: 4 pages.
 | Theorem 3, part (2) | `stages_and_arr` (= `head_stage_rec`, `arr_iff_stage`, `arr_not_regular`, `head_stage_index`), `head_chain_strict`, `head_stage_index_SK`; `d_k` = `dl k`, `dl_stage_iff`; target `HK` |
 | `Arr` is not regular | `ArrNotRegular.arr_not_regular` (S36) |
 
-Not in the library (cited in the paper, or named as not machine-checked in its closing paragraph): Waldmann's theorem; the equivalence of regular tree languages with deterministic bottom-up automata; the counting remark after Proposition 2 (stated for a fixed domain D: the stages agree on D from some stage on). Left out of the paper: the weaker bound from the S36 family (`fam_stage_iff`, `s36_stage_index`).
+Not in the library (cited in the paper, or named as not machine-checked in its closing paragraph): Waldmann's theorem; the equivalence of regular tree languages with deterministic bottom-up automata (determinisation); the counting remark after Proposition 2 (stated for a fixed domain D: the stages agree on D from some stage on). Left out of the paper: the weaker bound from the S36 family (`fam_stage_iff`, `s36_stage_index`).
 
 ## Status
 
 - 2026-12-12: draft at ea1ff98, not yet reviewed.
-- 2026-12-12: Wizard and Grammarian reviews applied (title without subtitle; first chain stated on the S-terms throughout; the nondeterministic remark and the Gilleron–Tison sentence and reference removed). 4 pages. Not yet re-reviewed; no Witchhunter pass.
+- 2026-12-12: Wizard and Grammarian reviews applied (title without subtitle; first chain stated on the S-terms throughout; the nondeterministic remark and the Gilleron–Tison sentence and reference removed). 4 pages.
+- 2026-12-12: final review pass (`7df0d74`). So the paper is reviewed for statement fidelity and for prose.
+- 2026-12-12: a hostile final review; its findings are applied in this commit (new title "Unbounded Growth of a Backward Chain Does Not Detect Regularity"; Lemma 1 stated as presumably known; the closing sentence names the determinisation of tree automata as not machine-checked).

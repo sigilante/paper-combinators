@@ -8,9 +8,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% EMBARGOED draft.  No series number; numbering is N. E. Davis's decision.
-%% PLACEHOLDER: the Lean modules have no public release yet.  Set the tag here only.
-\newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
+%% Where the Lean modules are.  Set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -84,7 +83,7 @@ A \emph{packet} is a term from which $D$ can use the store; see Definition~\ref{
 
 \emph{Who does what.} $\F$, with $17$ leaves, starts the run. Each letter, with $33$ leaves, holds its own copy of $\F$, so the letters are not passive: they carry a visitor down to the base. When the first store is empty, the end program $\Y$ in its base, with $43$ leaves, sends a visitor that takes one letter off the second store and launches the rest. The loop program only lets this visitor through.
 
-\emph{Limits.} The end result alone is easy: one starter, applied to $\mu^k\beta_D$, already calls $D$ on a packet that holds this store. The content of the theorem is part~(1) and the number of calls of one written program. During the rounds the second store is neither read nor written: $B$ does not come to the head before the end, and it is unchanged in the sense that the second side is literally $S\,\C\,B$ at each call. $D$ gets a store $\pr{\mu^k\beta_D}X$. The stack $\mu^k\beta_D$ does not depend on $m$; the term $X$ beside it does, and we make no use of it. If the second store is empty from the start, then $D$ is called on a term $S\,S\,u$ and not on a packet. There is one pass; we do not show that $D$ can start another. We claim nothing about universality.
+\emph{Limits.} The end result alone is easy: the starter $\G$, applied to $\mu^k\beta_D$, already calls $D$ on a packet that holds this store, by (L3), Lemma~\ref{lem:visit} and (E3). The content of the theorem is part~(1) and the number of calls of one written program. During the rounds the second store is neither read nor written: $B$ does not come to the head before the end, and it is unchanged in the sense that the second side is literally $S\,\C\,B$ at each call. $D$ gets a store $\pr{\mu^k\beta_D}X$. The stack $\mu^k\beta_D$ does not depend on $m$; the term $X$ beside it does, and we make no use of it. If the second store is empty from the start, then $D$ is called on a term $S\,S\,u$ and not on a packet. There is one pass; we do not show that $D$ can start another. We claim nothing about universality.
 
 \section{The parts}\label{sec:parts}
 
@@ -236,7 +235,7 @@ For the count of calls, the second side of the start is $S\,\kappa\,B$. The lemm
 
 \section{The Lean development}\label{sec:lean}
 
-Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \lean{ReusedLoop} of lean-ski~\citep{leanski} (release: \leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Part~(1) is \lean{called\_lit}, part~(2) is \lean{loop} and \lean{loop\_calls}, and part~(3) is \lean{cl\_closed} and \lean{start\_closed}. Lean states part~(2) with the class $\mathcal S_k$; the form $\pr{\mu^k\beta_D}X$ appears only in the proof. That $\C$ is not called again after $D$ is proved only for an inert constant $D$ (\lean{calls\_all}), where the run stops; otherwise it depends on $D$. The script \texttt{check\_loop.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $m\le8$ and $k\le4$, and the example. The \texttt{README} file lists the Lean names of all parts and lemmas.
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \lean{ReusedLoop} of lean-ski~\citep{leanski} (\leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Part~(1) is \lean{called\_lit}; it is proved in Lean for the class \lean{Lp}, which has the first property of Definition~\ref{def:pair} only for the terms the loop needs. Part~(2) is \lean{loop} and \lean{loop\_calls}, and part~(3) is \lean{cl\_closed} and \lean{start\_closed}. Lean states part~(2) with the class $\mathcal S_k$; the form $\pr{\mu^k\beta_D}X$ appears only in the proof. That $\C$ is not called again after $D$ is proved only for an inert constant $D$ (\lean{calls\_all}), where the run stops; otherwise it depends on $D$. The script \texttt{check\_loop.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules}, Theorem~\ref{thm:main} for $m\le8$ and $k\le4$, and the example. The \texttt{README} file lists the Lean names of all parts and lemmas.
 
 \section{What is open}\label{sec:open}
 

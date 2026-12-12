@@ -1,8 +1,8 @@
 # S30: A Loop with Two Stores in Pure S
 
-**Embargoed: do not push, release or circulate this branch until N. E. Davis says so.** Numbered S30 by N. E. Davis on 2026-12-09.
+Numbered S30 by N. E. Davis on 2026-12-09.
 
-Lean: `ReusedLoop` (the theorem), `TwoStateLoop` (one paragraph) and the modules they import, in lean-ski, branch pure-s-launch @ `1c19c5a` (local, no release).
+Lean: `ReusedLoop` (the theorem), `TwoStateLoop` (one paragraph) and the modules they import, on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet.
 
 ## State of review (2026-12-09)
 
@@ -30,5 +30,3 @@ Lean: `ReusedLoop` (the theorem), `TwoStateLoop` (one paragraph) and the modules
 ## check_loop.py
 
 Plain Python 3, standard library, shares no code with Lean or the research scripts: `python3 -I check_loop.py`; last line `all checks: PASS`. Log: `check_loop-out.txt`. The script writes F2 for G and kap for Sigma. It checks every rule of Table 1, the theorem for m <= 8 and k <= 4, the example, the version with two round programs for m <= 8 and k <= 3, and the remarks on the empty second store, on the end result without a loop, and on the term X.
-
-Before submission: the Lean release tag (macro `\leanrelease`).

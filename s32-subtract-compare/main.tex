@@ -8,11 +8,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% S32, EMBARGOED draft.  Nobody has reviewed this text.
-%% PLACEHOLDER: the Lean module has no public release yet.  Set the tag here only.
-\newcommand{\leanrelease}{\textbf{[PLACEHOLDER: release tag]}}
-\newcommand{\todocite}[1]{\textbf{[TODO cite: #1]}}
-%% LEAN NAMES, all in one place: module Ski/Subtract.lean, lean-ski branch pure-s-launch @ f28f833 (local; the module is unchanged since 1ab9445).
+%% S32.  Where the Lean module is: set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+%% LEAN NAMES, all in one place: module Ski/Subtract.lean, lean-ski branch pure-s-launch @ 3fa9f03 (the module is unchanged since 1ab9445).
 \newcommand{\LNmodule}{\lean{Subtract}}
 \newcommand{\LNcompare}{\lean{compare}}
 \newcommand{\LNhanded}{\lean{handed}}
@@ -60,7 +58,7 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Whether the combinator $S$ alone supports universal computation is open. We show that under head reduction of $S$ one number can be a program that runs on another. The number $a$ is a stack of $a$ letters on a base that holds a program $C$. The number $b$ is $b$ letters of another kind in front of a program $M$, and it is applied to the stack. For all $a,b\ge0$ and all terms $M$ and $C$, one run subtracts and compares. If $b\le a$, then $M$ is called after $26b^2+160b+52(a-b)b-10$ steps (none if $b=0$), on a store with $a-b$ letters. If $a<b$, then $C$ is called after $26a^2+160a+55$ steps. Neither program is called before. A closed program writes a letter of the second kind on any term in $10$ steps. The theorem is proved in Lean~4. We do not show that the result can be used again freely, and we claim nothing about universality.
+Whether the combinator $S$ alone supports universal computation is open. We show that under head reduction of $S$ one number can be a program that runs on another. The number $a$ is a stack of $a$ letters on a base that holds a program $C$. The number $b$ is $b$ letters of another kind in front of a program $M$, and it is applied to the stack. For all $a,b\ge0$ and all terms $M$ and $C$, one run subtracts and compares. If $b\le a$, then $M$ is called after $26b^2+160b+52(a-b)b-10$ steps ($0$ steps if $b=0$), on a store with $a-b$ letters. If $a<b$, then $C$ is called after $26a^2+160a+55$ steps. Neither program is called before. A program $\Pt_M$, an $S$-term if $M$ is, writes a letter of the second kind on any term in $10$ steps. The theorem is proved in Lean~4. We do not show that the result can be used again freely, and we claim nothing about universality.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, head reduction, counters}
 \maketitle
@@ -213,13 +211,13 @@ By (B1), the passage above, Lemma~\ref{lem:visit} with $k=0$, and (B4), in $33+w
 
 \section{The Lean development}\label{sec:lean}
 
-Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (release: \leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Parts (1) and (2), with these numbers of steps, are \LNcompare. There the store in~(1) is stated to be in the class of stores with $a-b$ letters, and \LNhanded\ adds that for $0<b\le a$ it is $A_{a-b}$ under two wrappers in one of four orders; the form $S\,\pr{A_{a-b}}X\,n$ is the first of them. In~(2) Lean names no form of $N$. The forms of $N$ in Theorem~\ref{thm:main} come from the proof above, and the script confirms them for $a,b\le12$. Part~(3) is \LNverdict, for every $e$, and \LNfirst, for $e=S$: up to the call, the run with any $M$ and $\C$ is the marked run after the substitution, step by step. In Lean the marks are the atoms $K$ and $I$; their rules are never used, since the runs there go on only while the head is $S$. Lemma~\ref{lem:letter} is a case of \LNpop, which holds on every store of the class, and Lemma~\ref{lem:empty} a case of \LNempty. The writers are \LNput, \LNputs\ and \LNpmu; the sizes of the letters are \LNsize, and \LNclosed\ say that $\Pt_M$ and $\nu^b(M)$ are $S$-terms if $M$ is; for $\W_M$, $A_a$ and $t$ this is seen by inspection. The other numbers of leaves, the five new arguments of $\Pt_M$ and the size of the store for $a=6$, $b=1$ are computed by the script only.
+Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \LNmodule\ of lean-ski~\citep{leanski} (\leanrelease), with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. Parts (1) and (2), with these numbers of steps, are \LNcompare. There the store in~(1) is stated to be in the class of stores with $a-b$ letters, and \LNhanded\ adds that for $0<b\le a$ it is $A_{a-b}$ under two wrappers in one of four orders; the form $S\,\pr{A_{a-b}}X\,n$ is the first of them. In~(2) Lean names no form of $N$. The forms of $N$ in Theorem~\ref{thm:main} come from the proof above, and the script confirms them for $a,b\le12$. Part~(3) is \LNverdict, for every $e$, and \LNfirst, for $e=S$: up to the call, the run with any $M$ and $\C$ is the marked run after the substitution, step by step. In Lean the marks are the atoms $K$ and $I$; their rules are never used, since the runs there go on only while the head is $S$. Lemma~\ref{lem:letter} is a case of \LNpop, which holds on every store of the class, and Lemma~\ref{lem:empty} a case of \LNempty. The writers are \LNput, \LNputs\ and \LNpmu; the sizes of the letters are \LNsize, and \LNclosed\ say that $\Pt_M$ and $\nu^b(M)$ are $S$-terms if $M$ is; for $\W_M$, $A_a$ and $t$ this is seen by inspection. The other numbers of leaves, the five new arguments of $\Pt_M$ and the size of the store for $a=6$, $b=1$ are computed by the script only.
 
 The script \texttt{check\_compare.py} shares no code with Lean. It checks every rule of Table~\ref{tab:rules} and the two writers, Lemmas~\ref{lem:visit}--\ref{lem:empty} for $k\le10$, parts (1) and (2) of Theorem~\ref{thm:main} for $a,b\le12$ with the forms of $N$, and part~(3) step by step for $a,b\le5$, with $e=S$ and two pairs of $S$-terms $M$, $\C$. In these runs it only starts one term. The \texttt{README} file lists the Lean names of all parts.
 
 \section{What is open}\label{sec:open}
 
-A program that writes the number $\nu^b(M)$ and then runs it on a stack, in one run, would join the two halves of this paper. We have not found one. An argument by hand, not written out or checked here, suggests that a closed program that is given only a term $x$ cannot apply a number to a stack that does not contain $x$. The other question is the reuse of the result: \emph{is there a fixed program that, called with $\br u$ and the reader in case~(2), or with the store $N$ in case~(1), turns it back into a number of the same kind as at the start, so that the comparison can be repeated in a loop?}
+A program that writes the number $\nu^b(M)$ and then runs it on a stack, in one run, would join the two halves of this paper. We have not found one. We do not know whether a closed program that is given only a term $x$ can apply a number to a stack that does not contain $x$. The other question is the reuse of the result: \emph{is there a fixed program that, called with $\br u$ and the reader in case~(2), or with the store $N$ in case~(1), turns it back into a number of the same kind as at the start, so that the comparison can be repeated in a loop?}
 
 {\footnotesize
 \bibliographystyle{plainnat}

@@ -1,0 +1,401 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% Where the Lean modules are.  Set it here only (it is also used in refs.bib).
+\newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\app}{\mathbin{+\!\!+}}
+\newcommand{\keep}{\mathsf{keep}}
+\newcommand{\flip}{\mathsf{flip}}
+\newcommand{\clear}{\mathsf{clear}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[One Bit of Control in Pure $S$]{Three Blocks of Cells That Keep, Flip and Clear a Bit in Pure $\bm S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The combinators $S$ and $K$ together express every computable function. What can $S$ do alone? We build one bit of
+control. The parity reader of S24 is a closed term $R$ made of $S$ only. By head reduction it reads a tape of
+cells, also made of $S$ only. We give three words of six cells, $\keep$, $\flip$ and $\clear$. A finite sequence of these
+blocks, written on the tape, is a program; it acts on one bit, which starts at $0$. We prove that $R$ reads
+every nonempty program to its end: the mark at the end of the tape comes to the head. We also prove that, for every program
+$p$, a test cell placed after $p$ and one more $\keep$ is read in $29$ head steps if $p$ leaves the bit at $1$, and in $18$
+if it leaves it at $0$. Both hold whatever terms made of $S$ follow the tape. The blocks may come in any order,
+and they realize all four maps of one bit to itself. The proof is an induction over twenty-three finite
+symbolic runs, mechanized in Lean~4 with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. This is one bit of
+finite control on a given tape. The program has no branches, the memory does not grow, and nothing that $R$ writes is read
+as a program. We do not claim that $S$ alone is computationally universal; we know of no proof or refutation of that.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, tape reader, finite automaton}
+\maketitle
+
+\section{The theorem}\label{sec:intro}
+
+A fixed term made of the combinator $S$ can be programmed to keep, flip and clear one bit. The program is a tape, also made of $S$, and
+the bit shows in the time that one more cell takes.
+
+Let $\Ter$ be the set of closed terms built from $S$ by application, with head step
+$S\,x\,y\,z\,r_1\cdots r_m\to x\,z\,(y\,z)\,r_1\cdots r_m$. As in S24~\citep{s24}, let
+\[
+R=S\,(S\,S)\,S\,S\,S\,S,\qquad \beta=S\,(S\,(S\,S)\,S),\qquad e=S\,(S\,(S\,(S\,S))\,\beta).
+\]
+A \emph{tape} is a term $c_1\,(c_2\,(\cdots(c_L\,K)))$ whose \emph{cells} $c_i$ are in $\Ter$. The combinator $K$, which is not in
+$\Ter$, marks its end. The \emph{reader} $R$ runs on the tape, possibly followed by a \emph{tail} $V_1,\dots,V_r\in\Ter$, $r\ge0$:
+\[
+R\;(c_1\,(c_2\,(\cdots(c_L\,K))))\;V_1\cdots V_r .
+\]
+For the word $w=c_1\cdots c_L$, the \emph{arrival} $N(w)$ is the number of head steps after which $K$ first reaches the head of this term. We say that
+$R$ \emph{reads} $w$ if $N(w)$ exists. The \emph{gap} of a cell $c$ read after $w$ is $N(wc)-N(w)$, the time that $c$ takes.
+The notation leaves out the tail.
+
+S24 proves, for tails of at least six terms, that $R$ counts mod $2$ on the words $(de)^n$, $d=S$: the gap of $e$ after $(de)^n$ is $12$ for
+even $n\ge2$ and $11$ for odd $n\ge3$. There the only instruction is the fixed pair $de$. Here the tape is a program.
+
+\begin{definition}\label{def:blocks}
+Let $Q=S\,(S\,(S\,(S\,S)\,(S\,S)))$. The \emph{blocks} are the words of six cells
+\begin{align*}
+\keep&=\beta\;\beta\;[S\,(S\,S)\,S]\;S\;Q\;S,\\
+\flip&=\beta\;\beta\;[S\,(S\,S)]\;S\;Q\;S,\\
+\clear&=\beta\;\beta\;e\;S\;e\;S,
+\end{align*}
+where brackets enclose one cell. A \emph{program} $p$ is a finite sequence of blocks, possibly empty. Its \emph{bit}
+$b(p)\in\{0,1\}$ is the parity of the number of $\flip$s after the last $\clear$ in $p$, or of all $\flip$s if $p$ has no
+$\clear$.
+\end{definition}
+
+So $b$ is $0$ on the empty program, and appending $\keep$, $\flip$ or $\clear$ leaves the bit as it is,
+changes it, or sets it to $0$.
+
+\begin{theorem}\label{thm:main}
+Let $V_1,\dots,V_r\in\Ter$, $r\ge0$, be the tail.
+\begin{enumerate}
+\item For every program $p$, the arrivals $N(p\,\keep)$ and $N(p\,\keep\,e)$ exist, and
+\[
+N(p\,\keep\,e)-N(p\,\keep)=\begin{cases}29&\text{if }b(p)=1,\\18&\text{if }b(p)=0.\end{cases}
+\]
+\item For every nonempty program $p$, $N(p)$ and $N(pe)$ exist, and $N(pe)-N(p)$ is given by the
+last block of $p$ and $b(p)$: after $\keep$ it is $18$ for $b(p)=0$ and $29$ for $b(p)=1$, after $\flip$ it is $55$ for $b(p)=0$ and
+$12$ for $b(p)=1$, and after $\clear$, where $b(p)=0$, it is $49$.
+\end{enumerate}
+\end{theorem}
+
+With $r=0$ the term is $R$ applied to the tape and nothing else. Part~(2) shows why part~(1) appends a $\keep$: the gap of the test cell
+$e$ depends on the last block as well as on the bit, and $\keep$ leaves the bit as it is. For a word $q$ of blocks, the map $b(p)\mapsto b(pq)$ is
+the identity for $\keep$, the negation for $\flip$, the constant $0$ for $\clear$ and the constant $1$ for $\clear\,\flip$. These are all four maps of $\{0,1\}$ to
+itself.
+
+\emph{What is new over S24.} S24 gives one machine that counts one thing; on other words over
+$\{d,e\}$ it appears to stall, for instance on $(de)^n\,d\,d\,e$. The same reader reads \emph{every} nonempty word over
+the three blocks, and the word decides what happens to the bit. Instructions are sequenced by
+their order on the tape. That matters in pure $S$, which cannot compose: no closed $S$-term applied
+to fresh variables $x,y,z$ and spare variables has a reduct containing $x\,(y\,z)$, or $x\,z\,y$, or $y\,x$~\citep{s19}. The nesting of
+the tape does the sequencing, and we supply the tape.
+
+\emph{What the theorem does not give.} It gives one bit of finite control, not universality. The program is given and straight-line: the bit does not
+choose which block is read next. The memory is one bit, so on programs the reader behaves as a finite automaton, run by head
+reduction. The end marker $K$ only makes the arrivals visible; by the bridge of Section~\ref{sec:proof} it can be replaced by any
+term. Normalization of $S$-terms is decidable~\citep{waldmann-ic}. So a universal machine in pure $S$, if there is one, cannot signal
+its result by halting in a normal form. The observable used here, the step at which a marked term reaches the head, is not of
+that kind. Wolfram~\citep{wolfram-cv} raised the question whether $S$ alone supports universal computation. We know of no proof or refutation, and this paper gives neither.
+
+\emph{Status.} Theorem~\ref{thm:main} and Lemmas~\ref{lem:step}--\ref{lem:probe} are mechanized in Lean~4~\citep{lean4,leanski}. So are the fact that $b(p)$ is the result of letting the blocks of $p$ act on the bit $0$, and Proposition~\ref{prop:horizon}, an aside. Nothing else that is new here is.
+``By hand'' marks a derivation given in the text. ``Script'' marks what we know only from
+\texttt{check\_switch.py} beside this paper, which runs the machine on symbols, hence for all instances, or, where we say so, on concrete terms without a tail. Corollary~\ref{cor:time} is by hand from
+Lemma~\ref{lem:step} and the script. Section~\ref{sec:how} explains how the blocks work; Theorem~\ref{thm:main} does not depend on it.
+
+\section{The proof}\label{sec:proof}
+
+\emph{Frames}~\citep[\S2]{s24}. A frame is a list of terms, standing for $S$ applied to its entries; its
+first entry is its \emph{seat}. A step replaces $[x,y,z]\app r$ by $\mathrm{args}(x)\app[z,\,y\,z]\app r$, where
+$\mathrm{args}(x)$ lists the arguments of the head of $x$. A read ends with the first step whose seat has head $K$; the frame after
+it is the \emph{stack}, and the term is $K$ applied to the stack. To read the next cell $c$ from the stack $l$, replace $K$ by $c\,K$ in every entry and start
+from $\mathrm{args}(c)\app[K]\app l[c\,K/K]$. The gap is the number of steps of the read. A step
+uses only the first three entries, so a read carries along whatever lies below the entries it uses.
+
+\emph{The bridge} from reads to arrivals~\citep[Lemma~3]{s24}. Let the cells and the tail be in $\Ter$, and let $n$ be the sum of the gaps of the cells of $w$ and of the
+steps before the first read, which are $18$ for $R$. Put any term $u$ in place of $K$ at the end of the tape. Then $u$ reaches the head after exactly $n$ steps, and every earlier term has
+head $S$. In particular $N(w)=n$.
+
+\emph{Patterns.} For the last block $\beta\,\beta\,X\,S\,Y\,S$ read, let $P_1=S\,K$, $P_3=S\,(Y\,P_1)$ and $P_4=X\,P_3$,
+the last $1$, $3$ and $4$ cells applied to $K$. For terms $y,z,u$ put $\omega(t)=P_3\,(S\,P_3)\,(S\,t)$ and $a=S\,S\,u$.
+
+\begin{definition}\label{def:patterns}
+The \emph{patterns} are the lists $[f,\,g\,f]$ with
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+last block & bit & $g$ & $f$\\
+\midrule
+$\keep$ & $0$ & $S\,y\,\omega(y)$ & $h\,(S\,h)\,(z\,h)$, \ $h=P_1\,g$\\
+$\keep$ & $1$ & $S\,a\,\omega(a)$ & $\omega(a)\,(P_1\,g)$\\
+$\flip$ & $0$ & $S\,(S\,a)\,(P_4\,(S\,a))$ & $P_1\,(P_1\,g)$\\
+$\flip$ & $1$ & $S\,(P_4\,(S\,y))$ & $S\,S\,(P_1\,g)$\\
+$\clear$ & $0$ & $S\,(P_3\,(S\,y))$ & $\beta\,(P_1\,g)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+An \emph{instance} of a pattern is $[f,g\,f]\app J$ for some terms $y,z,u$ and some list $J$.
+There is no pattern $(\clear,1)$, since $\clear$ leaves the bit at $0$.
+\end{definition}
+
+\begin{lemma}[one block]\label{lem:step}
+From an instance of a pattern $(o',b')$ every block $o$ is read, and the read ends at an instance of the
+pattern $(o,b)$, where $b$ is the bit that $o$ makes of $b'$. The first two cells of $o$ are $\beta\,\beta$, and $(o',b')$ fixes their gaps (left). The gaps of
+its other four cells depend on $o$ and on the second gap (right).
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+pattern & 1st & 2nd\\
+\midrule
+$\keep$, $0$ & $18$ & $12$\\
+$\flip$, $0$ & $24$ & $12$\\
+$\clear$, $0$ & $33$ & $11$\\
+$\keep$, $1$ & $38$ & $8$\\
+$\flip$, $1$ & $21$ & $8$\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{rrrr}
+\toprule
+2nd & \multicolumn{3}{c}{3rd to 6th gap}\\
+ & $\keep$ & $\flip$ & $\clear$\\
+\midrule
+$12$ & $4,1,14,1$ & $3,1,48,1$ & $12,1,18,1$\\
+$11$ & $4,1,13,1$ & $3,1,47,1$ & $11,1,18,1$\\
+$8$ & $4,1,10,1$ & $3,1,36,1$ & $8,1,29,1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+These are $15$ runs of at most $96$ steps, from $[f,g\,f]$ with $y,z,u$ as free variables. In each run every seat has head
+$S$ or $K$, so no variable is seated and no entry below the two is used; the last stack begins with the stated pattern. So the
+run is the run of every instance. Lean evaluates the runs in the kernel with the variables free
+(\lean{K0\_keep}, \dots, \lean{E0\_clear}); \lean{lift} adds $J$, with the same gaps, and \lean{trans} collects the cases.
+\end{proof}
+
+\begin{lemma}[first block]\label{lem:first}
+From the start $R\,(\text{tape})\,V_1\cdots V_r$ with any terms $V_i$, the first read begins after $18$ steps, and a first block $o$ is
+read and ends at an instance of the pattern of $o$ and the bit that $o$ makes of $0$.
+\end{lemma}
+
+\begin{proof}
+Three runs with $r=0$; a longer tail is carried along. Lean: \lean{first}.
+\end{proof}
+
+\begin{lemma}[test cell]\label{lem:probe}
+From an instance of a pattern, $e\,e$ is read with gaps $18,12$ ($\keep$, $0$), $29,12$ ($\keep$, $1$), $55,11$ ($\flip$, $0$),
+$12,12$ ($\flip$, $1$) and $49,11$ ($\clear$, $0$).
+\end{lemma}
+
+\begin{proof}
+Five runs, as for Lemma~\ref{lem:step}. Lean: \lean{probes}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:first} and induction with Lemma~\ref{lem:step}, a nonempty program $p$ is read, and the read ends at an
+instance of the pattern of its last block and $b(p)$. Lemma~\ref{lem:probe} gives the gap of $e$, and the bridge turns the reads into
+arrivals. This is~(2); (1) is the case of the program $p\,\keep$, whose bit is $b(p)$. Lean: \lean{switch} and \lean{switch\_hr}
+for~(2), \lean{switch\_keep} and \lean{switch\_keep\_hr} for~(1), \lean{bit\_spec} for the description of the bit.
+\end{proof}
+
+\begin{corollary}[time, and the bit read without changing it]\label{cor:time}
+A program of $m$ blocks is read in at most $18+96m$ steps. For every program $p$ and block $o$, the second cell of $o$, read
+after $p\,\beta$, has gap $8$ if $b(p)=1$ and $11$ or $12$ if $b(p)=0$.
+\end{corollary}
+
+\begin{proof}
+Add the gaps of Lemma~\ref{lem:step}; the largest sum is $96$ ($\flip$ after $\clear$). For the first block the script gives the gaps
+$16,11$ followed by the row of $11$ in the table, at most $79$ in all.
+\end{proof}
+
+So the second cell of a further $\keep$ shows the bit, and the $\keep$ leaves it as it was, so any program can follow. The state changes, though the bit does not. And it is an observer
+outside who counts the steps; the program cannot use the count. The test cell $e$, by contrast, is for the end of a program: it does not
+preserve the patterns. After $\keep\,e\,\keep$ the next $e$ has gap $49$, and after $\keep\,e\,\clear$ it has gap $18$ (script, no tail).
+
+\begin{example}\label{ex:run}
+Take no tail. For the empty program, part (1) of the theorem runs the term
+\begin{align*}
+&S\,(S\,S)\,S\,S\,S\,S\,(S\,(S\,(S\,S)\,S)\,(S\,(S\,(S\,S)\,S)\,(S\,(S\,S)\,S\,(S\\
+&\quad(S\,(S\,(S\,(S\,S)\,(S\,S)))\,(S\,(S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))\,K)))))))
+\end{align*}
+with $40$ $S$'s, and for the program $\flip$ the term
+\begin{align*}
+&S\,(S\,S)\,S\,S\,S\,S\,(S\,(S\,(S\,S)\,S)\,(S\,(S\,(S\,S)\,S)\,(S\,(S\,S)\,(S\\
+&\quad(S\,(S\,(S\,(S\,S)\,(S\,S)))\,(S\,(S\,(S\,(S\,S)\,S)\,(S\,(S\,(S\,S)\,S)\,(S\,(S\,S)\,S\,(S\\
+&\quad(S\,(S\,(S\,(S\,S)\,(S\,S)))\,(S\,(S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))\,K)))))))))))))
+\end{align*}
+with $62$. Here are the $18$ steps before the first read and the gap of every cell (script). They are those of Corollary~\ref{cor:time} for the first block,
+of Lemma~\ref{lem:step} for the second, and of Lemma~\ref{lem:probe} for $e$.
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llllrl}
+\toprule
+tape & start & first block & second block & $e$ & arrival\\
+\midrule
+$\keep\;e$ & $18$ & $16,11,4,1,13,1$ & & $18$ & $18+46+18=82$\\
+$\flip\;\keep\;e$ & $18$ & $16,11,3,1,47,1$ & $21,8,4,1,10,1$ & $29$ & $18+79+45+29=171$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bit is $0$ in the first run and $1$ in the second. The last cell shows it, $18$ against $29$, and so does the second $\beta$ of the last $\keep$, $11$ against $8$.
+\end{example}
+
+\section{How the blocks work}\label{sec:how}
+
+This section keeps the suffixes of the tape as names, \emph{pointers}, and replaces a pointer by its cell applied to the next
+pointer only when it is at the head; this is no step, since the two are the same term. We write $\pi$ for the pointer that follows the cell being read, and a stack by its first
+entries. The last cell, $S$, is read in one step and turns $[g,f,\dots]$ into $[f,\,g\,f,\dots]$~\citep[Lemma~4]{s24}, which gives the patterns
+their shape.
+
+\emph{Where the bit is.} After the first $\beta$ of any block the first entry is $v=S\,(S\,\gamma\,c)$ for some term $c$, where
+\begin{equation}\label{eq:bit}
+\gamma=S\ \text{ if the bit is }1,\qquad\gamma=S\,(S\,S)\,S\ \text{ or a pointer to a cell }\beta\ \text{ if it is }0 .
+\end{equation}
+Indeed $v$ is $S\,f$ after $\flip$ and $\clear$, $S\,h$ after $(\keep,0)$, and $S\,(S\,S\,(P_1\,(S\,a)))$ after $(\keep,1)$, with the $f$, $h$, $a$, $P_1$ of
+Definition~\ref{def:patterns}; in the first block of a program it is $S$ applied to the whole tape, $S\,(\beta\,c)$ (script). Here $P_1=S\,K$, and $K$ now stands for the new tape, which begins with $\beta$; and $\beta\,x=S\,(S\,(S\,S)\,S)\,x$.
+
+\begin{lemma}[second $\beta$]\label{lem:beta}
+Let $v=S\,(S\,\gamma\,c)$ with $\gamma$ as in~\eqref{eq:bit}. Reading $\beta$ from $[v,\dots]$ ends at $[v,M,\dots]$ with $M=v\,(S\,v)\,(\pi\,v)$, after $8$
+steps if $\gamma=S$, $11$ if $\gamma=S\,(S\,S)\,S$, and $12$ if $\gamma$ is a pointer to $\beta$.
+\end{lemma}
+
+\begin{proof}
+For all terms $x$ and $\pi$, the five head steps
+\begin{align*}
+\beta\,\pi\,x&\to S\,(S\,S)\,S\,x\,(\pi\,x)\to S\,S\,x\,(S\,x)\,(\pi\,x)\to S\,(S\,x)\,(x\,(S\,x))\,(\pi\,x)\\
+&\to S\,x\,(\pi\,x)\,M_x\to x\,M_x\,(\pi\,x\,M_x),\qquad M_x=x\,(S\,x)\,(\pi\,x),
+\end{align*}
+put $x$ at the head. With $x=v$ and $q=\pi\,v\,M$, two more steps give $S\,\gamma\,c\,q\,(M\,q)$ and $\gamma\,q\,(c\,q)\,(M\,q)$. If $\gamma=S$, one
+step gives $q\,(M\,q)\,(\cdots)$. If $\gamma=S\,(S\,S)\,S$, then $\gamma\,q\,t$ reduces in four steps to $q\,(q\,(S\,q)\,t)\,(\cdots)$, by steps $2$ to $5$ above with $x=q$ and $\pi\,x$ replaced by $t$. If
+$\gamma=\beta\,\pi'$, the five steps above put $q$ at the head. In each case $q=\pi\,v\,M$ brings $\pi$ to the head with first entries $v,M$.
+\end{proof}
+
+So the pair $\beta\,\beta$ puts the state in one form, whatever block came before: the bit is whether $\gamma$ is $S$, and the time of the second $\beta$ shows it.
+
+\emph{Why $\keep$ keeps.} For all terms,
+\begin{align*}
+S\,(S\,S)\,S\,\pi\,x_0\,x_1&\to S\,S\,\pi\,(S\,\pi)\,x_0\,x_1\to S\,(S\,\pi)\,(\pi\,(S\,\pi))\,x_0\,x_1\\
+&\to S\,\pi\,x_0\,u\,x_1\to \pi\,u\,(x_0\,u)\,x_1,\qquad u=\pi\,(S\,\pi)\,x_0,\\
+Q\,\pi\,x&\to^7x\,\kappa\,r\,(\kappa\,(x\,\kappa)\,r),\qquad\kappa=\pi\,x,\quad r=\kappa\,(S\,S\,\kappa)\,(x\,\kappa).
+\end{align*}
+Read the last four cells of $\keep$ from $[v,M,\dots]$. The third cell of the block gives $[u,\,v\,u,\dots]$ with $u=\pi\,(S\,\pi)\,v$, and $S$ gives
+$[x,\dots]$ with $x=v\,u$. Then $Q$ puts $x\,\kappa=S\,(S\,\gamma\,c)\,u\,\kappa$ at the head, and after two more steps the term is
+$\gamma\,\kappa\,(c\,\kappa)\,(u\,\kappa)\cdots$. As in Lemma~\ref{lem:beta}, $\kappa=\pi\,x$ reaches the head after $1$, $4$ or $5$ further steps, and the stack is
+\[
+[x,\,u\,\kappa,\dots]\ \ (\gamma=S),\qquad[x,\,\kappa\,(S\,\kappa)\,(z\,\kappa),\dots]\ \ (\text{otherwise}),
+\]
+with $z=c$ if $\gamma=S\,(S\,S)\,S$ and $z=\pi'$ if $\gamma=\beta\,\pi'$. The last $S$ makes these the patterns $(\keep,1)$ and $(\keep,0)$. The gaps are
+$9+1$, $9+4$ and $9+5$, as in Lemma~\ref{lem:step}. So whether $\gamma$ is $S$ decides the second entry, and through it whether the next $\gamma$ is $S$.
+
+\emph{Why $\flip$ flips.} Its third cell gives
+$S\,(S\,S)\,\pi\,x_0\,x_1\to^3\pi\,x_0\,x_1\,(x_0\,(\pi\,x_0)\,x_1)$, so $v$ stays first and $M$ second, and $S$ and $Q$ put $M$ at the head. The
+rest we know from the script. The head returns to the pointer at the third cell of the block, with $v$ again the first entry
+and a new second entry, and the cells $S\,(S\,S)$, $S$, $Q$ run again. This happens twice if the bit is $1$ and three times if it is $0$. Then the read
+ends at
+\[
+[S\,v\,(\rho\,v),\;\pi\,(\pi\,g),\dots]\ \ (\text{bit }1),\qquad[S\,(\rho\,v),\;S\,S\,(\pi\,g),\dots]\ \ (\text{bit }0),
+\]
+where $\rho$ is that pointer and $g$ the first entry. So $\flip$ is a loop, and the bit decides how often it runs. The new bit is $1$ exactly when the second entry is $S\,S\,(\pi\,g)$.
+
+\emph{Why $\clear$ clears.} By~\citep[\S3]{s24} $e\,\pi\,x$ reduces in five steps to $x\,(\beta\,x)\,(\pi\,x)\,(\cdots)$: a cell $e$ supplies a term
+$\beta\,x$. For either bit the fifth cell ends at $[g,\,\beta\,(\pi\,g),\dots]$ with $g=S\,(\sigma\,v)$, where $\sigma$ is the pointer to the fourth cell (script). So the
+next $v$ is $S\,(\beta\,(\cdots))$, with $\gamma=S\,(S\,S)\,S$.
+
+\emph{How far a state can reach.} A cell $\beta$ runs the state: it gives the head to $x$ in $x\,M_x\,(\pi\,x\,M_x)$, and what $x$ does with its arguments decides how
+the read goes on. In the derivations above the head goes on to the first or the second argument. When the arguments are variables, no closed $S$-term gives the head to a later one first.
+
+\begin{proposition}[two-argument horizon]\label{prop:horizon}
+Let $x\in\Ter$, let $a,b$ be variables and $r_1,\dots,r_m$ any terms built from $S$ and variables. If the head reduction of
+$x\,a\,b\,r_1\cdots r_m$ reaches a term with a variable at the head, where it stops, that variable is $a$ or $b$. If $m\ge1$, the head reduction is infinite or stops with $a$ or $b$ at the head.
+\end{proposition}
+
+\begin{proof}
+Call a term \emph{open} if its head is $a$ or $b$, or if its head is $S$ and its arguments are closed terms followed by one or more open terms. If $u$ is open and $t$ is
+closed or open, then $t\,u$ is open. As long as the head is $S$, the arguments of the head form a list $C,N,r_1,\dots,r_m$ in which the entries of $C$ are closed, those of $N$ are open,
+and either $N$ has at least three entries, or it has two and both have a variable at the head. This holds at the start with $N=a,b$. A step replaces the first three entries $t,u,z$ by the
+arguments of $t$, then $z$ and $u\,z$, if the head of $t$ is $S$. If $C$ has three entries or more, only $C$ changes. If it has two, $N$ begins with $z$ and gains the entry $u\,z$. If it has one, the
+first two entries $u,z$ of $N$ become $z,u\,z$, with a variable at the head of both if $u$ and $z$ had one. If $C$ is empty, $t$ is the first entry of $N$. If its head is a variable, this is $a$ or $b$, and the step
+brings it to the head. Otherwise $N$ has at least three entries, $t$ has an open argument, and $N$ has at least three entries after the step. So no $r_i$ is ever the first entry. If $m\ge1$, the list always has at least three entries, so there is a next step as long as the head is $S$.
+\end{proof}
+
+Both cases occur: $S\,a\,b\,c\to a\,c\,(b\,c)$, and $S\,(\beta\,S)\,a\,b\to\beta\,S\,b\,(a\,b)\to^5b\cdots$. By substitution, for $x\in\Ter$ and any terms $A,B,r_1,\dots,r_m$, no $r_i$ comes to the head
+before $A$ or $B$ has. A state of the reader also contains pointers, which give the head a further way to go: $S\,\pi\,a\,b\to\pi\,b\,(a\,b)$.
+
+Proposition~\ref{prop:horizon} is mechanized. If $a$, $b$ and the $r_i$ are distinct variables and $m\ge1$, it is, up to renaming the variables, \lean{WriteOnlyMono.hnf\_head} of \texttt{lean-ski}~\citep{leanski}. The general statement is \lean{Horizon.horizon} and \lean{Horizon.horizon\_total}. The proof
+above is direct. It also gives a theorem of Visser and van Oostrom, that an $S$-term consumes at most three variables~\citep[Thm.~22]{dots}: to consume a fourth, $x\,a\,b\,c$ must reduce to a term $S\,A\,B$, and then, by
+standardization, its head reduction stops with $S$ at the head (this step is by hand), against the proposition with $m=1$. Their own proof keeps $x\,a\,b\,c$ in a class of terms closed under all reductions. That class does not give the proposition: it contains $S\,(S\,S\,a)\,b\,c$, and
+$S\,(S\,S\,a)\,b\,c\to^3c\cdots$. We know no derivation of the proposition from the results of~\citep{s19}, or conversely.
+
+\emph{The path of the head.} The head does not move straight down the tape; in $\flip$, for instance, it returns to earlier cells. Number the tape positions from the cell being
+read, which is $0$, so that $-1$ is the cell before it and $1$ is the next one, where the read ends. The \emph{path} of the cell lists, in order, the positions whose pointers reach the head once its
+read has begun. The path of $e$ shows the bit too.
+
+\begin{proposition}\label{prop:path}
+After every nonempty program $p$, for every tail, the path of $e$ is as follows:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+last block & $b(p)=0$ & $b(p)=1$\\
+\midrule
+$\keep$ & $-1,0,-1,0,1$ & $-3,-2,-1,0,1$\\
+$\flip$ & $-1,0,-1,0,1$ & $1$\\
+$\clear$ & $-1,0,1$ & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\begin{proof}
+The script repeats the runs of Lemmas~\ref{lem:step} to~\ref{lem:probe} with pointers as names. No variable reaches the head, the
+pointers used lie in the last block and in the block or the cells being read, and each run ends at an instance of the pattern in which the $P_i$ are pointers. So the runs, with their
+arrivals, are those of every instance, and the induction of Theorem~\ref{thm:main} applies. This proof is not mechanized.
+\end{proof}
+
+\section{Questions}
+
+A program here reads no data and takes no branch. Two steps together could go beyond finite control. First, are there blocks that write cells of our choice into the state, different
+for the two values of the bit? On $(de)^n$ the reader writes a chain of cells that depends on the parity of $n$~\citep[\S5]{s24} (computed there), but that chain is not ours to choose. Such
+blocks alone would still make a finite transducer. Second, can the reader, inside pure $S$, go on to read what it
+has written? We know no $S$-term that lays out as a tape a word that the reader has written. Short of that: which finite automata have blocks for this reader, or for another
+$S$-term, and is there a set of blocks for two bits in which one bit controls the other?
+
+\section*{Data availability}
+Lean~4 checks Theorem~\ref{thm:main}, Lemmas~\ref{lem:step}--\ref{lem:probe} and Proposition~\ref{prop:horizon}. The modules are
+\texttt{Ski/ParitySwitch.lean} (\leanrelease) and, for the proposition (\lean{horizon}, \lean{horizon\_total}), \texttt{Ski/Horizon.lean} (branch \texttt{pure-s-launch}, commit \texttt{e5f1052}) of \texttt{lean-ski}~\citep{leanski}, with namespaces \lean{ParitySwitch} and \lean{Horizon}. $N$ is the predicate \lean{ParityReader.FirstK} on head
+reduction (\lean{step?} of \texttt{Ski/Fuel.lean}). The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound}; there is no
+\texttt{native\_decide}. The frames of the module hold for every tail of terms, the arrivals for tails in $\Ter$. The script \texttt{check\_switch.py} shares no code with Lean; its two reducers are adapted from our research scripts. It recomputes the tables,
+the computations of Section~\ref{sec:how} about the blocks, Example~\ref{ex:run} and Proposition~\ref{prop:path}; it does not test Proposition~\ref{prop:horizon}. It also reduces the concrete terms, with no tail and $e\,e$ after the program, for all $1092$ nonempty programs of
+at most six blocks and $300$ random ones of $7$ to $60$, and compares the gap of every cell and the path of the first $e$ with the tables. It finds no difference.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

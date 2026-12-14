@@ -41,7 +41,7 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Whether the combinator $S$ alone supports universal computation is open. We build a loop in pure $S$ that keeps its data. Under head reduction, a program of $61$ leaves, written once, takes the $m$ letters off a first store one by one, and at each of these calls the second store is still there, literally the same term.
+Whether the combinator $S$ alone supports universal computation is open. We build a loop in pure $S$ that keeps its data. Under head reduction, a program of $61$ leaves, written once, takes the $m$ letters off a first store one by one. At each of its calls the second store is still there, literally the same term.
 When the first store is empty, a separate end program takes one of the $k+1$ letters off the second store and hands over a store with $k$ letters to a program of our choice. This holds for all $m,k\ge0$, after exactly $516+104k+336m+65m^2$ steps and $m+2$ calls of the loop program. The number $k$ handed over does not depend on $m$: the loop does not yet compute. The theorem is checked in Lean~4.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, head reduction, control, data structures}
@@ -49,13 +49,13 @@ When the first store is empty, a separate end program takes one of the $k+1$ let
 
 \section{The theorem}
 
-Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A machine in pure $S$ would need a loop that keeps its data, and two things make this hard. Nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}; so a loop carries along all that it has used, and must still find its program and its data in every round. And stopping reports no more than a finite automaton reads off the starting $S$-term. Barendregt, Endrullis, Klop and Waldmann~\citep{dots} gave this automaton for head reduction, and~\citep{s1} proves it correct. So a machine should report by bringing a chosen program to the head.
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A machine in pure $S$ would need a loop that keeps its data, and two things make this hard. Nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}; so a loop carries along all that it has used, and must still find its program and its data in every round. And whether a run stops is decided by a finite automaton on the starting $S$-term, so stopping reports nothing more. Barendregt, Endrullis, Klop and Waldmann~\citep{dots} gave this automaton for head reduction, and~\citep{s1} proves it correct. So a machine should report by bringing a chosen program to the head.
 
 \emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is
 \[
 S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j ,
 \]
-and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
+and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$ for every term $r$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
 
 Our machine has two \emph{stores}. A store is a stack $\mu^n\beta_D=\mu\,(\cdots(\mu\,\beta_D))$ of $n$ equal \emph{letters} $\mu$ on a \emph{base} $\beta_D$, which holds a program $D$. A store is used by giving it an argument, a \emph{visitor}. A \emph{pair} $q$ has two \emph{sides} and passes a visitor on to one of them, according to the kind of the visitor; the simplest pair is $\pr YZ=S\,(\T\,Y)\,Z$ with $\T=S\,(S\,(S\,S))$. Section~\ref{sec:parts} defines all parts, among them the starter $\F$, the \emph{loop program} $\C$ and the \emph{end program} $\Y$. The machine starts as
 \begin{equation}\label{eq:start}
@@ -79,7 +79,7 @@ Let $m,k\ge0$ and let $D$ be any term.
 
 A \emph{packet} is a term from which $D$ can use the store; see Definition~\ref{def:store}. If $D$ is an $S$-term, then so is $M_{m,k}(D)$.
 
-\emph{Example.} For $m=2$ and $k=1$, $\C$ is called at steps $27$, $392$, $793$ and $1157$. At the first three calls the first store has $2$, $1$ and $0$ letters, and the fourth belongs to the end. $D$ is called at step $1552$, and its packet holds a store with one letter.
+\emph{Example.} For $m=2$ and $k=1$, $\C$ is called at steps $27$, $392$, $793$ and $1157$. At the first three calls the first store has $2$, $1$ and $0$ letters, and the fourth is the call at the end, which lets the end visitor through. $D$ is called at step $1552$, and its packet holds a store with one letter.
 
 \emph{Who does what.} $\F$, with $17$ leaves, starts the run. Each letter, with $33$ leaves, holds its own copy of $\F$, so the letters are not passive: they carry a visitor down to the base. When the first store is empty, the end program $\Y$ in its base, with $43$ leaves, sends a visitor that takes one letter off the second store and launches the rest. The loop program only lets this visitor through.
 
@@ -102,7 +102,7 @@ The stacks and the programs are
 \beta_D&=\U_{\J_D}(\J_S\,(S\,S)), & \mu\,y&=S\,(S\,\F)\,\J_{\varphi_y}\ \text{ with }\ \varphi_y=S\,(S\,(\T\,(S\,(\T\,y)))),\\
 \C&=\gamma_{\R},\quad\R=\Lambda_{S(S\,\F)}, & \gamma_Q&=S\,(S\,(S\,(S\,S\,S)\,\sigma(Q))),\qquad \Y=S\,\Sigma_{S\,\G}.
 \end{align*}
-So the \emph{round program} $\R$ is part of $\C$, and no program contains itself. For a visitor $V$ and a term $\nu=S\,S\,u$, which will be clear from the context, we put $y_V=\pr y{\nu\,(V\,\nu)}$.
+So the \emph{round program} $\R$ is part of $\C$, and no program contains itself. For a visitor $V$ and a term $\nu=S\,S\,u$ (the context fixes $\nu$) we put $y_V=\pr y{\nu\,(V\,\nu)}$.
 
 \begin{table}[t]
 \footnotesize
@@ -149,7 +149,7 @@ where $\nu=S\,S\,(\J_D\,A)$ for some term $A$ that depends on the case.
 The first claim is (S3). By (S1) the top letter wraps $V$ in a layer $S\,(\J_{\varphi_y}V)\,*$, and each letter below wraps the result once more, until after $46\,(n+1)$ steps $\beta_D$ is called on a term $A$ of $n+1$ layers. By (S3), $10$ steps lead to $A\,\nu\cdots$. By (S2) each layer comes off in $6$ steps, and the term inside it gets $\nu$. The innermost layer gives $V$ the second argument $\varphi_y\,\nu\,(V\,\nu)$.
 \end{proof}
 
-So the second argument of $V$ begins with the program $D$ of the base if the store is empty, and otherwise with $\varphi_y$, which holds the rest $y$ of the store. By (R1) a reader at a letter calls its program $Q$ on two terms, one that holds $h$ and one that holds $y$. On the way the reader is called a second time, by $S\,y_\rho$ through the second side of $y_\rho$, and only then does it call $Q$.
+So the second argument of $V$ begins with the program $D$ of the base if the store is empty, and otherwise with $\varphi_y$, which holds the rest $y$ of the store. By (R1) a reader at a letter calls its program $Q$ on two terms, one that holds $h$ and one that holds $y$. On the way the reader is called a second time, by $S\,y_\rho$ through the second side of $y_\rho$, and it calls $Q$ only after that.
 
 \begin{definition}\label{def:pair}
 Let $d_0=5$ and $d_j=10$ for $j\ge1$. A \emph{pair of depth $j$} with \emph{first side} $y$ and \emph{second side} $Z$ is a term $q$ such that for all $x$ and $w$
@@ -158,7 +158,7 @@ q\,x\hs{d_j}x\,(y\,x)\cdots\quad\text{and}\quad q\,\sigma(w)\hs{10+78j}Z\,\sigma
 \]
 \end{definition}
 
-The first side is determined by $q$, as a constant $x$ shows. A head step that brings $x$ to the head leaves it at least two arguments, so $x\,(y\,x)$ is followed by at least one more. Hence, if $V$ is a visitor of the first kind, and $V\,a\,b\hs va\cdots$ for all $a$ and $b$, then $q\,V\hs{d_j+v}y\,V\cdots$. If $Z=S\,\C\,B$, then every visitor $\sigma(w)$ of $q$ arrives at $\C$, with $B\,\sigma(w)$ as the second argument. In this sense the second store stays in reach. Only for the visitor of the end program do we show that $\C$ lets it through to $B$.
+The first side is determined by $q$, as a constant $x$ shows. A head step that brings $x$ to the head leaves it at least two arguments, so $x\,(y\,x)$ is followed by at least one more. Hence, if $V$ is a visitor of the first kind, and $V\,a\,b\hs va\cdots$ for all $a$ and $b$, then $q\,V\hs{d_j+v}y\,V\cdots$. If $Z=S\,\C\,B$, then every visitor $\sigma(w)$ of $q$ arrives at $\C$, with $B\,\sigma(w)$ as the second argument. In this sense the second store stays in reach. We show that $\C$ lets a visitor through to $B$ only for the visitor of the end program.
 
 \begin{lemma}\label{lem:pair}
 \begin{enumerate}
@@ -175,7 +175,7 @@ The first side is determined by $q$, as a constant $x$ shows. A head step that b
 The \emph{stores with $k$ letters on $\beta$} form the least classes $\mathcal S_k$ with $\beta\in\mathcal S_0$ such that $N\in\mathcal S_k$ implies $\mu\,N\in\mathcal S_{k+1}$ and, for every term $X$, that $\pr NX$, $S\,N\,X$ and $S\,S\,(S\,N)\,(S\,S\,X)$ are in $\mathcal S_k$. A \emph{packet} that holds $N$ is a term $S\,(S\,S\,(S\,N)\,(S\,S\,X))$.
 \end{definition}
 
-The last three forms pass every visitor of the first kind on to $N$. If $P$ is a packet that holds $N$, then $P\,a\,\nu\hs8N\,\nu\cdots$ for every $a$ and every $\nu=S\,S\,u$, so $D$ can visit the store. On $\beta=\beta_D$ the number $k$ is determined by the term. For each term in these classes is $S$ with two or three arguments. Three occur only in the last form. With two, the first argument is $S\,(\J_S\,(S\,S))$ for $\beta_D$, $S\,\F$ for $\mu\,N$, $\T\,N=S\,(S\,(S\,S))\,N$ for $\pr NX$, and itself in a class for $S\,N\,X$. The first three are different, and none of them is in a class: two are $S$ with one argument, and $\T\,N$ has the first argument $S\,(S\,S)$, which fits none of the forms. So each term shows how it was formed, and $k$ follows by induction.
+The last three forms pass every visitor of the first kind on to $N$. If $P$ is a packet that holds $N$, then $P\,a\,\nu\hs8N\,\nu\cdots$ for every $a$ and every $\nu=S\,S\,u$, so $D$ can visit the store. On $\beta=\beta_D$ the number $k$ is determined by the term. Indeed, each term in these classes is $S$ applied to two or three arguments. Three occur only in the last form. With two, the first argument is $S\,(\J_S\,(S\,S))$ for $\beta_D$, $S\,\F$ for $\mu\,N$, $\T\,N=S\,(S\,(S\,S))\,N$ for $\pr NX$, and $N$, itself in a class, for $S\,N\,X$. The first three are different, and none of them is in a class: two are $S$ with one argument, and $\T\,N$ has the first argument $S\,(S\,S)$, which fits none of the forms. So each term shows how it was formed, and $k$ follows by induction.
 
 \section{The loop}\label{sec:loop}
 
@@ -239,7 +239,7 @@ Theorem~\ref{thm:main} is proved in Lean~4~\citep{lean4}, in the module \lean{Re
 
 \section{What is open}\label{sec:open}
 
-The loop uses up a number and computes nothing from it that we can use. The next machine should halve a number, and tell whether it was even. Let $D_0$ and $D_1$ be constants. \emph{Are there a term $\beta$ over $S$, $D_0$ and $D_1$ and an $S$-term $X$ such that for every $n\ge0$ the run of $X\,(\mu^n\beta)$ calls $D_i$, where $i=n\bmod2$, on a packet that holds a store with $\lfloor n/2\rfloor$ letters on~$\beta$?}
+The loop uses up a number and computes nothing from it that we can use. The next machine should halve a number and tell whether it was even. Let $D_0$ and $D_1$ be constants. \emph{Are there a term $\beta$ over $S$, $D_0$ and $D_1$ and an $S$-term $X$ such that for every $n\ge0$ the run of $X\,(\mu^n\beta)$ calls $D_i$, where $i=n\bmod2$, on a packet that holds a store with $\lfloor n/2\rfloor$ letters on~$\beta$?}
 
 {\footnotesize
 \bibliographystyle{plainnat}

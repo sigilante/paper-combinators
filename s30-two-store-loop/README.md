@@ -4,10 +4,11 @@ Numbered S30 by N. E. Davis on 2026-12-09.
 
 Lean: `ReusedLoop` (the theorem), `TwoStateLoop` (one paragraph) and the modules they import, on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet.
 
-## State of review (2026-12-09)
+## State of review (2026-12-14)
 
-- The mathematics and the prose of the draft were reviewed at `6f03bc3`; the theorem and all numbers were confirmed. **The revision after `6f03bc3` is not reviewed.**
-- Lean: the main theorems of `ReusedLoop` were reviewed at `a6c52f3` and those of `TwoStateLoop` at `17c4982`. The additions of `1c19c5a` are **not reviewed**; the paper uses `called_lit` (Theorem 1(1)) and `TwoStateLoop.called` from them.
+- Checked against the Lean statements by an independent hostile review (every numbered statement and number), with its fixes applied; prose reviewed, with its fixes applied.
+- The mathematics and the prose of the draft were first reviewed at `6f03bc3`; the theorem and all numbers were confirmed.
+- Lean: the main theorems of `ReusedLoop` were reviewed at `a6c52f3` and those of `TwoStateLoop` at `17c4982`; the paper uses `called_lit` (Theorem 1(1)) and `TwoStateLoop.called` from the additions of `1c19c5a`.
 
 ## Names in Lean
 

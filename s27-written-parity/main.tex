@@ -1,0 +1,414 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
+\definecolor{treehl}{HTML}{E8760C}
+
+%% The lean-ski release cited throughout.  Change it here only (it is also used in refs.bib).
+\newcommand{\leancommit}{\texttt{v1.32.0} (commit \texttt{b9c38fc})}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+
+\renewcommand{\bibfont}{\footnotesize}
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\Jc}{\mathcal J}
+\newcommand{\Pe}{P_{\mathrm e}}
+\newcommand{\Po}{P_{\mathrm o}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+
+\title[Fillers That Show the Parity]{Fillers That Show the Parity or the Next Digit in the Parity Reader's Second Round}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The parity reader of S24 is a closed term built from the combinator $S$. It reads the tape $(de)^n$, keeps the parity
+of $n$, and writes a word $C(n)$ made of two cells and pointers into the tape. S26 filled the pointers with cells that do
+not depend on $n$, gave the word to the reader as a second round, and found $64$ fillings with which the second round loses the
+parity. We give two cells with which it keeps it. For every $n\ge3$ the reader reads the filled word, and a cell $e$
+after it sends the head along one of two paths, according to the parity of $n$. The same holds when the second round
+continues a first round of another length $m\ge2$, provided $m$ is odd when $n=3$; for $n\ge4$ the path follows $n$, not $m$:
+the written word supplies the parity. A bounded search over pairs of cells finds $61$ more shapes of fillers with which the second round shows a binary digit of $n$,
+the first or the second; we prove each for all $n\ge6$. With $32$ of them the reader, started afresh on the word, returns to its first letter from
+any distance; if the second round continues the first, the reader's state supplies the parity instead. The proofs are inductions over finite
+symbolic runs that a script evaluates, and rest on S24's Lean theorem; they are not mechanized. The search leaves $27{,}223$ branches open and
+$7564$ censored. Extracting $C(n)$, filling it and laying it out as a tape are done by hand: no $S$-term is known that does them.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, tape reader, feedback}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\Ter$ be the set of closed terms built from $S$ by application, with head step
+$S\,x\,y\,z\,r_1\cdots r_m\to x\,z\,(y\,z)\,r_1\cdots r_m$. Whether $S$ alone is computationally universal is a
+question raised by Wolfram~\citep{wolfram-cv}; we know of no answer. S24~\citep{s24} gives a reader that stores one bit of its input and keeps reading, and
+S26~\citep{s26} gives it its own output as a second input. The output contains pointers, which must first be replaced by cells. For
+the $64$ replacements of~\citep[Thm.~2]{s26} the second round loses the bit. Here we give one replacement with which it keeps the bit
+(Theorem~\ref{thm:star}), $64$ shapes of them that work in another way (Theorem~\ref{thm:jump}), and $29$ that show the next
+binary digit of $n$ (Theorem~\ref{thm:digit}). A bounded search finds the first, $32$ of the $64$ and the $29$.
+
+\emph{The reader.} As in~\citep{s24,s26}, let $R=S\,(S\,S)\,S\,S\,S\,S$, $\beta=S\,(S\,(S\,S)\,S)$, $d=S$ and
+$e=S\,(S\,(S\,(S\,S))\,\beta)$, and fix a tail $V_1,\dots,V_r\in\Ter$ with $r\ge6$. The reader on a word
+$w=c_1\cdots c_L$ of cells $c_i\in\Ter$ is the head reduction of $R\,t_0\,V_1\cdots V_r$, where $t_L=K$ is a marker and
+$t_{i-1}=c_i\,t_i$. We keep each suffix $t_i$ as a name, a \emph{pointer}: $t_{i-1}$ is unfolded to $c_i\,t_i$ only when it is at the
+head, which is no step, since the two are the same term. An \emph{arrival} at $i$ is a moment when the pointer $t_i$ is at
+the head. The first arrival at $i$ depends on $c_1,\dots,c_i$ only. The reader \emph{reads} $w$ if it arrives at
+$L$. A \emph{probe} is a short word $p=c_{L+1}\cdots c_{L+q}$ read after $w$. The \emph{gap} of the cell $c_{L+i}$ is the number of steps from the first arrival
+at $L+i-1$ to the first arrival at $L+i$, and the \emph{path} of $p$ is the sequence of $j-L$ over all arrivals at $j$ after the first one at $L$, up to the
+first one at $L+q$. So $0$ stands for the first cell of $p$, and $-1$ for the last cell of $w$.
+
+\emph{Filled output.} For $n\ge2$, after $(de)^n$ the first argument of the term is $S$ applied to a chain of
+letters, the word $C(n)$~\citep[Lemma~5]{s26}: with $p_j$ the pointer $t_j$ of that tape,
+\[
+\begin{gathered}
+C(2k+1)=B_k\cdots B_1,\qquad C(2k+2)=p_{4k+2}\,S\,B_k\cdots B_1,\\
+B_i=\beta\,\beta\,p_{4i}\,S\,p_{4i-2}\,S .
+\end{gathered}
+\]
+
+\begin{definition}\label{def:fill}
+A \emph{filler} is a pair $(X,Y)$ of cells in $\Ter$. The word $\varphi(C(n))$ replaces $p_j$ by $X$ if $j\equiv0$ and by
+$Y$ if $j\equiv2\pmod4$. With $B=\beta\,\beta\,X\,S\,Y\,S$,
+\begin{equation}\label{eq:word}
+\varphi(C(2k+1))=B^k,\qquad\varphi(C(2k+2))=Y\,S\,B^k .
+\end{equation}
+\end{definition}
+
+These are the readings of~\citep{s26} with tables $(X,Y,X,Y)$: the cell for $p_j$ does not depend on $n$. The \emph{front pair} $Y\,S$ is there
+exactly when $n$ is even. Reading $(de)^m$ is a \emph{first round}, and reading $\varphi(C(n))$ a \emph{second round}. The second round
+\emph{starts afresh} if the tape begins with $\varphi(C(n))$, and \emph{continues} a first round if $(de)^m$ or $(de)^m\,e$ stands before it.
+
+\begin{theorem}\label{thm:star}
+Let $X=S\,(S\,S)\,S$ and $Y=S\,(S\,(S\,(S\,S)\,(S\,S)))$. Let $n\ge3$, and let $w$ be $\varphi(C(n))$, $(de)^m\,\varphi(C(n))$ or
+$(de)^m\,e\,\varphi(C(n))$ with $m\ge2$; if $n=3$, let $m$ be odd. Then the reader reads $w$, and the gaps and
+paths of the probes $d,e,\beta,ee,S\,S$ after $w$ (one cell each, but two for $ee$) are
+\begin{center}
+\small
+\begin{tabular}{lllll}
+\toprule
+& \multicolumn{2}{c}{$n$ even} & \multicolumn{2}{c}{$n$ odd}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+probe & gaps & path & gaps & path\\
+\midrule
+$d$ & $1$ & $1$ & $1$ & $1$\\
+$e$ & $29$ & $-3,-2,-1,0,1$ & $18$ & $-1,0,-1,0,1$\\
+$\beta$ & $38$ & $-3,-2,-1,0,-1,0,1$ & $18$ & $-1,0,-1,0,1$\\
+$ee$ & $29,12$ & $-3,-2,-1,0,1,2$ & $18,12$ & $-1,0,-1,0,1,-1,0,2$\\
+$S\,S$ & $21$ & $-3,-2,-1,0,1$ & $9$ & $-1,0,-1,0,1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+With $m=n$ the second round continues the round that wrote $C(n)$. Otherwise $m$ and $n$ are independent, and for $n\ge4$ nothing in the table depends on
+$m$. So on these probes the written word supplies the parity, and the rest of the state, which after $(de)^m$
+holds the parity of $m$, does not show. (For $n=3$ and even $m$ the gap of $e$ is $49$.)
+
+This filler is not the only one, and we do not claim that it is the smallest. The next theorem gives $64$ shapes of fillers that show the
+parity in another way. The \emph{status} of a read is \emph{finished} if it takes at most
+$5000$ steps and \emph{censored} if it takes more; we do not know whether censored reads end. Let $\mathcal Q$ be the set of twelve probes
+$e$, $\beta$, $ee$ and the nine terms of $\Ter$ with at most four leaves, each as one cell.
+
+\begin{theorem}\label{thm:jump}
+Let $\Jc$ be the set of the cells
+\begin{gather*}
+S\,(S\,S)\,(S\,S),\quad S\,(S\,(S\,S))\,u,\quad S\,(S\,S)\,(S\,(S\,S)),\\
+S\,(S\,(S\,(S\,S)))\,S,\quad S\,(S\,S)\,(S\,(S\,(S\,S))),\quad S\,(S\,(S\,(S\,S)))\,(S\,S),\\
+S\,S\,(S\,(S\,S)\,(S\,S)),\quad S\,S\,(S\,(S\,(S\,S))\,u)
+\end{gather*}
+with $u\in\Ter$ arbitrary. Let $X,Y\in\Jc$, $n\ge3$ and $m\ge2$. Then the reader reads $\varphi(C(n))$, $(de)^m\,\varphi(C(n))$ and
+$(de)^m\,e\,\varphi(C(n))$. Take the probes in $\mathcal Q$, without $S\,(S\,(S\,S))$ if $Y$ has the
+form $S\,(S\,(S\,S))\,u$, $S\,(S\,S)\,(S\,(S\,(S\,S)))$ or $S\,S\,(S\,(S\,(S\,S))\,u)$. Their statuses and gaps satisfy:
+\begin{enumerate}
+\item After $\varphi(C(n))$ they depend on $n$ only through its parity. Let $q$ be the probe $S\,(S\,(S\,S))$ if $Y=S\,(S\,S)\,(S\,S)$, and $e$
+otherwise. The gap of $q$ differs between even and odd $n$, and while reading $q$ the reader arrives at the first letter of $\varphi(C(n))$.
+\item After $(de)^m\,\varphi(C(n))$ and $(de)^m\,e\,\varphi(C(n))$ they depend on the parity of $m$ and not on $n$, and they differ
+between even and odd $m$.
+\end{enumerate}
+\end{theorem}
+
+So where the parity comes from depends on how the second round begins. If it starts afresh, the word supplies it: the reader returns to the first letter, at any
+distance, and finds $Y$ or $\beta$ there. If it continues a first round, the state supplies it. Other fillers show the next digit.
+
+\begin{theorem}\label{thm:digit}
+Let $(X,Y)$ be one of the $29$ pairs of Table~\ref{tab:digit} and $n\ge6$. The reader reads $\varphi(C(n))$, and the
+statuses, gaps and paths of the probes in $\mathcal Q$ after it depend only on $\fl{n/2}\bmod2$; the gap and the path of $e$, or of
+$\beta$ in the last row, differ between the two cases. After $(de)^n\,\varphi(C(n))$ and $(de)^n\,e\,\varphi(C(n))$ the statuses and gaps are the same as after $\varphi(C(n))$,
+except for the last row, where they depend only on $\fl{(n-1)/2}\bmod2$.
+\end{theorem}
+
+\begin{table}
+\small
+\begin{tabular}{llc}
+\toprule
+$Y$ & $X$ & group\\
+\midrule
+$S(S(S(SS)(SS)))$ & all five & 1\\
+$S(SS(S(S(SS)(SS))))$,\ \ $SS(S(S(S(SS)(SS))))$ & $SS$, $S(SS)$ & 1\\
+$S(S(S(SS)(S(SS)(SS))))$,\ \ $S(SS(S(S(S(SS))(SS))))$ & $SS$ & 1\\
+$S(SS(S(S(SSu)(SS))))$,\ \ $S(S(SS)(S(S(SS)(SS))))$ & $SS$ & 1\\
+$S(SS)(S(S(S(SS)(SS))))$ & $SS$ & 1\\
+$S(SS)(S(S(SS)))$ & all five & 2\\
+$SS(S(SS)(S(S(SS))))$ & $SS$, $S(SS)$ & 2\\
+$S(SS)(S(SS)(S(S(SS))))$ & $SS$ & 2\\
+$S(S(S(S(S(SS))(SS))))$,\ \ $S(S(S(S(SSu)(SS))))$ & $SS$, $S(SS)$ & 3\\
+$S(S(S(S(S(S(SS)))(SS))))$,\ \ $S(S(S(S(S(SSu))(SS))))$ & $SS$ & 3\\
+$S(S(S(SS))(S(S(SS))))$ & $SS$ & 4\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The $29$ pairs of Theorem~\ref{thm:digit}. The five cells $X$ are $SS$, $S(SS)$, $S(SSS)$, $S(SS(SS))$ and $S(S(SS)S)$;
+$u\in\Ter$ is arbitrary. Groups: see Section~\ref{sec:proofs}.}\label{tab:digit}
+\end{table}
+
+\emph{Status.} The theorems are proved by hand from finitely many symbolic runs, which the script \texttt{check\_feedback.py}
+beside this paper evaluates; they are not mechanized. The patterns after $(de)^m$ are theorems of S24~\citep{s24},
+proved in Lean~4~\citep{lean4,leanski}; the script recomputes them with pointers. Lemma~\ref{lem:conv}, used only for the search, is
+by hand from confluence and standardization. The theorems assume that $C(n)$ has been extracted, filled and laid out as a tape by hand, and say nothing about the universality of~$S$.
+
+\section{Symbolic runs with pointers}\label{sec:runs}
+
+At an arrival at the front the term is a pointer applied to a list of entries, the first entry first. We describe the first entries by patterns. Let $N$ be
+the number of cells read so far and write $P_j$ for the pointer $t_{N-j}$, so $P_0$ is the \emph{front}. After a further cell, the old $P_j$ is the new
+$P_{j+1}$. Write $A_j$ for the pointer $t_{a+j}$ with $a$ a fixed position; it keeps its name when cells are read.
+
+A \emph{pattern} is a list of terms over $S$, pointers $P_j$ and $A_j$, \emph{variables} $y_i$ and \emph{holes} $u,v$. Holes may also
+occur in the cells. An \emph{instance} at a front $N$ replaces $P_j$ by $t_{N-j}$, $A_j$ by $t_{a+j}$, each variable by a term over $S$ and
+pointers, and each hole by a term of $\Ter$, the same at all its occurrences, and appends any list of entries.
+
+\begin{lemma}[symbolic runs]\label{lem:sym}
+Suppose that a run of reads from a pattern never has a variable or a hole at the head and has at least three entries at each step, and that each old cell that it
+runs is one of the $r$ cells before the front, reached as $P_j$ with $1\le j\le r$ in the names at the start of the run, or one of the $s$ cells from position $a$ on, with $a+s$ not beyond that front, reached as $A_j$ with $0\le j<s$.
+Take any tape with the same $r$ cells before its front and the same $s$ cells from its position $a$ on, up to the filling of holes.
+Then every instance on it has the same run, with the same gaps and with corresponding arrivals, and ends at an instance of the final list. If the run makes $c$ steps without completing a read, so does every instance.
+\end{lemma}
+
+\begin{proof}
+A step uses the head $S$ and its first three arguments, so it commutes with the replacement and leaves the appended entries in place. At an arrival at
+$P_j$, $j\ge1$, both runs put the same cell at the head, applied to $P_{j-1}$ and to $t_{N-j+1}$, which correspond. At $A_j$ the same
+holds with $A_{j+1}$ and $t_{a+j+1}$. The correspondence from names to positions need not be injective: no step compares two pointers.
+\end{proof}
+
+This is~\citep[Lemma~4]{s26} with paths, holes and a second zone. The tape between the two zones is never run, so its
+length does not matter.
+
+\emph{Starts.} A second round begins at one of five lists: the list $l_0$ at the first arrival at $0$, after $18$ steps; the list after $(de)^m$,
+$m\ge2$, an instance of
+\begin{align*}
+\Pe&=[S\,(P_2\,x_0),\;\beta\,(P_0\,(S\,(P_2\,x_0))),\;x_1,\;x_2,\;x_3,\;x_4]&&(m\text{ even}),\\
+\Po&=[f,\;P_0\,f\,(S\,(P_0\,f))\,x_1,\;x_2,\;x_3,\;x_4,\;x_5],\quad f=S\,(\beta\,x_0)&&(m\text{ odd})
+\end{align*}
+by~\citep[Thm.~9]{s24}; and the two lists that these reach by reading $e$. The script checks with pointers that $(de)^2$ leads to an instance of $\Pe$,
+$(de)^3$ to one of $\Po$, and $dede$ from each pattern to itself. Only $P_0$ and $P_2$ occur in them, so for the second round all
+that matters of $(de)^m$ is the parity of $m$.
+
+\emph{Certificates.} Fix a start and one of the forms $B^k$, $Y\,S\,B^k$. A \emph{certificate} for $k\ge j$, $k\equiv j\pmod s$, $s\in\{1,2\}$, is a pattern $W$ with
+\begin{enumerate}
+\item[(B)] reading the word with $k=j$ from the start leads to an instance of $W$;
+\item[(C)] reading $B^s$ from $W$ leads to an instance of $W$;
+\item[(P)] each probe is read from $W$, or makes $5000$ steps without being read;
+\end{enumerate}
+where the runs of (C) and (P) satisfy the conditions of Lemma~\ref{lem:sym} and run only the last $6j$ cells before the front and cells up to the end of the
+$j$-th block. By induction on $k$ the reader then reads every such word, with the statuses and gaps of the probes given by~(P),
+and paths that correspond. The script finds $W$ by anti-unification, a step that need not be trusted, and checks (B), (C) and~(P).
+
+\section{Proof of Theorem~\ref{thm:star}}\label{sec:star}
+
+\begin{lemma}\label{lem:star}
+Let $X,Y$ be as in Theorem~\ref{thm:star}. Put
+\begin{align*}
+M&=S\,(S\,S\,(y_1\,(S\,y_2))),& Q&=P_3\,(S\,P_3)\,M,\\
+F&=S\,y_1\,(P_3\,(S\,P_3)\,(S\,y_1)),& G&=P_1\,F,
+\end{align*}
+\begin{align*}
+W_0&=[\,Q\,(P_1\,(M\,Q)),\;M\,Q\,(Q\,(P_1\,(M\,Q)))\,],\\
+W_1&=[\,G\,(S\,G)\,(y_2\,G),\;F\,(G\,(S\,G)\,(y_2\,G))\,].
+\end{align*}
+\begin{enumerate}
+\item From each of the five starts, reading $Y\,S\,B$ leads to an instance of $W_0$.
+\item Reading $B$ from $l_0$, from $\Po$ and from $\Po$ after $e$, and $B\,B$ from $\Pe$ and from $\Pe$ after $e$, leads to an instance of $W_1$.
+\item Reading $B$ from $W_0$ has gaps $38,8,4,1,10,1$ and leads to $W_0$ with $y_1\mapsto P_7$ and $y_2\mapsto S\,S\,(y_1\,(S\,y_2))$. Reading
+$B$ from $W_1$ has gaps $18,12,4,1,14,1$ and leads to $W_1$ with $y_1\mapsto P_7\,(S\,y_1\,(P_9\,(S\,P_9)\,(S\,y_1)))$ and $y_2\mapsto P_5$.
+\item The probes $d,e,\beta,ee,S\,S$ are read from $W_0$ and from $W_1$ with the gaps and paths of Theorem~\ref{thm:star}, for even and odd $n$ respectively.
+\end{enumerate}
+In these runs no variable reaches the head, and the runs of (3) and~(4) run no cell further than three before the front at which they start.
+\end{lemma}
+
+\begin{proof}
+The script evaluates these $22$ runs, with $V_i$, $x_i$ and $y_i$ as symbols, and compares them with the statement.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:star}]
+By~\eqref{eq:word} the word is $Y\,S\,B^k$ with $k\ge1$ if $n\ge4$ is even, and $B^k$ with $k\ge1$ if $n\ge3$ is odd; if $m$ is
+even, then $n\ne3$ and $k\ge2$ in the second case. Parts (1)--(3) and Lemma~\ref{lem:sym} give an instance of $W_0$ or $W_1$ after the word, by induction on
+$k$. Now apply~(4).
+\end{proof}
+
+Each block wraps the variables, where the rest of the state lies, in a fixed context, and neither the rest of the word nor the probes bring them to the head. The
+two patterns differ in their first entry: it begins with $P_3$ in $W_0$ and with $P_1$ in $W_1$, so
+a cell that gives control to that entry sends the head three cells back or one.
+
+\section{Going back to the first letter}\label{sec:proofs}
+
+\begin{figure}[tb]\centering
+\input{fig_spiral}
+\caption{The reader of Example~\ref{ex:jump} before its first step, for $n=5$ and $n=6$: the term $R\,t_0$, without its tail, with $e$ after the word. It is
+drawn as in \emph{Dance of the Starlings}~\citep[p.~73]{dots}. Application nodes are unmarked, green edges lead to function parts, blue edges to arguments,
+red dots are occurrences of $S$, and the open square is $K$. The thick blue spiral is the tape, read clockwise from $R$: its nodes are the suffixes $t_0,t_1,\dots$, and the
+thin edge at each node leads out to its cell. Angles and lengths carry no meaning.
+Dashed arrows show the head in the read of $e$ (steps $87$ to $98$ for $n=5$, $117$ to $133$ for $n=6$): they join the arrivals, marked by small rings, and end at
+$K$; the numbers count head steps. From the end of the word the head goes to the first letter, in the box. There $\beta$
+gives control to the next cell in five steps, while $X$ first sends the head over the next two nodes. \texttt{spiral\_fig.py} generates and checks the drawing.}
+\label{fig:jump}
+\end{figure}
+
+\begin{example}\label{ex:jump}
+Let $X=Y=S\,(S\,(S\,S))\,S$, the case $u=S$ of the second cell in $\Jc$. For $n=3$ the word is $\beta\,\beta\,X\,S\,X\,S$, and the reader on this word and $e$ is
+\begin{gather*}
+S(SS)SSSS\,(S(S(SS)S)\,(S(S(SS)S)\,(S(S(SS))S\,(S\,(S(S(SS))S\\
+(S\,(S(S(S(SS))(S(S(SS)S)))\,K)))))))\,V_1\cdots V_6 .
+\end{gather*}
+For $n=4$ the word is $X\,S\,\beta\,\beta\,X\,S\,X\,S$. Let $N$ be the length of the word. In the read of $e$, with $\cdot$ for a step and
+$[i]$ for an arrival at $i$, the head is
+\begin{align*}
+n\text{ odd:}&\quad[N]\;\cdots\cdots\;[0]\;\cdot\cdot\cdot\cdot\cdot\;[N+1]&&11\text{ steps},\\
+n\text{ even:}&\quad[N]\;\cdots\cdots\;[0]\;\cdot\cdot\cdot\,\cdot\;[1]\;\cdot\;[2]\;\cdot\cdot\cdot\cdot\cdot\;[N+1]&&16\text{ steps}.
+\end{align*}
+Figure~\ref{fig:jump} shows the cases $n=5$ and $n=6$.
+
+By hand, this holds for all $X=S\,(S\,(S\,S))\,u$ and $Y=S\,(S\,(S\,S))\,v$. Write $\kappa$ for the new front, $x$ for the first entry and $\rho$ for
+further entries. Then
+\begin{align*}
+\beta\,\kappa\,x\,\rho&\to^5x\,D\,(\kappa\,x\,D)\,\rho,\quad D=x\,(S\,x)\,(\kappa\,x),\\
+e\,\kappa\,x\,\rho&\to^5x\,(\beta\,x)\,(\kappa\,x)\cdots,\\
+X\,\kappa\,x\,\rho&\to^4\kappa\,(u\,\kappa)\,x\cdots,\qquad S\,\kappa\,x\,x'\,\rho\to\kappa\,x'\,(x\,x')\,\rho .
+\end{align*}
+The script shows that after the first $\beta$ the first entry is $x=S\,t_0$. From then on it is the first entry again after each $\beta$ and each pair $X\,S$, $Y\,S$: the last two
+runs show this for the pairs. Reading $\beta$ or
+$e$ puts $x=S\,t_0$ at the head, and the sixth step gives $t_0\,z\cdots$ with $z=\kappa\,x\,D$ or $z=\kappa\,x$. If $n$ is odd, $t_0=\beta\,t_1$, and by the first
+line five steps give $z$ the head. If $n$ is even, $t_0=Y\,t_1$: by the third line four steps lead to $t_1\,(v\,t_1)\,z\cdots$, where $t_1=S\,t_2$; one step leads to
+$t_2\,z\cdots$, and $t_2=\beta\,t_3$ gives $z$ the head after five more. Either way $\kappa$ arrives with first entry $x$. The holes $u$ and $v$ never reach the head.
+\end{example}
+
+\begin{proof}[Proof of Theorems~\ref{thm:jump} and~\ref{thm:digit}]
+A case is a pair of cells, with $u$ in $X$ and in $Y$ as two holes, one of the five starts, a form $B^k$ or $Y\,S\,B^k$, and a parity of $k$. The script gives
+a certificate with $s=2$ and $j\le6$ for all $64\cdot20$ cases of Theorem~\ref{thm:jump} and for the cases of Theorem~\ref{thm:digit}: a fresh start, and $m=n$. For $k$ below the first block count $j$ of a certificate, down to $k=1$ in Theorem~\ref{thm:jump} and to $n=6$ in Theorem~\ref{thm:digit}, the script evaluates the runs
+on the word itself, with the same holes, and finds the data of the certificate. Comparing the certified data gives the statements. In
+Theorem~\ref{thm:jump}(1) the arrival at the first letter is $A_0$, with $a$ the start of the word. The omitted probe brings a hole to the head, or, if
+$Y=S\,(S\,S)\,(S\,(S\,(S\,S)))$, it runs the tape between the two zones after a fresh start and after even $m$, and brings the unknown $x_0$ of $\Po$ to the head after odd~$m$.
+\end{proof}
+
+In Theorem~\ref{thm:jump}(1) the paths of $q$ differ too, with arrivals near the start counted from the first letter, unless $Y=S\,(S\,S)\,(S\,(S\,(S\,S)))$: there the reader visits the same positions and finds
+another cell at the first. The gaps of $q$ are in the log; they lie between $11$ and $97$.
+
+\emph{The source of the second digit.} After $(de)^m$ the data of a filler of Table~\ref{tab:digit} depend, for $k\ge6$, on both the word and the state. In groups 1--3, $B^k$ with $k$ even
+and with $k$ odd give different data after the same $(de)^m$, and even and odd $m$ give different data for the same $B^k$. In group~4 the word $B^k$ has a censored read after even $m$, and its data depend on $k\bmod2$ after odd $m$.
+After even $m$ the front pair $Y\,S$ changes nothing in groups 1--3. After odd $m$ it acts as one more block in group~1 and changes nothing
+in groups 2 and~4; in group~3 its read brings the unknown $x_0$ of $\Po$ to the head. After a fresh start it acts as one more block in all groups, which is why $\fl{n/2}$ appears.
+
+\section{The search}\label{sec:search}
+
+We looked for fillers by narrowing. Start with two holes, $X=u$ and $Y=v$, and run the reader, started afresh, on $B^9$ and on $Y\,S\,B^9$. When a hole reaches the head, branch:
+replace it everywhere by $S$, by $S\,u'$ or by $S\,u'\,v'$ with new holes, and run again. A branch ends as \textsc{read} if both words are read and no hole reaches the head;
+as \textsc{censored} if a read takes more than $3000$ steps; and as \textsc{open} if a hole must be replaced but $X$ and $Y$ together already have more than $12$
+leaves, counting holes. The next lemma says what is lost.
+
+\begin{lemma}[conversion]\label{lem:conv}
+Let $c_i,c_i'\in\Ter$ be convertible for $1\le i\le L$. The readers on $c_1\cdots c_L$ and $c_1'\cdots c_L'$, without a bound on steps, have the same sequence of arrivals,
+with equally many entries at corresponding arrivals.
+\end{lemma}
+
+\begin{proof}
+Treat the pointers and $K$ as constants between arrivals. We show by induction on arrivals that corresponding entries are convertible. Let
+$s$ and $s'$ be the terms after the same arrival at $i-1$: $c_i\,t_i$ and $c_i'\,t_i$ applied to equally many entries, convertible in pairs. If $s$ head-reduces to a pointer $t_j$ applied to
+a list $l$, then by confluence $s'$ and $t_j\,l$ have a common reduct, which has the form $t_j\,l''$ with $l''$ as long as $l$. By standardization~\citep{terese} the head reduction of $s'$ reaches
+$t_j\,l'$ with $l'\to^*l''$, so $l$ and $l'$ are convertible in pairs. The roles of $s$ and $s'$ are symmetric.
+\end{proof}
+
+So a path does not change when a cell is replaced by a convertible one, for all reads that end, while gaps and statuses at a cap may change.
+
+\begin{proposition}\label{prop:cover}
+Let $X,Y\in\Ter$ be such that the reader, started afresh and without a bound on steps, reads $B^9$ and $Y\,S\,B^9$. Then $X$ and $Y$ are convertible to $X',Y'$ such that $(X',Y')$
+is an instance of the pair at some end of the search tree.
+\end{proposition}
+
+\begin{proof}
+Follow the tree. If $(X,Y)$ is an instance of a pair at which a hole $h$ reaches the head, let $t$ be the term for $h$. The read ends, so $t$ has a head normal
+form: if not, the term with $t$ at the head would have an infinite head reduction. A head normal form in $\Ter$ is $S$, $S\,a$ or $S\,a\,b$. Replace $t$ by it. The new pair is an
+instance of one of the three branches, and by Lemma~\ref{lem:conv} both words are still read. The tree is finite.
+\end{proof}
+
+We asked for certificates at each \textsc{read} end, for a fresh start and with the twelve probes $\mathcal Q$, with holes kept as holes, for the four classes of $n$ modulo~$4$.
+
+\begin{center}
+\small
+\begin{tabular}{rl}
+\toprule
+ends & outcome\\
+\midrule
+$38{,}095$ & all\\
+$27{,}223$ & \textsc{open}\\
+$7564$ & \textsc{censored}\\
+$3308$ & \textsc{read}, of which\\
+\midrule
+$3106$ & certified, data do not depend on $n$\\
+$33$ & certified, data depend on $n\bmod2$: Theorems~\ref{thm:star} ($1$) and~\ref{thm:jump} ($32$)\\
+$29$ & certified, data depend on $\fl{n/2}\bmod2$: Theorem~\ref{thm:digit}\\
+$140$ & no certificate found\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here ``data'' are statuses, gaps and paths, where arrivals in the start zone of a certificate are counted from the first letter of the word. The certificates of this table start at $k\le4$, so they hold for all $n\ge9$; the theorems reach smaller $n$ by running the words themselves. The $32$ ends are exactly the pairs in
+$\Jc$ with at most $12$ leaves; Theorem~\ref{thm:jump} proves all $64$ shapes. The file \texttt{fillers.txt} lists the $62$ shapes and the $140$. By Lemma~\ref{lem:conv}
+the paths, where reads end, are the same for all fillers convertible to an instance. They show the digit for all of the $62$
+but the two with $Y=S\,(S\,S)\,(S\,(S\,(S\,S)))$.
+
+The counts depend on the probes. With $e$, $\beta$ and $ee$ alone, $8$ of the $33$ parity shapes would be missed: those with $Y=S\,(S\,S)\,(S\,S)$. They show the
+parity on $S\,(S\,(S\,S))$, with gaps $61$ for odd and $80$ for even $n$.
+
+\emph{What is undecided.} Each item is computed, except where a certificate is named.
+\begin{itemize}
+\item The \textsc{open} ends, and all fillers for which $B^9$ or $Y\,S\,B^9$ is not read.
+\item The \textsc{censored} ends. At cap $20000$ none of them has both words read without a hole at the head. For $550$ of them, such as $X=S$, $Y=S\,(S\,(S\,(S\,S)))$, the word $B^9$ is read and $Y\,S\,B^9$ is
+not. For these the script certifies that $B^k$ is read for every $k\ge3$, and for smaller $k$ it is a prefix of $B^9$; while $Y\,S\,B$, a prefix of $Y\,S\,B^k$ for $k\ge1$, has a read of more than $20000$ steps. So at this cap
+the reader, started afresh, reads $\varphi(C(n))$ for every odd $n\ge3$ and for no even $n\ge4$. Whether the censored reads end we do not know.
+\item The $140$ \textsc{read} ends without a certificate. For $131$ of them the ten words with $5\le k\le9$ give ten different lists of statuses and gaps; for the other $9$ they give five.
+\item One probe at each of $236$ certified ends: at $234$ it brings a hole to the head, so its data depend on the filling, and at $2$ it runs the middle of the tape.
+\item Other probes, tables of period $4$ as in~\citep{s26}, and readings that are not periodic.
+\end{itemize}
+
+\emph{Open.} Is there one filler with which each further round reads the next digit of $n$? We do not study what the second round writes. And we know no $S$-term that extracts $C(n)$, fills it and lays it out as a tape.
+
+\section*{Data availability}
+The script \texttt{check\_feedback.py} beside this paper is plain Python~3. Its code for matching and hash-consing is taken from the script of~\citep{s26}; its plain reducer is separate. Without arguments it evaluates the runs of
+Lemma~\ref{lem:star}, of Example~\ref{ex:jump} and of the certificates of Theorems~\ref{thm:jump} and~\ref{thm:digit}, and compares them with the values printed here.
+The plain reducer agrees on the concrete terms: for Theorem~\ref{thm:star} with $3\le n\le12$, after a fresh start and after $(de)^m$ and $(de)^m\,e$ for $2\le m\le5$ and $m=n$; and for
+the $93$ pairs of Theorems~\ref{thm:jump} and~\ref{thm:digit} with $u=e$ and $6\le n\le9$, after a fresh start and after $(de)^n$, on the finished reads. The modes
+\texttt{fillers} and \texttt{censored} recompute Section~\ref{sec:search}. The results of~\citep{s24} used here are \lean{even\_state} and
+\lean{odd\_state}, in the namespace \lean{ParityReader} of \texttt{lean-ski}~\citep{leanski}; their axioms are \texttt{propext} and \texttt{Quot.sound}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

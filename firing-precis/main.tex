@@ -7,8 +7,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{array,booktabs}
 
-%% The Lean library: lean-ski, branch pure-s-launch, at this commit.  Change it here only.
-\newcommand{\leancommit}{806e8c8}
+%% The Lean library: lean-ski, at this release and its merge commit.  Change them here only.
+\newcommand{\leanrelease}{v1.37.0}
+\newcommand{\leancommit}{07ab904}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -173,7 +174,7 @@ Two further statements are readings, not theorems. ``The datum must give control
 
 \emph{Scope.} The run fires $S$-redexes only, so neither run is full head reduction in combinatory logic. Two data need the positional form, which is one direction only. For the six reproved rows, Lean checks that a proof through the law exists; the ingredients named in each route are read off that proof. The routes of the next three rows are a classification by hand of the library proofs, checked on those three only. The library's refutations quantify over every datum or base and instantiate at $K$, $T_0$ or $I$; a context built for its actual data escapes them. This last note is not a theorem and is not tied to the law.
 
-\emph{Formalisation.} Every theorem named above is proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, branch \lean{pure-s-launch}, commit \lean{\leancommit}, and states what the text attributes to it, except where marked as a reading. Unqualified names are in the module \lean{Ski/Firing.lean}, which has no \lean{sorry} and no \lean{native\_decide}. Every named theorem is listed in the library's axiom gate (\lean{\#audit\_clean} in \lean{Ski/Audit.lean}), which admits only \lean{propext} and \lean{Quot.sound}. The six reproved corollaries stand beside the unchanged library proofs and are checked against the library statements by type ascription, also at reducible transparency. Not in the library: the hand-graded routes of Table~\ref{tab:map}, the readings of Section~\ref{sec:break}, and the token-machine reading of the call (Remark~\ref{rem:token}).
+\emph{Formalisation.} Every theorem named above is proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, release \lean{\leanrelease} (commit \lean{\leancommit}), and states what the text attributes to it, except where marked as a reading. Unqualified names are in the module \lean{Ski/Firing.lean}, which has no \lean{sorry} and no \lean{native\_decide}. Every named theorem is listed in the library's axiom gate (\lean{\#audit\_clean} in \lean{Ski/Audit.lean}), which admits only \lean{propext} and \lean{Quot.sound}. The six reproved corollaries stand beside the unchanged library proofs and are checked against the library statements by type ascription, also at reducible transparency. Not in the library: the hand-graded routes of Table~\ref{tab:map}, the readings of Section~\ref{sec:break}, and the token-machine reading of the call (Remark~\ref{rem:token}).
 
 {\footnotesize\setlength{\bibsep}{0pt}
 \bibliographystyle{plainnat}

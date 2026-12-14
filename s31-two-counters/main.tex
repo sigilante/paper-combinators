@@ -57,7 +57,7 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Whether the combinator $S$ alone supports universal computation is open. A machine with two counters and a finite program would be enough, if the input is suitably coded, so we ask what can be done with two counters in pure $S$. We build a loop that adds one to the other, as one run of one term under head reduction. For all $a,b\ge0$ the run calls an exit of our choice after exactly $501+781a+78a^2+128b$ steps. Up to then, one program of $82$ leaves, written once and fetched again in every round, is called $a+1$ times: it takes the $a$ letters off the first counter one by one, writes a unit for each on the pair that holds both counters, and finds the first counter empty. Then a visitor walks through the second counter, which had $b$ units at the start, and a marked copy of a text is called once at each unit, exactly $a+b$ times. The second counter is so far only counted through; we do not yet take one unit off it and use the rest in another way. The theorem is proved in Lean~4.
+Whether the combinator $S$ alone supports universal computation is open. A machine with two counters and a finite program would be enough if the input is suitably coded. So we ask what can be done with two counters in pure $S$. We build a loop that adds the first counter to the second, as one run of one term under head reduction. For all $a,b\ge0$ the run calls an exit of our choice after exactly $501+781a+78a^2+128b$ steps. Up to then, one program of $82$ leaves, written once and fetched again in every round, is called $a+1$ times: it takes the $a$ letters off the first counter one by one, writes a unit for each on the pair that holds both counters, and finds the first counter empty. Then a visitor walks through the second counter, which had $b$ units at the start, and a marked copy of a text is called once at each unit, exactly $a+b$ times. So far the second counter is only walked through and counted; we do not yet take one unit off it and use the rest in another way. The theorem is proved in Lean~4.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, head reduction, counter machines}
 \maketitle
@@ -66,7 +66,7 @@ Whether the combinator $S$ alone supports universal computation is open. A machi
 
 Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. Two counters and a finite program suffice for universal computation, if the input is suitably coded~\citep[Sect.~14.1]{minsky67}. Such a program adds one to a counter, takes one off, tests whether a counter is empty, and chooses its next step by the answer. How much of this can be done in pure $S$? One obstacle is that nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. Another is that a program cannot contain itself, so a loop has to find its program again in every round. In~\citep{s30} a loop uses up one store of any size while a second store stays in reach; it does not change the second store during the rounds, and at the end it takes one letter off it. Here the loop moves the first counter into the second.
 
-\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$ for every term $r$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
 
 \emph{The two counters.} The first counter is a \emph{stack} $A_n=\mu^n\alpha$ of $n$ equal \emph{letters} $\mu$ on a bottom $\alpha$. The bottom is the same for all $n$. It holds two programs: the \emph{loop program} $\C$ and the \emph{end program} $\X$, which is called when the first counter is empty. The second counter is $B_b=\ep^b(e)=\ep\,(\cdots(\ep\,e))$, with $b$ \emph{units} $\ep=S\,(S\,S\,(S\,(S\,S)))$ on an arbitrary term $e$, the \emph{exit}. A unit is put on any term $q$ by a writer: for $\U_\ep M=S\,(S\,M)\,\ep$ we have $\U_\ep M\,q\hs2M\,(\ep\,q)\cdots$.
 
@@ -76,10 +76,10 @@ M_{a,b}(e)=\Lo\,\pr{A_a}{B_b},
 \end{equation}
 where the \emph{loader} $\Lo$ takes a pair to the bottom of its first side and calls the program $\C$ there on a \emph{packet}, a term that holds this pair. Section~\ref{sec:parts} defines all parts.
 
-\emph{Counting calls.} In~\eqref{eq:start} the program $\C$ has one written copy, in $\alpha$. The program $\X$, also in $\alpha$, contains in one place a short program $\Pt=S\,g$, and we shall count the calls of this copy. (The same six leaves also occur in other programs; those are not counted.) Let $e$ contain neither of two constants $\kappa$ and $\pi$. Put $\kappa$ in the place of this $\C$ and $\pi$ in the place of this $\Pt$, and reduce. Whenever $\kappa$ or $\pi$ comes to the head, we note a call and replace this $\kappa$ by $\C$ or this $\pi$ by $\Pt$. If we substitute $\C$ for $\kappa$ and $\Pt$ for $\pi$ throughout, this becomes the run of $M_{a,b}(e)$, with the same steps: a head step commutes with the substitution. Below, a call of $\C$ or $\Pt$ is a call noted in this way, and a call of $e$ is one of the copy of $e$ at the bottom of $B_b$; it is the first time that this copy comes to the head.
+\emph{Counting calls.} In~\eqref{eq:start} the program $\C$ has one written copy, in $\alpha$. The program $\X$, also in $\alpha$, contains in one place a short program $\Pt=S\,g$, and we shall count the calls of this copy. (The same six leaves also occur in other programs; those are not counted.) Let $e$ contain neither of two constants $\kappa$ and $\pi$. Put $\kappa$ in the place of this $\C$ and $\pi$ in the place of this $\Pt$, and reduce. Whenever $\kappa$ or $\pi$ comes to the head, we note a call and replace this $\kappa$ by $\C$ or this $\pi$ by $\Pt$. If we substitute $\C$ for $\kappa$ and $\Pt$ for $\pi$ throughout, this becomes the run of $M_{a,b}(e)$, with the same steps: a head step commutes with the substitution. Below, a call of $\C$ or $\Pt$ is a call noted in this way, and the call of $e$ is the first time that the copy of $e$ at the bottom of $B_b$ comes to the head.
 
 \begin{theorem}\label{thm:main}
-Let $a,b\ge0$ and let $e$ be any term. In the run of $M_{a,b}(e)$ the exit $e$ is called after $501+781a+78a^2+128b$ steps. Up to this first call of $e$ the following holds.
+Let $a,b\ge0$ and let $e$ be any term. In the run of $M_{a,b}(e)$ the exit $e$ is called after $501+781a+78a^2+128b$ steps. Up to this call the following holds.
 \begin{enumerate}
 \item For $0\le i\le a$, the $(i+1)$-st call of\/ $\C$ is on a packet that holds a pair $q_i$ with $i$ units on $B_b$ and first side $A_{a-i}$ (Definition~\ref{def:pair}). Up to the last of these calls, $\Pt$ is not called.
 \item After these $a+1$ calls of\/ $\C$, $\Pt$ is called exactly $a+b$ times, and $\C$ is not called again. If $e$ is a constant, the run stops at $e$, and these are all the calls (in Lean for $e=I$).
@@ -93,7 +93,11 @@ Let $a,b\ge0$ and let $e$ be any term. In the run of $M_{a,b}(e)$ the exit $e$ i
 
 \emph{Units, not rounds.} The calls of $\Pt$ count units: by the rules (D1)--(D3) below, the visitor calls $\Pt$ once at a unit and not at the other terms on its way. For comparison, if the loop program puts no unit on, that is, if $\Lo$ replaces $\U_\ep\Lo$ in~\eqref{eq:progs}, then $\C$ is again called $a+1$ times, but $\Pt$ only $b$ times. This is proved only in Lean (\LNcontrol).
 
-\emph{What the machine does not do.} The numbers of calls are those up to the first call of $e$. An exit that runs on may call $\C$ and $\Pt$ again. This must be so: $M_{a,b}(\ep\,e)=M_{a,b+1}(e)$, so in one and the same run $\Pt$ is called $a+b$ times up to the exit $\ep\,e$ and $a+b+1$ times up to the exit $e$. For $e=S$ and $a=b=0$ the script finds the next call of $\Pt$ $108$ steps after that of $e$. The machine makes no choice: it runs one fixed plan, and the bottom $\alpha$ ends the first phase. The second counter is \emph{walked through}: one and the same visitor goes from unit to unit and calls one and the same text $\Pt$ at each. No program takes one unit off and then uses the rest in another way. The text $\Pt$ is part of a larger text $\D$, which tells the units from the other terms on the way and is called more often ($2+4a+2b$ times in our tests). The bottom $\alpha$ is a special letter, $\omega_\X$, on a base, so the first counter ends in a letter that holds the text of the last visitor; the exit $e$ is at the bottom of the second counter. The terms grow, since nothing is discarded. We claim nothing about universality.
+\emph{What the machine does not do.} The numbers of calls are those up to the first call of $e$. An exit that runs on may call $\C$ and $\Pt$ again. This must be so: $M_{a,b}(\ep\,e)=M_{a,b+1}(e)$, so in one and the same run $\Pt$ is called $a+b$ times up to the exit $\ep\,e$ and $a+b+1$ times up to the exit $e$.
+
+For $e=S$ and $a=b=0$ the script finds the next call of $\Pt$ $108$ steps after that of $e$. The machine makes no choice: it runs one fixed plan, and the bottom $\alpha$ ends the first phase. The second counter is \emph{walked through}: one and the same visitor goes from unit to unit and calls one and the same text $\Pt$ at each. No program takes one unit off and then uses the rest in another way. The text $\Pt$ is part of a larger text $\D$, which tells the units from the other terms on the way and is called more often ($2+4a+2b$ times in our tests).
+
+The terms grow, since nothing is discarded. We claim nothing about universality.
 
 \section{The parts}\label{sec:parts}
 
@@ -126,7 +130,7 @@ From here on $Q$ denotes this term, except in the rules (V1), (L1) and (R1), whe
 \mu\,y&=S\,(S\,\F)\,\J_{\varphi_y}\ \text{ with }\ \varphi_y=S\,(S\,(\T\,(S\,(\T\,y)))), & \beta&=\U_{\J_\C}(\J_S\,(S\,S)),\\
 \omega_\X\,y&=\U_{\J_\X}(\U_{S\,S\,S}\,y), & \alpha&=\omega_\X\,\beta .
 \end{align*}
-The letter $\mu$, the reader and $\Lambda_Q$ are those of~\citep{s30}. For a visitor $V$ and a term $\nu$ we put $y_V=\pr y{\nu\,(V\,\nu)}$.
+The bottom $\alpha$ is a special letter, $\omega_\X$, on a base, so the first counter ends in a letter that holds the text of the last visitor; the exit $e$ is at the bottom of the second counter. The letter $\mu$, the reader and $\Lambda_Q$ are those of~\citep{s30}. For a visitor $V$ and a term $\nu$ we put $y_V=\pr y{\nu\,(V\,\nu)}$.
 
 \begin{table}[t]
 \footnotesize
@@ -158,7 +162,7 @@ The letter $\mu$, the reader and $\Lambda_Q$ are those of~\citep{s30}. For a vis
 \caption{The rules, with their numbers of steps. A star stands for some term that depends on the left side. The symbols defined in the text have their meaning; every other letter is a variable for any term. In (S3), (S4), (S5), (L4) and (R2) also $\C$ and $\X$ are variables, and in (D1), (D2) and the first part of (D3) also $\Pt$ is. Here $\nu=S\,S\,u$ with any $u$, $\dot\nu=S\,S\,(\J_\C\,G)$ with any $G$, and $\eta_z=\sigma(\hold\D z)$.}\label{tab:rules}
 \end{table}
 
-Table~\ref{tab:rules} lists the rules. Each is one finite head reduction in which no variable comes to the head before the end. So one run with distinct constants for the variables proves the rule, and the script \texttt{check\_transfer.py} makes these runs. That $\C$, $\X$ and $\Pt$ are variables where the caption says so allows us to put $\kappa$ for $\C$ and $\pi$ for $\Pt$: the rules then show that (D1) and (D2) contain no call of $\Pt$, that (D3) contains one, and that $\C$ is called at the end of (L4) and nowhere else.
+Table~\ref{tab:rules} lists the rules. Each is one finite head reduction in which no variable comes to the head before the end. So one run with distinct constants for the variables proves the rule, and the script \texttt{check\_transfer.py} makes these runs. Because the caption makes $\C$, $\X$ and $\Pt$ variables there, we may put $\kappa$ for $\C$ and $\pi$ for $\Pt$; the rules then show that (D1) and (D2) contain no call of $\Pt$, that (D3) contains one, and that $\C$ is called at the end of (L4) and nowhere else.
 
 \begin{lemma}\label{lem:visit}
 Let $V$ be a term and $n\ge0$. Then $A_n\,V\hs{21+52n}V\,\nu\,(c\,\nu\,(V\,\nu))\cdots$ with $\nu=S\,S\,(\J_\C\,G)$ for some $G$, where $c=\X$ if $n=0$, and $c=\varphi_y$ with $y=A_{n-1}$ if $n\ge1$.
@@ -178,7 +182,7 @@ Let $Z$ be a term. The \emph{pairs with $j$ units on $Z$}, and their \emph{first
 is a pair with $j+1$ units on $Z$ and first side $y$.
 \end{definition}
 
-So a round does not open the second side. It builds a new pair around the old one and puts one unit on top. Between two units stands a \emph{join} $\T\,h\,(S\,y_\rho)$, and $h=S\,q\,x$ passes every visitor $V$ on to $q$, because $h\,V\to q\,V\,(x\,V)$. If $Z=B_b$, the second side has $j+b$ units in all.
+Between two units stands a \emph{join} $\T\,h\,(S\,y_\rho)$, and $h=S\,q\,x$ passes every visitor $V$ on to $q$, because $h\,V\to q\,V\,(x\,V)$. If $Z=B_b$, the second side has $j+b$ units in all.
 
 \begin{lemma}\label{lem:pair}
 Let $q$ be a pair with $j$ units on $Z$ and first side $y$. Put $\ell_0=5$ and $f_0(v)=5+v$, and $\ell_j=3$ and $f_j(v)=13+2v$ for $j\ge1$.

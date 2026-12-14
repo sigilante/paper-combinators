@@ -4,7 +4,7 @@ This paper is not one of the numbered papers of the series.
 
 Lean: `Ski/Token.lean` (namespace `Token`) in lean-ski, release `v1.37.0` (commit `07ab904`); the module is unchanged since commit `7b72654` on branch pure-s-launch. The release and the commit are the macros `\leanrelease` and `\leancommit` in `main.tex`. All names below are listed in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
 
-Build: `make` (latexmk). Citations still to be checked against their sources: `TODO-CITATIONS.md`.
+Build: `make` (latexmk). What was read for each citation, and what was not: `TODO-CITATIONS.md`.
 
 ## Names in Lean
 

@@ -4,7 +4,7 @@ open Token.Ad Token.Sym
 
 /-! Check for Figure 1 of the paper: the whole token run of `T3 = S (S S) S K K`, state by state, unfolded by
 hand and checked by `decide` against the definitions of `Ski/Token.lean`.  Not part of the library.
-Run from a checkout of lean-ski (branch pure-s-launch, commit 7b72654): `lake env lean <path>/route_check.lean`.
+Run from a checkout of lean-ski (branch pure-s-launch, commit 7b72654 (= release v1.37.0)): `lake env lean <path>/route_check.lean`.
 Nodes by root-first path: A = ffff, B = fffrf, C = fffrr, D = ffr (the four S leaves), K1 = fr, K2 = r. -/
 
 namespace Route

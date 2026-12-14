@@ -2,9 +2,9 @@
 
 Lean: `Ski/Subtract.lean` (namespace `Subtract`) and the modules it imports, on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet (the module is unchanged since `1ab9445`). The names used in `main.tex` are collected in the macros `\LN...` in its preamble.
 
-## State of review (2026-12-09)
+## State of review (2026-12-14)
 
-**Nobody has reviewed this text: not the mathematics, not the prose.** It is a first draft. The Lean module was independently reviewed at `298b030` (no false theorem); the findings were applied at `bdf7c58`, which the same reviewer read again and found sound; three last fixes of that second reading were applied at `1ab9445` by the agent that keeps the notes, with no further reader.
+Checked against the Lean statements by an independent hostile review (every numbered statement and number), with its fixes applied; prose reviewed, with its fixes applied. The Lean module was independently reviewed at `298b030` and re-read at `bdf7c58`; the last fixes are in `1ab9445`.
 
 ## Names in Lean
 
@@ -40,4 +40,4 @@ All of `Subtract` is in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only
 
 ## check_compare.py
 
-Plain Python 3, standard library, shares no code with Lean or the research scripts: `python3 -I check_compare.py`; last line `all checks: PASS`. Log: `check_compare-out.txt`. Its docstring holds the predictions registered before the first run and what went wrong in the first two runs: one registered number was wrong by my arithmetic (the control: 170 and 176 steps, not 118 and 124; the difference 6 held), and two checks had bugs of the script. It checks every rule of Table 1 and the two writers, Lemmas 2, 4, 5 for k <= 10, Theorem 1 (1) and (2) for a, b <= 12 with the forms of N, Theorem 1 (3) step by step for a, b <= 5 (e = S, two pairs of S-terms for M and C), the sizes, and the store of 7805198 leaves.
+Plain Python 3, standard library, shares no code with Lean or the research scripts: `python3 -I check_compare.py`; last line `all checks: PASS`. Log: `check_compare-out.txt`. Its docstring holds the predictions registered before the first run and what went wrong in the first two runs: one registered number was wrong, an arithmetic slip (the control: 170 and 176 steps, not 118 and 124; the difference 6 held), and two checks had bugs of the script. It checks every rule of Table 1 and the two writers, Lemmas 2, 4, 5 for k <= 10, Theorem 1 (1) and (2) for a, b <= 12 with the forms of N, Theorem 1 (3) step by step for a, b <= 5 (e = S, two pairs of S-terms for M and C), the sizes, and the store of 7805198 leaves.

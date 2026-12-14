@@ -58,7 +58,7 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Whether the combinator $S$ alone supports universal computation is open. We show that under head reduction of $S$ one number can be a program that runs on another. The number $a$ is a stack of $a$ letters on a base that holds a program $C$. The number $b$ is $b$ letters of another kind in front of a program $M$, and it is applied to the stack. For all $a,b\ge0$ and all terms $M$ and $C$, one run subtracts and compares. If $b\le a$, then $M$ is called after $26b^2+160b+52(a-b)b-10$ steps ($0$ steps if $b=0$), on a store with $a-b$ letters. If $a<b$, then $C$ is called after $26a^2+160a+55$ steps. Neither program is called before. A program $\Pt_M$, an $S$-term if $M$ is, writes a letter of the second kind on any term in $10$ steps. The theorem is proved in Lean~4. We do not show that the result can be used again freely, and we claim nothing about universality.
+Whether the combinator $S$ alone supports universal computation is open. We show that under head reduction of $S$ one number can be a program that runs on another. The number $a$ is a stack of $a$ letters on a base that holds a program $C$. The number $b$ is $b$ letters of another kind in front of a program $M$, and it is applied to the stack. For all $a,b\ge0$ and all terms $M$ and $C$, one run subtracts and compares. If $b\le a$, then $M$ is called after $26b^2+160b+52(a-b)b-10$ steps ($0$ steps if $b=0$), on a store with $a-b$ letters. If $a<b$, then $C$ is called after $26a^2+160a+55$ steps. Neither program is called before that step. A program $\Pt_M$, an $S$-term if $M$ is, writes a letter of the second kind on any term in $10$ steps. The theorem is proved in Lean~4. We do not show that the result can be used again freely, and we claim nothing about universality.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, head reduction, counters}
 \maketitle
@@ -67,7 +67,7 @@ Whether the combinator $S$ alone supports universal computation is open. We show
 
 Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. A machine with counters must take one off a counter, test whether a counter is empty, and choose its next step by the answer. Here we compare two numbers and subtract one from the other, in one run of pure $S$. Nothing can be discarded, because terms over $S$ are terms of the $\lambda I$-calculus~\citep{church41}. In~\citep{s30,s31} both numbers are stores inside one term, and a program reads them. Here the second number is itself the program: it stands at the head and is applied to the first.
 
-\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$, and constants have no rule. We write $t\hs n t'\cdots$ if $n$ head steps lead from $t$ to $t'$ followed by any further arguments, and $t\hd t'\cdots$ if this holds for some $n$. Then also $t\,r\hs nt'\cdots$ for every term $r$. A term at the head is \emph{called} on its arguments, and a term that is meant to be called is a \emph{program}.
 
 \emph{The two numbers.} The first number is the stack $A_a=\mu^a(\beta)$ of $a$ letters $\mu$ on the base $\beta=\beta_{e,\C}$; the base holds a program $\C$ and a term $e$, both arbitrary. The letter is that of~\citep{s30,s31}, and so is the base for $e=S$. The second number is $\nu^b(M)$, that is, $b$ letters $\nu$ in front of a program $M$; here $\nu^0(M)=M$ and $\nu^{b+1}(M)=\nu(\nu^b(M))$. Section~\ref{sec:parts} defines $\mu$, $\nu$ and $\beta$. Both letters are terms with a hole: $\mu(y)$ and $\nu(q)$ are not applications. We write $\br u=S\,S\,u$ and $\pr YX=S\,(\T\,Y)\,X$ with $\T=S\,(S\,(S\,S))$.
 
@@ -81,7 +81,7 @@ Let $a,b\ge0$, let $M$, $\C$, $e$ be any terms, and $t=\nu^b(M)\,A_a$.
 s=26b^2+160b+52(a-b)b-10\quad\text{and}\quad N=S\,\pr{A_{a-b}}X\,n
 \]
 for some terms $X$ and $n$.
-\item If $a<b$, then $t\hs{26a^2+160a+55}\C\,\br u\,(r_{\pi_q}(N)\,\br u)\cdots$ for some $u$, with $q=\nu^{b-a-1}(M)$ and $N=\beta$ if $a=0$, $N=S\,\pr\beta X\,n$ for some $X$ and $n$ if $a\ge1$.
+\item If $a<b$, then $t\hs{26a^2+160a+55}\C\,\br u\,(r_{\pi_q}(N)\,\br u)\cdots$ for some $u$, with $q=\nu^{b-a-1}(M)$ and $N=\beta$ if $a=0$, and $N=S\,\pr\beta X\,n$ for some $X$ and $n$ if $a\ge1$.
 \item In both cases neither $M$ nor $\C$ is called before the step given. So the marked run stops at $\kappa$ if $b\le a$, and at $\iota$ if $a<b$.
 \end{enumerate}
 \end{theorem}
@@ -106,11 +106,9 @@ for all terms $q$, $y$ and $M$. So $b$ writers, one inside the other, put $b$ le
 
 \emph{Subtraction by itself is not new.} The letters $L_Q=\Lambda_{S\,(S\,(S\,Q))\,S}$ of the Lean library carry a program $Q$; on a store of the class they take one letter off and call $Q$ on the rest, and on an empty store they call $\C$ (\LNlqpop, \LNempty). A letter $\nu$ costs $6$ steps more. What is new is that $\nu(q)$ is a chain of closed prefixes on $q$, so that $\Pt_M$ can write it on a term $q$ it does not know. In $L_Q$ the program $Q$ stands to the left of a closed $S$, so $L_Q$ is not a chain of prefixes on $Q$.
 
-\emph{The two cases exclude each other only for the first call.} Programs that run can call the other one later. With $a=b=0$ and the program $\nu(M')$ in the place of $M$, the program is called at step $0$, and the same run calls $\C$ at step $55$ (\LNboth). A constant stops the run; $\kappa$ and $\iota$ are such marks, and no $S$-term is shown to stop.
+\emph{The two cases exclude each other only for the first call.} A program that is called may later call the other. With $a=b=0$ and $M=\nu(M')$, $M$ is called at step $0$, and the same run calls $\C$ at step $55$ (\LNboth). A constant stops the run; $\kappa$ and $\iota$ are such marks, and we do not show that any $S$-term in the place of $M$ or $\C$ stops the run.
 
-\emph{The result is not yet reusable at will.} The store $N$ is not the stack $A_{a-b}$ but this stack under two wrappers. A visitor passes the wrappers only if it calls its first argument; all that the class promises is for such visitors. So a second number $\nu^{b'}(M')$ can run on $N$, but we show nothing for other visitors, and in particular not that the loop of~\citep{s31} runs on $N$. In the case $a<b$ the letters that are left stand literally in the reader, but nothing here uses them as a number again. The terms grow, since nothing is discarded: written out as a tree, the store handed to $M$ for $a=6$ and $b=1$ has $7\,805\,198$ leaves (with constants for $M$, $\C$ and $e$), while the start has $247$.
-
-We claim nothing about universality.
+\emph{The result is not yet reusable at will.} The store $N$ is not the stack $A_{a-b}$ but this stack under two wrappers. A visitor passes the wrappers only if it calls its first argument; the class promises something only for such visitors. So a second number $\nu^{b'}(M')$ can run on $N$, but we show nothing for other visitors, and in particular not that the loop of~\citep{s31} runs on $N$. In the case $a<b$ the letters that are left stand literally in the reader, but nothing here uses them as a number again. The terms grow, since nothing is discarded: written out as a tree, the store handed to $M$ for $a=6$ and $b=1$ has $7\,805\,198$ leaves (with constants for $M$, $\C$ and $e$), while the start has $247$. We claim nothing about universality.
 
 \section{The parts}\label{sec:parts}
 
@@ -131,7 +129,7 @@ The letter, the program it carries and its writer are
 \nu(q)=\Lambda_{\pi_q},\qquad \pi_q=S\,(S\,(S\,(S\,g)))\,(S\,q),\\
 \Pt_M=\U_S\,\U_{S\,(S\,(S\,(S\,g)))}\,\U_{S\,S}\,\U_S\,\U_{S\,(S\,\Phi)}\,M .
 \end{gather*}
-Indeed $\nu(q)=S\,(S\,\Phi)\,(S\,(S\,S\,(S\,(S\,(S\,(S\,g)))\,(S\,q))))$ is a chain of the five prefixes of $\Pt_M$ on $q$. The starter $\Lambda_Q$ of~\citep{s30,s31} and its reader are different terms.
+Indeed $\nu(q)=S\,(S\,\Phi)\,(S\,(S\,S\,(S\,(S\,(S\,(S\,g)))\,(S\,q))))$ is a chain of the five prefixes of $\Pt_M$ on $q$. The starter $\Lambda_Q$ of~\citep{s30,s31} and its reader differ from $\Lambda_P$ and $r_P(h)$.
 
 \begin{table}[t]
 \footnotesize

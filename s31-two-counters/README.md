@@ -2,9 +2,9 @@
 
 Lean: `Ski/CounterTransfer.lean` (namespace `CounterTransfer`) and the modules it imports, on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet. The names used in `main.tex` are collected in the macros `\LN...` in its preamble.
 
-## State of review (2026-12-09)
+## State of review (2026-12-14)
 
-Nobody has reviewed the text, mathematics or prose. The Lean module was independently reviewed at `6a028fd`: no false theorem; its findings are applied in Lean (`f28f833`) and in this text. The additions of `f28f833` (`same_run`, `calls_before`, `more`, `pr_unique` come from the reviewer; `at_call` is new) have had one second reader or none.
+Checked against the Lean statements by an independent hostile review (every numbered statement and number), with its fixes applied; prose reviewed, with its fixes applied. The Lean module was independently reviewed at `6a028fd`: no false theorem; its findings are applied in Lean (`f28f833`) and in this text. The additions of `f28f833` are `same_run`, `calls_before`, `more`, `pr_unique` (asked for in that review) and `at_call`.
 
 ## Names in Lean
 

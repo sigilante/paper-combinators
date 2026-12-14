@@ -1,0 +1,182 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array,booktabs}
+
+%% The Lean library: lean-ski, at this release and its merge commit.  Change them here only.
+\newcommand{\leanrelease}{v1.37.0}
+\newcommand{\leancommit}{07ab904}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hto}{\to_h}
+\newcommand{\run}[1]{\xrightarrow{\,#1\,}}
+\newcommand{\sg}{\sigma_t}
+\newcommand{\vu}{\vec u}
+\newlength{\tblw}\setlength{\tblw}{1.2\textwidth}
+
+\title[The Firing Law for the Combinator $S$]{The Firing Law for the Combinator $S$: A Precis}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Terms are built by application from $S$ and two inert marks, $K$ and $I$. The head run applies $S\,a\,b\,e\to a\,e\,(b\,e)$ at the head and stops when the head is not $S$ on at least three arguments. Put a term $t$, the datum, at every $K$ of a term $m$. We prove one law: the head run of the result is the image of the head run of $m$ until that run first has $K$ at the head; from then on it is $t$'s own head run on the images of that $K$'s arguments. The law has no hypothesis and is an equivalence. Its proof is elementary: substitution commutes with a head step, and the head run is deterministic. We map the results of a public Lean library that this law consolidates, and some that it does not, and say for nine of them whether the proof uses the law and what else it needs. We then list what any construction that acts on its datum must break. The law and its corollaries are checked in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, substitution}
+\maketitle
+
+\section{Introduction}
+
+Whether $S$ alone is computationally universal is a question raised by Wolfram~\citep{wolfram-cv}; we know of no answer, and we make no claim about it. A Lean library on head runs of terms built from $S$~\citep{leanski} contains negative results of one shape: a fixed context cannot tell apart, double, or route the data placed in it. Several of the proofs simulate the run with the data in place by the run of a term in which a mark stands for the data, through one of two library simulations; two of them (\lean{CcHalve.sealed} and \lean{ValueLaw.conserve}) also complete the step after the first call inline. We state one law behind several of these results (Theorem~\ref{thm:firing}), prove it, map library results onto it (Section~\ref{sec:map}), and list what the law says a construction must break (Section~\ref{sec:break}). The law and its positional form are built on two of the library's simulations, \lean{FirstCall.lockstep} and \lean{TwoMark.lockstep2}.
+
+\section{The setting}\label{sec:setting}
+
+\emph{Terms} are built from $S$, $K$ and $I$ by application, which associates to the left. Every term is $x\,u_1\cdots u_k$ for a unique atom $x$, its \emph{head}, on $k\ge0$ \emph{arguments}; we write $x\,\vu$. The \emph{head step} is
+\[S\,a\,b\,e\,u_1\cdots u_k\hto a\,e\,(b\,e)\,u_1\cdots u_k .\]
+No other rule fires: $K$ and $I$ are \emph{inert marks}, and $K\,x\,y$ and $I\,x$ have no step. A term has at most one head step, and has one exactly when its head is $S$ on at least three arguments. A \emph{run} is always a head run: we write $m\run{c}m'$ for a run of exactly $c$ steps from $m$ to $m'$; every term before $m'$ is headed by $S$.
+
+Fix a term $t$, the \emph{datum}. The substitution $\sg$ replaces every $K$ by $t$ and fixes $S$ and $I$:
+\[\sg S=S,\qquad \sg K=t,\qquad \sg I=I,\qquad \sg(a\,b)=\sg a\,\sg b .\]
+A \emph{marked term} is any term $m$; the \emph{real term} is $\sg m$; the runs of $m$ and of $\sg m$ are the \emph{marked run} and the \emph{real run}. Every $K$ of $m$ stands for a copy of the datum. The \emph{context} is the real term with the copies of the datum removed; in $\sg m$ it is built from $S$ and $I$ alone. A real term whose context has $K$s of its own is not of this form, since every $K$ of $m$ is replaced by $t$. Reading such a term as $\sg m$ forces $t=K$, and $\sigma_K$ is the identity (\lean{er\_K\_id}), so that the law then says nothing. The $I$ of $m$ is fixed by $\sg$: one datum is substituted, not two.
+
+The term $m$ \emph{calls the mark $K$ at time $j$ on the residue $\vu$} if $m\run{j}K\,\vu$. A run steps only from terms headed by $S$, so this is the first time that a mark is at the head, and the run stops there. ``Called'' means ``at the head'', with any number of arguments.
+
+\section{The law}\label{sec:law}
+
+\begin{theorem}[Firing law; \lean{firing}]\label{thm:firing}
+Let $t$ and $m$ be any terms, $c\ge0$, and $p$ a term. Write $t\,\sg\vu$ for $t\,(\sg u_1)\cdots(\sg u_k)$. Then $\sg m\run{c}p$ if and only if one of the following holds:
+\begin{itemize}
+\item[(A)] $m\run{c}m'$ and $\sg m'=p$ for some $m'$;
+\item[(B)] $m\run{j}K\,\vu$ and $t\,\sg\vu\run{d}p$ for some $j$, $d$ and $\vu$ with $j+d=c$.
+\end{itemize}
+By \lean{call\_unique}, the time $j$ and the residue $\vu$ in \textup{(B)} are determined by $m$ alone. Branch \textup{(A)} and branch \textup{(B)} with $d\ge1$ never hold together (\lean{excl\_pos}). Both hold whenever \textup{(B)} holds with $d=0$ (see the proof); for instance $t=S$, $m=K$, $c=0$, $p=S$ (\lean{branches\_overlap}).
+\end{theorem}
+
+\begin{lemma}[Commutation]\label{lem:comm}
+If $S$ heads $m$, it heads $\sg m$ \textup{(\lean{SelfStop.er\_hdS})}. If $m\hto m_1$, then $\sg m\hto\sg m_1$ \textup{(\lean{SelfStop.er\_step})}. Hence $m\run{c}m'$ implies $\sg m\run{c}\sg m'$ \textup{(\lean{SelfStop.er\_hd})}. Moreover $\sg(K\,\vu)=t\,\sg\vu$ \textup{(\lean{sg\_call})}.
+\end{lemma}
+
+\begin{proof}
+$\sg$ fixes $S$ and commutes with application, so
+\[\sg(S\,a\,b\,e\,\vu)=S\,\sg a\,\sg b\,\sg e\,\sg\vu\hto\sg a\,\sg e\,(\sg b\,\sg e)\,\sg\vu=\sg(a\,e\,(b\,e)\,\vu);\]
+induct on the length of the run. The last identity holds because $\sg K=t$.
+\end{proof}
+
+\begin{lemma}[Determinism]\label{lem:det}
+By \lean{FirstCall.hd\_det}, a run of $c$ steps from $w$ has one end; by \lean{CcHalve.hd\_split}, it passes through the end of the run of $j\le c$ steps from $w$. By \lean{CcHalve.hd\_cmp}, two runs from $w$ that end at terms not headed by $S$ have the same length and the same end. (A term has at most one head step, and a run stops at a term not headed by $S$.)
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:firing}]
+\emph{Lockstep} (\lean{FirstCall.lockstep}). By induction on $c$: if $\sg m\run{c}p$, then either (A) holds, or the marked run reaches a term headed by $K$ at some time $j<c$. If $c=0$, take $m'=m$. Otherwise $\sg m$ is headed by $S$ and has a step. If $m$ is headed by $K$, the second outcome holds with $j=0$. The term $m$ is not headed by $I$, for then $\sg m$ would be. If $m$ is headed by $S$, it has a step, for $\sg m$ has the same number of arguments ($\sg$ fixes the head $S$ and maps arguments to arguments); by Lemma~\ref{lem:comm} the two first steps correspond, by Lemma~\ref{lem:det} the real run continues from $\sg m_1$, and the induction hypothesis for $m_1$ gives the claim.
+
+\emph{Forward.} In the second outcome of the lockstep the term reached is $K\,\vu$ for some $\vu$, since its head is $K$. By Lemma~\ref{lem:comm} the real run reaches $\sg(K\,\vu)=t\,\sg\vu$ at time $j$, and by Lemma~\ref{lem:det} the real run of $c$ steps passes through it and runs $d=c-j$ further steps from it: this is (B).
+
+\emph{Backward.} (A) gives a real run by Lemma~\ref{lem:comm}; in (B), Lemma~\ref{lem:comm} gives $\sg m\run{j}t\,\sg\vu$, and the run of $t\,\sg\vu$ follows.
+
+\emph{Uniqueness.} Two calls end runs from $m$ at terms headed by $K$; by Lemma~\ref{lem:det} they have the same time and end.
+
+\emph{Exclusion and overlap} (\lean{excl\_pos}, \lean{branches\_overlap}). If $m\run{c}m'$ and $m\run{j}K\,\vu$ with $j<c$, the run of $c$ steps passes through $K\,\vu$ (Lemma~\ref{lem:det}) and must step from it, which is impossible. If $d=0$, (B) gives $m\run{c}K\,\vu$ and $p=\sg(K\,\vu)$, which is (A).
+\end{proof}
+
+Before the call and after it, the law splits into two equivalences.
+
+\begin{corollary}[\lean{before\_call}, \lean{after\_call}, \lean{same\_call}, \lean{stop\_law}]\label{cor:phases}
+Let $t$ and $m$ be terms.
+\begin{enumerate}
+\item \emph{Before the call.} If $m$ calls the mark $K$ at no time $j<c$, then $\sg m\run{c}p$ if and only if \textup{(A)} holds.
+\item \emph{After the call.} If $m\run{j}K\,\vu$ and $j\le c$, then $\sg m\run{c}p$ if and only if $t\,\sg\vu\run{c-j}p$.
+\item \emph{Same call, same run.} If $m_1\run{j}K\,\vu$ and $m_2\run{j}K\,\vu$ and $j\le c$, then $\sg m_1\run{c}p$ if and only if $\sg m_2\run{c}p$.
+\item \emph{Time is additive.} If $m\run{j}K\,\vu$, $\sg m\run{c}p$ and $t\,\sg\vu\run{d}p'$, with neither $p$ nor $p'$ headed by $S$, then $c=j+d$ and $p=p'$.
+\end{enumerate}
+\end{corollary}
+
+\begin{corollary}[No return; \lean{no\_return}, \lean{blind}]\label{cor:noreturn}
+Let $O$ be a class of terms, and suppose that no run $t\,\vec r\run{d}q$ ends in $O$, for any $\vec r$ and $d$. If $\sg m\run{c}p$ and $p\in O$, then $m\run{c}m'$ and $\sg m'=p$ for some $m'$; and for every other datum $t'$, $\sigma_{t'}m\run{c}\sigma_{t'}m'$.
+\end{corollary}
+
+``No return'' is thus a hypothesis on the datum that removes phase~(B), not a second fact.
+
+Corollary~\ref{cor:phases}(1) needs its hypothesis (\lean{before\_call\_needs\_hyp}): for $t=S\,I$ and $m=K\,S\,S$ the real run steps to $I\,S\,(S\,S)$ and the marked run does not. With the datum $I$ the real run stops at the call (\lean{I\_datum\_stops}).
+
+\begin{remark}[Positional form; \lean{firing\_img}, built on \lean{TwoMark.lockstep2}]\label{rem:pos}
+Let each $K$ position of $m$ be filled by a term satisfying $P$ and each $I$ position by one satisfying $Q$, independently (\lean{TwoMark.Img}). If $p$ is such a filling of $m$ and $p\run{c}q$, there are two cases. In the first, $q$ is a filling of a term $m'$ with $m\run{c}m'$. In the second, at some time $j<c$ the marked run first has a mark at the head, the real run is at $a\,\vec\ell$ with $a$ filling that position and $\vec\ell$ filling its arguments, and $a\,\vec\ell\run{c-j}q$. This is one direction only, since a filling forgets sharing: $S\,S\,S\,K$, as a filling of itself, reaches $S\,K\,(S\,K)$, which $S\,K\,(S\,S)$ fills; but it does not reach $S\,K\,(S\,S)$ (\lean{img\_converse\_fails}).
+\end{remark}
+
+\begin{remark}[The call on a token machine: a reading]\label{rem:token}
+By the library's token machine (\lean{Token.arrival}, \lean{Token.simulation}), $m$ calls the mark $K$ on $k$ arguments exactly when the token run on the static term $m$ halts at an occurrence of $K$ with tape $\mathsf{p}^k$, and that occurrence is the origin, in the sense of the library's token-machine module, of the called copy. This is a reading of these two theorems with the definition of the call, not a library theorem. On this reading, which copy is called first, and on how many arguments, can be read off $m$ without rewriting it.
+\end{remark}
+
+\section{The map}\label{sec:map}
+
+Table~\ref{tab:map} lists the library results that the law consolidates (the first six rows, reproved from it) and three related results whose proofs do not use it. For each it gives what the result says, in the words of its module and with its scope last, and its route. A route from the law is the law alone, the law with an invariant of the \emph{marked} run, or the law with facts about particular data. The first six rows are \emph{reproved}: the module \lean{Firing} derives each from the law without invoking the library theorem, and checks that it has the library type. The law and its positional form are themselves built on the library simulations \lean{FirstCall.lockstep} and \lean{TwoMark.lockstep2}, and for \lean{core} the library's proof text is reused with the reproved \lean{sealed}. The next three rows are \emph{graded by hand}: their proofs use an invariant of the marked run or an instance, and no substitution; the route is our reading of the library proof, not a theorem. A result about the marked run reaches real runs only through the law. The last row is not graded. Terms in the middle column are those of the modules and are not defined here.
+
+\begin{table}[!t]
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\makebox[\textwidth][c]{\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\tblw}>{\raggedright\arraybackslash}p{0.48\tblw}>{\raggedright\arraybackslash}p{0.31\tblw}@{}}
+\toprule
+Result & Statement and scope & Route\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Consolidated: reproved from the law in \lean{Ski/Firing.lean}, with the library type}}\\
+\lean{CcHalve}\newline\lean{.sealed} & If the datum on any residue never reaches an $I$-headed term, every $I$-headed term of the real run is the image of the marked term at the same time. & The law alone (Cor.~\ref{cor:noreturn}, $O$ the $I$-headed terms).\\
+\lean{CcHalve}\newline\lean{.core} & No pure-$S$ context with holes for the datum and the two continuations tells apart two $S$-headed data that satisfy the hypothesis of the row above (\lean{CcHalve.NoReturn}) by bringing $I\,(S\,S)$ to the head for one and $I\,S\,S$ for the other. & The law (via \lean{sealed}), with determinism and facts about the datum and the two continuations (\lean{CcHalve.noReturn\_ne\_S}).\\
+\lean{CcHalve}\newline\lean{.no\_parity\_branch} & No fixed pure-$S$ context brings the continuation of a compact count's parity to the head for every count of value $\ge1$, every base and every pair of continuations. Scope: one count format; a context built for its own base or its own continuations is not covered. & The law (via \lean{core}), with the base $T_0$, the counts of values 1 and 2, and facts about those data.\\
+\lean{ValueLaw}\newline\lean{.conserve} & With $K$ marking the copies of a count over the base $K$, the time at which a count's state is at the head plus its exact remaining running time equals the first call time plus the count's exact running time. The library refutes doubling and tripling from it. Scope: a base the context does not control. & The law (phase (B)), with the exact running times of the counts (facts about data).\\
+\lean{FirstCall}\newline\lean{.first\_call\_law} & If $u\,K\,e$ ($u$, $e$ free of $K$) calls the mark $K$ at time $n$ with first argument $e'$, then the real run of $u\,t\,e$ is at $t\,(\sg e')\cdots$ at time $n$, and $\sg e'$ contains $t$ or begins with $e$. The sharper marked form, that $e'$ contains $K$ or begins with $e$, is \lean{FirstCall.arrival\_class}. & The law (its converse at $d=0$), with a marked-run invariant for the class of the argument.\\
+\lean{TwoMark}\newline\lean{.fresh\_after\_call} & From a start $\rho\,U\,H\,s\,f\,\vec r$ with $\rho$ $S$-headed and $\rho$, $H$ free of $I$ in marked form (for instance a unary place with a pure bottom), no fresh or tail position reaches the head before a position filled by $U$ or $s$ does, for any $U$, $s$, $f$ and tail. Scope: nothing is said after that call. & The law in positional form (Remark~\ref{rem:pos}), with a marked-run invariant (\lean{TwoStones.stn\_hd}).\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Related, not consolidated: the proofs do not use the law; route graded by hand}}\\
+\lean{SealClosed}\newline\lean{.copies\_no} & For pure $F\neq S$ and pure $\sigma$ (free of $K$ and $I$), no term of the head run from $F\,K\,\sigma\,I$ contains the node $K\,I$. & No law: a marked-run invariant alone, with no substitution. It reaches real runs only through the law, which the library does not invoke here.\\
+\lean{TwoStones}\newline\lean{.two\_stones} & From an $S$-headed term with at least two $K$-headed entries in front of the first entry that carries $I$, no term of the head run is $I$-headed: the fresh entry is not called before a stone is. & As for \lean{SealClosed.copies\_no}.\\
+\lean{TwoStones}\newline\lean{.no\_skip\_bottom} & No pure bottom makes a unary count call the fresh partner, for all terms $U$, $s$, $f$. Scope: a bottom built for the actual counts is not excluded. & No law: an instance ($U=s=K$, $f=I$) of a statement over all terms.\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Not graded}}\\
+\lean{SealLayouts};\newline\lean{OneStone}\newline\lean{.baked\_law} & Further layouts of the sealing question; the positional two-stone law for every pure place. & Not graded.\\
+\bottomrule
+\end{tabular}}
+\smallskip
+\caption{Library results: six reproved from the firing law, three graded by hand, two not graded.}\label{tab:map}
+\end{table}
+
+The facts about particular data come from constructions that the law does not touch: the counts and the endless term $T_0$ of \lean{BorrowCounter} and \lean{CompactCounter}, the fact that a fired count runs to its base through $S$-headed terms (\lean{CcHalve.fired\_to\_base}), and the exact running times (\lean{ValueLaw.fired\_to\_base\_exact}). A context that chooses its own base, for instance one that gives control back after the count fires, is not covered by the \lean{CcHalve} and \lean{ValueLaw} rows. For \lean{CcHalve} the hypothesis of Corollary~\ref{cor:noreturn} then fails, and for \lean{ValueLaw} the run no longer ends at the stuck base $K$. What survives is phase~(A): the run is independent of the count until the count is first called.
+
+\section{What any construction must break}\label{sec:break}
+
+For a context built from $S$ and $I$ that is to act on its datum, the law gives the following, in the order of the run; each item is proved.
+
+\begin{enumerate}
+\item \emph{The datum is seen only when called.} Until $m$ calls the mark $K$, the real run is the image of the marked run, the same for every $t$ (Corollaries~\ref{cor:phases}(1) and~\ref{cor:noreturn}).
+\item \emph{The first call is fixed by the marked term.} Its time and residue depend on $m$ alone (Theorem~\ref{thm:firing}, \lean{call\_unique}); marked-run invariants such as \lean{TwoStones.stn\_hd} and \lean{FirstCall.arrival\_class} constrain it.
+\item \emph{After the call the run is the datum's.} The context survives only as the call time and the residue, whose image is the datum's arguments (Corollary~\ref{cor:phases}(2),~(3)).
+\item \emph{Time is additive} for runs that stop: the stopping time is the call time plus the datum's stopping time on the residue (Corollary~\ref{cor:phases}(4)). The second summand depends on the residue, not on $t$ alone.
+\end{enumerate}
+
+Two further statements are readings, not theorems. ``The datum must give control back'' is a reading of item~3. ``The first datum called must call the other'' would need the positional form again, inside the first datum; it also concerns head observables only, since a final term can carry the second datum uncalled.
+
+\section{Novelty, scope and formalisation}\label{sec:scope}
+
+\emph{Novelty.} This is a consolidation, not a new result, and the law is elementary (Lemmas~\ref{lem:comm} and~\ref{lem:det}). It is built on the library. The library proves the lockstep half of the law as \lean{FirstCall.lockstep} and the exclusivity of its outcomes as \lean{FirstCall.lockstep\_excl}; the positional form rests on \lean{TwoMark.lockstep2}; and the step after the call is written out inline in \lean{CcHalve.sealed} and \lean{ValueLaw.conserve}. This precis adds four things: the law as an equivalence, whose converse says that every such decomposition is a real run; the phase after the call as the datum's own run on the residue, with the context entering only through the call time and the residue; Corollary~\ref{cor:noreturn} for an arbitrary class of outcomes; and the single statement under which the six reproved results of Table~\ref{tab:map} stand.
+
+\emph{Scope.} The run fires $S$-redexes only, so neither run is full head reduction in combinatory logic. Two data need the positional form, which is one direction only. For the six reproved rows, Lean checks that a proof through the law exists; the ingredients named in each route are read off that proof. The routes of the next three rows are a classification by hand of the library proofs, checked on those three only. The library's refutations quantify over every datum or base and instantiate at $K$, $T_0$ or $I$; a context built for its actual data escapes them. This last note is not a theorem and is not tied to the law.
+
+\emph{Formalisation.} Every theorem named above is proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, release \lean{\leanrelease} (commit \lean{\leancommit}), and states what the text attributes to it, except where marked as a reading. Unqualified names are in the module \lean{Ski/Firing.lean}, which has no \lean{sorry} and no \lean{native\_decide}. Every named theorem is listed in the library's axiom gate (\lean{\#audit\_clean} in \lean{Ski/Audit.lean}), which admits only \lean{propext} and \lean{Quot.sound}. The six reproved corollaries stand beside the unchanged library proofs and are checked against the library statements by type ascription, also at reducible transparency. Not in the library: the hand-graded routes of Table~\ref{tab:map}, the readings of Section~\ref{sec:break}, and the token-machine reading of the call (Remark~\ref{rem:token}).
+
+{\footnotesize\setlength{\bibsep}{0pt}
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

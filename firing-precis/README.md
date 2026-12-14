@@ -2,7 +2,7 @@
 
 This paper is not one of the numbered papers of the series. It is a consolidating summary: one law stated and proved, a map of the library results it consolidates (and of three related results that it does not), and what any construction must break. The law is built on the library simulations `FirstCall.lockstep` and, for its positional form, `TwoMark.lockstep2`; it stands behind several of the library's no-go results, not all of them.
 
-Lean: `Ski/Firing.lean` (namespace `Firing`) in lean-ski, branch pure-s-launch @ `d1d1c96`. The commit is the macro `\leancommit` in `main.tex`. Every theorem named below is listed in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
+Lean: `Ski/Firing.lean` (namespace `Firing`) in lean-ski, branch pure-s-launch @ `806e8c8`. The commit is the macro `\leancommit` in `main.tex`. Every theorem named below is listed in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
 
 Build: `make` (latexmk).
 

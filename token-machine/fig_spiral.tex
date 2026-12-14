@@ -1,0 +1,39 @@
+%% Written by hand.  The term T3 = S (S S) S K K as a spiral: root at the origin, entering direction 90 degrees,
+%% each green edge (function part) turns left by 35 degrees, each blue edge (argument) right by 35 degrees, and
+%% each edge is 0.82 times as long as the edge before it.  Leaves by path from the root (f = function part,
+%% r = argument): A = ffff, B = fffrf, C = fffrr, D = ffr (the four S), K at fr, K at r.
+%% The numbers are the token's arrivals at leaves, in order: A, B, C, B, A, D, A, K at fr.
+\begin{tikzpicture}[x=0.8cm,y=0.8cm,line width=0.8pt,line cap=round]
+\coordinate (n0) at (0,0);
+\path (n0) ++(125:2.000) coordinate (n1);
+\path (n0) ++(55:2.000)  coordinate (K2);
+\path (n1) ++(160:1.640) coordinate (n2);
+\path (n1) ++(90:1.640)  coordinate (K1);
+\path (n2) ++(195:1.345) coordinate (n3);
+\path (n2) ++(125:1.345) coordinate (D);
+\path (n3) ++(230:1.103) coordinate (A);
+\path (n3) ++(160:1.103) coordinate (n4);
+\path (n4) ++(195:0.904) coordinate (B);
+\path (n4) ++(125:0.904) coordinate (C);
+\draw[treegreen] (n0)--(n1);
+\draw[treeblue]  (n0)--(K2);
+\draw[treegreen] (n1)--(n2);
+\draw[treeblue]  (n1)--(K1);
+\draw[treegreen] (n2)--(n3);
+\draw[treeblue]  (n2)--(D);
+\draw[treegreen] (n3)--(A);
+\draw[treeblue]  (n3)--(n4);
+\draw[treegreen] (n4)--(B);
+\draw[treeblue]  (n4)--(C);
+\foreach \s in {A,B,C,D} {\fill[treered] (\s) circle(1.8pt);}
+\node[fill=white,inner sep=1.2pt,font=\small] at (K1) {$K$};
+\node[fill=white,inner sep=1.2pt,font=\small] at (K2) {$K$};
+\draw[treehl,line width=0.9pt] (K1) circle(7pt);
+\node[font=\scriptsize,anchor=north] at (0,-0.08) {start};
+\node[font=\scriptsize,anchor=north] at ($(A)+(0,-0.10)$) {$1,\,5,\,7$};
+\node[font=\scriptsize,anchor=east]  at ($(B)+(-0.10,0)$) {$2,\,4$};
+\node[font=\scriptsize,anchor=south] at ($(C)+(0,0.10)$) {$3$};
+\node[font=\scriptsize,anchor=south] at ($(D)+(0,0.10)$) {$6$};
+\node[font=\scriptsize,anchor=west,text=treehl] at ($(K1)+(0.30,0)$) {$8$: the token halts, at $\mathsf{fr}$};
+\node[font=\scriptsize,anchor=west,text=stubgray] at ($(K2)+(0.22,0)$) {at $\mathsf{r}$: never visited};
+\end{tikzpicture}

@@ -27,6 +27,6 @@ Not in the library (cited in the paper, or named as not machine-checked in its c
 ## Status
 
 - 2026-12-12: draft at ea1ff98, not yet reviewed.
-- 2026-12-12: Wizard and Grammarian reviews applied (title without subtitle; first chain stated on the S-terms throughout; the nondeterministic remark and the Gilleron–Tison sentence and reference removed). 4 pages.
+- 2026-12-12: statement-fidelity and prose reviews applied (title without subtitle; first chain stated on the S-terms throughout; the nondeterministic remark and the Gilleron–Tison sentence and reference removed). 4 pages.
 - 2026-12-12: final review pass (`7df0d74`). So the paper is reviewed for statement fidelity and for prose.
 - 2026-12-12: a hostile final review; its findings are applied in this commit (new title "Unbounded Growth of a Backward Chain Does Not Detect Regularity"; Lemma 1 stated as presumably known; the closing sentence names the determinisation of tree automata as not machine-checked).

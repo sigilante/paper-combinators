@@ -8,8 +8,7 @@ the modules they import (`PausedCounter`, `ParityStack`), in lean-ski, branch pu
 
 ## State of review (2026-12-12)
 
-First draft `5cb919b`; revised after one mathematical review (Wizard, binding) and one prose review (Grammarian, with
-the coordinator's rulings). The revision had a second reading (five fixes, `dcf6b69`). So the paper is reviewed for statement fidelity and for prose; a hostile final review on 2026-12-12 followed, whose findings are applied in this commit. I did not rebuild the library for this paper.
+First draft `5cb919b`; revised after one review of statement fidelity and one prose review. The revision had a second reading (five fixes, `dcf6b69`). So the paper is reviewed for statement fidelity and for prose; a hostile final review on 2026-12-12 followed, whose findings are applied in this commit. I did not rebuild the library for this paper.
 
 ## Names in Lean
 

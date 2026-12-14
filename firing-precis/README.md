@@ -1,6 +1,6 @@
 # The Firing Law for the Combinator S: A Precis
 
-This paper is not one of the numbered papers of the series. It is a consolidating summary: one law stated and proved, a map of the library results it consolidates, and what any construction must break.
+This paper is not one of the numbered papers of the series. It is a consolidating summary: one law stated and proved, a map of the library results it consolidates (and of three related results that it does not), and what any construction must break. The law is built on the library simulations `FirstCall.lockstep` and, for its positional form, `TwoMark.lockstep2`; it stands behind several of the library's no-go results, not all of them.
 
 Lean: `Ski/Firing.lean` (namespace `Firing`) in lean-ski, branch pure-s-launch @ `d1d1c96`. The commit is the macro `\leancommit` in `main.tex`. Every theorem named below is listed in the axiom gate of `Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
 
@@ -37,9 +37,10 @@ Build: `make` (latexmk).
 ## Not in the library
 
 - The routes of the three hand-graded rows of Table 1: a reading of the library proofs, checked by hand on exactly those three results; not a theorem. The two "not graded" entries were not classified.
-- Section 5, "What any construction must break": readings of the law. Items 1, 2, 3 and 6 cite the theorems they rest on; item 4 is not proved; item 5 is a scope note on the library's refutations.
-- Remark 7: combines `Token.arrival` / `Token.simulation` with the definition of the call; not a separate library theorem.
+- Section 5, "What any construction must break": items 1-4 are proved and cite the theorems they rest on; the closing paragraph gives two readings that are not theorems. The scope note on the library's refutations is in Section 6 (Scope).
+- Remark 7 (labelled a reading): combines `Token.arrival` / `Token.simulation` with the definition of the call; not a separate library theorem.
 
 ## Status
 
 - 2026-12-14: first complete draft, 6 pages. Statements taken from `Ski/Firing.lean` at `d1d1c96` and the module headers of `FirstCall`, `TwoMark`, `TwoStones`, `Seal`, `SealClosed`, `SealLayouts`, `OneStone`, `CcHalve`, `ValueLaw`, `CompactCounter`, `BorrowCounter`, `Token`. Not yet reviewed (statement fidelity, prose, hostile review all still to do).
+- 2026-12-14: revised after a statement-fidelity review and a prose review. Table 1 in three labelled groups (six reproved, three related results graded by hand whose proofs do not use the law, two not graded); `first_call_law`, `no_parity_branch`, `core`, `fresh_after_call` and `two_stones` rows restated to match the Lean; "without the library proof" replaced (the law is built on `FirstCall.lockstep` and `TwoMark.lockstep2`, and `Firing.core` reuses the library's proof text); Section 5 reduced to the four proved items in run order, readings in a closing paragraph, scope note moved to Section 6; names qualified; Remark 7 labelled a reading. 7 pages, clean log.

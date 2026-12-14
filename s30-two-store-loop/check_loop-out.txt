@@ -1,0 +1,52 @@
+sizes: F1 17, letter 33, loop program 61, with two round programs 124, end program 43        ok
+rule letter        46 steps                                                                  ok
+rule layer          6 steps                                                                  ok
+rule base          10 steps                                                                  ok
+rule plain          2 steps                                                                  ok
+rule reader         4 steps                                                                  ok
+rule sigma          5 steps                                                                  ok
+rule start F1      16 steps                                                                  ok
+rule start kappa   34 steps                                                                  ok
+rule start reader  38 steps                                                                  ok
+rule start pi      59 steps                                                                  ok
+rule start F2      15 steps                                                                  ok
+rule read          75 steps                                                                  ok
+rule read base     12 steps                                                                  ok
+rule read sigma    32 steps                                                                  ok
+rule join           2 steps                                                                  ok
+rule pair 1         5 steps                                                                  ok
+rule pair 2        10 steps                                                                  ok
+rule shell to E     5 steps                                                                  ok
+rule shell 1       10 steps                                                                  ok
+rule shell 2 F1    77 steps                                                                  ok
+rule back F1       60 steps                                                                  ok
+rule shell 2 kappa  95 steps                                                                 ok
+rule back kappa    78 steps                                                                  ok
+re-entry: a shell, and a reader alone, call L on T h (sigma w) after 47 and 30 steps; T h (sigma w) (sigma v) gives sigma w to h after 14 ok
+rule pi            13 steps                                                                  ok
+rule front 0       16 steps                                                                  ok
+rule front 1       24 steps                                                                  ok
+rule front end    53 + 82 steps                                                              ok
+rule end           35 steps                                                                  ok
+rule bottom        23 steps                                                                  ok
+rule bottom 1st     8 steps                                                                  ok
+rule packet         4 steps                                                                  ok
+rule use packet     8 steps                                                                  ok
+in the rule read the run comes to nu (rho nu) (S E) after 43 steps, and to rho nu (S E) after 45 ok
+loop: D gets a packet whose store is S (T y) X, y the stack of k letters literally; m <= 8, k <= 4 ok
+loop: m + 2 calls, D after 516 + 104 k + 336 m + 65 m^2 steps; m <= 8, k <= 4                ok
+loop: call i + 1: a pair with m - i letters and S C B literally; m <= 8, k <= 4              ok
+loop: each pair q x comes to x (y x) after exactly 5 (first call) or 10 steps, x a constant; m <= 8, k <= 4 ok
+loop: the end program is called once and S F2 in it twice; m <= 8, k <= 4                    ok
+loop: leaves of the start; m <= 8, k <= 4                                                    ok
+trace m = 2, k = 1: C at 27, 392, 793, 1157; D at 1552                                       ok
+two programs: D gets a packet whose store is S (T y) X, y the stack of k letters literally; m <= 8, k <= 3 ok
+two programs: m + 2 calls; m <= 8, k <= 3                                                    ok
+two programs: call i + 1: a pair with m - i letters and S C B literally; m <= 8, k <= 3      ok
+two programs: each pair q x comes to x (y x) after exactly 5 (first call) or 10 steps, x a constant; m <= 8, k <= 3 ok
+two programs: round programs 0 1 0 .. (m + 1 of them), then 0 once more; m <= 8, k <= 3      ok
+two programs: leaves of the start; m <= 8, k <= 3                                            ok
+empty second store: D is called on S S u, not on a packet; m <= 8                            ok
+without a loop: F2 on the stack of k letters calls D on a packet that holds this stack; k <= 8 ok
+the term X beside the stack in the packet changes with m; m <= 8                             ok
+all checks: PASS

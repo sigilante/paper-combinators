@@ -1,0 +1,118 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The Lean library is cited by repository, branch and commit.  Change the commit here only.
+\newcommand{\leancommit}{486f91d}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\hto}{\to_{h}}
+
+\title[No Rebirth]{A Pure $\bm S$ Term Is Not Reborn in a Head Run on Opaque Inputs}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Let $w$ be a term built from the combinator $S$ alone. Start a head reduction from a term in which $w$ may be applied to terms containing the atoms $K$ or $I$, which have no rule here; for example, from $w\,(S\,K)\,I$. Call $w$ \emph{reborn} if some term of the run has $w$ as an argument, that is, as the right part of an application at any depth, although the start term does not. We prove that $w$ is not reborn if, in the start term, no term containing $K$ or $I$ is applied to a term built from $S$ alone, and every subterm built from $S$ alone is a subterm of $w$. This covers $w$ applied to any inputs that contain $K$ or $I$ and satisfy both conditions themselves, such as $w\,(S\,K)\,I$. Neither condition can be dropped. The proof combines two invariants of head steps with Waldmann's theorem that no term built from $S$ alone reduces, in one or more steps, to a term that contains it. The theorem is proved in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, self-reproduction}
+\maketitle
+
+\section{Introduction}
+
+Whether the combinator $S$ alone supports universal computation is open~\citep{wolfram-cv}. One way for a loop to keep its program is to rebuild it in every round. This paper shows that, in one setting, a head run cannot rebuild it. Call a term \emph{pure} if it is built from $S$ alone, and \emph{tainted} if $K$ or $I$ occurs in it. A \emph{program} is a pure term $w$. An \emph{argument} of a term is the right part $x$ of an application $f\,x$ in it, at any depth. We run $w$ by head reduction from a start term, such as $w\,(S\,K)\,I$, in which $w$ is applied to \emph{inputs} that contain the atoms $K$ or $I$, which have no rule here. We call $w$ \emph{reborn} if some term of the run has $w$ as an argument although the start term does not. If $w$ is not an argument of the start, then the first term of the run in which $w$ is an argument has it as the node $b\,c$ that the last step built: a step creates no other new argument. Theorem~\ref{thm:main} says that $w$ is never reborn if, in the start term, (i)~no tainted term is applied to a pure one (the \emph{prefix condition}), and (ii)~every pure subterm is a subterm of $w$. An input is \emph{opaque for $w$} if it is tainted, satisfies the prefix condition, and has no pure subterm outside $w$. The terms $S\,K$ and $I$ are opaque for every pure $w$; $K\,S$ is not. A pure term applied to inputs opaque for it is not reborn (Corollary~\ref{cor:opaque}).
+
+Waldmann's theorem~\citep[Cor.~17]{waldmann-ic}, proved constructively in~\citep{s7}, is Theorem~\ref{thm:W} below. Theorem~\ref{thm:main} is the analogue for head runs from terms that contain $K$ and $I$; its proof ends by applying Theorem~\ref{thm:W}. For the start $w$ itself, Theorem~\ref{thm:main} follows at once from Theorem~\ref{thm:W}; the content is that a start satisfying (i) and (ii) adds nothing Theorem~\ref{thm:W} does not exclude. We claim nothing about universality.
+
+\section{Terms, head runs, arguments, the prefix condition}\label{sec:terms}
+
+\emph{Terms} are built from the atoms $S$, $K$ and $I$ by application, associating to the left. The \emph{subterms} of $t$ are $t$ itself and, if $t=f\,x$, those of $f$ and of $x$; so $x$ is an argument of $t$ exactly if some $f\,x$ is a subterm of $t$. A term $f\,x$ is pure exactly if $f$ and $x$ are, and every subterm of a pure term is pure.
+
+Every term is uniquely $h\,e_1\cdots e_n$ with $h$ an atom, its \emph{head}; the $e_i$ are its \emph{entries}. The \emph{head step} is
+\[
+u=S\,a\,b\,c\,r_1\cdots r_j\ \hto\ a\,c\,(b\,c)\,r_1\cdots r_j=u'\qquad(j\ge0).
+\]
+No other term has a head step; $K$ and $I$ have no rule. The \emph{head run} from $t_0$ is the sequence $t_0\hto t_1\hto\cdots$, finite or infinite, of the \emph{terms of the run}.
+
+Each subterm of $u'$ either lies inside $a$, $b$, $c$ or some $r_i$, and so is a subterm of $u$, or is one of
+\begin{equation}\label{eq:new}\tag{$*$}
+b\,c,\qquad a\,c,\qquad a\,c\,(b\,c)\,r_1\cdots r_i\quad(0\le i\le j).
+\end{equation}
+We call these the \emph{new terms} of the step. The right parts of the terms~\eqref{eq:new} are $c$, $c$, $b\,c$ (for $i=0$) and $r_i$ (for $1\le i\le j$); $c$ and each $r_i$ are arguments of $u$. Hence $(**)$: \emph{every argument of $u'$ other than $b\,c$ is an argument of $u$.}
+
+A term satisfies the prefix condition~(i) if, for every subterm $f\,x$ of it, $x$ is tainted whenever $f$ is. In words: in every subterm $h\,e_1\cdots e_n$ the pure entries come first, and none is pure when $h$ is $K$ or $I$. Every pure term satisfies it.
+
+\begin{lemma}\label{lem:prefix}
+If $u$ satisfies the prefix condition and $u\hto u'$, then so does $u'$.
+\end{lemma}
+
+\begin{proof}
+The applications in $u'$ that are not subterms of $u$ are among the new terms~\eqref{eq:new}. In $u$ the term $S\,a\,b$ is applied to $c$. So if $a$ or $b$ is tainted, $c$ is tainted; this settles $a\,c$ and $b\,c$. If $a\,c$ is tainted, then $c$ is tainted, and so is $b\,c$. If $i\ge1$ and $a\,c\,(b\,c)\,r_1\cdots r_{i-1}$ is tainted, then so is $S\,a\,b\,c\,r_1\cdots r_{i-1}$, which is applied to $r_i$ in $u$; so $r_i$ is tainted.
+\end{proof}
+
+\section{The theorem}
+
+A \emph{step} $v\to v'$ replaces one subterm $S\,a\,b\,c$ of $v$, at any position, by $a\,c\,(b\,c)$; $\to^+$ is one or more steps and $\red$ is zero or more.
+
+\begin{theorem}[{\citep[Cor.~17]{waldmann-ic}}]\label{thm:W}
+If $s$ is pure and $s\to^+v$, then $s$ is not a subterm of $v$.
+\end{theorem}
+
+\begin{theorem}[No rebirth]\label{thm:main}
+Let $w$ be a pure term. Let $t_0$ satisfy the prefix condition, and let every pure subterm of $t_0$ be a subterm of $w$.
+\begin{enumerate}
+\item If $w$ is not an argument of $t_0$, then $w$ is an argument of no term of the head run from $t_0$.
+\item If $S\,a\,b\,c\,r_1\cdots r_j$ is a term of the head run from $t_0$, then none of the new terms that its head step builds is both pure and has $w$ as a subterm.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:prefix}, every term of the run satisfies the prefix condition. We show that every term $u$ of the run has property~(D): \emph{every pure subterm $T$ of $u$ is a subterm of a term $v$ such that $s\red v$ for some subterm $s$ of $w$.} For $t_0$ take $s=v=T$. Let $u=S\,a\,b\,c\,r_1\cdots r_j$ have property~(D), let $u\hto u'$, and let $N$ be a pure term among the new terms~\eqref{eq:new}. Then $c$ is a subterm of $N$, so $c$ is pure. In $u$ the term $S\,a\,b$ is applied to $c$, so $S\,a\,b$ is pure by the prefix condition. Let $Q=S\,a\,b\,c\,r_1\cdots r_i$ if $N=a\,c\,(b\,c)\,r_1\cdots r_i$, where $r_1,\dots,r_i$ are pure because $N$ is, and $Q=S\,a\,b\,c$ otherwise. Then $Q$ is a pure subterm of $u$. By~(D) there are a subterm $s$ of $w$ and a term $v$ with $s\red v$ and $Q$ a subterm of $v$. One step in $v$, at the redex $S\,a\,b\,c$ of this $Q$, gives a term $v'$ of which $N$ is a subterm, and $s\to^+v'$. The pure subterms of $u'$ are pure subterms of $u$ or are among the new terms, so $u'$ has property~(D).
+
+(2) For $u$ a term of the run, which has~(D), the construction above gives $s\to^+v'$ with $s$ a subterm of $w$ and $N$ a subterm of $v'$. If $w$ were a subterm of $N$, then $s$, which is pure because $w$ is, would be a subterm of $v'$, contradicting Theorem~\ref{thm:W}.
+
+(1) Suppose that $w$ is an argument of some term of the run, and let $u'$ be the first one. Then $u\hto u'$ for a term $u=S\,a\,b\,c\,r_1\cdots r_j$ of the run of which $w$ is not an argument. So $w=b\,c$ by~$(**)$, a pure new term with $w$ as a subterm, contradicting~(2).
+\end{proof}
+
+\section{Opaque inputs, and the two conditions}\label{sec:hyp}
+
+\begin{corollary}\label{cor:opaque}
+Let $w$ be pure, and let $x_1,\dots,x_n$ ($n\ge0$) be opaque for $w$. Then no term of the head run from $w\,x_1\cdots x_n$ has $w$ as an argument. In particular, this holds for $w\,(S\,K)\,I$.
+\end{corollary}
+
+\begin{proof}
+Let $t_0=w\,x_1\cdots x_n$. Its applications lie inside $w$, which is pure, or inside some $x_k$, which satisfies the prefix condition, or are $w\,x_1\cdots x_k$ with $k\ge1$, whose right part $x_k$ is tainted; so $t_0$ satisfies the prefix condition. The terms $w\,x_1\cdots x_k$ with $k\ge1$ are tainted, so every pure subterm of $t_0$ lies in $w$ or in some $x_k$, and is a subterm of $w$. Suppose $f\,w$ is a subterm of $t_0$. It does not lie in $w$, which is not a proper subterm of itself; $w\ne x_k$, since $x_k$ is tainted; and if it lies in $x_k$, then $f$ is pure by the prefix condition, since $w$ is pure, so $f\,w$ is a pure subterm of $x_k$ and hence of $w$, which is impossible. So $w$ is not an argument of $t_0$, and Theorem~\ref{thm:main}(1) applies. The terms $S\,K$ and $I$ are tainted, satisfy the prefix condition, and their only pure subterm, $S$, occurs in every pure $w$.
+\end{proof}
+
+Neither (i) nor (ii) can be dropped. Let $w=S\,S$.
+
+\emph{Without (ii).} Let $t_0=S\,S\,S\,S$. The start is pure, so it satisfies~(i), and its only argument is the atom $S$, so $w$ is not an argument of $t_0$. But $S\,S\,S\,S\hto S\,S\,(S\,S)$, of which $w$ is an argument; the pure subterm $S\,S\,S$ of $t_0$ is not a subterm of $w$. Tainted inputs do not help: $w$ is not an argument of $S\,S\,K\,(S\,S\,S\,S\,K)\,I$, whose arguments are $S$, $K$, $I$ and $S\,S\,S\,S\,K$, but this term reaches in three head steps $S\,S\,(S\,S)\,K\,I\,(K\,(S\,S\,S\,S\,K)\,I)$, of which $w$ is an argument; the inputs $K$, $S\,S\,S\,S\,K$ and $I$ are tainted and (i) holds, but the second input has the pure subterm $S\,S\,S$.
+
+\emph{Without (i).} Let $t_0=S\,K\,S\,S$, where the tainted $S\,K$ is applied to $S$. Its only pure subterm is $S$, so (ii)~holds, and its arguments are $K$ and $S$, so $w$ is not one. But $S\,K\,S\,S\hto K\,S\,(S\,S)$, of which $w$ is an argument.
+
+\section{The Lean development}
+
+Theorem~\ref{thm:main}, Corollary~\ref{cor:opaque} and the runs of the three examples are proved in Lean~4~\citep{lean4}, in the module \lean{NoQuine} of lean-ski~\citep{leanski}, commit \lean{\leancommit}, with no axioms beyond \texttt{propext} and \texttt{Quot.sound} (\lean{never\_arg}, \lean{no\_pure\_birth}, \lean{opaqueArgs}, \lean{pure\_parts\_needed}, \lean{opaque\_needed}, \lean{prefix\_needed}). The statement~$(**)$ is \lean{Adjacency.aocc\_step} (along a run, \lean{Adjacency.born}). In Lean the reduction of Theorem~\ref{thm:W} also has rules for $K$ and $I$, which never fire in pure terms.
+
+\emph{Open.} The theorem says nothing about inputs that are themselves pure terms, which a program may bring to the head and fire. There the theorem does not apply: if $x_1$ is pure, then $w\,x_1$ is a pure subterm of the start that is not a subterm of $w$; if $x_1,\dots,x_{k-1}$ are tainted and $x_k$ is pure, then the tainted $w\,x_1\cdots x_{k-1}$ is applied to the pure $x_k$. Waldmann's theorem excludes only that a subterm of $w$ reduces to a term that contains itself; it does not exclude that a run assembles $w$ from pure terms that the inputs supply. For $w=S\,S$, the start $w\,S\,S$ steps to $S\,S\,(S\,S)$, in which $w$ is an argument, built as $b\,c$ from two supplied copies of $S$.
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

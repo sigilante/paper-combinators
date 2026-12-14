@@ -1,0 +1,216 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The Lean library is cited by repository, branch, tag (pure-s-return-2026-12-11) and commit.
+%% Change the commit here only; refs.bib uses the same macro.
+\newcommand{\leancommit}{486f91d}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\un}[1]{u(#1)}
+\newcommand{\tw}[2]{u^{#2}(#1)}
+\newcommand{\ly}[2]{\ell_{#1}(#2)}
+\newcommand{\Z}{\mathsf Z}
+
+\title[A Two-Outcome Test]{A Two-Outcome Test in Pure $\bm S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+We give a test over the combinator $S$ with two outcomes, each of which leaves a term at the head under head reduction. A counter of $k$ units is compared with an input of $n$ units over a term $M$, the exit. If $k<n$, a freely chosen term is at the head after an exact number of steps; if $n\le k$, the exit is. In a first format the counter is $k$ layers over the input, and the free term becomes the bottom of the tower that is compared. In a second, for $k\ge1$, the input is given inside a term $S\,U\,a$, and the free term is $a$. Nesting the second format gives a round that adds one unit to the count and calls any term, and a bounded search that has the exit at the head after exactly $17j^2+64j+34$ steps on an input of $j+3$ units. The bound is paid for in the start term, which holds one copy of the round's program and one copy of the input for each round. The theorems are proved in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, conditionals}
+\maketitle
+
+\section{Introduction}
+
+Whether the combinator $S$ alone supports universal computation is an open question of Wolfram~\citep{wolfram-cv}. Terms over $S$ are terms of the $\lambda I$-calculus, so $S$ alone is not a combinatory basis~\citep{church41}, and a run can discard nothing. A program that searches uses a test with two outcomes, each of which leaves a term at the head that can go on computing. A \emph{unit} $\un P$ is a fixed term built over a term $P$; a \emph{tower} of $k$ units over $e$ is $u$ applied $k$ times to $e$; and a \emph{handle} is a term $S\,P\,a$, with \emph{slot} $a$ (Section~\ref{sec:terms}).
+
+Applied to a counter of $k$ units and an input of $n$ units, the test puts a term of our choosing at the head if $k<n$, and the input's exit $M$ at the head if $n\le k$ (in the second format, for $k\ge1$). Theorems~\ref{thm:cond} and~\ref{thm:slot} give the test in two formats, which reach the continuation by different mechanisms: the term of our choosing is at the bottom of the compared tower in the first, and in the slot of the input handle in the second. Theorem~\ref{thm:round} and Corollary~\ref{cor:search} nest the second format into a round and a bounded search. Each statement gives the head term after a stated number of steps; each is an implication, not an equivalence.
+
+\section{Terms, head runs, units and towers}\label{sec:terms}
+
+\emph{Terms} are built from $S$ and from further atoms called \emph{constants} by application, which associates to the left; an \emph{$S$-term} contains no constants. The size of a term is its number of \emph{leaves}, the occurrences of $S$ and of constants. The head step is $S\,x\,y\,z\,r_1\cdots r_j\to x\,z\,(y\,z)\,r_1\cdots r_j$; constants have no rule. Head reduction is deterministic; it stops at a term whose leftmost leaf is a constant, and at $S$ with fewer than three entries. In $t=t'\,a_1\cdots a_m$ the term $t'$ is \emph{at the head}, and $a_1,\dots,a_m$ are its \emph{entries}. We write $t\hs n t'\cdots$ if there is a list $\ell$ of terms, the \emph{junk}, such that for every list $r$ of further arguments exactly $n$ head steps lead from $t\,r$ to $t'\,\ell\,r$; without the dots, the junk is empty. Such statements compose, and the step numbers add. The statement gives the term at step $n$, not the end of the run: the run stops at $t'\,\ell\,r$ if the leftmost leaf of $t'$ is a constant, and if it is $S$ the run goes on whenever $S$ has at least three entries.
+
+Let $\T=S\,(S\,(S\,S))$. Rule (R) is the head step $S\,P\,a\,x\to P\,x\,(a\,x)$ of a handle $S\,P\,a$ on $P$, with slot $a$, applied to $x$; it is of this form with $n=1$ and no junk. For all terms,
+\begin{align*}
+&\text{(T)}& \T\,X\,a\,z&\hs4 a\,(X\,a)\,z\,\bigl(X\,a\,(a\,(X\,a))\,z\bigr),\\
+&\text{(A)}& S\,S\,Q\,c\,d&\hs2 c\,d\,(Q\,c\,d),
+\end{align*}
+calculations of four and two head steps.
+
+The \emph{unit} on a term $P$ is $\un P=\T\,(S\,P)$, with $5$ leaves besides $P$. By (T), $\un P\,a\,z\hs4 a\,(S\,P\,a)\,z\cdots$: a unit calls its first entry on a handle on the rest. The \emph{tower} of $k$ units over $e$ is $\tw e0=e$, $\tw e{k+1}=\un{\tw ek}$. An \emph{input of $n$ units} over an \emph{exit} $M$ is the tower $\tw Mn$.
+
+\begin{lemma}[One unit against a handle]\label{lem:lay}
+Let $A$, $P$, $M$, $a$, $w$ be terms, $h=S\,\un P\,a$, $a'=S\,A\,h$ and $h'=S\,P\,a'$. Then
+\begin{align*}
+\un A\,h\,w&\hs{10}A\,h'\,(h\,h')\,(a\,a')\,\bigl(h'\,(a'\,h')\,(a\,a')\bigr)\,w\,\bigl(a'\,(h\,a')\,w\bigr),\\
+\un A\,(S\,M\,a)\,w&\hs5 M\,\bigl(S\,A\,(S\,M\,a)\bigr)\cdots .
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+By (T), $\un A\,h\,w\hs4 h\,a'\,w\,j$ with $j=a'\,(h\,a')\,w$. By (R) and (T), $h\,a'\,w\to\un P\,a'\,(a\,a')\,w\hs4 a'\,h'\,(a\,a')\,j'\,w$ with $j'=h'\,(a'\,h')\,(a\,a')$, and by (R), $a'\,h'\,(a\,a')\to A\,h'\,(h\,h')\,(a\,a')$. For the second line, (T) gives $S\,M\,a\,(S\,A\,(S\,M\,a))\,w\cdots$ and (R) one more step. (Lean: \lean{SlotLaw.lay}, \lean{SlotLaw.lay\_exit}.)
+\end{proof}
+
+\begin{lemma}[The compare]\label{lem:cmp}
+Let $E$, $M$, $z$ be terms and $k,n\ge0$; $E$ is the exit of the first tower.
+\begin{enumerate}
+\item If $1\le k\le n$, then $\tw Ek\,\tw Mn\,z\hs{10k-1}E\cdots$.
+\item If $n<k$, then $\tw Ek\,\tw Mn\,z\hs{10n+4}M\,\bigl(S\,\tw E{k-n-1}\,H\bigr)\cdots$ for a term $H$, which is $M$ if $n=0$ and a handle on $M$ if $n\ge1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For terms $A$ and $P$, by (T) twice and (R), $\un A\,\un P\,z\hs9 A\,(S\,P\,a')\cdots$ with $a'=S\,A\,\un P$: after the first unit, $A$ stands on a handle on $P$. Each further unit is the first line of Lemma~\ref{lem:lay}, $10$ steps. In (1) the first tower ends first, after $9+10(k-1)$ steps. In (2) the second tower ends first. For $n=0$, (T) gives $\un A\,M\,z\hs4 M\,(S\,A\,M)\cdots$; for $n\ge1$ the second line of Lemma~\ref{lem:lay} ends the walk after $9+10(n-1)+5$ steps. The induction is \lean{ReaderCompare.compare\_le} and \lean{ReaderCompare.compare\_gt}.
+\end{proof}
+
+\section{The rebase conditional}\label{sec:rebase}
+
+The \emph{layer} with argument $g$ over $x$ is $\ly gx=S\,(S\,x)\,g$. For every term $e$, $\ly gx\,e\to S\,x\,e\,(g\,e)\to x\,(g\,e)\,(e\,(g\,e))$: the layer hands $g\,e$ to $x$ and leaves one junk item behind. The \emph{unit layer} over $x$ is $L(x)=\ly S{\ly\T x}=S\,(S\,(S\,(S\,x)\,\T))\,S$, with $9$ leaves besides $x$. Let $L^0(B)=B$ and $L^{k+1}(B)=L(L^k(B))$.
+
+\begin{lemma}[Rebase]\label{lem:rebase}
+For all terms $B$, $e$ and every $k\ge0$, $L^k(B)\,e\hs{4k}B\,\tw ek\cdots$.
+\end{lemma}
+
+\begin{proof}
+Two layers give $L(x)\,e\hs2\ly\T x\,(S\,e)\cdots\hs2 x\,(\T\,(S\,e))\cdots=x\,\un e\cdots$, with junk $S\,e\,\un e$ and $e\,(S\,e)$. So $L^{k+1}(B)\,e\hs4 L^k(B)\,\un e\cdots$, and $\tw{\un e}k=\tw e{k+1}$. (Lean: \lean{Rebase.rebase}.)
+\end{proof}
+
+So the bottom $e$ is chosen only when the unit layers are fired. The \emph{made counter} of $k$ unit layers over the input $\tw Mn$ is $C_{n,k}(M)=L^k(\tw Mn)$; the number $k$ is its \emph{count}.
+
+\begin{theorem}[The rebase conditional]\label{thm:cond}
+Let $M$, $e$, $z$ be terms and $k,n\ge0$.
+\begin{enumerate}
+\item If $k<n$, then $C_{n,k}(M)\,e\,z\hs{14k+4}e\,\bigl(S\,\tw M{n-k-1}\,H\bigr)\cdots$ for a term $H$, which is $e$ if $k=0$ and a handle on $e$ if $k\ge1$.
+\item If $1\le n\le k$, then $C_{n,k}(M)\,e\,z\hs{4k+10n-1}M\cdots$.
+\item If $n=0$, then $C_{0,k}(M)\,e\hs{4k}M\,\tw ek\cdots$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:rebase}, $C_{n,k}(M)\,e\hs{4k}\tw Mn\,\tw ek\cdots$, which is (3) for $n=0$. The input is now at the head on a tower of $k$ units over $e$, and one more entry stands behind that tower: the first junk item if $k\ge1$, and $z$ if $k=0$. Lemma~\ref{lem:cmp}, with the input as the first tower and $e$ as the exit of the second, gives (1) by its part (2) in $10k+4$ steps, and (2) by its part (1) in $10n-1$ steps. (Lean: \lean{Rebase.cond\_lt}, \lean{cond\_ge}, \lean{cond\_zero}.)
+\end{proof}
+
+The term $e$ occurs nowhere in the counter. Each part is an implication at one step number; with $e=M$, part~(1) also puts $M$ at the head, so no converse holds. We call the term that a test puts at the head when $k<n$ the \emph{continuation}. In part~(1) its first entry is a handle on the rest of the input, $n-k-1$ units over $M$; neither the whole input nor the counter is a named entry.
+
+\section{The slot law}\label{sec:slot}
+
+In the second format the input is given as a handle $S\,\tw Pn\,a$ with any slot $a$, and the made counter is the tower $\tw Sk$ over $S$, of count $k$.
+
+\begin{theorem}[The slot law]\label{thm:slot}
+Let $P$, $M$, $a$, $z$ be terms, $k\ge1$ and $n\ge0$.
+\begin{enumerate}
+\item If $k<n$, there is a term $Q$ such that, with $X=S\,S\,Q$,
+\[
+\tw Sk\,(S\,\tw Pn\,a)\,z\hs s a\,X\,\bigl(S\,\tw P{n-2}\,(a\,X)\bigr)\,\bigl(X\,(a\,X)\bigr)\cdots,
+\]
+where $s=16$ if $k=1$ and $s=34k-21$ if $k\ge2$.
+\item If $n\le k$, then $\tw Sk\,(S\,\tw Mn\,a)\,z\hs{s'}M\cdots$, where $s'=10k+2$ if $n=k$ and $s'=10n+5$ if $n<k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $h_0=S\,\tw Pn\,a$ and $a_0=a$, and for $1\le i\le\min(k,n)$ let $a_i=S\,\tw S{k-i}\,h_{i-1}$ and $h_i=S\,\tw P{n-i}\,a_i$. By the first line of Lemma~\ref{lem:lay}, used $i$ times,
+\[
+\tw Sk\,h_0\,z\hs{10i}\tw S{k-i}\,h_i\,(h_{i-1}\,h_i)\,(a_{i-1}\,a_i)\cdots
+\]
+by \lean{SlotLaw.walk}.
+
+(1) Take $i=k$. The bottom $S$ of the made counter is at the head, and the last slot is $a_k=S\,S\,h_{k-1}$; let $Q=h_{k-1}$, so $a_k=X$. Since $k<n$, $h_k=S\,\un W\,X$ with $W=\tw P{n-k-1}$. For all terms $g$, $x$, by (R) twice and (T),
+\[
+S\,h_k\,g\,x\to h_k\,x\,(g\,x)\to\un W\,x\,(X\,x)\,(g\,x)\hs4 x\,(S\,W\,x)\,(X\,x)\cdots .
+\]
+Here $x=a_{k-1}\,X$, a junk item of the last unit. For $k=1$ this is $a\,X$, after $10+6$ steps. For $k\ge2$ the slots unwind. For $1\le i<k$,
+\[
+a_i\,X\hs{c}a_{i-1}\,X\,\bigl(S\,\tw P{n-i-1}\,(a_{i-1}\,X)\bigr)\,\bigl(X\,(a_{i-1}\,X)\bigr)\cdots,
+\]
+with $c=21$ for $i=k-1$ and $c=24$ for $i<k-1$. Each is one fixed head reduction (\lean{SlotLaw.up21}, \lean{up24}); chaining them gives \lean{SlotLaw.chain}. The chain ends at $a\,X$ after $10k+6+21+24(k-2)=34k-21$ steps (\lean{SlotLaw.unwind\_one}, \lean{unwind\_succ}, \lean{slot\_law}).
+
+(2) Take $P=M$ and $i=n$. If $n<k$, the second line of Lemma~\ref{lem:lay} gives $M$ after $5$ more steps. If $n=k$, the bottom $S$ is at the head on $h_k=S\,M\,X$, and by (R) twice $S\,h_k\,g\,x\hs2 M\,x\cdots$. (Lean: \lean{SlotLaw.exit\_law}.)
+\end{proof}
+
+The theorem asserts only that $Q$ exists. The first entry of $a\,X$ is a handle on the input after two units, for every $k$, and no named entry is the input itself. The input does occur inside $X$, and so inside both named entries: in the proof $Q=h_{k-1}$, a chain of handles that ends in the original handle $h_0=S\,\tw Pn\,a$ (for $k=1$, $X=S\,S\,h_0$). The theorem does not export this.
+
+\section{A round and a bounded search}\label{sec:round}
+
+To use the second format we pass the count as a handle, $\sigma_k=S\,\tw Sk$. For terms $U$, the input, and $w$, the \emph{lead} is three layers over $S\,U$:
+\[
+\Z_U(w)=\ly\T{\ly S{\ly w{S\,U}}}=S\,(S\,(S\,(S\,(S\,(S\,(S\,U))\,w))\,S))\,\T ,
+\]
+with $12$ leaves besides $U$ and $w$. A \emph{round} is the run of one lead on a count.
+
+\begin{theorem}[The round]\label{thm:round}
+Let $P$, $M$, $w$ be terms, $k\ge1$ and $n\ge0$.
+\begin{enumerate}
+\item If $k+3\le n$, there is a term $X$ such that $\Z_{\tw Pn}(w)\,\sigma_k\hs{34k+37}w\,\sigma_{k+1}\,X\cdots$.
+\item If $1\le n\le k+2$, then $\Z_{\tw Mn}(w)\,\sigma_k\hs{s}M\cdots$, where $s=10k+24$ if $n=k+2$ and $s=10n+7$ if $n<k+2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $A=\tw Sk$, $A'=\un A$, $W=w\,\sigma_{k+1}$ and $V=S\,A'\,W$, and let $U=\un{P_0}$ be the input. The three layers and one step (R) give
+\begin{align*}
+\Z_U(w)\,\sigma_k&\hs2\ly S{\ly w{S\,U}}\,(\T\,\sigma_k)\cdots\hs2\ly w{S\,U}\,\sigma_{k+1}\cdots\\
+&\hs2 S\,U\,W\,V\cdots\to U\,V\,(W\,V)\cdots ,
+\end{align*}
+since $\T\,\sigma_k=A'$ and $S\,A'=\sigma_{k+1}$: the lead writes one unit and fires the input on $V$, a handle on the new made counter with slot $W$ (\lean{SlotRound.lead\_start}). By (T) and (R), $\un{P_0}\,V\,y\hs5 A'\,(S\,P_0\,V)\,(W\,(S\,P_0\,V))\cdots$ (\lean{fire\_vis}). This is the start of Theorem~\ref{thm:slot} with the count $k+1$, the input $P_0$ of $n-1$ units, and the slot $V$.
+
+(1) Here $2\le k+1<n-1$, so after $34(k+1)-21$ more steps $V\,X$ is at the head with two entries $e_1$, $e_2$, where $X=S\,S\,Q$. Write $A=\un{A''}$ with $A''=\tw S{k-1}$. By (R), (T), (A), (R) and (T),
+\begin{align*}
+V\,X\,e_1&\to\un A\,X\,(W\,X)\,e_1\hs4 X\,(S\,A\,X)\,(W\,X)\cdots\hs2 S\,A\,X\,(W\,X)\cdots\\
+&\to\un{A''}\,(W\,X)\,(X\,(W\,X))\cdots\hs4 W\,X\cdots
+\end{align*}
+in $12$ steps (\lean{fall}), and $W\,X=w\,\sigma_{k+1}\,X$. The total is $7+5+34k+13+12$ (\lean{SlotRound.round}).
+
+(2) Here $n-1\le k+1$, and Theorem~\ref{thm:slot}(2) gives $M$ after $7+5+10(k+1)+2$ steps if $n-1=k+1$, and after $7+5+10(n-1)+5$ otherwise (\lean{SlotRound.exit}).
+\end{proof}
+
+The continuation $w$ is any term. Its named entries are the new count $\sigma_{k+1}$ and a term $X$, and the theorem asserts only that $X$ exists. Neither named entry of $w$ is the input $U$. In the proof $X=S\,S\,Q$, where $Q$ is a chain of handles that ends in the handle $S\,P_0\,V$ on the input after its first unit, and $V$ contains $w$; so $X$ contains $U$ whenever $w$ does, as for the continuations $\Z_U^{m}(w)$, $m\ge1$, of Corollary~\ref{cor:search}. The theorem does not export $X$, so it says nothing about what $w$ can recover from it.
+
+Let $\Z_U^0(w)=w$ and $\Z_U^{m+1}(w)=\Z_U(\Z_U^m(w))$: $m$ nested leads over a last continuation $w$. Let $s(k,0)=0$ and $s(k,m+1)=34k+37+s(k+1,m)$.
+
+\begin{corollary}[Rounds and a bounded search]\label{cor:search}
+Let $P$, $M$, $w$ be terms.
+\begin{enumerate}
+\item If $k\ge1$ and $k+m+2\le n$, then $\Z_{\tw Pn}^m(w)\,\sigma_k\hs{s(k,m)}w\,\sigma_{k+m}\cdots$.
+\item For every $j\ge0$, with $n=j+3$ and $U=\tw Mn$,
+\[
+\Z_U^{\,j+1}(w)\,\sigma_1\hs N M\cdots,\qquad N=s(1,j)+10(j+3)+4=17j^2+64j+34 .
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) is an induction on $m$ by Theorem~\ref{thm:round}(1), with the continuation $\Z_U^m(w)$ in round $k$ (\lean{SlotRound.rounds}). (2) Since $\Z_U^{\,j+1}(w)=\Z_U^{\,j}(\Z_U(w))$, part~(1) with $m=j$ and $k=1$ leads in $s(1,j)$ steps to $\Z_U(w)\,\sigma_{j+1}$, and Theorem~\ref{thm:round}(2) with $n=(j+1)+2$ adds $10(j+1)+24$ steps (\lean{SlotRound.search\_r}). The closed form is a calculation: $s(1,j)=\sum_{i=1}^{j}(34i+37)=17j^2+54j$.
+\end{proof}
+
+For $n\ge3$, since $\Z_U^m(w)=\Z_U^{\,n-2}(\Z_U^{\,m-n+2}(w))$ and $w$ is arbitrary, any $m\ge n-2$ leads give $M$ at the head at the same step (a calculation), and by part~(1) $m\le n-3$ leads give $w\,\sigma_{1+m}$ at the head. The start term $\Z_U^{\,n-2}(w)\,\sigma_1$ has $(n-2)(5n+|M|+12)+|w|+7$ leaves (a calculation). So the search is paid for in advance: the start term has one lead and one copy of the input for each round, and so grows quadratically with the input. It is not a loop run by a fixed program. The corollary does not say that $w$ is never called, and no statement of this section covers $n=0$ or $k=0$.
+
+\section{The Lean development and what is open}\label{sec:lean}
+
+The lemmas, the theorems and the corollary are proved in Lean~4~\citep{lean4}, in the modules \lean{ReaderCompare} (the compare lemma), \lean{Rebase}, \lean{SlotLaw} and \lean{SlotRound} of lean-ski~\citep{leanski} (commit \lean{\leancommit}), with the unit and the tower from \lean{PausedCounter} and head runs from \lean{ParityStack}, and with no axioms beyond \texttt{propext} and \texttt{Quot.sound}. The constants are in Lean the two inert atoms $K$ and $I$. The \texttt{README} file lists the Lean names of the definitions and of the terms $H$ and $Q$.
+
+\emph{Open.} One way to run the search by a fixed program is a continuation that is its own lead: a term $w$ which, called on the count $\sigma_{k+1}$ and the term $X$ of Theorem~\ref{thm:round}(1) alone, brings $\Z_U(w)$ to the head on $\sigma_{k+1}$, or reaches a later state of the lead's run, so that the search needs no prepaid leads. No such term is constructed here. One natural form of it is impossible (lean-ski, \lean{NoQuine.no\_open\_piece} and \lean{NoQuine.no\_step7}): for every $S$-term $w$ and every term $U$, with the constants $c=K$ and $d=I$, no head run from $w\,(S\,c)\,d$ reaches $\Z_U(w)\,(S\,c)$ followed by any entries, nor the state that $\Z_U(w)\,(S\,c)$ reaches after seven steps, followed by any entries. So no $S$-term $w$, called on every count of the form $S\,A$, $A$ any term, and every term $X$, brings $\Z_U(w)$ to the head on that count or reaches that seventh state; later states of the lead's run are not excluded here. Whether some $S$-term does it for the counts $\sigma_{k+1}$ and the terms $X$ that the rounds supply is open.
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

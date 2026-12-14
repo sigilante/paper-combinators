@@ -2,12 +2,12 @@
 
 Lean: `Ski/PausedCounter.lean` (namespace `PausedCounter`) and the modules it imports, on branch pure-s-launch of lean-ski (sigilante/lean-ski#116) @ `3fa9f03`; no release tag yet. The first loop is unchanged since `f55667e`; the countdown was added at `4d6b619`, reviewed, and the review applied (in `3fa9f03`). The names used in `main.tex` are collected in the macros `\LN...` in its preamble.
 
-## State of review (2026-12-09)
+## State of review (2026-12-14)
 
-**Nobody has reviewed this text: not the mathematics, not the prose.** It is a first draft.
+Checked against the Lean statements by an independent hostile review (every numbered statement and number), with its fixes applied; prose reviewed, with its fixes applied.
 
-- First loop: the Lean (`wv`, `zt`, `ct`, `round`, `loop`, `loop_pure`, `loop_endless`, `loop_never`, `loop_same`, `loop_closed`) was reviewed at `107a7f5` (sound with gaps, no false statement). The findings were applied at `f55667e` with four new theorems, `round_parts`, `loop_at`, `ct_size`, `ct_marks`, which **have had no second reader**.
-- Second loop (the countdown): the Lean of `4d6b619` was reviewed (sound; wording gaps). The seven corrections of that review were applied to this text. The four theorems added in answer, `countdown_at_all`, `countdown_all_gen`, `countdown_no_more`, `countdown_at_pure`, **have had no second reader**; the modules are part of the public branch, whose full build and axiom gate pass in CI (sigilante/lean-ski#116).
+- First loop: the Lean (`wv`, `zt`, `ct`, `round`, `loop`, `loop_pure`, `loop_endless`, `loop_never`, `loop_same`, `loop_closed`) was reviewed at `107a7f5` (sound with gaps, no false statement). The findings were applied at `f55667e` with four new theorems, `round_parts`, `loop_at`, `ct_size`, `ct_marks`.
+- Second loop (the countdown): the Lean of `4d6b619` was reviewed (sound; wording gaps). The seven corrections of that review were applied to this text. Four theorems were added in answer: `countdown_at_all`, `countdown_all_gen`, `countdown_no_more`, `countdown_at_pure`. The modules are part of the public branch, whose full build and axiom gate pass in CI (sigilante/lean-ski#116).
 
 ## Names in Lean
 
@@ -48,5 +48,3 @@ All of `PausedCounter` is in the axiom gate of `Ski/Audit.lean` (`#audit_clean`,
 ## check_bottom.py
 
 Plain Python 3, standard library, shares no code with Lean or the research scripts: `python3 -I check_bottom.py`; last line `all checks: PASS`. Log: `check_bottom-out.txt`. Its docstring holds the predictions registered before the first run of each part; all held at the first run. Part 1: every rule of Table 1 and the add, Lemma 3 piece by piece, Lemma 2 and (*) for k <= 14, Theorem 1 (1) for n <= 25 with d an atom, S and S S, Theorem 1 (2) step by step up to step 1404, the sizes for k <= 25. Part 2: rules (T), (C), (A), (Y), Lemma 4 for i <= 5, Theorem 5 (1)-(4) for k <= 14 with M, d atoms and with M = S S, d = S, part (3) step by step.
-
-Before submission: a second reading of the four theorems added after the review of the countdown. No citation is missing.

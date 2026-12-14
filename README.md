@@ -161,6 +161,11 @@ This work was carried out in a centaur fashion, with high-level human direction 
 
   > A recent paper gives a self-interpreter for the $SKI$ combinator calculus: a 618-atom closed term `whnfF` that runs a Scott-encoded term to weak head normal form under a fuel budget, with a 43-atom unquoter `UQ`, and proves that the interpreter is adequate. We prove in Lean 4 that the definitions bracket-abstract to the printed terms, that these satisfy step and fuel adequacy as stated, and that `UQ` inverts the encoding. We also prove a converse of fuel adequacy and the independence of the answer from the budget, from which the paper's three listed consequences follow.
 
+* [A Token Machine for the Combinator *S*](token-machine/main.pdf)
+  **It gives a token machine that walks a term built from $S$ and two inert constants without ever rewriting it, passing each $S$ by a table of four pairs, and proves in Lean that the token stops exactly when head reduction does, at the occurrence the last head descends from and with one mark per argument.**
+
+  > Terms are built by application from the combinator $S$ and two inert constants, $K$ and $I$, on which no rule fires; this is not $SKI$ reduction. The head run of a term applies $S\,a\,b\,c\to a\,c\,(b\,c)$ at the head until the head is a constant or an $S$ with fewer than three arguments. We define a token machine that walks the term and never rewrites it. It is obtained from the interaction abstract machine of Accattoli, Dal Lago and Vanoni, after Danos and Regnier and Mackie, by specialising it to $S=\lambda xyz.\,xz(yz)$, with the passage through an occurrence of $S$ given by a table of four pairs. We prove that the token halts exactly when the head run ends; that it then stands, in the original term, at the occurrence from which the last head descends, with one mark on its tape for each argument of that head; and that it runs forever exactly when the head run does. The proof is a step-by-step simulation, formalised in Lean 4.
+
 ## Related papers
 
 Other papers by N. E. Davis on combinatory logic, outside this series; their mechanizations are also in [`sigilante/lean-ski`](https://github.com/sigilante/lean-ski).

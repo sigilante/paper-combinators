@@ -1,8 +1,8 @@
-# S40: A Closed Loop Body over S Cannot Take a Racing Letter Off and Return
+# S40: A Closed Loop Body over S Cannot Take an S-Coded Letter Off and Return
 
 `main.tex` is the paper; `make` builds `main.pdf` with latexmk. Page budget: 8 pages (the draft has 8).
 
-Lean: lean-ski, modules `Ski/TwinLaw.lean`, `Ski/PassengerTouch.lean`, `Ski/NoDec.lean` (merged, #125, #126, #129) and `Ski/NoDec2.lean`--`Ski/NoDec4.lean` (branch `p2-nodec4`, pushed, in the merge train to master). The cited commit is the macro `\leancommit` in `main.tex` (`67f76dd`, to be updated after the merge train). Every name below is in an `#audit_clean` block of `Ski/Audit.lean` (only `propext` and `Quot.sound`).
+Lean: lean-ski, modules `Ski/TwinLaw.lean`, `Ski/PassengerTouch.lean`, `Ski/NoDec.lean` and `Ski/NoDec2.lean`--`Ski/NoDec4.lean`, all on lean-ski master @ `17d3912` (the macro `\leancommit` in `main.tex`). Every name below is in an `#audit_clean` block of `Ski/Audit.lean` (only `propext` and `Quot.sound`).
 
 ## Status of the claims
 
@@ -14,11 +14,11 @@ Numbers are those of the built PDF (one shared counter).
 | Proposition 3 (frozen nodes) | Lean: `TwinLaw.frozen_run`, `dec_frozen`, `dprime_frozen` |
 | Lemma 4 (order law) | Lean: `TwinLaw.ord_step`, `order_law`; trailing items `NoDec2.ord_init_r` |
 | Lemma 6 (Z-absorption) | Lean: `NoDec.gB_step`, `absorbed_no_dec`; any forbidden set `NoDec3.gBp_step`, `gBp_first` |
-| Lemma 8 (Z-wrap reduction) | Lean: `NoDec.J_step`, `J_final`, `whole_good`, `wrap_wrapN`, `dec_needs_wrapN`; with trailing items `NoDec.main'` composed with `NoDec2.start_J_r` |
+| Lemma 8 (Z-wrap reduction) | Lean: `NoDec.J_step`, `J_final`, `whole_good`, `wrap_wrapN`, `dec_needs_wrapN`; with trailing items `NoDec.main'` composed with `NoDec2.start_J_r` and `NoDec2.ord_init_r` |
 | Lemma 9 (first touch) | Lean: `PassengerTouch.inv_step`, `first_touch`, `first_touch_next` |
 | Records (e)-(g) of Inv' | Lean: `NoDec.inv_step'` |
-| Theorem 10 (atom model) | Lean: `NoDec.start_full`, `noWrapN`, `full_step`, `reach`, `no_wrap_reach`, `no_dec`; `NoDec2.no_dec_trail` |
-| Lemma 11 (letter count) | Lean: `NoDec3.sub_ne_lt`, `sub_ne_num`, `notbad`; `NoDec4.notbadZ` |
+| Theorem 10 (atom model) | Lean: `NoDec.start_full`, `noWrapN`, `full_step`, `reach`, `no_wrap_reach`, `no_dec`, `thd_vfree`; `NoDec2.no_dec_trail` |
+| Lemma 11 (letter count) | Lean: `NoDec3.sub_ne_lt`, `sub_ne_num`, `notbad`; `NoDec4.rs_ne_lt`, `notbadZ` |
 | Theorem 12 (real model) | Lean: `NoDec3.tstep_sub`, `gB_sub`, `sim_step`, `real_no_dec`, `real_no_dec_trail`, `real_no_dec_closed_trail` |
 | Definition 13 / hand-over facts | Lean: `NoDec4.trun_rho`, `concrete_before`, `event_unique` |
 | Theorem 14 (concrete continuation, first hand-over) | Lean: `NoDec4.concrete_no_dec`, `concrete_no_dec_noP`, `concrete_no_dec_closed_trail` |
@@ -38,3 +38,4 @@ GAPS, gaps of scope only); the paper had a Wizard review (SOUND WITH FIXES) and 
 - 2026-12-15: Wizard (SOUND WITH FIXES) and Grammarian reviews applied: title narrowed; Remark 15 restricted to bodies without I; abstract and introduction rebuilt; Lean paragraph without branch names.
 
 - 2026-12-15: all cited Lean modules are on lean-ski master; the bibliography now cites master at 17d3912 (merge train #130–#135).
+- 2026-12-15: Witchhunter (SHIP AFTER FIXES) applied: title narrowed to code S; metavariable x_1 renamed xi; S29 vocabulary mapped; real-model open decrement cited; compositions named; K/I start case; README cites master @ 17d3912.

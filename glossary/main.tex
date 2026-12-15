@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; S39~\citep{s39} sequencing of certified one-counter cycles maps to multiplication in the Heisenberg group; S40~\citep{s40} a closed loop body over $S$ cannot take an $S$-coded letter off and return; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; S39~\citep{s39} sequencing of certified one-counter cycles maps to multiplication in the Heisenberg group; S40~\citep{s40} a closed loop body over $S$ cannot take an $S$-coded letter off and return; S41~\citep{s41} a control experiment: which laws of head reduction over $S$ survive the rules of $K$ and $I$; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -167,6 +167,8 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\Ter^{\infty}$}{finite and infinite $S$-trees}{S3, \S2}{g:closed-s-terms}
 \sym{$\to$, $\red$}{weak reduction, its closure}{S1, \S2}{g:weak-reduction}
 \sym{$\to_h$, $\hred$}{head step, head reduction}{S2, \S2; S11, \S1}{g:head-step}
+\sym{$\to_S^n$, $\to_{SKI}^n$}{$S$-run, $SKI$-run of $n$ steps}{S41, \S2}{g:control}
+\sym{$\mathrm{lo}(t)$}{atoms by last occurrence}{S41, \S4}{g:last-occurrence}
 \sym{$\conv$}{convertibility}{S4, \S1}{g:conv}
 \sym{$\sz{t}$}{number of occurrences of $S$}{S2, \S2}{g:size}
 \sym{$\nf(t)$}{normal form of $t$}{S12, \S1}{g:normalizes}
@@ -388,6 +390,12 @@ reduction of $t_w\,\xi_{m+1}\,\xi_{m+2}\cdots$ with fresh variables. Its node $\
 first term with a variable $\xi_j$ at the head; it reads position $j>m$, in order if $j=m+1$. Lean
 models the run as a lazy machine (\texttt{BareLookahead}), equal to the head reduction at a fixed
 word length (\texttt{BareShift.shift}). \see{g:nested-tape}, \see{g:datum}, \see{g:bare-nmc}
+\end{entry}
+
+\begin{entry}{g:baton-law}{baton law}{2026-12-15}
+\src{S41, \S4 and Thm.~7(5)}
+\lean{\texttt{OrbitNestS.baton\_law}, \texttt{KControl.baton\_law\_fails\_K}}
+Law. With the outer context $S\,y\,[\cdot]$, $y$ closed, and every $g$ of an $h$-headed template in a call $g\,a$, where $a$ is atom-headed and contains none of $g$, $h$, $P$, there is no $S$-frame (\see{g:frame}). For the $SKI$-run it fails as stated, by a witness whose inner context is the identity; it survives on the templates $h\,P\,(g\,Y)$ and $h\,(g\,Y)\,P$ (\see{g:template-laws}). \see{g:control}
 \end{entry}
 
 \begin{entry}{g:berarducci-tree}{Berarducci tree, root-active, root-stable}{2026-11-26}
@@ -620,6 +628,12 @@ Corollary. If $E\ne[\,]$ is built from holes by $E'\mapsto S\,E'$ and $E',E''\ma
 $p$ satisfies $p\conv E[p]$, at any depth.
 \end{entry}
 
+\begin{entry}{g:control}{control experiment; survives, fails; $S$-run, $SKI$-run}{2026-12-15}
+\src{S41, \S\S1--2}
+\lean{\texttt{KControl.krun}, \texttt{KControl.krun\_of\_trun}}
+The restatement of a law of head reduction over $S$ for the $SKI$-run, the head run with the rules of $S$, $K$ and $I$ (head redex only; arguments are never reduced). The $S$-run is the head run with the rule of $S$ only, $K$ and $I$ inert. A law survives if the same statement is a theorem for the $SKI$-run, and fails if one term or run satisfies its hypotheses and violates its conclusion. Every $S$-run is an $SKI$-run (S41, Lemma~1). Not the S-run of \see{g:wl-heap}.
+\end{entry}
+
 \begin{entry}{g:conv}{convertibility $\conv$}{2026-11-26}
 \src{S4, \S1}
 \lean{\texttt{WordProblem.Conv}, \texttt{WordProblem.conv\_iff\_join}}
@@ -780,6 +794,12 @@ sequencing, multiplied by $k$ under powers and unchanged by conjugation (S38, Pr
 \see{g:cycle-length}, \see{g:orbit-algebra}
 \end{entry}
 
+\begin{entry}{g:driver-unit}{driver tower, unit of a}{2026-12-15}
+\src{S41, Def.~9 and Prop.~10}
+\lean{\texttt{UnitLaw.UnitSpec}, \texttt{UnitLaw.unit\_K}}
+A term $t$ with no atom but $x$ such that, for a given run, $t\,\sigma\,s$ reaches $\mathsf T\,\sigma\,(s\,a)\cdots$ and $a\,X$ reaches $x\,(S\,(\mathsf T\,\sigma))\,s\cdots$, where $\mathsf T=S\,(S\,(S\,S))$ and $x$, $\sigma$, $s$, $X$ are atoms: it fires the count with one more unit on the input, and its slot calls the rest $x$ of the driver on the next count. With the rules of $K$ and $I$ a unit exists ($10$ and $7$ steps); for $S$ alone its existence is open. \see{g:routing-spec}
+\end{entry}
+
 \begin{entry}{g:sym-E}{$E$}{2026-11-26}
 Overloaded.
 \sense{S1, \S4} $E=\{0,17\}$, the exempt blocks at which a head step may leave the weight unchanged:
@@ -808,6 +828,12 @@ normalize; the notes call it R2 (\see{g:wl-r2}).
 \lean{\texttt{S10.Eternal}}
 A frame is eternal if every frame on its run is defined and has at least three entries, so the
 run never halts. A clock member that does not fire must be silent and eternal. \see{g:silent}
+\end{entry}
+
+\begin{entry}{g:exit-race}{exit of a race, $\mathrm{Exit}(u,c,N,X,\beta)$}{2026-12-15}
+\src{S41, \S4 and Thm.~7(4)}
+\lean{\texttt{Forget.Exit}, \texttt{Forget.exit\_heads}, \texttt{RaceForget.exit\_K}}
+The term $u\,H\,(D\,H)\,(c\,G\,H)\,\beta_1\cdots\beta_k$ with $D=L_c\,N\,X$, $G=S\,u\,D$, $H=N\,G$, in which a race (\see{g:race}) ends when the number with base $S\,u$ is used up first. Law: if its $S$-run has $n$ steps, so has the run with any other $X$ and $\beta$, and the two terms at step $n$ have the same head. With the rules of $K$ and $I$ this fails: $u=K\,(K\,(K\,I))$ brings the entry below the three to the head in $4$ steps. \see{g:burying}
 \end{entry}
 
 \begin{entry}{g:exposed-move}{exposed move}{2026-11-26}
@@ -940,17 +966,24 @@ reduction (S2, Lemma~5). \lean{\texttt{HnfProd.cls}, \texttt{HnfProd.wsteps\_cls
 $t\,u\mapsto\bar t\,\bar u$; convertible terms have equal folds. \lean{\texttt{D2.foldD}}
 \end{entry}
 
-\begin{entry}{g:frame}{frame}{2026-11-30}
+\begin{entry}{g:frame}{frame}{2026-12-15}
 \sense{S6, \S2; S8, \S1} The presentation $S\,u_1\cdots u_m$ of a term, whose $u_i$ are its items; S8
 writes it $[u_1,\dots,u_m]$. \see{g:items}
 \sense{S9, \S1; S11, \S1; S12, \S1} A term on the head run of a given term. \see{g:head-run}
 \sense{S10, \S2; S20, \S2} A finite list of terms; the head run of $t$ is the run of the frame $\args(t)$ under the step $[x,y,z]\app r\mapsto\args(x)\app[z,\,y\,z]\app r$. \see{g:seat}
+\sense{S41, Def.~4} For a template $T$ over the atoms $g,Y,h,P$, an outer and an inner context $C_o$, $C_i$, a closed inner base $b$ and a push $\ell$: a run from the frame start $T[g:=C_o[g],\,h:=b]$ to the frame end $T^*\,\ell$, where $T^*=T[h:=P,\,P:=C_i[P]]$ is the end template; an $S$-frame or an $SKI$-frame according to the run. \lean{\texttt{OrbitNest.NCert}} \see{g:template-laws}
 \end{entry}
 
 \begin{entry}{g:free-step}{free and non-free head step}{2026-11-26}
 \src{S6, \S2}
 A head step is free if its first item $u_1$ is $S$ or of the form $S\,v$, and non-free otherwise. The
 two bounds on head reduction count non-free steps. \see{g:two-bounds}
+\end{entry}
+
+\begin{entry}{g:frozen-arg}{frozen first argument}{2026-12-15}
+\src{S41, Thm.~2}
+\lean{\texttt{OrbitCouple.frozen\_arg1}, \texttt{KControl.frozen\_arg1\_K}}
+Theorem. If the atom $x$ occurs in none of $y$, $A$, $r_1,\dots,r_k$ and the $SKI$-run of $S\,y\,x\,A\,r_1\cdots r_k$ reaches $x\,A'\cdots$, then $A'=A$. The law for the $S$-run survives the control (\see{g:control}).
 \end{entry}
 
 \begin{entry}{g:frozen-node}{frozen node}{2026-12-15}
@@ -1229,6 +1262,12 @@ labelled term is accessible, so $N$-steps terminate (S7, Lemma~3).
 \lean{\texttt{Ncfp.lemma\_L}}
 The frame just before the hnf $h\ne t$ on the head run of $t$. It is always $S\,S\,y\,z$ (written
 $[S,y,z]$ in S8), and $h=S\,z\,(y\,z)$ (S8, Lemma~5(a); S9, Lemma~4(a)).
+\end{entry}
+
+\begin{entry}{g:last-occurrence}{last-occurrence order $\mathrm{lo}(t)$}{2026-12-15}
+\src{S41, \S4 and Thm.~7(2)}
+\lean{\texttt{OrbitNestS.lastOcc\_trun}, \texttt{KControl.lastOcc\_fails\_K}}
+The list of the atoms of $t$ in the order of their last occurrences, read from left to right. An $S$-run keeps it; a step of $K$ does not: $K\,(x_0\,x_1)\,x_0\to x_0\,x_1$ turns $(x_1,x_0)$ into $(x_0,x_1)$. \see{g:control}
 \end{entry}
 
 \begin{entry}{g:laundering}{laundering}{2026-12-01}
@@ -1579,7 +1618,7 @@ the basis $\{S,B,I\}$ (S19, App.~A).
 \begin{entry}{g:order-law}{order law}{2026-12-15}
 \src{S40, Lemma~4}
 \lean{\texttt{TwinLaw.ord\_step}, \texttt{TwinLaw.order\_law}}
-Lemma. If in every subterm $f\,g$ of a term with $g$ $Z$-only (containing $Z$ and no passenger atom) the part $f$ contains no passenger atom, a head step keeps this; it holds for $t\,Z\,e$ with $t$ closed. So no $Z$-only item ever follows an item that carries the passenger. \see{g:ord}
+Lemma. If in every subterm $f\,g$ of a term with $g$ $Z$-only (containing $Z$ and no passenger atom) the part $f$ contains no passenger atom, a head step keeps this; it holds for $t\,Z\,e$ with $t$ closed. So no $Z$-only item ever follows an item that carries the passenger. The law survives the rules of $K$ and $I$ (S41, Thm.~3, \texttt{KControl.order\_law\_K}). \see{g:ord}
 \end{entry}
 
 \begin{entry}{g:out-of-order}{out-of-order firing}{2026-12-01}
@@ -1779,6 +1818,12 @@ class of $R$ (Prop.~10); so no sound rule at a node without an hnf is weaker tha
 LOCK1-FFALL \S T7. \see{g:lock1-class}
 \end{entry}
 
+\begin{entry}{g:protected}{protected term, wrapped tower}{2026-12-15}
+\src{S41, \S3 and Thm.~6}
+\lean{\texttt{ProtectedTower.wr}, \texttt{ProtectedTower.jok}, \texttt{ProtectedTower.step\_inv}}
+A wrapped tower is $K$, or $S\,t$ or $\mathsf T\,t$ for a wrapped tower $t$, where $\mathsf T=S\,(S\,(S\,S))$. A closed term is protected if every wrapped tower in argument position in it is the argument of $S$ or of $\mathsf T$. Theorem: an $SKI$-run from a protected term stays protected and creates no wrapped tower; so an input over the marker $K$ that is held in the leads of S35 is never extended.
+\end{entry}
+
 \begin{entry}{g:sym-Psi}{$\Psi(t)$}{2026-11-26}
 \src{S6, Def.~3}
 The pair $(\bar f,\bar w)$ of values of the first stable frame $f\,w$ of a term $t$ without an hnf.
@@ -1924,7 +1969,7 @@ Then $\rest(t)$ again has no hnf, and the terms $\rest^n(t)$ are the states of $
 \begin{entry}{g:returns}{returns, decrement (S40)}{2026-12-15}
 \src{S40, Def.~1}
 \lean{\texttt{NoDec.no\_dec}, \texttt{NoDec3.real\_no\_dec}}
-The run of $t\,Z\,e\cdots$ returns with argument $w$ if its first term whose head is not $S$ is $Z\,w\cdots$; it is a decrement if $w$ is $N$-headed (atom model) or $w$ is $e_l$ or $e_l\,A$ (real model, passenger $e_{l+1}$). Theorem (S40, Thms.~10 and~12): for closed $t$ ($K$, $I$ inert) no run is a decrement. \see{g:hands-control}
+The run of $t\,Z\,e\cdots$ returns with argument $w$ if its first term whose head is not $S$ is $Z\,w\cdots$; it is a decrement if $w$ is $N$-headed (atom model) or $w$ is $e_l$ or $e_l\,A$ (real model, passenger $e_{l+1}$). Theorem (S40, Thms.~10 and~12): for closed $t$ ($K$, $I$ inert) no run is a decrement. With the rules of $K$ and $I$ the closed body $S\,(K\,(S\,(S\,I\,(K\,S))))\,K$ brings $Z$ to the head on an $N$-headed argument in $10$ steps (S41, Thm.~7(1)). \see{g:hands-control}
 \end{entry}
 
 \begin{entry}{g:revolution-frame}{revolution frame}{2026-11-30}
@@ -2002,6 +2047,12 @@ equal, which is stronger than certifying the same term (S38, \S4.3). \see{g:phas
 The term $T_{p_i}[\beta,X_{n+c_{p_i}},Z]$ applied to a rest that the run never reads: phase $i$ at counter
 value $n$ with rotating entry $Z$. A passing certificate puts the head run of its term at the round state
 of phase $r$ and value $\mathrm{nAt}_c(r)$ after $\mathrm{steps}_c(r)$ steps (S38, Lemma~3).
+\end{entry}
+
+\begin{entry}{g:routing-spec}{routing specification $\mathrm{Spec}(b,\sigma,s,\nu)$, routing question}{2026-12-15}
+\src{S41, \S5, Props.~11 and~12}
+\lean{\texttt{UnitProtocol.Spec}, \texttt{UnitProtocol.round\_of\_spec}, \texttt{SpecBound.needs\_copy}, \texttt{SpecBound.no\_SSLAB}}
+The condition that for all $A$, $B$, $r$ the $S$-run of $b\,\sigma\,s\,A\,B\,r$ reaches $A\,B\,\nu\cdots r$: $b$, given $\sigma$, $s$, $A$, $B$, applies $A$ to $B$ and puts $\nu$ right after $B$. If $b$ satisfies it for a closed count item $\sigma$ and a closed input item $s$, the $S$-run of $S\,S\,b\,\sigma\,s$ makes one comparison and brings $\nu$ to the head. The routing question, whether a term over $S$ satisfies the specification, is open. Two bounds, for terms with atoms: from $f\,s\,A\,B$ a term $A\,B\cdots$ is reached only with an application as last argument, and after a first step the arguments are never $S,L,A,B$. \see{g:driver-unit}
 \end{entry}
 
 \begin{entry}{g:rs}{(RS)}{2026-11-26}
@@ -2288,6 +2339,12 @@ The tie-breakers of the weight: $\tau(t)$ is the number of leading $S$ applicati
 of S11 and S12 (\see{g:tooth}).
 \end{entry}
 
+\begin{entry}{g:template-laws}{template laws: bare call, bare counter, flip, re-entry; call}{2026-12-15}
+\src{S41, Thm.~5}
+\lean{\texttt{KControl.bare\_law\_K}, \texttt{KControl.bareg\_law\_K}, \texttt{KControl.flip\_law\_K}, \texttt{KControl.reentryM\_law\_K}}
+Theorem. Four cases in which no $SKI$-frame exists (\see{g:frame}). With the outer context $S\,y\,[\cdot]$, $y$ closed: the end template has a call $g\,a$, $a$ closed, as the argument of a function with an atom (bare call); or a $g$ as the argument of a function other than $S\,y$ (bare counter); or a call $g\,a$ as the argument of a function that contains $P$ (flip). With the outer context $S\,(S\,S)\,[\cdot]$: the template is $h$-headed and its $g$ are in calls $g\,a$ (re-entry). A call is a term $g\,a$. The laws for the $S$-run follow. \see{g:baton-law}
+\end{entry}
+
 \begin{entry}{g:theorem-c-s13}{Theorem C (S13), the relation $\sim$}{2026-11-28}
 \src{S13, \S3, Def.~4, Lemmas~5--7}
 \lean{\texttt{Congruence.Cong}, \texttt{Congruence.cong\_eqv}, \texttt{Congruence.eqv\_app}, \texttt{Congruence.eqv\_ctx}}
@@ -2378,7 +2435,13 @@ Reading $\approx$ as $t^\infty=u^\infty$ rests on S3 and is not mechanized. \see
 \begin{entry}{g:twin-law}{twin law, count lemma, left-neighbour law}{2026-12-15}
 \src{S40, Lemma~2}
 \lean{\texttt{TwinLaw.trk\_deep}, \texttt{TwinLaw.trk\_left}, \texttt{TwinLaw.twin}}
-Lemma. An item at index $\ge3$ that a run does not consume never reaches index $0$ or $1$ (count), and the item before it stays built on the one there before, $b_n(\cdots(b_1\,y))$ (left neighbour). Twin law: an item $b\,c$ made by a step has its twin $c$ just before it, and while $b\,c$ is unconsumed the item before it is built on $c$. Not the ``twin'' of \see{g:wl-spine-pair}.
+Lemma. An item at index $\ge3$ that a run does not consume never reaches index $0$ or $1$ (count), and the item before it stays built on the one there before, $b_n(\cdots(b_1\,y))$ (left neighbour). Twin law: an item $b\,c$ made by a step has its twin $c$ just before it, and while $b\,c$ is unconsumed the item before it is built on $c$. With the rule of $K$ a twin can be removed, $S\,(K\,A)\,S\,c\to^2A\,(S\,c)$, but at index $2$, outside the hypothesis of the law; whether the law survives the rules of $K$ and $I$ is not decided (S41, \S4). Not the ``twin'' of \see{g:wl-spine-pair}.
+\end{entry}
+
+\begin{entry}{g:twin-pair}{twin pair, twin-pair law}{2026-12-15}
+\src{S41, \S4 and Thm.~7(3)}
+\lean{\texttt{UnitLaw.twin\_pair}, \texttt{UnitLaw.tg\_no\_run}, \texttt{UnitLaw.tg\_step\_K}}
+Two adjacent arguments $c$, $b\,c$. Law: after every step of $S$ the term has one. So no $S$-run of positive length ends at $S\,(S\,\sigma')\,(x\,\sigma')\,s$, $\sigma'=S\,(\mathsf T\,\sigma)$, which has none, while one step of $K$ produces it: the law fails for the $SKI$-run. \see{g:twin-law}
 \end{entry}
 
 \begin{entry}{g:two-argument-horizon}{two-argument horizon}{2026-12-08}
@@ -2759,6 +2822,14 @@ as repaired (WI1.1)}
 (E) is a synchronous head step after which every image of a minimizing essential leaf becomes
 inessential although the pair stays non-convertible. Theorem~E: such a step collapses a new node
 $a\,z\conv a'\,z'$ with $a\in\{x,x',y,y'\}$, and one of $a$, $a'$ has a two-item hnf.
+\end{entry}
+
+\begin{entry}{g:wl-endless-search}{endless search (Goal E); Design A, Design B; FrameW, FrameM}{2026-12-15}
+\src{P3-E-endless-search}
+\status{open; no such term is built}
+\appears{S41, \S\S1 and~6 (as ``endless search'')}
+\lean{\texttt{EndlessBridge.FrameW}, \texttt{EndlessBridge.FrameM}, \texttt{ProtectedTower.no\_frameW}, \texttt{RaceForget.designB\_parallel}}
+A closed term over $S$ whose head run compares a count with an input of $N$ units $N+O(1)$ times, then adds a unit to the input, resets the count and goes on. Design A drives the rounds of S35 by a tower of leads whose base is the restart program; FrameW and FrameM are two forms of the missing restart run, stated as hypotheses. No $K$-free restart program gives FrameW when the base of the input is the marker $K$. Design B holds the count and the input as blocks of racing letters; after the last race the run does not depend on the list, for every restart program, and that this excludes every restart is a hand argument. \see{g:protected}, \see{g:exit-race}, \see{g:wl-unit-law}
 \end{entry}
 
 \begin{entry}{g:wl-entry}{ENTRY, $\mathrm{ENTRY}_x$, $\mathrm{HEAP}_x$, TREF}{2026-11-26}
@@ -3674,6 +3745,13 @@ The notes' typing of the world of $p_K$, which S11 publishes as $\Bk$ (\see{g:fr
 arguments are passive slots, never moved into function position. Lemma~CL: a set closed under parts
 and under the contracta of its three-argument head-run terms has its reducts closed under reduction
 and subterms. Lemma~B: $\Bk$ is such a set.
+\end{entry}
+
+\begin{entry}{g:wl-unit-law}{unit law (for $S$)}{2026-12-15}
+\src{P3-E-endless-search}
+\status{open [Conj]}
+\appears{S41, \S5 (as an open question)}
+The statement that no term over $S$ is a unit of a driver tower for the $S$-run (\see{g:driver-unit}). It is neither proved nor refuted; with the rules of $K$ and $I$ a unit exists. A second format, with closed items and the unit $S\,S\,b$, lies outside the definition; for it one round follows from the routing specification (\see{g:routing-spec}), and whether a term over $S$ satisfies that is also open.
 \end{entry}
 
 \begin{entry}{g:wl-vb}{VB (Prop.~VBP)}{2026-11-26}

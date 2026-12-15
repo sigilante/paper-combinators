@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; S39~\citep{s39} sequencing of certified one-counter cycles maps to multiplication in the Heisenberg group; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -260,6 +260,8 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\Self$}{self-dead blocks}{S12, \S5}{g:self-set}
 \sym{$\Theta_1$, $\Theta_2$, $CB$, $IB$}{block sets of the grammar}{S12, \S5}{g:theta-blocks}
 \sym{$o$}{output map, model to trees}{S5, Thm.~2}{g:sym-o}
+\sym{$\Phi(c)$}{Heisenberg image of a certificate}{S39, Def.~3}{g:heis-image}
+\sym{$\mathsf{H}$}{Heisenberg monoid of natural triples}{S39, Def.~1}{g:heis-monoid}
 \sym{$\sigma$}{normalizing terms of size $\le M$}{S8, \S3}{g:family}
 \sym{$t_k$, $u_k$}{convertible pairs with large joins}{S4, Thm.~4}{g:join-family}
 \sym{$\mu(u)$}{largest variable of $u$ in the fixed variable order ($-\infty$ if closed)}{S19, \S2}{g:ord}
@@ -750,6 +752,14 @@ head reduction reaches. It shows the head $S$ of an hnf, which S3's prefix cuts.
 \lean{\texttt{D2.Pre}, \texttt{Conv.pre\_unique}}
 \end{entry}
 
+\begin{entry}{g:det-gens}{deterministic set of generators}{2026-12-15}
+\src{S39, \S6}
+\lean{\texttt{OrbitHeis.Det}}
+A set of generators of one-counter certificates no two of which leave the same entry. Over such a set two
+closed walks from one entry are powers of one word, so certificates over it with the same first entry
+have the same primitive root phases (S39, Prop.~11). \see{g:heis-image}
+\end{entry}
+
 \begin{entry}{g:drift}{drift (of a round certificate)}{2026-12-15}
 \src{S38, \S3}
 \lean{\texttt{MultiCert.MCert.drift}}
@@ -994,6 +1004,15 @@ The three cells $S\,S\,J_\beta$, with $J_c=S\,(S\,S\,c)$, read with a flag on to
 to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand; not mechanized.
 \end{entry}
 
+\begin{entry}{g:gauge-cut}{gauge, cut (of a certificate)}{2026-12-15}
+\src{S39, \S6}
+\lean{\texttt{OrbitHeis.gauge21}, \texttt{OrbitHeis.phi\_cut}, \texttt{OrbitHeis.split21}}
+Two changes of a one-counter certificate that keep its Heisenberg image. A gauge replaces a generator by
+another passing generator from the same entry with the same frame length and exit; a cut splits a frame
+after $a$ of its steps into two phases, the second with block length $0$. That a cut passes is proved
+only for one instance on $t_{21}$. The gauge of S39 changes only a field that the run never reads. \see{g:heis-image}
+\end{entry}
+
 \begin{entry}{g:generator}{generator, port (of a round certificate)}{2026-12-15}
 \src{S38, \S4.1}
 \lean{\texttt{OrbitAlg.Gen}, \texttt{OrbitAlg.Entry}, \texttt{OrbitAlg.check\_factor}}
@@ -1056,6 +1075,24 @@ deterministic and stops at an hnf $h(t)$; S3 writes $\to_h$ for one step.
 \sense{S6, \S2; S8, \S1; S9, \S1; S11, \S1; S12, \S1} For $t=S\,u_1\cdots u_m$ with $m\ge3$,
 $t\to u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$, and $\hred$ is its reflexive--transitive closure. S7, \S1
 describes it as contracting the redex at the head of the left spine.
+\end{entry}
+
+\begin{entry}{g:heis-image}{Heisenberg image $\Phi(c)$ (of a certificate)}{2026-12-15}
+\src{S39, Def.~3}
+\lean{\texttt{OrbitHeis.gPhi}, \texttt{OrbitHeis.Phi}}
+A triple of natural numbers given to a one-counter certificate $c$: each generator, a phase $p$
+exiting into the phase $p'$, maps to $(b-c',\,\beta',\,f+\beta'g)$, and $\Phi(c)$ is the product along
+the closed word of $c$. Sequencing goes to the product and powers to powers; for a passing $c$ with
+$\Phi(c)=(x,y,z)$ the drift is $x$ and the cycle at counter value $n$ takes $z+yn$ head steps. It is a
+function of certificate data, not of the run. \see{g:heis-monoid}
+\end{entry}
+
+\begin{entry}{g:heis-monoid}{Heisenberg monoid $\mathsf H$}{2026-12-15}
+\src{S39, Def.~1}
+\lean{\texttt{OrbitHeis.Heis}}
+The triples of natural numbers with $(x,y,z)(x',y',z')=(x+x',\,y+y',\,z+z'+xy')$, the nonnegative part
+of the integer Heisenberg group, which is nilpotent of class $2$. Two elements commute if and only if
+$xy'=x'y$. \see{g:heis-image}
 \end{entry}
 
 \begin{entry}{g:hrm}{hereditary right-maximal (HRM)}{2026-12-01}

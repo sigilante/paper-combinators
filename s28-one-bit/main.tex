@@ -10,6 +10,8 @@
 
 %% Where the Lean modules are.  Set it here only (it is also used in refs.bib).
 \newcommand{\leanrelease}{branch \texttt{pure-s-launch}, commit \texttt{3fa9f03}}
+%% Proposition "the last argument is never used": on an open pull request, not merged.
+\newcommand{\leanlast}{branch \texttt{p3-endless}, commit \texttt{2d28cfc}, pull request~138, open}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -123,7 +125,7 @@ term. Normalization of $S$-terms is decidable~\citep{waldmann-ic}. So a universa
 its result by halting in a normal form. The observable used here, the step at which a marked term reaches the head, is not of
 that kind. Wolfram~\citep{wolfram-cv} raised the question whether $S$ alone supports universal computation. We know of no proof or refutation, and this paper gives neither.
 
-\emph{Status.} Theorem~\ref{thm:main} and Lemmas~\ref{lem:step}--\ref{lem:probe} are mechanized in Lean~4~\citep{lean4,leanski}. So are the fact that $b(p)$ is the result of letting the blocks of $p$ act on the bit $0$, and Proposition~\ref{prop:horizon}, an aside. Nothing else that is new here is.
+\emph{Status.} Theorem~\ref{thm:main} and Lemmas~\ref{lem:step}--\ref{lem:probe} are mechanized in Lean~4~\citep{lean4,leanski}. So are the fact that $b(p)$ is the result of letting the blocks of $p$ act on the bit $0$, and two asides: Proposition~\ref{prop:horizon}, and, in modules not yet merged into \texttt{lean-ski}, Proposition~\ref{prop:last}, under a restriction on its last argument stated in Section~\ref{sec:how}, with the runs that follow it. Nothing else that is new here is.
 ``By hand'' marks a derivation given in the text. ``Script'' marks what we know only from
 \texttt{check\_switch.py} beside this paper, which runs the machine on symbols, hence for all instances, or, where we say so, on concrete terms without a tail. Corollary~\ref{cor:time} is by hand from
 Lemma~\ref{lem:step} and the script. Section~\ref{sec:how} explains how the blocks work; Theorem~\ref{thm:main} does not depend on it.
@@ -355,6 +357,41 @@ above is direct. It also gives a theorem of Visser and van Oostrom, that an $S$-
 standardization, its head reduction stops with $S$ at the head (this step is by hand), against the proposition with $m=1$. Their own proof keeps $x\,a\,b\,c$ in a class of terms closed under all reductions. That class does not give the proposition: it contains $S\,(S\,S\,a)\,b\,c$, and
 $S\,(S\,S\,a)\,b\,c\to^3c\cdots$. We know no derivation of the proposition from the results of~\citep{s19}, or conversely.
 
+\emph{The last argument.} Proposition~\ref{prop:last} below adds that, unless one of three terms is a chain, no step uses the argument after them, or any later one. Here terms are built from $S$, variables and $K$, which has no rule, and a
+head step $S\,x\,y\,z\,r_1\cdots r_m\to x\,z\,(y\,z)\,r_1\cdots r_m$ \emph{takes} $x$, $y$ and $z$. A \emph{chain} is one of the terms $S$, $S\,S$, $S\,(S\,S)$, \dots. A list of terms is a \emph{front} if it has two entries and the first is not a chain, or if it has at least
+three and the last is not a chain.
+
+\begin{proposition}[the last argument is never used]\label{prop:last}
+Let $f$, $s$, $t$ be terms, none of them a chain, and let $w$ be a term. In every term $u$ that the head reduction of $f\,s\,t\,w$ reaches, the arguments of the head form a list $F,G,w$, where the term $G$ is not a chain and, if the head is $S$,
+the list $F$ is a front. So no step takes $w$: it is never copied and never moved. If $w$ is a variable that occurs in none of $f$, $s$, $t$, it occurs in no entry of $F$ and not in $G$, so it is never the first argument of the head. If terms $r_1,\dots,r_m$ follow $w$ and
+$f\,s\,t\,w\,r_1\cdots r_m\to^n u'$, then $u'=v\,r_1\cdots r_m$ for a term $v$ with $f\,s\,t\,w\to^n v$.
+\end{proposition}
+
+\begin{proof}
+If $q\,x$ is a chain, then $q=S$ and $x$ is a chain. Then~($*$) holds: if $p$ has head $S$ and arguments $\bar p$, and neither $p$ nor $G$ is a chain, then $\bar p,G$ is a front. Indeed $p\ne S$, so $\bar p$ is not empty; if $\bar p$ is one term $p'$, then $p=S\,p'$ and $p'$ is not a chain;
+otherwise $\bar p,G$ has at least three entries and ends in $G$. At the start $F=\bar f,s$ and $G=t$, which is not a chain; the entries of $F$ are $s$ and subterms of $f$, and $F$ is a front by~($*$) if the head is $S$. Now let a term have head $S$ and arguments $F,G,w$ as stated, and let $p$ be the
+first entry of $F$. There are at least four arguments, so there is a step, and the head of $p$ becomes the head of the term. If $F=p,q$, then $p$ is not a chain, as $F$ is a front. The step takes $p,q,G$ and gives $\bar p,G,q\,G,w$: the new $G$ is $q\,G$, not a chain, and the new $F$ is $\bar p,G$, a front
+by~($*$) if the new head is $S$. If $F=p,q,L$ with $L$ a term, the step gives $\bar p,L,q\,L,G,w$, and the new $F$ is $\bar p,L,q\,L$: if $\bar p$ is empty, it has two entries and the first, $L$, is not a chain, being the last entry of the old front; otherwise its last entry $q\,L$ is not a chain. If $F$ has four
+entries or more, the new $F$ has at least three and the same last entry. In each case $w$ stays last. Each new entry of $F$, and the new $G$, is an old entry of $F,G$, a subterm of one, or an application of one to another; so a variable that occurs in no old entry occurs in no new
+one. Finally, a step of $f\,s\,t\,w\,r_1\cdots r_m$ needs $S$ at the head; then $f\,s\,t\,w$ has a step, and the step of the longer term is that step with $r_1,\dots,r_m$ appended. The same argument applies after each step.
+\end{proof}
+
+Each of the three hypotheses is needed. For variables $a$, $b$, $c$,
+\begin{align*}
+f=S\,S:&\quad S\,S\,a\,b\,c\to^2b\,c\,(a\,b\,c);\\
+s=S:&\quad S\,S\,S\,S\,b\,c\to^3b\,c\,(S\,S\,b\,c);\\
+t=S:&\quad S\,(S\,S\,a)\,(S\,a)\,S\,c\to^5a\,c\,(S\,c)\,(a\,S\,(S\,a\,S)\,c).
+\end{align*}
+Here $f=S\,S\,S$ in the second line, and $f=S\,(S\,S\,a)$, $s=S\,a$ in the third. In each line exactly one of $f$, $s$, $t$ is a chain, a step takes the last argument $c$, and $c$ becomes the first argument. Proposition~\ref{prop:last} also needs $S$ to be the only
+rule. With the rule $K\,x\,y\to x$ at the head, $K\,(K\,(S\,S\,S))\,(a\,b)\,b\,c\,d\to^2S\,S\,S\,c\,d\to S\,c\,(S\,c)\,d\to c\,d\,(S\,c\,d)$; here $f=K\,(K\,(S\,S\,S))\,(a\,b)$, $s=b$ and $t=c$ are not chains, and the fourth step takes $w=d$.
+
+Neither proposition gives the other. Proposition~\ref{prop:horizon} holds for every $x\in\Ter$, chains too, but Proposition~\ref{prop:last} can fail for a chain: in the first line above a step takes $c$, though $c$ does not come to the head. Proposition~\ref{prop:last} lets
+variables occur in $f$, $s$ and $t$, and concludes more: the last argument is not even copied. Proposition~\ref{prop:horizon} needs variables in its first two places: in $S\,(S\,S\,a)\,b\,c\to^3c\cdots$, where $x=S$, the open term $S\,S\,a$ stands in place of the first variable, and the third
+argument comes to the head. Proposition~\ref{prop:last} still applies there: in $S\,(S\,S\,a)\,b\,c\,w$, with $f=S\,(S\,S\,a)$, $s=b$ and $t=c$, no step takes $w$.
+
+Lean proves Proposition~\ref{prop:last} when $w$ is an application, and when $w$ is one of $S$, $K$ and the variables and occurs in none of $f$, $s$, $t$ (\lean{FifthArg.run\_inv}, \lean{last\_kept}, \lean{first\_ne}, \lean{run\_rest}); the other cases rest on the proof
+above. The four runs above are \lean{RoutingQ.ce\_SS}, \lean{FifthArg.ce\_leaf}, \lean{ce\_a} and \lean{control\_K}, stated for variables among $x_1,\dots,x_4$, and $S\,(S\,S\,a)\,b\,c\to^3c\cdots$ is \lean{Horizon.third\_after\_open}. The modules \lean{FifthArg} and \lean{RoutingQ} are on a branch of \texttt{lean-ski}, not yet merged (see Data availability).
+
 \emph{The path of the head.} The head does not move straight down the tape; in $\flip$, for instance, it returns to earlier cells. Number the tape positions from the cell being
 read, which is $0$, so that $-1$ is the cell before it and $1$ is the next one, where the read ends. The \emph{path} of the cell lists, in order, the positions whose pointers reach the head once its
 read has begun. The path of $e$ shows the bit too.
@@ -389,11 +426,11 @@ has written? We know no $S$-term that lays out as a tape a word that the reader 
 $S$-term, and is there a set of blocks for two bits in which one bit controls the other?
 
 \section*{Data availability}
-Lean~4 checks Theorem~\ref{thm:main}, Lemmas~\ref{lem:step}--\ref{lem:probe} and Proposition~\ref{prop:horizon}. The modules are
-\texttt{Ski/ParitySwitch.lean} (\leanrelease) and, for the proposition (\lean{horizon}, \lean{horizon\_total}), \texttt{Ski/Horizon.lean} (branch \texttt{pure-s-launch}, commit \texttt{e5f1052}) of \texttt{lean-ski}~\citep{leanski}, with namespaces \lean{ParitySwitch} and \lean{Horizon}. $N$ is the predicate \lean{ParityReader.FirstK} on head
+Lean~4 checks Theorem~\ref{thm:main}, Lemmas~\ref{lem:step}--\ref{lem:probe}, Proposition~\ref{prop:horizon} and, under the restriction stated in Section~\ref{sec:how}, Proposition~\ref{prop:last}. The modules are
+\texttt{Ski/ParitySwitch.lean} (\leanrelease) and, for Proposition~\ref{prop:horizon} (\lean{horizon}, \lean{horizon\_total}), \texttt{Ski/Horizon.lean} (branch \texttt{pure-s-launch}, commit \texttt{e5f1052}) of \texttt{lean-ski}~\citep{leanski}, with namespaces \lean{ParitySwitch} and \lean{Horizon}. Proposition~\ref{prop:last} and the four runs after it are in \texttt{Ski/FifthArg.lean}, \texttt{Ski/FifthGoal.lean} and \texttt{Ski/RoutingQ.lean} (\leanlast), with namespaces \lean{FifthArg} and \lean{RoutingQ}; these three modules are not in the master branch; \lean{Horizon.third\_after\_open} is in \texttt{Ski/Horizon.lean}. $N$ is the predicate \lean{ParityReader.FirstK} on head
 reduction (\lean{step?} of \texttt{Ski/Fuel.lean}). The axiom gate \texttt{Ski/Audit.lean} admits only \texttt{propext} and \texttt{Quot.sound}; there is no
-\texttt{native\_decide}. The frames of the module hold for every tail of terms, the arrivals for tails in $\Ter$. The script \texttt{check\_switch.py} shares no code with Lean; its two reducers are adapted from our research scripts. It recomputes the tables,
-the computations of Section~\ref{sec:how} about the blocks, Example~\ref{ex:run} and Proposition~\ref{prop:path}; it does not test Proposition~\ref{prop:horizon}. It also reduces the concrete terms, with no tail and $e\,e$ after the program, for all $1092$ nonempty programs of
+\texttt{native\_decide}. At each commit cited, the gate lists every declaration that we cite from the modules above. The frames of the module hold for every tail of terms, the arrivals for tails in $\Ter$. The script \texttt{check\_switch.py} shares no code with Lean; its two reducers are adapted from our research scripts. It recomputes the tables,
+the computations of Section~\ref{sec:how} about the blocks, Example~\ref{ex:run} and Proposition~\ref{prop:path}; it does not test Propositions~\ref{prop:horizon} and~\ref{prop:last}. It also reduces the concrete terms, with no tail and $e\,e$ after the program, for all $1092$ nonempty programs of
 at most six blocks and $300$ random ones of $7$ to $60$, and compares the gap of every cell and the path of the first $e$ with the tables. It finds no difference.
 
 \bibliographystyle{plainnat}

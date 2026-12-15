@@ -494,6 +494,13 @@ A round certificate that passes for some term, read as a cycle of phases. S38, T
 uniquely as a power of a primitive certificate. \see{g:round-certificate}, \see{g:primitive-certificate}
 \end{entry}
 
+\begin{entry}{g:chain}{chain (S28)}{2026-12-16}
+\src{S28, \S3 (before Prop.~11)}
+\lean{\texttt{FifthArg.chain} (branch \texttt{p3-endless}, not merged)}
+One of the terms $S$, $S\,S$, $S\,(S\,S)$, \dots: $S$ is a chain, and $S\,c$ is a chain if $c$ is. If $q\,x$ is a chain, so is $x$. The hypothesis of the
+last-argument law is that three terms are not chains. \see{g:last-argument-law} Other papers of the series use the word for other things (S25, S37).
+\end{entry}
+
 \begin{entry}{g:claim}{claim, symbolic term}{2026-11-26}
 \src{S2, \S6}
 \lean{\texttt{HnfCert.checkClaim}, \texttt{HnfCert.Inst}}
@@ -1222,6 +1229,14 @@ S12's names for S11's Lemmas~3 (head runs), 4 (moves), 5 (convertible terms), 6 
 A variant of Waldmann's labelling on terms $S$ and $a\cdot_k b$ with $k\in\mathbb N$. An $N$-step
 rewrites $((S\cdot_i x)\cdot_j y)\cdot_k z\to(x\cdot_k z)\cdot_{k+1}(y\cdot_k z)$ when $k<N$. Every
 labelled term is accessible, so $N$-steps terminate (S7, Lemma~3).
+\end{entry}
+
+\begin{entry}{g:last-argument-law}{last-argument law}{2026-12-16}
+\src{S28, Prop.~11}
+\lean{\texttt{FifthArg.last\_kept}, \texttt{FifthArg.first\_ne}, \texttt{FifthArg.run\_rest} (branch \texttt{p3-endless}, not merged)}
+Proposition. Let none of the terms $f$, $s$, $t$, built from $S$ and atoms without a rule, be a chain. Then no step of the head reduction of $f\,s\,t\,w$ takes the last
+argument $w$ as one of its three arguments, so $w$ is never copied or moved, and arguments behind $w$ change nothing. A variable $w$ that occurs in none of $f$, $s$, $t$ is never the first
+argument. Each hypothesis is needed, and the law fails with the rule of $K$. Lean covers $w$ an application, and an atom $w$ that occurs in none of $f$, $s$, $t$. \see{g:chain}, \see{g:two-argument-horizon}
 \end{entry}
 
 \begin{entry}{g:last-frame}{last frame}{2026-11-26}

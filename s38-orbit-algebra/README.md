@@ -1,13 +1,11 @@
 # S38: The Orbit Algebra of Pure S: Unique Primitive Factorization of Certified Cycles
 
-`main.tex` is the paper; `make` builds `main.pdf` with latexmk. Page budget: 10 pages (the draft has 9).
+`main.tex` is the paper; `make` builds `main.pdf` with latexmk. Page budget: 10 pages (the draft has 10).
 
-Lean: lean-ski, branch `p3-cfl` @ `04ddafd` (written literally in the `leanski` entry of `refs.bib`; the
-merge train is landing `p3-cfl` on lean-ski master, after which the commit there is to be updated). That
-branch contains `p3-prim` @ `3d64bfe` (`Ski/OrbitPrim.lean`, the module of the main theorem) and adds
-`Ski/OrbitHeis.lean` (Example 8's `conj(c21,1)` cycle, Corollary 11(5), Remark 12). `Ski/OrbitAlg.lean`,
-`Ski/MultiCert.lean` and `Ski/StallLaw.lean` are on master. Every name below is in the axiom gate of
-`Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
+Lean: every cited module (`Ski/ParityStack.lean`, `Ski/Race.lean`, `Ski/SpineLift.lean`, `Ski/StallLaw.lean`, `Ski/MultiCert.lean`, `Ski/OrbitAlg.lean`,
+`Ski/OrbitArith.lean`, `Ski/OrbitPrim.lean`, `Ski/OrbitHeis.lean`) is on lean-ski master @ `17d3912`, as the
+`leanski` entry of `refs.bib` says. Every name below is in the axiom gate of `Ski/Audit.lean` at that commit
+(`#audit_clean`, only `propext` and `Quot.sound`).
 
 ## Names in Lean
 
@@ -23,7 +21,7 @@ branch contains `p3-prim` @ `3d64bfe` (`Ski/OrbitPrim.lean`, the module of the m
 | `nAt`, `steps` | `MCert.nAt`, `MCert.steps` |
 | Lemma 3 | `MCert.phase`, `MCert.cycle`, `MultiCert.run`, `MultiCert.endless`; no normal form: `MultiCert.sound` |
 | Example 4 | `MultiCert.c21`, `t21`, `OrbitAlg.check_c21`, `MultiCert.drift_21_32_36`, `MultiCert.cycleLen_21_32_36` |
-| entry, generator, generator passes, closed word | `OrbitAlg.Entry`, `OrbitAlg.Gen`, `OrbitAlg.gOk`, `OrbitAlg.closed` |
+| port (Lean `Entry`; not the rotating entry Z), generator, generator passes, closed word | `OrbitAlg.Entry`, `OrbitAlg.Gen`, `OrbitAlg.gOk`, `OrbitAlg.closed` |
 | Proposition 5 | `OrbitAlg.check_factor`, `OrbitAlg.check_comp` (also `check_iff`, `phaseOk_eq`) |
 | Definition 6 | `OrbitAlg.seq`, `OrbitAlg.pow`, `OrbitAlg.conj`; `OrbitPrim.conj_phases` |
 | Proposition 7(1) | `OrbitAlg.check_seq`, `drift_seq`, `cycLen_seq` (with `MCert.cnt_add` to read `cnt 0 len n` as `n + drift`) |
@@ -33,7 +31,7 @@ branch contains `p3-prim` @ `3d64bfe` (`Ski/OrbitPrim.lean`, the module of the m
 | equality of certificates | `OrbitPrim.mcert_ext` |
 | `v^k`; primitive; decidable; `c21` primitive | `OrbitAlg.rep`; `OrbitPrim.Primitive`; `OrbitPrim.primitive_iff`; `OrbitPrim.primitive21` |
 | root, exponent, `per` | `OrbitPrim.root`, `OrbitPrim.wexpo`, `OrbitPrim.per` |
-| Lemma 9 | `OrbitPrim.root_factor`, `root_primitive`, `eq_of_rep_eq` (via `Per`, `per_gcd`, `rep_of_per`, `len_eq_of_prim`), `root_rotateLeft` (via `rotateLeft_rep`, `primitive_rotateLeft`) |
+| Lemma 9 | `OrbitPrim.root_factor`, `root_primitive`, `wexpo_pos`, `eq_of_rep_eq` (via `Per`, `per_gcd`, `rep_of_per`, `len_eq_of_prim`), `root_rotateLeft` (via `rotateLeft_rep`, `primitive_rotateLeft`) |
 | `prim`, `expo` | `OrbitPrim.prim`, `OrbitPrim.expo` |
 | Theorem 10 | `OrbitPrim.passing_factor` (with `pow_prim`, `check_prim`, `pow_inj`, `prim_unique`) |
 | Corollary 11 | (1) `OrbitPrim.steps_prim`, `nAt_prim`, `zAt_prim`; (2) `len_prim`, `drift_prim`; (3) `cycLen_sum`; (4) `prim_conj`, `prim_conj_comm`; (5) `cycLen_sum`, `OrbitHeis.cycSum_closed`, `OrbitHeis.cycLen_phi`, `OrbitHeis.drift_phi` |
@@ -43,7 +41,7 @@ branch contains `p3-prim` @ `3d64bfe` (`Ski/OrbitPrim.lean`, the module of the m
 Not in Lean (pencil): `seq(c21,c21)` having the phase list of `pow(c21,2)` (`rep 2 l = l ++ (l ++ [])`);
 Remark 12's primitivity of the three-phase list (phases 0 and 2 have block lengths 8 and 0;
 `split21_len` gives only the lengths 3 and 2); the remark that a cut at the first or last step of a frame
-fails (`phaseOk` requires `frameLen ≥ 1`); Conjecture 13.
+fails (`phaseOk` requires `frameLen ≥ 1`); associativity of `seq` and `pow(pow(c,j),k) = pow(c,jk)` after Definition 6 (list form `OrbitPrim.rep_rep`); Conjecture 13.
 
 ## Status
 
@@ -56,3 +54,9 @@ fails (`phaseOk` requires `frameLen ≥ 1`); Conjecture 13.
   `refs.bib`.
 
 - 2026-12-15: all cited Lean modules are on lean-ski master; the bibliography now cites master at 17d3912 (merge train #130–#135).
+- 2026-12-15: Witchhunter (SHIP AFTER FIXES) applied: novelty claim narrowed (root passing is immediate
+  from the definitions); interface renamed "port" (Lean `Entry`) to free "entry" for Z/z0; Conjecture 13's
+  gauge move stated exactly; operations declared partial (Definition 6 has k ≥ 1; seq only under ∼₀),
+  two pencil laws; `wexpo_pos`, `MultiCert.MCert.cnt_add`, `MultiCert.sound` (empty path) made exact;
+  bbchallenge authors' initials and Endrullis–Zantema description checked against the sources and fixed;
+  fixed date. Lean citation: master @ 17d3912. 10 pages, builds clean.

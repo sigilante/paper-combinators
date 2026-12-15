@@ -994,10 +994,10 @@ The three cells $S\,S\,J_\beta$, with $J_c=S\,(S\,S\,c)$, read with a flag on to
 to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand; not mechanized.
 \end{entry}
 
-\begin{entry}{g:generator}{generator, entry (of a round certificate)}{2026-12-15}
+\begin{entry}{g:generator}{generator, port (of a round certificate)}{2026-12-15}
 \src{S38, \S4.1}
 \lean{\texttt{OrbitAlg.Gen}, \texttt{OrbitAlg.Entry}, \texttt{OrbitAlg.check\_factor}}
-A generator is a phase together with the entry its frame exits into; the entry of a phase is its
+A generator is a phase together with the port its frame exits into; the port of a phase (Lean \texttt{Entry}) is its
 template, its block and its read offset $c_p$. A round certificate passes exactly when its word of
 generators is closed, every generator passes and the transient passes (S38, Prop.~5).
 \see{g:phase}, \see{g:orbit-algebra}
@@ -1487,7 +1487,7 @@ with relative partial combinatory algebras. \see{g:cancellation}, \see{g:leaf-co
 \lean{\texttt{OrbitAlg}, \texttt{OrbitPrim}}
 The set of round certificates over a counter $(\gamma,\beta)$ that pass for some term, with the
 operations sequencing, powers and conjugation; an orbit is the endless head run of a closed term. Its
-generators are phases, each with the entry its frame exits into; the drift adds under sequencing,
+generators are phases, each with the port its frame exits into; the drift adds under sequencing,
 multiplies by $k$ under the $k$-th power and is unchanged by conjugation. Its one theorem in S38 is
 unique primitive factorization of certified cycles (S38, Thm.~10).
 \see{g:sequencing}, \see{g:power-cert}, \see{g:conjugation}, \see{g:primitive-certificate}

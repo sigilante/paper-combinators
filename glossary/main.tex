@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S40~\citep{s40} a closed loop body over $S$ cannot take a letter off and return; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -333,6 +333,12 @@ $35+9n+6j$ ($j\ge1$) or $56+15n$ ($j=0$). Lock~1 on the class of $N_a(0,0)=D\,(c
 every $R(n,j)$ (Prop.~13(b)), and whether Lock~1 holds on these classes is open (S14, Rem.~9). \see{g:b-family}
 \end{entry}
 
+\begin{entry}{g:absorbed}{absorbed, $F$-absorbed; $Z$-absorption}{2026-12-15}
+\src{S40, Def.~5 and Lemma~6}
+\lean{\texttt{NoDec.gB}, \texttt{NoDec.gB\_step}, \texttt{NoDec3.gBp\_step}}
+A term in which every occurrence of the continuation $Z$, outside the arguments of $Z$-headed subterms, heads a subterm $Z\,w_1\cdots w_k$ with $k\ge1$ and $w_1\notin F$; ``absorbed'' takes $F$ to be the $N$-headed terms. Lemma ($Z$-absorption): a head step keeps a term $F$-absorbed, so from then on $Z$ reaches the head only with a first argument outside $F$.
+\end{entry}
+
 \begin{entry}{g:accessible}{accessible}{2026-11-26}
 \src{S7, \S2}
 \lean{\texttt{HeadRec.acc\_all}, \texttt{HeadRec.bsn}}
@@ -340,6 +346,11 @@ A property of labelled terms, defined inductively: a term is accessible if all i
 $\prec$-predecessors are accessible, where the predecessors of $b$ are its $N$-step results, its
 function part and argument, and $a$ when $b=(l\cdot_i a)\cdot_k r$. S7 uses induction on
 accessibility in place of Waldmann's recursive path order. \see{g:labelled-reduction}
+\end{entry}
+
+\begin{entry}{g:atom-model}{atom model, real model}{2026-12-15}
+\src{S40, \S2}
+The two settings of S40's decrement question. In the atom model the continuation $Z$, the code $c$ and the rest $N$ of the passenger $e=L_c\,N$ are atoms; in the real model the passenger is the number $e_{l+1}$, $l+1$ racing letters with code $S$ on the atomic base $P$, and $Z$ is still an atom. \see{g:race}, \see{g:passenger}
 \end{entry}
 
 \begin{entry}{g:frakB}{$\Bk$ (the set $\mathfrak B$), pieces, passive arguments}{2026-11-26}
@@ -864,6 +875,12 @@ of the frame-model run (S24, Lemma~3). \see{g:read-event}, \see{g:nested-tape}
 A term $J_c\,q$ with $J_c=S\,(S\,S\,c)$: it gives the head to its first argument. A number $k$ of first-takers $J^k(b)$ lets a first-taker pass whole to the base $b$, in $6k$ steps. With $g=S\,(S\,(S\,S))\,J$, head reduction of $g\,g\,S$ is at $g$ with $J^n(g)$ on top after $n(3n+1)$ steps; the term has $17$ leaves for $c=S$.
 \end{entry}
 
+\begin{entry}{g:first-touch}{first-touch law}{2026-12-15}
+\src{S40, Lemma~9}
+\lean{\texttt{PassengerTouch.first\_touch}, \texttt{PassengerTouch.first\_touch\_next}}
+Lemma. An item tracked, unconsumed, from index $j_0\ge3$ with a $Z$-headed item before it, to index $2$ of a term with head $S$, finds there a $Z$-headed item $0$, or items $x_1\,X$ and $X\,(x_1\,X)$ with $X$ $Z$-headed; then the next step makes a $Z$-headed node with it and puts its copy after $X$. The proof is a regress on towers $T_n$ at index $0$. \see{g:twin-law}
+\end{entry}
+
 \begin{entry}{g:fold}{fold, block of a term, class of a term}{2026-11-26}
 \sense{S1, \S2} The block of a term: $b(S)=0$, $b(u\,v)=\beta(b(u),b(v))$, a homomorphism into the
 block model that is invariant under reduction (S1, Lemma~3). S12, \S5 writes $\fold(t)$, with
@@ -885,6 +902,12 @@ writes it $[u_1,\dots,u_m]$. \see{g:items}
 \src{S6, \S2}
 A head step is free if its first item $u_1$ is $S$ or of the form $S\,v$, and non-free otherwise. The
 two bounds on head reduction count non-free steps. \see{g:two-bounds}
+\end{entry}
+
+\begin{entry}{g:frozen-node}{frozen node}{2026-12-15}
+\src{S40, \S2 and Prop.~3}
+\lean{\texttt{TwinLaw.frozen\_run}}
+A stored item whose items are later unfolded at the head. The head step never contracts inside an item, so the subterms of items are frozen. Proposition: in the run of $t\,Z\,e$, $t$ closed, a top-level configuration $S\,p\,(S\,q)\,e\cdots$ ($q$ open, $q\ne p$), such as $S\,(S\,S\,(S\,S))\,(S\,Z)\,e$, arises only by unfolding a frozen node with items $p,S\,q,\ldots$. Not to be confused with \see{g:frozen}.
 \end{entry}
 
 \begin{entry}{g:frozen}{frozen to depth $d$}{2026-11-30}
@@ -982,6 +1005,12 @@ Theorem. If $M_{\mathsf d}$ rejects a closed $S$-term $t$, then $t\notin\mathrm{
 B\"ohm tree of $t$ is infinite. Lean proves the first conclusion; the second uses S23, Lemma~3, by hand.
 Half (B), that every accepted term has a finite B\"ohm tree, is S23, Conj.~10; both halves together
 would make $\mathrm{FIN}_{\mathrm{BT}}=h^{-1}(F)$ regular. \see{g:md}, \see{g:fin-bt}
+\end{entry}
+
+\begin{entry}{g:hands-control}{hands control (first hand-over)}{2026-12-15}
+\src{S40, Def.~13}
+\lean{\texttt{NoDec4.concrete\_before}, \texttt{NoDec4.event\_unique}}
+A closed body $t$ hands control to a concrete continuation $Z_{\mathrm c}$ at step $m$ if the run of $t\,Z\,e_{l+1}$ with the atom $Z$ stops at step $m$ with head $Z$; the run of $t\,Z_{\mathrm c}\,e_{l+1}$ is then at $Z_{\mathrm c}\,w'\cdots$. The event is defined by where the head comes from, not by shape. Theorem (S40, Thm.~14): $w'$ is neither $e_l$ nor $e_l\,A$, for $Z_{\mathrm c}$ without the marker. \see{g:returns}
 \end{entry}
 
 \begin{entry}{g:hand-over}{hands over in $s$ steps}{2026-12-08}
@@ -1195,6 +1224,12 @@ $\varphi=[S,c,S,\dots,S]$ and $y=c\,S\cdots S$, so $\sz{\varphi}=\sz{y}+2$. No i
 $y_i\hred[S,y_{i+1}]$. \lean{\texttt{Ncfp.lemma\_SS}, \texttt{Ncfp.cor\_SS1}}
 \sense{S9, Lemma~5} Lemma. If $\varphi\hred S\,S\,y$, then $\sz{\varphi}=\sz{y}+2$; so there is no
 infinite chain $q_n\hred S\,S\,q_{n+1}$. \lean{\texttt{Ncfp.lemma\_SS\_sz}, \texttt{Ncfp.ss\_bound}}
+\end{entry}
+
+\begin{entry}{g:letter-count}{letter count}{2026-12-15}
+\src{S40, Lemma~11}
+\lean{\texttt{NoDec3.sub\_ne\_lt}, \texttt{NoDec3.notbad}, \texttt{NoDec4.notbadZ}}
+Lemma. Under the substitution $\sigma_l$ ($c\mapsto S$, $N\mapsto e_l$, other atoms shifted off the marker), no term becomes a shorter number $e_k$, $k<l$, and no term that is not $N$-headed becomes $e_l$ or $e_l\,A$; the same after substituting for $Z$ a term without the marker.
 \end{entry}
 
 \begin{entry}{g:node-list}{list of a node; $S$-node, $v$-node; closed prefix}{2026-12-01}
@@ -1437,6 +1472,12 @@ the basis $\{S,B,I\}$ (S19, App.~A).
 \see{g:hrm}, \see{g:junk}
 \end{entry}
 
+\begin{entry}{g:order-law}{order law}{2026-12-15}
+\src{S40, Lemma~4}
+\lean{\texttt{TwinLaw.ord\_step}, \texttt{TwinLaw.order\_law}}
+Lemma. If in every subterm $f\,g$ of a term with $g$ $Z$-only (containing $Z$ and no passenger atom) the part $f$ contains no passenger atom, a head step keeps this; it holds for $t\,Z\,e$ with $t$ closed. So no $Z$-only item ever follows an item that carries the passenger. \see{g:ord}
+\end{entry}
+
 \begin{entry}{g:out-of-order}{out-of-order firing}{2026-12-01}
 \src{S21, \S4}
 A datum $D_j$ fires while some $D_i$, $i<j$, has not. In a head run, just before the first such event,
@@ -1475,6 +1516,11 @@ $e=S\,(S\,(S\,(S\,S))\,(S\,(S\,(S\,S)\,S)))$ reads every cell of $(de)^n$, and f
 $e$ has gap $12$ if $n$ is even and $11$ if $n$ is odd, after which reading continues. The proof
 closes two patterns $P_{\mathrm e}$, $P_{\mathrm o}$ under $d\,e\,d\,e$. Apparently not total (bounded computation): $(de)^n\,d\,d\,e$
 is not read within $10^5$ steps (computed). \see{g:nmc}, \see{g:gap}
+\end{entry}
+
+\begin{entry}{g:passenger}{passenger, continuation, carrying}{2026-12-15}
+\src{S40, \S1--2}
+In a loop body run as $X\,s\,Z\,e\,r_1\cdots r_k$, the passenger is the number $e$ the body carries and the continuation $Z$ is the rest of the loop. An atom other than $Z$ is a passenger atom; a term is carrying if it contains one and $Z$-only if it contains $Z$ and none. \see{g:atom-model}
 \end{entry}
 
 \begin{entry}{g:path}{path of a probe, arrival, pointer}{2026-12-08}
@@ -1734,6 +1780,12 @@ proof of No Ground Loops uses it to contradict accessibility.
 The function part $f$ of the first stable frame $f\,w$ of a term $t$ without an hnf: $\rest(t)=f$.
 Then $\rest(t)$ again has no hnf, and the terms $\rest^n(t)$ are the states of $t$ (S11).
 \see{g:tooth}, \see{g:state}
+\end{entry}
+
+\begin{entry}{g:returns}{returns, decrement (S40)}{2026-12-15}
+\src{S40, Def.~1}
+\lean{\texttt{NoDec.no\_dec}, \texttt{NoDec3.real\_no\_dec}}
+The run of $t\,Z\,e\cdots$ returns with argument $w$ if its first term whose head is not $S$ is $Z\,w\cdots$; it is a decrement if $w$ is $N$-headed (atom model) or $w$ is $e_l$ or $e_l\,A$ (real model, passenger $e_{l+1}$). Theorem (S40, Thms.~10 and~12): for closed $t$ no run is a decrement. \see{g:hands-control}
 \end{entry}
 
 \begin{entry}{g:revolution-frame}{revolution frame}{2026-11-30}
@@ -2158,6 +2210,12 @@ Reading $\approx$ as $t^\infty=u^\infty$ rests on S3 and is not mechanized. \see
 \see{g:wl-bad-pair}
 \end{entry}
 
+\begin{entry}{g:twin-law}{twin law, count lemma, left-neighbour law}{2026-12-15}
+\src{S40, Lemma~2}
+\lean{\texttt{TwinLaw.trk\_deep}, \texttt{TwinLaw.trk\_left}, \texttt{TwinLaw.twin}}
+Lemma. An item at index $\ge3$ that a run does not consume never reaches index $0$ or $1$ (count), and the item before it stays built on the one there before, $b_n(\cdots(b_1\,y))$ (left neighbour). Twin law: an item $b\,c$ made by a step has its twin $c$ just before it, and while $b\,c$ is unconsumed the item before it is built on $c$. Not the ``twin'' of \see{g:wl-spine-pair}.
+\end{entry}
+
 \begin{entry}{g:two-argument-horizon}{two-argument horizon}{2026-12-08}
 \src{S28, Prop.~10}
 \lean{\texttt{Horizon.horizon}, \texttt{Horizon.horizon\_total}; for distinct variables, $m\ge1$, \texttt{WriteOnlyMono.hnf\_head}}
@@ -2307,6 +2365,12 @@ Overloaded.
 \src{S12, Def.~1}
 The set of two-item members of $\Hc$; their blocks lie in $\Theta_2$. Each $Z\in\Zc$ is self-dead, and
 $Z\,t$ has no hnf for $t\in\Hc\cup\Ic$ (S12, Lemma~16). \see{g:counter-grammar}
+\end{entry}
+
+\begin{entry}{g:z-wrap}{$Z$-wrap}{2026-12-15}
+\src{S40, Def.~7 and Lemma~8}
+\lean{\texttt{NoDec.WrapN}, \texttt{NoDec.dec\_needs\_wrapN}, \texttt{NoDec.no\_wrap\_reach}}
+A term $S\,a\,b\,c\cdots$ with $a$, $b$ not carrying the passenger, $a$ not $Z$-headed, $c$ carrying, and $b\ne Z$ not absorbed, such as $S\,(S\,S\,(S\,S))\,(S\,Z)\,e$. Lemma: for closed $t$, a decrement of $t\,Z\,e$ is preceded by a $Z$-wrap; S40, Thm.~10: none is reachable. \see{g:absorbed}
 \end{entry}
 
 \section*{Part II.\texorpdfstring{\quad}{ } Working labels (unpublished notes)}

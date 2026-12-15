@@ -1,0 +1,225 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The lean-ski commit cited in refs.bib.  Change it here only.
+\newcommand{\leancommit}{17d3912}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\hto}{\to_h}
+\newcommand{\It}[1]{S[#1]}
+\newcommand{\Ab}{\mathrm{Ab}}
+\newcommand{\Zc}{Z_{\mathrm c}}
+\newcommand{\bad}{\mathrm{bad}_l}
+
+\title[A Closed Body Cannot Take an $S$-Coded Letter Off]{A Closed Loop Body over $\bm S$ Cannot Take an $\bm S$-Coded Letter Off and Return}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+A counter machine over the combinator $S$ needs a loop body that takes a letter off a number and returns control to the rest of the loop. We prove that no closed body does so, for numbers made of racing letters with code $S$ on an atomic base. A body is a closed term $t$ over $S$ ($K$ and $I$, if present, are inert), run as $t\,Z\,e$ by head reduction with continuation $Z$ and number $e$. For every such $t$ and every $l\ge0$, the run of $t\,Z\,e_{l+1}$ never hands control to $Z$ with first argument $e_l$ or $e_l\,A$: through every call of the letters when $Z$ is an atom, and at the first hand-over when $Z$ is a closed term. An open body that holds $Z$ decrements, in the atom model and, for $l=1,2$, in the real model. A closed body could build such a configuration at the top of its run only by unfolding a stored item, a \emph{frozen node}, and the theorems cover these too. The proof is in Lean~4, with no axioms beyond propositional extensionality and quotient soundness. The test for zero and universality remain open.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, counter machines, head reduction, invariants}
+\maketitle
+
+\section{Introduction}
+
+Whether the combinator $S$ alone is computationally universal is open~\citep{wolfram-cv}. Two counters with increment, decrement and a test for zero make a universal machine~\citep[Sect.~14.1]{minsky67}; without an exact test for zero, counters form a vector addition system, whose reachability problem (equivalently, Petri net reachability) is decidable~\citep{mayr84}. A counter machine over $S$ needs both a decrement that returns control to its program and a test for zero; this paper concerns the decrement. A loop over $S$ that takes letters off a store exists~\citep{s30}, but each of its letters holds its own copy of a program. Here the numbers are passive: rows of the racing letters of~\citep{s29}, with code $S$. We prove that no closed loop body takes one such letter off and returns control to a continuation. Since terms over $S$ are $\lambda I$-terms~\citep{church41}, nothing is discarded: the taken letter may stay behind as junk, or as an argument $A$ of the smaller number.
+
+\emph{The question.} A loop body is run as $X\,s\,Z\,e\,r_1\cdots r_k$, with the rest of the loop $Z$ (the \emph{continuation}), the number $e$ (the \emph{passenger}) and a parameter $s$, which we fix; so the body is a closed term $t=X\,s$. It \emph{takes a letter off and returns} if $t\,Z\,e_{l+1}$ head-reduces to $Z\,w\cdots$ with $w=e_l$ or $w=e_l\,A$ for some $A$. An open body that holds $Z$ does this: with $D'(Z)=S\,(S\,(S\,(S\,S))\,Z)\,(S\,Z)$, the term $D'(Z)\,e$ reaches $Z\,(N\,A)\cdots$ in $10$ steps (\lean{TwinLaw.dprime\_run}); in the real model an open $Z$-wrap does so for $l=1,2$ (Section~\ref{sec:real}). A closed body receives $Z$ as an argument and would have to build such a node. By Proposition~\ref{prop:frozen}, a node of this shape arises at the top of the run only by unfolding a stored item; we call such an item a \emph{frozen node}. Theorems~\ref{thm:atom}, \ref{thm:real} and~\ref{thm:concrete} show that no decrement occurs, in three models, within the scope stated in Section~\ref{sec:scope}.
+
+\section{Terms, head runs, items, numbers}\label{sec:terms}
+
+\emph{Terms} are built by application, associating to the left, from $S$, $K$, $I$ and the \emph{atoms} $x_0,x_1,\ldots$. A term is \emph{closed} if it has no atom. The \emph{head step} is
+\[
+S\,a\,b\,c\,r_1\cdots r_k\ \hto\ a\,c\,(b\,c)\,r_1\cdots r_k\qquad(k\ge0).
+\]
+No other term has a head step; $K$, $I$ and the atoms have no rule. The \emph{run} of a term is its sequence of head steps; it stops at the first term whose head is not $S$, or that has head $S$ and fewer than three items, and we follow it to that term. A term $S\,u_0\cdots u_n$ is written $\It{u_0,\dots,u_n}$; the $u_i$ are its \emph{items}, and $u_i$ is at \emph{index}~$i$. If $a$ has $|a|$ items $a_0,\dots,a_{|a|-1}$ ($|a|=0$ if $a=S$), the step reads
+\begin{equation}\label{eq:step}
+\It{a,b,c,r_1,\dots,r_k}\ \hto\ \It{a_0,\dots,a_{|a|-1},\,c,\,b\,c,\,r_1,\dots,r_k}\quad\text{if $a$ has head $S$},
+\end{equation}
+and otherwise the result has the head of $a$ and the run stops. So an item at index $j\ge3$ is not touched and moves to index $j-1+|a|$. The head step never contracts inside an item: it moves, copies and unfolds items.
+
+\emph{Letters and numbers}~\citep[Sect.~2]{s29}. Let $J_c\,N=S\,(S\,S\,c)\,N$ and $L_c\,N=S\,(J_c\,N)$, the letter with \emph{code} $c$ on the \emph{rest} $N$ (S29 says link, payload, foot and chain for letter, code, base and number). Then $L_c\,N\,B\,A\hto^4A\,(N\,A)\,(c\,A\,(N\,A))\,(B\,A)$. In the \emph{atom model}, $Z=x_0$, $c=x_1$, $N=x_2$ and the passenger is $e=L_c\,N$. In the \emph{real model}, the base is the atom $P=x_3$, which holds the marker, $e_0=P$ and $e_{l+1}=L_S\,e_l$; the passenger is $e_{l+1}$.
+
+The atoms other than $Z$ are \emph{passenger atoms}. A term is \emph{carrying} if it contains a passenger atom, \emph{$Z$-only} if it contains $Z$ and no passenger atom, \emph{$Z$-headed} if its head is $Z$, and \emph{$N$-headed} if its head is $N$. A trailing item $r$ is \emph{admissible} if it is $Z$-free and not $N$-headed; closed terms and the atoms $x_i$, $i\ge3$, are admissible.
+
+\begin{definition}\label{def:return}
+Let $t$ be closed. The run of $t\,Z\,e\,r_1\cdots r_k$ \emph{returns} at step $m$ \emph{with argument} $w$ if its term at step $m$ is the first one whose head is not $S$, and that term is $Z\,w\cdots$. It is a \emph{decrement} if $w$ is $N$-headed (atom model), or if $w=e_l$ or $w=e_l\,A$ for some $A$ (real model, passenger $e_{l+1}$).
+\end{definition}
+
+\section{Laws of the head run}\label{sec:laws}
+
+Fix a run $u_0\hto u_1\hto\cdots$ of terms with head $S$. An item $y$ of $u_i$ at index $j$ is \emph{tracked} to $u_{i'}$ if it stays at an index $\ge3$ in $u_i,\dots,u_{i'-1}$; by~\eqref{eq:step} it is then an item of $u_{i'}$, at an index $j'$. We say that $y'$ is \emph{built on} $y$ if $y'=b_n\,(\cdots(b_1\,y))$ for some $n\ge0$ and terms $b_i$.
+
+\begin{lemma}[count, left neighbour, twin law]\label{lem:track}
+If $y$ is tracked from index $j\ge3$ of $u_i$ to index $j'$ of $u_{i'}$, then $j'\ge2$, and the item before $y$ in $u_{i'}$ is built on the item before $y$ in $u_i$. In particular \textup{(twin law)}, if a step creates the item $b\,c$, then while $b\,c$ is tracked the item before it is built on its twin $c$.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:step}, index $j\ge3$ goes to $j-1+|a|\ge2$. If $j\ge4$, the item before $y$ is at index $j-1\ge3$ and moves with $y$; if $j=3$, it is $c$, and the item before $y$ becomes $b\,c$. Induct. The step that creates $b\,c$ puts $c$ just before it. (\lean{TwinLaw.trk\_deep}, \lean{trk\_left}, \lean{twin}.)
+\end{proof}
+
+\begin{proposition}[frozen nodes]\label{prop:frozen}
+Let $t$ be closed, and let $q\ne p$ where $q$ has an atom. If the run of $t\,Z\,e$ (atom model) reaches $\It{p,\,S\,q,\,e,\,r_1,\dots,r_k}$ at step $m$, then $m\ge1$ and the first item $a$ of the term at step $m-1$ has items $p,\,S\,q,\ldots$. In particular $S\,(S\,S\,(S\,S))\,(S\,Z)\,e\cdots$ and $D'(Z)\,e\cdots$ arise only by unfolding a stored item.
+\end{proposition}
+
+\begin{proof}
+If $t$ has no item, $t\,Z\,e$ has at most two items; otherwise only its last two items, $Z$ and $e$, have atoms, and $S\,q\ne Z$. So $m\ne0$. In the last step~\eqref{eq:step}, if $|a|=0$ then $S\,q=b\,c$ and $q=c=p$; if $|a|=1$ then $e=b\,(S\,q)$, which is false since $e=S\,(S\,(S\,S\,c)\,N)$ and $S\,(S\,S\,c)\ne S$; so $|a|\ge2$, and $a_0=p$, $a_1=S\,q$. (\lean{TwinLaw.frozen\_run}, \lean{dec\_frozen}, \lean{dprime\_frozen}.)
+\end{proof}
+
+\begin{lemma}[order law]\label{lem:order}
+Call a term \emph{ordered} if in each of its subterms $f\,g$ with $g$ $Z$-only, $f$ is not carrying. If $u$ is ordered and $u\hto u'$, then $u'$ is ordered. For closed $t$ and admissible $r_i$, $t\,Z\,e\,r_1\cdots r_k$ is ordered. Hence in every term of its run no $Z$-only item follows a carrying item.
+\end{lemma}
+
+\begin{proof}
+Let $u=S\,a\,b\,c\,r_1\cdots r_k$. The new subterms of $u'$ are $a\,c$, $b\,c$, $a\,c\,(b\,c)$ and $a\,c\,(b\,c)\,r_1\cdots r_i$. If $c$ is $Z$-only, the subterm $S\,a\,b\,c$ of $u$ makes $S\,a\,b$, hence $a$ and $b$, not carrying. If $b\,c$ is $Z$-only, then $b$ and $c$ are not carrying and one of them contains $Z$; if $c$ does, $a$ is not carrying as before, and if $b$ does, the subterm $S\,a\,b$ makes $a$ not carrying; so $a\,c$ is not carrying. If $r_i$ is $Z$-only, $S\,a\,b\,c\,r_1\cdots r_{i-1}$ is not carrying, hence neither is $a\,c\,(b\,c)\,r_1\cdots r_{i-1}$. At the start, $t$ is not carrying and $e$, $r_i$ are not $Z$-only. An item list $u_0,\dots,u_n$ has $u_j$ applied to a term that contains $u_i$, $i<j$. (\lean{TwinLaw.ord\_step}, \lean{order\_law}; with trailing items \lean{NoDec2.ord\_init\_r}.)
+\end{proof}
+
+\begin{definition}\label{def:absorbed}
+Let $F$ be a set of terms. A term is \emph{$F$-absorbed} if every occurrence of $Z$ that is not inside an argument of a $Z$-headed subterm heads a subterm $Z\,w_1\cdots w_k$ with $k\ge1$ and $w_1\notin F$. A term is \emph{absorbed} if it is $F$-absorbed for $F$ the set of $N$-headed terms.
+\end{definition}
+
+\begin{lemma}[$Z$-absorption]\label{lem:absorb}
+If $u$ has head $S$, is $F$-absorbed, and $u\hto u'$, then $u'$ is $F$-absorbed. So once a term of a run is $F$-absorbed, whenever $Z$ reaches the head its first argument is not in $F$.
+\end{lemma}
+
+\begin{proof}
+A term with head $S$ is $F$-absorbed iff its items are, and a bare $Z$ is not. If $a$ is $Z$-headed, $u'$ extends the $Z$-headed term $a\ne Z$. Otherwise the items $a_i$, $c$, $r_i$ of $u'$ are items of $a$ or of $u$, and $b\,c$ extends $b\ne Z$ if $b$ is $Z$-headed, and is absorbed with $b$ and $c$ otherwise. (\lean{NoDec.gB\_step}, \lean{absorbed\_no\_dec}; any $F$: \lean{NoDec3.gBp\_step}, \lean{gBp\_first}.)
+\end{proof}
+
+\begin{definition}\label{def:wrap}
+A \emph{$Z$-wrap} is a term $\It{a,b,c,\dots}$ in which $a$ and $b$ are not carrying, $a$ is not $Z$-headed, $c$ is carrying, and $b\ne Z$ is not absorbed.
+\end{definition}
+
+The terms $S\,(S\,S\,(S\,S))\,(S\,Z)\,e$ and $D'(Z)\,e$ are $Z$-wraps, and the open $Z$-wrap $\It{S\,S\,S,\,S\,Z,\,e}$ returns at step $13$ with argument $N\,(S\,e\,(S\,Z\,e))$ (\lean{NoDec.wrap\_to\_dec}, by \lean{decide}).
+
+\begin{lemma}[$Z$-wrap reduction]\label{lem:wrap}
+Let $t$ be closed and the $r_i$ admissible \textup{(}atom model\textup{)}. If the run of $t\,Z\,e\,r_1\cdots r_k$ returns at step $m$ with an $N$-headed argument, then its term at some step $i<m$ is a $Z$-wrap.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal J(u)$ say that $u$ is absorbed, or that every carrying item of $u$ is absorbed and no item is $N$-headed. It holds at the start: the items of $t$ are closed, $e$ and the $r_i$ are $Z$-free, and none is $N$-headed.
+
+Let $u=\It{a,b,c,\dots}$ satisfy $\mathcal J$ and $u\hto u'$ with $a$ not $Z$-headed. If $u$ is absorbed, so is $u'$ (Lemma~\ref{lem:absorb}). If $a$ is carrying, Lemma~\ref{lem:order} leaves no $Z$-only item, so $u$ and $u'$ are absorbed. If $a$ is not carrying, the items $a_i$ of $u'$ are not carrying, hence not $N$-headed, and $c$ and the $r_i$ keep their properties. The item $b\,c$ is not $N$-headed. If $b$ is carrying it is absorbed, and $b\,c$ is absorbed unless $b$ is not $Z$-headed and $c$ is $Z$-only, which Lemma~\ref{lem:order} excludes. If $b$ is not carrying and $c$ is, $b\,c$ is absorbed unless $u$ is a $Z$-wrap; in that case $b\ne Z$, since $Z\,c$ is absorbed for $c$ not $N$-headed. So $\mathcal J$ holds along the run up to the first $Z$-wrap.
+
+At the last step, $a$ is $Z$-headed: if $a=Z$ the argument is $c$, not $N$-headed; otherwise it is the first item of $a$, not $N$-headed if $a$ is not carrying and by absorption if it is. (\lean{NoDec.J\_step}, \lean{J\_final}, \lean{whole\_good}, \lean{wrap\_wrapN}, \lean{dec\_needs\_wrapN}; with trailing items, \lean{NoDec.main'} composed with \lean{NoDec2.start\_J\_r} and \lean{NoDec2.ord\_init\_r}.)
+\end{proof}
+
+Let $T_0=S$ and $T_{n+1}=S\,T_n$. For a term $x$ let $\mathrm{Rr}(x)$ say: if $x=S\,w$ then $w$ is $Z$-headed or $Z$-free, and if $x=S\,(S\,S)\,v$ then $\mathrm{Rr}(v)$.
+
+\begin{lemma}[first touch]\label{lem:touch}
+Let $y$ be an item at index $j_0\ge3$ of $u_i$ with a $Z$-headed item $X_0$ before it, tracked to index $2$ of $u_{i'}$. Then item $0$ of $u_{i'}$ is $Z$-headed, or items $0$ and $1$ are $\xi\,X$ and $X\,(\xi\,X)$ for a $Z$-headed $X$; in the second case the next step makes the $Z$-headed item $X\,(\xi\,X)\,y$ and puts a copy of $y$ just after $X$.
+\end{lemma}
+
+\begin{proof}
+Let $L$ be the item before $y$, at index $j-1$. We carry the invariant $\mathrm{Inv}(j)$:
+(a) $L$ is built on $X_0$;
+(b) $L=X_0$, or the item before $L$ is built on $X_0$;
+(c) if $j=3$: if item $0$ is $T_n$, item $1$ or item $2$ is $Z$-headed; and if item $0$ is $S$, item $2$ is $Z$-headed or equals $\xi\,(\text{item }1)$ for some $\xi$;
+(d) if $j=2$: the conclusion.
+It holds at the start, where $L=X_0$ (if $j_0=3$, item $2$ is $X_0$). (a) and (b) follow as in Lemma~\ref{lem:track}: if $j=3$, $L=c$ is replaced by $b\,c$ and the item before it becomes $c$; if $j=4$, the item $c$ before $L$ is replaced by $b\,c$. For (c) and (d) there are three ways to reach a small index. \emph{Stay} ($j=3$, $|a|=1$, $a=S\,a_1$): the new items are $a_1$, $c$, $b\,c$. If $a_1=T_n$, then $a=T_{n+1}$, so $b$ or $c$ was $Z$-headed, and so is $b\,c$ or $c$; if $a_1=S$, the new item~$2$ is $b\,c$. \emph{Drift} ($j=4$, $a=S$): the new items are $c$, $b\,c$, $L$. If $L=X_0$, item~$2$ is $Z$-headed. Otherwise, by (b), $c$ is built on $X_0$; a term built on $X_0$ that equals some $T_n$ forces $X_0$ to have head $S$, so $c$ is no $T_n$, and (c) holds vacuously. \emph{Touch} ($j=3$, $a=S$): by (c) with $n=0$, $b$ or $c$ is $Z$-headed, and $c$ is $Z$-headed or $c=\xi\,b$; so $c$, the new item $0$, is $Z$-headed, or $c=\xi\,b$ with $b$ $Z$-headed and the new item $1$ is $b\,c$. The last claim is~\eqref{eq:step}. (\lean{PassengerTouch.inv\_step}, \lean{first\_touch}, \lean{first\_touch\_next}.)
+\end{proof}
+
+The tower case of (c) is a regress: within case (c), a tower $T_n$ at index $0$ comes only from $T_{n+1}$ one step earlier, and a run has a start. We strengthen $\mathrm{Inv}$ to $\mathrm{Inv}'$ by three records: (e) $L=b_n\,(\cdots(b_1\,X_0))$ where each $b_i$ that is the bare $S$ is applied to a $Z$-headed term; (f) if the item before $L$ is $S$, then $L=X_0$; (g) $\mathrm{Rr}(\xi)$ in (c) and (d), and $\mathrm{Rr}(\text{item }1)$ if $j=3$ and item $0$ is $S\,S$. The same three cases preserve them (\lean{NoDec.inv\_step'}).
+
+\section{No decrement in the atom model}\label{sec:atom}
+
+\begin{theorem}\label{thm:atom}
+Let $t$ be a closed term, and $r_1,\dots,r_k$ admissible. In the atom model, when the run of $t\,Z\,e\,r_1\cdots r_k$ returns, its argument is not $N$-headed; and for $k=0$ no term of the run is a $Z$-wrap.
+\end{theorem}
+
+\begin{proof}
+Call the first carrying item of a term its \emph{boundary}. Consider the states
+\begin{itemize}
+\item[(G)] the term is absorbed;
+\item[(F)] no item is $Z$-only;
+\item[(H)] item $0$ is $Z$-headed;
+\item[(Sp)] the items are $w,X,B,r'_1,\dots$ with $w$ $Z$-free and not carrying, $X$ $Z$-headed and not carrying, $B$ carrying, and each $r'_i$ carrying or $Z$-free;
+\item[(Pr)] the boundary is at an index $j\ge2$ and $\mathrm{Inv}'(j)$ holds for a $Z$-headed $X_0$.
+\end{itemize}
+Let $\mathrm{Full}(u)$ say: $u$ satisfies $\mathcal J$ (Lemma~\ref{lem:wrap}), is ordered, and is in a state. At the start: if $t$ has no item, (H), or no step when $t$ is $K$ or $I$ (\lean{NoDec.thd\_vfree}); one item $t_1$, (Sp) with $w=t_1$, $X=Z$, $B=e$; at least two, (Pr) with $X_0=Z$, $B=e$, where (g) holds since the items of $t$ are closed.
+
+\emph{No state is a $Z$-wrap} $\It{a,b,c,\dots}$. In (G) $b$ is absorbed; in (F) $b$, not carrying, is $Z$-free; in (H) $a$ is $Z$-headed; in (Sp) $b=X$, and a $Z$-headed term $\ne Z$ that is not carrying is absorbed. In (Pr) $c$ is carrying, so $j=2$, and by (d) $a$ is $Z$-headed or $b=X\,(\xi\,X)$ is absorbed.
+
+\emph{$\mathrm{Full}$ is kept by each step to a term with head $S$.} $\mathcal J$ is kept since no $Z$-wrap occurs, and order by Lemma~\ref{lem:order}. If $a$ is carrying, the proof of Lemma~\ref{lem:wrap} gives (G). Suppose $a$ is not carrying. (G) stays (G) by Lemma~\ref{lem:absorb}. (F) stays (F): a $Z$-only item of $u'$ would be an item of $a$, or $b\,c$, and come from a $Z$-only item of $u$. (H) gives a $Z$-headed term. (Sp) gives the items $w_i$, $B$, $X\,B$, $r'_i$, all $Z$-free or carrying: (F). In (Pr) with $j\ge3$, $\mathrm{Inv}'$ moves to the new index of the boundary, and the items before it stay not carrying. In (Pr) with $j=2$, $c$ is the boundary and $a=\xi\,X$, $b=X\,(\xi\,X)$; the new items are those of $\xi$, then $X$, $c$, $b\,c$ and the rest; $c$ and the items after it are carrying or $Z$-free by Lemma~\ref{lem:order}. If $\xi=S$: (H). If $\xi=S\,w$: by $\mathrm{Rr}(\xi)$, $w$ is $Z$-headed, (H), or $Z$-free, (Sp). If $\xi$ has items $p,q,\dots$: (Pr) with $X_0=X$ and the copy of $c$ at an index $\ge3$; (g) at index $3$ follows from $\mathrm{Rr}(\xi)$ applied to $\xi=S\,(S\,S)\,q$.
+
+So every term of the run with head $S$ satisfies $\mathrm{Full}$, and none is a $Z$-wrap; Lemma~\ref{lem:wrap} gives the rest. (\lean{NoDec.start\_full}, \lean{noWrapN}, \lean{full\_step}, \lean{reach}, \lean{no\_wrap\_reach}, \lean{no\_dec}; with trailing items \lean{NoDec2.no\_dec\_trail}.)
+\end{proof}
+
+The first head other than $S$ can be $N$: for the closed $t_W=S\,(S\,(S\,S\,S)\,(S\,S))$ the run of $t_W\,Z\,e$ reaches $N\,(S\,e\,(S\,S\,e))\cdots$ at step $15$ (\lean{NoDec2.nhead\_witness}, \lean{nhead\_before\_Z}). In the real model, $t_W\,Z\,e_{l+1}$ brings $P$ to the head at step $15+8l$ for $l=0,1,2$ (\lean{NoDec2.marker\_l0}--\lean{l2}).
+
+\section{Real numbers and a concrete continuation}\label{sec:real}
+
+Let $\sigma_l$ be the substitution $c\mapsto S$, $N\mapsto e_l$, $x_{i+3}\mapsto x_{i+4}$ ($i\ge0$), $Z\mapsto Z$; so $\sigma_l(e)=e_{l+1}$, and the marker $x_3$ enters only through $e_l$. Let $\bad$ be the set of the terms $e_l$ and $e_l\,A$.
+
+\begin{lemma}[letter count]\label{lem:count}
+\textup{(i)} If $k<l$, then $\sigma_l(w)\ne e_k$ for every $w$. \textup{(ii)} If $a$ is not $N$-headed, then $\sigma_l(a)\notin\bad$. \textup{(iii)} Both hold with $\rho\circ\sigma_l$ in place of $\sigma_l$, where $\rho$ substitutes for $Z$ a term $\Zc$ in which $x_3$ does not occur.
+\end{lemma}
+
+\begin{proof}
+$\sigma_l$ sends an atom to $Z$, $S$, $e_l$ or some $x_{i+4}$. (i) By induction on $k$. $e_0=x_3$ is the image of no atom, since $l>0$, nor of an application. If $\sigma_l(w)=e_{k+1}=S\,(S\,(S\,S\,S)\,e_k)$ with $k+1<l$, then $w=w_1\,w_2$ with $\sigma_l(w_2)=S\,(S\,S\,S)\,e_k$, which is not $e_l$, so $w_2=w_3\,w_4$ with $\sigma_l(w_4)=e_k$. (ii) If $\sigma_l(a)=e_l$, then $a\ne N$, so $l\ge1$, $a=a_1\,a_2$, and as in (i) $a_2=a_3\,a_4$ with $\sigma_l(a_4)=e_{l-1}$, contrary to (i). If $\sigma_l(a)=e_l\,A$, then $a=f\,g$ with $f$ not $N$-headed and $\sigma_l(f)=e_l$. (iii) The new atom case $Z\mapsto\Zc$ never yields $e_k$ or $S\,(S\,S\,S)\,e_k$, which contain $x_3$; so in the last case of (ii) $f\ne Z$, and $\rho\sigma_l(a)$ is neither $e_l$ nor $e_l\,A$. (\lean{NoDec3.sub\_ne\_lt}, \lean{sub\_ne\_num}, \lean{notbad}; \lean{NoDec4.rs\_ne\_lt}, \lean{notbadZ}.)
+\end{proof}
+
+\begin{theorem}\label{thm:real}
+Let $t$ be closed and $l\ge0$. In the real model, when the run of $t\,Z\,e_{l+1}$ returns, its argument is neither $e_l$ nor $e_l\,A$ for any $A$. The same holds for $t\,Z\,e_{l+1}\,\sigma_l(r_1)\cdots\sigma_l(r_k)$ with $r_i$ admissible, in particular for closed $r_i$.
+\end{theorem}
+
+\begin{proof}
+$\sigma_l$ maps terms with head $S$ to terms with head $S$ and commutes with the head step, and it maps the atom start to the real start. So while the atom run has head $S$, the real run is its image. Let $v$, at step $m$, be the first term of the atom run whose head $h$ is not $S$. If $h\in\{K,I\}$, both runs stop there. If $h=Z$, the argument of $v$ is not $N$-headed (Theorem~\ref{thm:atom}), and its image is not in $\bad$ by Lemma~\ref{lem:count}(ii); the real run returns at $\sigma_l(v)$. If $h$ is a passenger atom, the item that came to the head was carrying, so the term at step $m-1$ was absorbed (proof of Lemma~\ref{lem:wrap}, with $\mathrm{Full}$), and so is $v$. Then $\sigma_l(v)$ is $\bad$-absorbed: the first argument $w_1$ of each $Z$ in $v$ is not $N$-headed, so $\sigma_l(w_1)\notin\bad$. The real run may go on, through the letters; by Lemma~\ref{lem:absorb} with $F=\bad$, whenever $Z$ reaches the head its argument is not in $\bad$. So by the time a code or the inner number $e_l$ reaches the head, every $Z$ holds its final first argument. (\lean{NoDec3.tstep\_sub}, \lean{gB\_sub}, \lean{sim\_step}, \lean{real\_no\_dec}, \lean{real\_no\_dec\_trail}, \lean{real\_no\_dec\_closed\_trail}.)
+\end{proof}
+
+The open $Z$-wrap $\It{S\,S\,S,\,S\,Z,\,e_{l+1}}$ does return with an argument in $\bad$ at step $13$, for $l=1,2$ (\lean{NoDec3.real\_wrap\_l1}, \lean{real\_wrap\_l2}).
+
+\emph{A concrete continuation.} In a loop, $Z$ is a closed term $\Zc$ that keeps reducing when it reaches the head, so the event to constrain is the first time the body hands control to $\Zc$. Let $\rho$ substitute $\Zc$ for $Z$. Call the run of $t\,Z\,e_{l+1}$, with the atom $Z$, the \emph{generic} run. Since $\rho$ commutes with head steps on terms with head $S$, the run of $t\,\Zc\,e_{l+1}$ is, step by step, the image of the generic run until the latter stops (\lean{NoDec4.trun\_rho}).
+
+\begin{definition}\label{def:handover}
+The body $t$ \emph{hands control} to $\Zc$ at step $m$ \emph{with argument} $w'$ if the generic run returns at step $m$, and the term at step $m$ of the run of $t\,\Zc\,e_{l+1}$ is $\Zc\,w'\cdots$.
+\end{definition}
+
+Before step $m$ each term of the concrete run is the image of a generic term with head $S$, so its head is an $S$ of the body's run and not the head of $\Zc$ (\lean{NoDec4.concrete\_before}); step $m$ is unique (\lean{NoDec4.event\_unique}). The event is defined by where the head comes from, not by shape: for $\Zc=S$ every term of the run has the shape $\Zc\,w\cdots$.
+
+\begin{theorem}\label{thm:concrete}
+Let $t$ and $\Zc$ be closed \textup{(}or $\Zc$ any term without $x_3$\textup{)}, and $l\ge0$. If the generic run of $t\,Z\,e_{l+1}$ returns at step $m$, then the run of $t\,\Zc\,e_{l+1}$ reaches at step $m$ a term $\Zc\,w'\,r'_1\cdots r'_n$, and $w'$ is neither $e_l$ nor $e_l\,A$ for any $A$. For closed $\Zc$ the same holds with closed trailing items.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:real} does not suffice: a first argument outside $\bad$ may enter $\bad$ under $\rho$ \textup{(}for $\Zc=S$, $Z\,(J_S\,e_{l-1})$ becomes $e_l$\textup{)}. Run the proof of Theorem~\ref{thm:real} with $F=\{w:\rho(w)\in\bad\}$; Lemma~\ref{lem:absorb} holds for every $F$, and Lemma~\ref{lem:count}(iii) replaces (ii). Then apply $\rho$ to the generic term at step $m$. (\lean{NoDec4.concrete\_no\_dec}, \lean{concrete\_no\_dec\_noP}, \lean{concrete\_no\_dec\_closed\_trail}.)
+\end{proof}
+
+The hypothesis is met: the generic run of $b\,Z\,e_2$, $b=S\,(S\,S)\,(S\,S)$, returns at step $9$ (\lean{NoDec4.generic\_hit\_l1}).
+
+\begin{remark}[an inert continuation]\label{rem:inert}
+Let $t$ be closed and contain no $I$. Up to the stop of the generic run, the run of $t\,I\,e_{l+1}$ is its $\rho$-image for $\Zc=I$, and the generic run stops with a head other than $S$ only at $Z$, $P$ or $K$; so an $I$ at the head is the hand-over, and its argument is not in $\bad$ (Theorem~\ref{thm:concrete}). Under the convention that ``takes a letter off and returns'' may be instantiated at an inert continuation, this refutes that clause for such bodies, with codes $S$ and the atomic base $P$. Bodies with $I$ are excluded: $t'=S\,(S\,(S\,S\,S)\,(S\,I))$ brings its own $I$ to the head, at $I\,(e_l\,A)\cdots$ after $14$ steps.
+\end{remark}
+
+\section{Scope and the Lean development}\label{sec:scope}
+
+\emph{Scope.} $K$ and $I$ are inert; with rules for them only bodies over $S$ alone are covered. Theorem~\ref{thm:concrete} covers the first hand-over only, not a term $\Zc\,e_l\cdots$ produced later by the continuation's own run or earlier by a coincidence of syntax; so it leaves a purely syntactic reading of the clause for a continuation over $S$ open. Open as well: a zero test (that $t\,Z\,e_0$ bring the marker to the head), continuations that contain $x_3$, other codes and bases, trailing items that contain $Z$ or are $N$-headed, later or syntactic hand-overs, conversion (the match with $e_l$ is syntactic), and a run-time parameter $s$.
+
+\emph{Lean.} Every numbered result is proved in Lean~4~\citep{lean4}, in lean-ski~\citep{leanski}, or is a two-line composition of named Lean results, except the one-line argument and the example $t'$ of Remark~\ref{rem:inert}, which are by hand. The modules are \lean{TwinLaw}, \lean{PassengerTouch} and \lean{NoDec}--\lean{NoDec4}; the bibliography entry fixes the commit. Every declaration named here is in the axiom gate \lean{\#audit\_clean} of \lean{Ski/Audit.lean}, which admits only \lean{propext} and \lean{Quot.sound}. The finite runs are kernel-checked by \lean{decide} (\lean{dprime\_run} by \lean{rfl}).
+
+{\footnotesize\setlength{\bibsep}{0pt plus 0.3ex}
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

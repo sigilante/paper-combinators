@@ -36,3 +36,5 @@ GAPS, gaps of scope only); the paper had a Wizard review (SOUND WITH FIXES) and 
 
 - 2026-12-15: first draft, 8 pages, not yet reviewed.
 - 2026-12-15: Wizard (SOUND WITH FIXES) and Grammarian reviews applied: title narrowed; Remark 15 restricted to bodies without I; abstract and introduction rebuilt; Lean paragraph without branch names.
+
+- 2026-12-15: all cited Lean modules are on lean-ski master; the bibliography now cites master at 17d3912 (merge train #130–#135).

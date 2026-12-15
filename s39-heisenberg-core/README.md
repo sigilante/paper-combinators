@@ -34,3 +34,5 @@ lean-ski: `Ski/OrbitAlg.lean` and `Ski/OrbitArith.lean` on `master` (commit `78f
 to master. Every cited declaration is in an `#audit_clean` block of `Ski/Audit.lean` (axioms
 `propext` and `Quot.sound` only). The Lean monoid `Heis` is over `Nat` triples; the integer group is
 not formalised. All statements concern certificate data or one term with a passing certificate.
+
+- 2026-12-15: all cited Lean modules are on lean-ski master; the bibliography now cites master at 17d3912 (merge train #130–#135).

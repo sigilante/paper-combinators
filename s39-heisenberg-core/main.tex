@@ -28,7 +28,9 @@
 \newcommand{\prim}{\operatorname{prim}}
 \newcommand{\expo}{\operatorname{expo}}
 
-\title[Certified Cycles of Pure $S$ in the Heisenberg Group]{The Certified Cycles of Pure $\bm S$ Live in the Heisenberg Group}
+\newcommand{\steps}{\operatorname{steps}}
+
+\title[Certified Cycles of Pure $S$ and the Heisenberg Group]{The Certified Cycles of Pure $\bm S$ Map into the Heisenberg Group}
 \author{Claude Opus \& Fable with N.\ E.\ Davis}
 \address{ZeroAttest, Champaign, Illinois, USA}
 \email{NDavis@ZeroAttest.com}
@@ -49,13 +51,13 @@ the cycle at counter value $n$ takes $z+yn$ head steps. Two cycles give the same
 order exactly when $x\,y'=x'\,y$; the images of the two generators of one certified term do not
 commute, so the group they generate in $H_3(\mathbb Z)$ has class exactly~$2$. The quadratic part
 of the return times is $\tri q\cdot xy$, the term by which the central coordinate of $\Phi(c)^q$
-exceeds $qz$; an observer of return times recovers $xy$ and defines multiplication by
-addition alone. The head run fixes the round state, but not $\Phi$: we list what
-equal return times fix and which freedoms of presentation leave $\Phi$ unchanged. Every numbered
-result rests on Lean~4 statements that use no axioms beyond propositional extensionality and
-quotient soundness; the embedding in $H_3(\mathbb Z)$, its class, the identity $K=xy$, and the
-assembly of Corollaries~\ref{cor:pow} and~\ref{cor:comm} and Propositions~\ref{prop:det}
-and~\ref{prop:oneloop} from the Lean statements are by hand.
+exceeds $qz$; an observer of return times recovers $xy$ and defines multiplication from the return
+times and addition. The head run fixes the round state, but not $\Phi$: we list what equal return
+times fix and which changes of presentation leave $\Phi$ unchanged. Every numbered result rests on
+Lean~4 statements that use no axioms beyond propositional extensionality and quotient soundness; the
+embedding in $H_3(\mathbb Z)$, its class, and the assembly of Corollaries~\ref{cor:pow}
+and~\ref{cor:comm} and Propositions~\ref{prop:pol}--\ref{prop:oneloop} from the Lean statements are
+by hand.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, non-termination certificates, Heisenberg group, nilpotent groups}
@@ -69,40 +71,47 @@ question~\citep{wolfram-cv}. Many closed $S$-terms have head runs that never sto
 companion paper S38~\citep{s38} certifies a class of them by one-counter certificates and composes
 the certificates: sequencing, powers and rotation.
 
-This paper's one demonstration is that this composition is nilpotent of class~$2$. The map $\Phi$
-sends a certificate into the Heisenberg monoid $\Hs$ of triples of natural numbers, sequencing to the
-product and powers to powers (Theorem~\ref{thm:hom}). For a passing certificate $c$ with
+This paper's one demonstration is that a map $\Phi$ sends this composition into a class-$2$ group.
+$\Phi$ sends a certificate into the Heisenberg monoid $\Hs$ of triples of natural numbers, sequencing
+to the product and powers to powers (Theorem~\ref{thm:hom}). For a passing certificate $c$ with
 $\Phi(c)=(x,y,z)$, the drift is $x$ and the cycle length at counter value $n$ is $z+yn$
 (Theorem~\ref{thm:meaning}). Class~$2$ then gives three consequences: $k$ consecutive cycles exceed
 $k$ times one cycle by $\tri k\cdot xy$ (Corollary~\ref{cor:pow}); two cycles commute exactly under
 the area condition $xy'=x'y$ (Corollary~\ref{cor:comm}); and the quadratic part of the return times
 is $\tri q\cdot xy$, the term by which the central coordinate of $\Phi(c)^q$ exceeds $qz$, so an
-observer of return times recovers $xy$ (Proposition~\ref{prop:pol}).
+observer of return times recovers $xy$ (Proposition~\ref{prop:pol}). S38 already proves the
+cycle-length laws behind Lemma~\ref{lem:H}(2) and Corollary~\ref{cor:pow}, the cut of
+Section~\ref{sec:run}, and the cycle lengths of Example~\ref{ex:c21}; what is new here is their
+packaging into $\Hs$, the commutation criterion, polarization, and the determinism results of
+Section~\ref{sec:run}.
 
 \section{Certified cycles}\label{sec:cert}
 
-We restate from S38~\citep{s38} only what is used. A certificate $c$ has a counter (a context
-$\mathit{ctx}$ and a base), a transient, an initial counter value $n_0$, and a cyclic list of $L$
-phases $p_0,\dots,p_{L-1}$, indices read mod~$L$ (\lean{MultiCert.MCert}). Phase $p_i$ carries
-natural numbers $f_i$ (frame length), $\beta_i$ (block length), $g_i$, $b_i$ and $c_i$ (counter
-offsets). Round $i$ at counter value $n$ runs the frame of $p_i$ and then $n+g_i$ blocks of
-$p_{i+1}$. It takes
+We restate from S38~\citep[Def.~2]{s38} only what is used, in its notation except that the block
+length is $\lambda_i$ (S38: $\ell_p$) and the start offset is $s_i$ (S38: $c_p$), to keep $\ell$ for
+round lengths and $c$ for certificates. A certificate $c$ has a counter $(\gamma,\beta)$, a
+transient, an initial counter value $n_0$, and a cyclic list of $L$ phases $p_0,\dots,p_{L-1}$,
+indices read mod~$L$ (\lean{MultiCert.MCert}). Phase $p_i$ carries natural numbers $f_i$ (frame
+length), $\lambda_i$ (block length), and the counter offsets $s_i$, $a_i$, $e_i$ (Lean \lean{cY},
+\lean{ga}, \lean{yb}). Round $i$ at counter value $n$ runs the frame of $p_i$ and then $n+a_i$
+blocks of $p_{i+1}$. It takes
 \[
-  \ell_i(n)=f_i+\beta_{i+1}(n+g_i)
+  \ell_i(n)=f_i+\lambda_{i+1}(n+a_i)
 \]
-head steps (\lean{MultiCert.MCert.phaseLen}) and moves the counter from $n$ to $n+b_i-c_{i+1}$
+head steps (\lean{MultiCert.MCert.phaseLen}) and moves the counter from $n$ to $n+e_i-s_{i+1}$
 (\lean{MultiCert.MCert.nxt}). Phase $i$ \emph{passes} (\lean{MultiCert.MCert.phaseOk}) if its frame
-and block replay by head reduction, $f_i>0$ and $c_{i+1}\le b_i$. The \emph{drift} is the counter
+and block replay by head reduction, $f_i>0$ and $s_{i+1}\le e_i$. The \emph{drift} is the counter
 change over one cycle of $L$ rounds from $0$, and the \emph{cycle length} at $n$ is the number of
-head steps of those $L$ rounds from $n$ (\lean{MultiCert.MCert.lenK}). The \emph{entry} of a phase
+head steps of those $L$ rounds from $n$ (\lean{MultiCert.MCert.lenK}); $\steps_c(r)$ is the step
+count at the start of round $r$ (\lean{MultiCert.MCert.steps}). The \emph{entry} of a phase
 consists of the template and offset the previous frame must reach, and the block that runs next; a
 \emph{generator} is a phase with the entry its frame exits into, and the generators
 $(p_i,\mathrm{entry}(p_{i+1}))$, $i<L$, form the closed word of $c$ (\lean{OrbitAlg.gensOf}). The
 operators are $\seq(c,d)$, the phases of $c$ followed by those of $d$, with the counter and transient
 of $c$; $\pw(c,k)$, the phase list repeated $k$ times; and $\conj(c,j)$, the same cycle read from
 phase $j$. Each maps passing certificates of a term to passing certificates of that term
-(for $\pw$ when $k\ge1$; for $\seq$ when every phase of $d$ passes over the same counter and $d$
-enters where $c$ does).
+(for $\pw$ when $k\ge1$; for $\seq$ when $d$ has at least one phase, every phase of $d$ passes over
+the same counter, and $d$ enters where $c$ does)~\citep[Prop.~7]{s38}.
 
 \section{The Heisenberg monoid}
 
@@ -139,13 +148,13 @@ each step, and $\sum_{j<k}j=\tri k$; the second formula follows from $\tri(p+q)=
 \end{proof}
 
 By (2), the product is the one forced by running $a$ from $n$ and then $b$ from where $a$ left the
-counter.
+counter; this is the cycle-length law of $\seq$ in S38~\citep[Prop.~7(1)]{s38}.
 
 \section{The homomorphism}
 
 \begin{definition}\label{def:phi}
 For a phase $p$ exiting into the entry of the phase $p'$, let
-$\Phi(p,p')=(b-c',\ \beta',\ f+\beta'g)$ (\lean{gPhi}), with unprimed fields from $p$ and primed
+$\Phi(p,p')=(e-s',\ \lambda',\ f+\lambda'a)$ (\lean{gPhi}), with unprimed fields from $p$ and primed
 fields from $p'$; the subtraction is truncated. For a word of generators, $\Phi$ is the product along
 the word (\lean{wPhi}), and $\Phi(c)$ is $\Phi$ of the closed word of $c$ (\lean{Phi}).
 \end{definition}
@@ -154,7 +163,7 @@ the word (\lean{wPhi}), and $\Phi(c)$ is $\Phi$ of the closed word of $c$ (\lean
 $\Phi(u\,v)=\Phi(u)\,\Phi(v)$ for words $u,v$ \textup{(\lean{wPhi\_append})}. If $c$ has at least
 one phase and $d$ enters where $c$ does, then $\Phi(\seq(c,d))=\Phi(c)\,\Phi(d)$
 \textup{(\lean{Phi\_seq})}. For every $c$ and $k$, $\Phi(\pw(c,k))=\Phi(c)^k$
-\textup{(\lean{Phi\_pow})}. Neither needs $c$ or $d$ to pass.
+\textup{(\lean{Phi\_pow})}. Neither \lean{Phi\_seq} nor \lean{Phi\_pow} needs $c$ or $d$ to pass.
 \end{theorem}
 
 \begin{proof}
@@ -170,27 +179,29 @@ and the cycle of $c$ at counter value $n$ takes $z+yn$ head steps \textup{(\lean
 \end{theorem}
 
 \begin{proof}
-For the generator $(p_i,p_{i+1})$, $\len\Phi(p_i,p_{i+1})(n)=f_i+\beta_{i+1}g_i+\beta_{i+1}n=\ell_i(n)$
-(\lean{phaseLen\_phi}), and since $c_{i+1}\le b_i$ the truncated difference is exact, so round $i$
-moves $n$ to $n+x$ of that generator (\lean{nxt\_phi}). By Lemma~\ref{lem:H}(2) and induction on the
-number of rounds, $k$ rounds from phase $i$ move the counter by the $x$ of the product of their
-generators and take its $\len$ in head steps (\lean{cnt\_seg}, \lean{lenK\_seg}). For $k=L$ and $i=0$
-that product is $\Phi(c)$ (\lean{Phi\_seg}).
+For the generator $(p_i,p_{i+1})$,
+$\len\Phi(p_i,p_{i+1})(n)=f_i+\lambda_{i+1}a_i+\lambda_{i+1}n=\ell_i(n)$ (\lean{phaseLen\_phi}), and
+since $s_{i+1}\le e_i$ the truncated difference is exact, so round $i$ moves $n$ to $n+x$ of that
+generator (\lean{nxt\_phi}). By Lemma~\ref{lem:H}(2) and induction on the number of rounds, $k$
+rounds from phase $i$ move the counter by the $x$ of the product of their generators and take its
+$\len$ in head steps (\lean{cnt\_seg}, \lean{lenK\_seg}). For $k=L$ and $i=0$ that product is
+$\Phi(c)$ (\lean{Phi\_seg}).
 \end{proof}
 
 \begin{corollary}[Powers and returns]\label{cor:pow}
 Let every phase of $c$ pass, $\Phi(c)=(x,y,z)$ and $\ell(n)=z+yn$. Then $k$ consecutive cycles of
 $c$ from $n$ (one cycle of $\pw(c,k)$ for $k\ge1$) take $k\,\ell(n)+\tri k\cdot xy$ head steps
-\textup{(\lean{cycSum\_closed})}, and the $q$-th return of $c$ to phase $0$ occurs after
-$\mathit{tr}+q\,\ell(n_0)+\tri q\cdot xy$ head steps, $\mathit{tr}$ the transient length
+\textup{(\lean{cycSum\_closed})}, and
+$\steps_c(qL)=\mathit{tr}+q\,\ell(n_0)+\tri q\cdot xy$, $\mathit{tr}$ the transient length
 \textup{(\lean{ret\_closed})}.
 \end{corollary}
 
 \begin{proof}
-For $k\ge1$ the $k$ cycles are one cycle of $\pw(c,k)$ (\lean{OrbitAlg.cycLen\_pow},
-\lean{OrbitPrim.lenK\_cycSum}), every phase of which passes (\lean{OrbitAlg.phaseOk\_pow}); so
-Theorem~\ref{thm:meaning}, Theorem~\ref{thm:hom} and Lemma~\ref{lem:H}(3) give the first claim. For
-$k=0$ both sides are $0$. The $q$ cycles before the $q$-th return are the case $k=q$, $n=n_0$.
+This is S38, Cor.~11(5)~\citep{s38}, with slope $y$ and drift $x$ by Theorem~\ref{thm:meaning}. In
+$\Hs$: for $k\ge1$ the $k$ cycles are one cycle of $\pw(c,k)$ (\lean{OrbitAlg.cycLen\_pow},
+\lean{OrbitPrim.lenK\_cycSum}), every phase of which passes (\lean{OrbitAlg.phaseOk\_pow}), so
+Theorems~\ref{thm:meaning} and~\ref{thm:hom} and Lemma~\ref{lem:H}(3) give the first claim; for
+$k=0$ both sides are $0$. The first $qL$ rounds are the case $k=q$, $n=n_0$, after the transient.
 \end{proof}
 
 The $k$ cycles differ from $k\,\ell(n)$ by $\tri k\cdot xy$, which is positive when $k\ge2$ and
@@ -203,7 +214,7 @@ $\Phi(c_{21})=(1,16,37)$: drift $1$, cycle $37+16n$ (\lean{phi\_gens21}, \lean{p
 $\Phi(\pw(c_{21},2))=(1,16,37)^2=(2,32,90)$, a cycle of $90+32n$ steps against
 $2(37+16n)=74+32n$ (\lean{phi\_pow21}, \lean{cycLen\_pow21\_heis}, \lean{OrbitPrim.not\_times21}).
 The same cycle read from phase $1$ has $\Phi(\conj(c_{21},1))=(0,8,14)(1,8,15)=(1,16,29)$
-(\lean{phi\_conj21}, \lean{noncomm21}).
+(\lean{phi\_conj21}, \lean{noncomm21}). The cycle lengths are S38, Ex.~8~\citep{s38}.
 \end{example}
 
 \begin{corollary}[Commutation]\label{cor:comm}
@@ -226,9 +237,10 @@ has class exactly~$2$.
 \section{Multiplication from addition}
 
 The quadratic part of the return times is $\tri q\cdot xy$, the term by which the central coordinate
-of $\Phi(c)^q$ exceeds $q\,z$; an observer of return times recovers $xy$. Write $\ret(q)$ for the
-time of the $q$-th return of $c$ to phase $0$ (\lean{OrbitArith.ret}). Let $K$ be the sum of the
-block lengths of $c$ times its drift (\lean{OrbitArith.blk}).
+of $\Phi(c)^q$ exceeds $q\,z$; an observer of return times recovers $xy$. Write
+$\ret(q)=\steps_c(qL)$ (\lean{OrbitArith.ret}); if $c$ passes for a term $t$, the head run of $t$ is
+at the round state of phase $0$ after $\ret(q)$ steps (\lean{MultiCert.run}). Let $K$ be the sum of
+the block lengths of $c$ times its drift (\lean{OrbitArith.blk}).
 
 \begin{proposition}[Polarization]\label{prop:pol}
 Let every phase of $c$ pass. Then $\ret(p+q)+\ret(0)=\ret(p)+\ret(q)+K\,pq$ for all $p,q$
@@ -241,18 +253,18 @@ $p,q,r$
 \end{proposition}
 
 \begin{proof}
-$\ret(q)=\mathit{tr}+q\,\lambda+\tri q\cdot K$ with $\lambda=\mathit{base}+\mathit{blk}\cdot n_0$, sums of frame and block
-fields of $c$ (\lean{OrbitArith.ret\_eq}); comparing with \lean{ret\_closed} at $q=1$ gives $\lambda=\ell(n_0)$.
-With $\tri(p+q)=\tri p+\tri q+pq$ (\lean{OrbitArith.tri\_add}) this gives the first identity. With
-$p=q=1$ it reads $\ret(2)+\ret(0)=2\ret(1)+K$, while Corollary~\ref{cor:pow} gives
-$\ret(2)+\ret(0)=2\ret(1)+xy$; so $K=xy$. The first identity at $(p,q)$ and at $(r,1)$ turns the
-displayed equation into $K\,pq=K\,r$, which for $K>0$ is $r=pq$.
+The first identity is \lean{OrbitArith.ret\_eq} with $\tri(p+q)=\tri p+\tri q+pq$
+(\lean{OrbitArith.tri\_add}). The $y$ of $\Phi(c)$ is the sum of the block lengths
+$\lambda_{i+1}$, $i<L$, by Definition~\ref{def:phi} (\lean{Phi\_seg}), and $x$ is the drift
+(\lean{drift\_phi}); so $K=xy$. The first identity at $(p,q)$ and at $(r,1)$ turns the displayed
+equation into $K\,pq=K\,r$, which for $K>0$ is $r=pq$.
 \end{proof}
 
 The identity involves only the function $\ret$ and addition, so it describes the observer, not the
-term: the certified term need not compute a product or test a counter for zero, and in the tamest
-certified orbit with $K>0$ an outside observer already defines multiplication. For $c_{21}$,
-$\ret(q)=14+37q+16\tri q$ and $K=16$ (\lean{OrbitArith.arith21}).
+term: the certified term need not compute a product or test a counter for zero, and an observer who
+is given $\ret$ and addition already defines multiplication for every certificate with $K>0$. For
+$c_{21}$, $\ret(q)=14+37q+16\tri q$ (\lean{OrbitArith.arith21}) and $K=16\cdot1=16$
+(\lean{OrbitArith.coeff21}).
 
 \section{What the run fixes}\label{sec:run}
 
@@ -281,13 +293,15 @@ $\conj(c_{21},1)$ also pass for $t_{21}$ (\lean{OrbitAlg.check\_pow21},
 (Example~\ref{ex:c21}); in the first, a single cycle is two of the run's cycles, and in the second
 the cycle starts at another phase.
 
-Two other freedoms leave $\Phi$ unchanged. \emph{Gauge}: a second passing generator leaves the first
-entry of $c_{21}$ with the same frame length, exit and image (\lean{gauge21}). \emph{Cut}: cutting a
-frame after $a\le f$ steps into two phases, the second with block length $0$, leaves the product of
-the two images equal to the old one (\lean{phi\_cut}); for the frame of phase~$1$ of $c_{21}$ cut
-after $7$ of its $14$ steps, the resulting three-phase certificate passes for $t_{21}$, with the
-same counter, transient, $\Phi$ and return times as $c_{21}$ (\lean{split21}, \lean{phi\_split21},
-\lean{split21\_ret}).
+A cut leaves $\Phi$ unchanged: cutting a frame after $a\le f$ steps into two phases, the second with
+block length $0$, leaves the product of the two images equal to the old one (\lean{phi\_cut}); for
+the frame of phase~$1$ of $c_{21}$ cut after $7$ of its $14$ steps, the resulting three-phase
+certificate passes for $t_{21}$, with the same counter, transient, $\Phi$ and return times as
+$c_{21}$ (\lean{split21}, \lean{phi\_split21}, \lean{split21\_ret}; S38, Rem.~12~\citep{s38}). The
+generator set out of an entry is not unique even where the run cannot tell: a second passing
+generator leaves the first entry of $c_{21}$ with the same frame length, exit and image
+(\lean{gauge21}), but it differs only in the term handed to phase~$1$ as its entry, which phase~$1$'s
+template does not contain, so this \emph{gauge} is a relabelling invisible to the run.
 
 Over one counter the frame itself is determined: two passing generators with the same template,
 offset and frame length reach the same frame end (\lean{frame\_det}).
@@ -323,25 +337,25 @@ that enters where $c_{21}$ does has root phases those of $c_{21}$ (\lean{det21},
 The declarations named with each result are proved in Lean~4~\citep{lean4} in
 lean-ski~\citep{leanski}; unqualified names are in the namespace \lean{OrbitHeis}, and every named
 declaration uses no axioms beyond \lean{propext} and \lean{Quot.sound}. By hand are the embedding of
-$\Hs$ in $H_3(\mathbb Z)$ and its class, the identity $K=xy$, and the assembly of
-Corollaries~\ref{cor:pow} and~\ref{cor:comm} and Propositions~\ref{prop:det} and~\ref{prop:oneloop}
-from the named statements. All statements concern certificate data, or one term with a passing
-certificate.
+$\Hs$ in $H_3(\mathbb Z)$ and its class, and the assembly of Corollaries~\ref{cor:pow}
+and~\ref{cor:comm} and Propositions~\ref{prop:pol}--\ref{prop:oneloop} from the named statements.
+All statements concern certificate data, or one term with a passing certificate.
 
 Within this certificate format the image is always class-$2$ data (Theorem~\ref{thm:hom}). Drift and
 block length add, and the only interaction is the central term $xy'$, a drift times a block length;
 correspondingly the counter value is at most affine in the number of rounds
-(\lean{OrbitArith.no\_superlinear}). Leaving class~$2$ needs a wider format with one of three
-features: a counter whose increment depends on another counter (coupling), a block whose length
-grows with a counter (nesting), or control that tests a counter for zero (zero test). No checked
-certificate exhibits any of the three on a pure-$S$ term. Whether some pure-$S$ term has a certified
-orbit outside this class-$2$ format is open. Also open are whether gauge, cut, power and rotation
-exhaust the freedom of presentation, and whether a term has a canonical choice of generators; the
-generators of a passing certificate need not form a deterministic set. Chen's iterated
-integrals~\citep{chen57} and the Chen--Fox--Lyndon factorization of words~\citep{cfl58} suggest a
-higher-order analogue, an image in a free nilpotent group of higher class, together with a canonical
-factorization of generator words; neither is attempted here, and whether such a factorization would
-be stable under gauge and cut is not known.
+(\lean{OrbitArith.no\_superlinear}). The format cannot express a counter whose increment depends on
+another counter (coupling), a block whose length grows with a counter (nesting), or control that
+tests a counter for zero (zero test), so no certificate here exhibits any of the three. We expect,
+as a heuristic and not a theorem, that leaving class~$2$ needs a format with one of them. Whether
+some pure-$S$ term has a certified orbit outside this class-$2$ format is open. Also open are
+whether cut, power and rotation exhaust the changes of presentation that the run cannot see, and
+whether a term has a canonical choice of generators; we have not shown that the generators of a
+passing certificate can fail to form a deterministic set. Chen's iterated integrals~\citep{chen57}
+and the Chen--Fox--Lyndon factorization of words~\citep{cfl58} suggest a higher-order analogue, an
+image in a free nilpotent group of higher class, together with a canonical factorization of
+generator words; neither is attempted here, and whether such a factorization would be stable under
+cut is not known.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

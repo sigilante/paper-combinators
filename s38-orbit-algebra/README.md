@@ -2,13 +2,12 @@
 
 `main.tex` is the paper; `make` builds `main.pdf` with latexmk. Page budget: 10 pages (the draft has 9).
 
-Lean: lean-ski, branch `p3-cfl` @ `04ddafd` (the macro `\leancommit` in `main.tex`). That branch contains
-`p3-prim` @ `3d64bfe` (`Ski/OrbitPrim.lean`, the module of the main theorem) and adds `Ski/OrbitHeis.lean`,
-which the paper uses only for Remark 12 (`split21`). `Ski/OrbitAlg.lean` is on lean-ski master (PR #128);
-`Ski/MultiCert.lean` and `Ski/StallLaw.lean` are on master. Both branches are local (not pushed) as of
-2026-12-15. `MultiCounter.trun_subst`, mentioned after Lemma 1 and not used, is on the sibling branch
-`p3-orbC` @ `7c517eb`. Every name below is in the axiom gate of `Ski/Audit.lean` on its branch
-(`#audit_clean`, only `propext` and `Quot.sound`).
+Lean: lean-ski, branch `p3-cfl` @ `04ddafd` (written literally in the `leanski` entry of `refs.bib`; the
+merge train is landing `p3-cfl` on lean-ski master, after which the commit there is to be updated). That
+branch contains `p3-prim` @ `3d64bfe` (`Ski/OrbitPrim.lean`, the module of the main theorem) and adds
+`Ski/OrbitHeis.lean` (Example 8's `conj(c21,1)` cycle, Corollary 11(5), Remark 12). `Ski/OrbitAlg.lean`,
+`Ski/MultiCert.lean` and `Ski/StallLaw.lean` are on master. Every name below is in the axiom gate of
+`Ski/Audit.lean` (`#audit_clean`, only `propext` and `Quot.sound`).
 
 ## Names in Lean
 
@@ -28,26 +27,30 @@ which the paper uses only for Remark 12 (`split21`). `Ski/OrbitAlg.lean` is on l
 | Proposition 5 | `OrbitAlg.check_factor`, `OrbitAlg.check_comp` (also `check_iff`, `phaseOk_eq`) |
 | Definition 6 | `OrbitAlg.seq`, `OrbitAlg.pow`, `OrbitAlg.conj`; `OrbitPrim.conj_phases` |
 | Proposition 7(1) | `OrbitAlg.check_seq`, `drift_seq`, `cycLen_seq` (with `MCert.cnt_add` to read `cnt 0 len n` as `n + drift`) |
-| Proposition 7(2) | `OrbitAlg.check_pow`, `steps_pow`, `nAt_pow`, `drift_pow`, `cycLen_pow` |
+| Proposition 7(2) (no passing hypothesis except for the drift) | `OrbitAlg.check_pow`, `steps_pow`, `nAt_pow`, `cycLen_pow`; `drift_pow` (phases pass) |
 | Proposition 7(3) | `OrbitAlg.check_conj`, `steps_conj`, `nAt_conj`, `drift_conj` |
-| Example 8 | `OrbitAlg.check_pow21`, `check_conj21`, `check_seq21`; `OrbitPrim.cycLen_pow21`, `OrbitPrim.not_times21` |
+| Example 8 | `OrbitAlg.check_pow21`, `check_conj21`, `check_seq21`; `OrbitPrim.cycLen_pow21`, `OrbitPrim.not_times21`; `29 + 16n`: `OrbitHeis.phi_conj21`, `OrbitHeis.cycLen_phi` |
 | equality of certificates | `OrbitPrim.mcert_ext` |
 | `v^k`; primitive; decidable; `c21` primitive | `OrbitAlg.rep`; `OrbitPrim.Primitive`; `OrbitPrim.primitive_iff`; `OrbitPrim.primitive21` |
 | root, exponent, `per` | `OrbitPrim.root`, `OrbitPrim.wexpo`, `OrbitPrim.per` |
 | Lemma 9 | `OrbitPrim.root_factor`, `root_primitive`, `eq_of_rep_eq` (via `Per`, `per_gcd`, `rep_of_per`, `len_eq_of_prim`), `root_rotateLeft` (via `rotateLeft_rep`, `primitive_rotateLeft`) |
 | `prim`, `expo` | `OrbitPrim.prim`, `OrbitPrim.expo` |
 | Theorem 10 | `OrbitPrim.passing_factor` (with `pow_prim`, `check_prim`, `pow_inj`, `prim_unique`) |
-| Corollary 11 | `OrbitPrim.steps_prim`, `nAt_prim`, `len_prim`, `drift_prim`, `cycLen_sum`, `prim_conj`, `prim_conj_comm` |
-| after Corollary 11 | `OrbitPrim.prim_pow21`; `OrbitArith.lenK_closed` |
+| Corollary 11 | (1) `OrbitPrim.steps_prim`, `nAt_prim`, `zAt_prim`; (2) `len_prim`, `drift_prim`; (3) `cycLen_sum`; (4) `prim_conj`, `prim_conj_comm`; (5) `cycLen_sum`, `OrbitHeis.cycSum_closed`, `OrbitHeis.cycLen_phi`, `OrbitHeis.drift_phi` |
+| after Corollary 11 | `OrbitArith.lenK_closed` (slope B = sum of block lengths); `OrbitPrim.prim_pow21` |
 | Remark 12 | `OrbitHeis.c21s`, `OrbitHeis.split21`, `OrbitHeis.split21_ret`, `OrbitHeis.split21_len` |
 
-Not in Lean (pencil, stated as such or as arithmetic in the text): the cycle of `conj(c21,1)` written as
-`29 + 16n` (Lean has `OrbitHeis.phi_conj21` and `cycLen_phi`, not cited); the identity
-`Λ_c(n) = k Λ_p(n) + B d k(k-1)/2` (from `cycLen_sum` and `lenK_closed`); `seq(c21,c21)` having the phase
-list of `pow(c21,2)` (`rep 2 l = l ++ (l ++ [])`); the remark that a cut at the first or last step of a frame
-fails (`phaseOk` requires `frameLen ≥ 1`); the closing conjecture.
+Not in Lean (pencil): `seq(c21,c21)` having the phase list of `pow(c21,2)` (`rep 2 l = l ++ (l ++ [])`);
+Remark 12's primitivity of the three-phase list (phases 0 and 2 have block lengths 8 and 0;
+`split21_len` gives only the lengths 3 and 2); the remark that a cut at the first or last step of a frame
+fails (`phaseOk` requires `frameLen ≥ 1`); Conjecture 13.
 
 ## Status
 
 - 2026-12-15: first draft, 9 pages, builds clean (no undefined references, no overfull boxes). Not yet
   reviewed (Wizard for statement fidelity, Grammarian for prose).
+- 2026-12-15: revised after Wizard (SOUND WITH FIXES, W1–W12) and Grammarian (G1–G5) reviews:
+  introduction rebuilt around the orbit algebra; Proposition 7(2) without a passing hypothesis (removes
+  the loop in Theorem 10's proof); Corollary 11(5) added; Conjecture 13 stated once; related work and
+  disclaimers moved to §6. 9 pages, builds clean. `\leancommit` macro removed; commit written literally in
+  `refs.bib`.

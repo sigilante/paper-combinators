@@ -7,14 +7,11 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% The Lean library: lean-ski, branch p3-cfl (which contains p3-prim at 3d64bfe), at this commit.
-%% Change it here only.
-\newcommand{\leancommit}{04ddafd}
-
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
@@ -53,76 +50,72 @@
 The head step of the combinator $S$ is $S\,a\,b\,c\,r_1\cdots r_k\hto a\,c\,(b\,c)\,r_1\cdots r_k$.
 A round certificate proves that the head run of a closed term never stops. It names a counter, the
 terms $X_n=\gamma^n[\beta]$ for an open context $\gamma$ and a base $\beta$, and a cyclic list of
-phases; each phase is a finite open run that the counter pumps, and a finite check verifies
-every phase once for all values of the counter. We read these certificates as an algebra. Its
-generators are the phases; certificates compose by sequencing, by raising to a power (repeating the
-phase list) and by conjugation (reading the cycle from another phase); and the drift, the growth of
-the counter in one cycle, is additive. The one theorem proved is unique primitive factorization:
-every passing certificate is the $k$-th power of a certificate whose phase list is not a proper
-power, for exactly one such certificate and one $k\ge1$, and conjugating the certificate rotates
-its root. The drift and the number of phases multiply by $k$; the number of head steps in one
-cycle does not, since the $k$ sub-cycles run at growing values of the counter. Uniqueness is a
-statement about certificate data, not about terms or runs. Every lemma, proposition and theorem is mechanized in Lean~4
-using only the axioms of propositional extensionality and quotient soundness. Nothing here bears
-on whether pure $S$ is computationally universal.
+phases; each phase is a finite open run that the counter pumps, and a finite check verifies every
+phase once for all values of the counter. The orbit algebra is the set of passing certificates over
+a counter with three operations: sequencing, powers (the phase list repeated) and conjugation (the
+cycle read from another phase). Its generators are the phases, each with the entry its frame exits
+into. The drift, the growth of the counter in one cycle, adds under sequencing, multiplies by $k$
+under the $k$-th power and is unchanged by conjugation. The one theorem proved is unique primitive
+factorization: every passing certificate is the $k$-th power of exactly one certificate whose phase
+list is not a proper power, with exactly one $k\ge1$, and conjugation rotates this root. The number
+of phases and the drift multiply by $k$. The number of head steps in one cycle need not: for
+$k\ge2$ it is not $k$ times that of the root whenever the root has positive drift and positive total
+block length, since the $k$ sub-cycles run at growing values of the counter. Uniqueness is a
+statement about certificate data, not about terms or runs. Every lemma, proposition and theorem is
+mechanized in Lean~4 using only the axioms of propositional extensionality and quotient soundness.
 \end{abstract}
 \keywords{combinatory logic, combinator $S$, non-termination certificates, primitive words}
 \maketitle
 
 \section{Introduction}
 
-Whether a closed term built from $S$ alone has a normal form is decidable, by a theorem of
-Waldmann~\citep{waldmann-ic}. Certificates of
-non-termination for $S$ are not new either: Endrullis and Zantema give an automaton and an affine
-pattern family~\citep{ez15}. This paper is about the shape of such certificates. In the traces
-of many non-normalizing $S$-terms the head run is built from \emph{counters}: a term $X_n=\gamma^n[\beta]$,
-an open context $\gamma$ iterated over a base $\beta$, is consumed one layer at a time by a fixed
-open run (a \emph{block}), after which a fixed open run (a \emph{frame}) rebuilds a larger counter,
-and the pattern repeats. A \emph{round certificate} (Section~\ref{sec:cert}) records a cyclic list
-of such \emph{phases}, and a finite check proves the whole infinite run. The counter grows by a fixed
-amount, the \emph{drift}, per cycle; its growth is affine, as in the pattern terms $t\,\sigma^n\mu$ of
-Emmes, Enger and Giesl~\citep{eeg12} and in the bouncers of the Busy Beaver
-deciders~\citep{bbc-part1}.
+The head run of a term built from $S$ can go round a track. A counter $X_n=\gamma^n[\beta]$, an
+open context $\gamma$ iterated $n$ times over a base $\beta$, is eaten one layer at a time by a fixed
+open run, the \emph{block}. A fixed open run, the \emph{frame}, then builds a larger counter. Each
+block-and-frame pair is a \emph{phase}. A \emph{round certificate} lists the phases
+in cyclic order, and a finite check proves that the run never stops (Section~\ref{sec:cert}).
 
-The foreground idea of this paper is the \emph{orbit algebra} (Section~\ref{sec:alg}). A certificate
-is a closed word of generators, one per phase, over one counter. Certificates compose by
-\emph{sequencing} two phase lists, by \emph{powers} (a phase list repeated $k$ times), and by
-\emph{conjugation} (the cycle read from another phase); the drift is additive under the first,
-multiplied by $k$ under the second, and unchanged by the third. The analogy we intend is arithmetic.
-Generators play the part of primes, and the one theorem proved here
-(Theorem~\ref{thm:main}) is the analogue of the fact that every integer $n\ge2$ is a power $m^k$
-of exactly one integer $m$ that is not itself a perfect power: \emph{every passing certificate is a
-power of exactly one primitive certificate, with exactly one exponent, and conjugation rotates
-that root.} The word-level fact is classical~\citep{ls62,lothaire}; the content of the theorem is
-that the root of a passing certificate passes, has the same run, and determines the cycle law.
+A certificate is thus a necklace of phases, and a necklace admits three operations: join two
+(\emph{sequencing}, $\seq$), go round $k$ times (the $k$-th \emph{power}, $\pow$), and start at
+another bead (\emph{conjugation}, $\conj$). \emph{The orbit algebra is the set of passing
+certificates over a counter with these three operations} (Section~\ref{sec:alg}). The \emph{drift},
+the growth of the counter in one cycle, adds under $\seq$, multiplies by $k$ under $\pow$, and is
+unchanged under $\conj$.
 
-We state plainly what is not claimed. Nothing here bears on whether pure $S$ is computationally
-universal, a question asked by Wolfram~\citep{wolfram-cv}; $S$ alone is not a combinatory basis,
-since it defines only $\lambda I$-terms~\citep{church41}. Uniqueness is of certificate data: a term
-has many passing certificates, and their roots need not agree (Remark~\ref{rem:same}). And the
-literal reading ``one cycle of $p^k$ takes $k$ times as many head steps as one cycle of $p$'' is
-false: one cycle of $p^k$ from counter value $n$ is the sum of $k$ cycles of $p$ at
-$n,n+d,\dots,n+(k-1)d$, where $d$ is the drift of $p$ (Example~\ref{ex:times}).
+Going round twice gives a different necklace but the same run. Which certificate, then, is the
+root? Arithmetic suggests the answer: every integer $n\ge2$ is $m^k$ for exactly one integer $m$
+that is not itself a perfect power. Call a passing certificate a \emph{certified cycle}, and a
+certificate whose phase list is not a proper power a \emph{primitive cycle}. Our one theorem
+(Theorem~\ref{thm:main}) says that \emph{every certified cycle is the $k$-th power of exactly one
+primitive cycle, with exactly one $k\ge1$, and conjugation rotates that root.} For words this is
+the classical uniqueness of primitive roots~\citep{ls62,lothaire}. What is new is that the root
+passes for the same term, with the same run, and that the cycle length of the power is a sum over
+shifted counter values rather than a multiple.
 
-Every definition below, apart from notation, transcribes a definition of the Lean development lean-ski~\citep{leanski}, in
-Lean~4~\citep{lean4}, and every lemma, proposition and theorem names its Lean theorem. All of them
-use only the axioms \lean{propext} and \lean{Quot.sound}, as the library's axiom gate checks.
+The term $t_{21}$ of Example~\ref{ex:c21} shows the difference. One cycle of its certificate from
+counter value $n$ takes $37+16n$ head steps, and the counter grows by $1$. Two cycles, read as one
+cycle of the square, take $(37+16n)+(37+16(n+1))=90+32n$ steps, not $74+32n$.
+
+Every definition below, apart from notation, transcribes a definition of the Lean development
+lean-ski~\citep{leanski}, in Lean~4~\citep{lean4}, and every lemma, proposition and theorem names
+its Lean theorem. All of them use only the axioms \lean{propext} and \lean{Quot.sound}, as the
+library's axiom gate checks.
 
 \section{Head runs and open runs}\label{sec:runs}
 
 \emph{Terms} are built from $S$ by application, which associates to the left. (The Lean type also
 has the atoms $K$ and $I$; a head step never contracts them, and every result below holds for
 those terms too.) The \emph{head step} is $S\,a\,b\,c\,r_1\cdots r_k\hto a\,c\,(b\,c)\,r_1\cdots r_k$.
-Write $\Hd{m}{t}{v}$ when the head run of $t$ reaches $v$ in exactly $m$ head steps, every term
-before $v$ being headed by $S$ (\lean{ParityStack.Hd}). The head run of $t$ is \emph{endless} if
-it has a head step at every stage (\lean{Race.Endless}).
+Write $\Hd{m}{t}{v}$ when the head run of $t$ reaches $v$ in exactly $m$ head steps
+(\lean{ParityStack.Hd}). The head run of $t$ is \emph{endless} if it has a head step at every stage
+(\lean{Race.Endless}).
 
 \emph{Open terms} are built from $S$ and variables $x_0,x_1,\dots$ by application
 (\lean{StallLaw.Tm}). A variable at the head is never contracted, so the \emph{open run}
-$\trun(m,u)$ of an open term $u$ is the head run read on open terms; it is defined when the first
-$m$ terms are headed by $S$ (\lean{StallLaw.trun}). For a map $e$ from variables to closed terms,
-$u[e]$ is the instance of $u$. A context $\gamma$ is an open term whose every variable is the hole;
-$\gamma[u]$ fills it with $u$, and $\gamma^n[u]$ iterates.
+$\trun(m,u)$ of an open term $u$ is the head run read on open terms; it is defined when each of the
+first $m$ terms has an $S$-redex at the head (\lean{StallLaw.trun}). For a map $e$ from variables
+to closed terms, $u[e]$ is the instance of $u$. A context $\gamma$ is an open term whose every
+variable is the hole; $\gamma[u]$ fills it with $u$, and $\gamma^n[u]$ iterates.
 
 \begin{lemma}[\lean{StallLaw.lift}]\label{lem:lift}
 If $\trun(m,u)=v$, then $\Hd{m}{u[e]}{v[e]}$ for every instantiation $e$.
@@ -130,20 +123,18 @@ If $\trun(m,u)=v$, then $\Hd{m}{u[e]}{v[e]}$ for every instantiation $e$.
 
 \begin{proof}
 By induction on $m$. A head step of $u$ contracts $S\,a\,b\,c$ at the head and rearranges
-$a,b,c$ without inspecting them, so it commutes with instantiation, and an instance of an
-$S$-headed term is $S$-headed.
+$a,b,c$ without inspecting them, so it commutes with instantiation, and an instance of a term
+with an $S$-redex at the head has one there too.
 \end{proof}
 
-So one finite open computation is a theorem about infinitely many closed runs. The same argument
-shows that the open run commutes with substitution of open terms
-(\lean{MultiCounter.trun\_subst}, on a sibling branch of the library); we do not need that form.
+So one finite open computation is a theorem about infinitely many closed runs.
 
 \section{Round certificates}\label{sec:cert}
 
-A \emph{counter} is a pair $(\gamma,\beta)$ of a context and a closed base; its value $n$ is the
-term $X_n=\gamma^n[\beta]$ (\lean{MultiCert.MCert.X}). An open \emph{template} is an open term in
-three variables, $g=x_0$ (the counter being consumed), $Y=x_1$ (the next counter, read only) and
-$Z=x_2$ (a rotating entry); $T[u,v,w]$ fills them.
+A \emph{counter} is a pair $(\gamma,\beta)$ of a context and a closed base; its value $n$ names the
+term $X_n=\gamma^n[\beta]$ (\lean{MultiCert.MCert.X}). An open \emph{template} is an open term read
+in three variables, $g=x_0$ (the counter being consumed), $Y=x_1$ (the next counter, read only) and
+$Z=x_2$ (a rotating entry); $T[u,v,w]$ fills them, and other variables are read as $S$.
 
 \begin{definition}[\lean{MultiCert.Phase}, \lean{MultiCert.MCert}]\label{def:cert}
 A \emph{phase} $p$ consists of a template $T_p$; a \emph{block}: a length $\ell_p$, an open term
@@ -167,15 +158,20 @@ The certificate \emph{passes for} a closed term $t$, $\chk(c,t)$, if $L\ge1$, ev
 passes, and the head run of $t$ reaches, in $\tau$ steps, $R_0(n_0,z_0)$ applied to some list
 (\lean{MultiCert.check}). Every test is a finite computation.
 
-The \emph{increment} of phase $i$ is $\delta_i=e_{p_i}-c_{p_{i+1}}$; the next value is
-$\nxt_i(n)=n+\delta_i$ and the \emph{round} from phase $i$ at value $n$ takes
-$f_{p_i}+\ell_{p_{i+1}}\,(n+a_{p_i})$ head steps (\lean{MultiCert.MCert.nxt},
-\lean{phaseLen}). The \emph{drift} is $\drift(c)=\delta_0+\dots+\delta_{L-1}$, the growth of the
-value in one cycle (\lean{MultiCert.MCert.drift}), and the \emph{cycle length} $\Len_c(n)$ is the
+For certificates whose phases pass, so that $c_{p_{i+1}}\le e_{p_i}$, the \emph{increment} of phase
+$i$ is $\delta_i=e_{p_i}-c_{p_{i+1}}$ and the next value is $\nxt_i(n)=n+\delta_i$ (the Lean
+definition uses truncated subtraction, \lean{MultiCert.MCert.nxt}). The \emph{round} from phase
+$i$ at value $n$ is the frame of phase $i$ followed by $n+a_{p_i}$ blocks of phase $i+1$; it takes
+$f_{p_i}+\ell_{p_{i+1}}\,(n+a_{p_i})$ head steps (\lean{MultiCert.MCert.phaseLen}).
+
+The \emph{drift} $\drift(c)=\delta_0+\dots+\delta_{L-1}$ is the growth of the value in one
+cycle of $L$ rounds (\lean{MultiCert.MCert.drift}). The \emph{cycle length} $\Len_c(n)$ is the
 number of head steps of the $L$ rounds from phase $0$ at value $n$, the $i$-th round at value
-$n+\delta_0+\dots+\delta_{i-1}$ (\lean{lenK\,0\,L\,n}). The \emph{counter value} $\nAt_c(r)$ and the
-step count $\steps_c(r)$ at the start of round $r$ are $n_0$ and $\tau$ for $r=0$, and follow by
-$\nxt$ and by adding round lengths (\lean{MultiCert.MCert.nAt}, \lean{steps}).
+$n+\delta_0+\dots+\delta_{i-1}$ (\lean{MultiCert.MCert.lenK\,0\,L\,n}).
+
+The \emph{counter value} $\nAt_c(r)$ and the step count $\steps_c(r)$ at the start of round $r$
+are $n_0$ and $\tau$ for $r=0$; each round applies $\nxt$ to the first and adds its length to the
+second (\lean{MultiCert.MCert.nAt}, \lean{MultiCert.MCert.steps}).
 
 \begin{lemma}[\lean{MultiCert.MCert.phase}, \lean{MultiCert.MCert.cycle}, \lean{MultiCert.run}, \lean{MultiCert.endless}]\label{lem:sound}
 If every phase of $c$ passes, then for every $i$, $n$, $Z$ and rest $\vec r$, the head run of
@@ -196,7 +192,7 @@ The terms below the template are never read. Chaining $L$ rounds gives the cycle
 the transient gives the run, and since $f_p\ge1$, $\steps_c(r)\ge r$, so the run is endless.
 \end{proof}
 
-A passing certificate also shows, through the Church--Rosser theorem, that $t$ has no normal form
+By the Church--Rosser theorem, a passing certificate also shows that $t$ has no normal form
 (\lean{MultiCert.sound}).
 
 \begin{example}[\lean{MultiCert.c21}, \lean{OrbitAlg.check\_c21},\newline \lean{MultiCert.drift\_21\_32\_36}, \lean{MultiCert.cycleLen\_21\_32\_36}]\label{ex:c21}
@@ -205,10 +201,15 @@ $c_{21}$ with the counter $\gamma[x]=C\,x$, $C=S\,(S\,S)\,(S\,(S\,S)\,(S\,S\,(S\
 $\beta=S\,(S\,S)\,(S\,(S\,S)\,(S\,(S\,S)))\,(S\,S\,(S\,(S\,S)))$, two
 phases (blocks of $8$ steps; frames of $15$ and $14$ steps with $(c,a,e)=(0,0,1)$ and $(0,0,0)$),
 $\tau=14$ and $n_0=0$. Its drift is $1$, and one cycle from value $n$ takes
-$(15+8n)+(14+8(n+1))=37+16n$ head steps. The check is by kernel evaluation.
+$(15+8n)+(14+8(n+1))=37+16n$ head steps. Kernel evaluation performs the check.
 \end{example}
 
 \section{The orbit algebra}\label{sec:alg}
+
+An \emph{orbit} is the endless head run of a closed term, and a passing certificate is a finite
+description of one. The \emph{orbit algebra} over a counter $(\gamma,\beta)$ is the set of round
+certificates over $(\gamma,\beta)$ that pass for some term, with the operations $\seq$, $\pow$ and
+$\conj$ of Definition~\ref{def:ops}. Its elements factor into generators.
 
 \subsection{Generators}
 The \emph{entry} of a phase is the part that the previous frame must reach and that its own block
@@ -231,18 +232,18 @@ $i+1$; reading indices mod $L$ makes the word closed.
 \end{proof}
 
 So the factorization of a certificate into generators is free; what carries content is which closed
-words pass. The operations below act on certificates.
+words pass.
 
 \subsection{Operations}
 
 \begin{definition}[\lean{OrbitAlg.seq}, \lean{OrbitAlg.pow}, \lean{OrbitAlg.conj}]\label{def:ops}
 Let $c$, $d$ be certificates and $k,j\ge0$.
 \begin{itemize}
-\item $\seq(c,d)$ is $c$ with the phase list of $c$ followed by that of $d$.
+\item $\seq(c,d)$ is $c$ with the phase list of $d$ appended to its own.
 \item $\pow(c,k)$ is $c$ with its phase list repeated $k$ times.
-\item $\conj(c,j)$ has the counter of $c$, the phase list $p_j,p_{j+1},\dots,p_{j+L-1}$ of $c$,
-and the transient $\tau=\steps_c(j)$, $n_0=\nAt_c(j)$, $z_0$ the entry of $c$'s run at round $j$:
-the same cycle read from phase $j$.
+\item $\conj(c,j)$ is the same cycle read from phase $j$: it has the counter of $c$ and the phase
+list $p_j,p_{j+1},\dots,p_{j+L-1}$ of $c$. Its transient is $\tau=\steps_c(j)$, $n_0=\nAt_c(j)$,
+and $z_0$ is the entry of $c$'s run at round $j$.
 \end{itemize}
 \end{definition}
 
@@ -251,33 +252,36 @@ Write $c\sim_0 d$ if $c$ and $d$ have the same counter and the first phases of $
 same entry.
 
 \begin{proposition}\label{prop:ops}
-Let $c$ pass for $t$, and let $k\ge1$ and $j\ge0$.
+Let $k\ge1$ and $j\ge0$.
 \begin{enumerate}
-\item \textup{(\lean{check\_seq}, \lean{drift\_seq}, \lean{cycLen\_seq})} If every phase of $d$
-passes, $L_d\ge1$ and $c\sim_0d$, then $\seq(c,d)$ passes for $t$,
-$\drift(\seq(c,d))=\drift(c)+\drift(d)$ and
+\item \textup{(\lean{check\_seq}, \lean{drift\_seq}, \lean{cycLen\_seq}, \lean{MultiCert.MCert.cnt\_add})}
+Let $c$ pass for $t$. If every phase of $d$ passes, $L_d\ge1$ and $c\sim_0d$, then $\seq(c,d)$
+passes for $t$, $\drift(\seq(c,d))=\drift(c)+\drift(d)$ and
 $\Len_{\seq(c,d)}(n)=\Len_c(n)+\Len_d(n+\drift(c))$.
-\item \textup{(\lean{check\_pow}, \lean{steps\_pow}, \lean{nAt\_pow}, \lean{drift\_pow},
-\lean{cycLen\_pow})} $\pow(c,k)$ passes for exactly the terms $c$ passes for; it has the same
-counter values and step counts at every round; and $\drift(\pow(c,k))=k\,\drift(c)$.
+\item \textup{(\lean{check\_pow}, \lean{steps\_pow}, \lean{nAt\_pow}, \lean{cycLen\_pow},
+\lean{drift\_pow})} For every certificate $c$, $\pow(c,k)$ passes for $t$ if and only if $c$ does;
+it has the counter value and step count of $c$ at every round; and one cycle of $\pow(c,k)$ is $k$
+cycles of $c$. If every phase of $c$ passes, $\drift(\pow(c,k))=k\,\drift(c)$.
 \item \textup{(\lean{check\_conj}, \lean{steps\_conj}, \lean{nAt\_conj}, \lean{drift\_conj})}
-$\conj(c,j)$ passes for $t$; round $r$ of $\conj(c,j)$ is round $r+j$ of $c$; and
-$\drift(\conj(c,j))=\drift(c)$.
+Let $c$ pass for $t$. Then $\conj(c,j)$ passes for $t$; round $r$ of $\conj(c,j)$ has the counter
+value and step count of round $r+j$ of $c$; and $\drift(\conj(c,j))=\drift(c)$.
 \end{enumerate}
-All names are in the namespace \lean{OrbitAlg}.
+Names without a module are in the namespace \lean{OrbitAlg}.
 \end{proposition}
 
 \begin{proof}
-(1) The phases of $\seq(c,d)$ are those of $c$ and then those of $d$; the last phase of $c$
-exits into the entry of $d$'s first phase, which is that of $c$'s first, and the last phase of $d$
-exits into the entry of $c$'s first, which is that of $d$'s first. So every generator is a generator
-of $c$ or of $d$ with an unchanged exit, and the round state of phase $0$, hence the transient test,
-is $c$'s. The drift and the cycle length split at index $L_c$, and since the phases of $c$ pass,
-its cycle from $n$ ends at $n+\drift(c)$ (Lemma~\ref{lem:sound}), where $d$'s cycle starts.
+(1) The phases of $\seq(c,d)$ are those of $c$ and then those of $d$. The last phase of $c$ now
+exits into the first phase of $d$, whose entry equals the entry of $c$'s first phase; the last
+phase of $d$ now exits into the first phase of $c$, whose entry equals the entry of $d$'s first
+phase. So every generator of $\seq(c,d)$ is a generator of $c$ or of $d$ with an unchanged exit,
+and the round state of phase $0$, hence the transient test, is that of $c$. The drift and the cycle
+length split at index $L_c$; the cycle of $d$ starts at the value where the cycle of $c$ from $n$
+ends, which is $n+\drift(c)$ because the phases of $c$ pass (\lean{cnt\_add}).
 
 (2) For $k\ge1$, phase $i$ of $\pow(c,k)$ is phase $i\bmod L$ of $c$, so $\ok$, $R$, $\nxt$ and
-the round lengths are the same functions of the index, and so is the check. The drift of $k$
-consecutive cycles is $k\,\drift(c)$, because the increments of one cycle do not depend on $n$.
+the round lengths are the same functions of the index, and so is the check; no phase test is
+assumed. If the phases pass, the increments of one cycle do not depend on $n$, so $k$ consecutive
+cycles add $k\,\drift(c)$.
 
 (3) Phase $i$ of $\conj(c,j)$ is phase $i+j$ of $c$, and by Lemma~\ref{lem:sound} the head run of
 $t$ reaches round $j$ of $c$ in $\steps_c(j)$ steps. A cycle read from phase $j$ has the same
@@ -285,14 +289,15 @@ increments in another order.
 \end{proof}
 
 So, on certificates whose phases pass, the drift is a homomorphism from $\seq$ and $\pow$ to
-$(\mathbb N,+)$ and is invariant under conjugation. The cycle length is not: Proposition~\ref{prop:ops}(1) adds the
-second cycle at a shifted value, and the next example shows what this does to powers.
+$(\mathbb N,+)$ and is invariant under conjugation. The cycle length is not:
+Proposition~\ref{prop:ops}(1) adds the second cycle at a shifted value.
+Example~\ref{ex:times} shows the effect on powers.
 
-\begin{example}[\lean{OrbitAlg.check\_pow21}, \lean{OrbitAlg.check\_conj21}, \lean{OrbitAlg.check\_seq21}, \lean{OrbitPrim.cycLen\_pow21}, \lean{OrbitPrim.not\_times21}]\label{ex:times}
+\begin{example}[\lean{OrbitAlg.check\_pow21}, \lean{OrbitAlg.check\_conj21}, \lean{OrbitAlg.check\_seq21}, \lean{OrbitPrim.cycLen\_pow21}, \lean{OrbitPrim.not\_times21}, \lean{OrbitHeis.phi\_conj21}, \lean{OrbitHeis.cycLen\_phi}]\label{ex:times}
 The certificates $c_{21}$, $\pow(c_{21},2)$, $\seq(c_{21},c_{21})$ (which has the phase list of
 $\pow(c_{21},2)$) and $\conj(c_{21},1)$ all pass for $t_{21}$. One cycle of $\pow(c_{21},2)$ from
-value $n$ takes $(37+16n)+(37+16(n+1))=90+32n$ head steps, not $2(37+16n)=74+32n$. By the round
-formula of Section~\ref{sec:cert}, one cycle of $\conj(c_{21},1)$ takes $(14+8n)+(15+8n)=29+16n$.
+value $n$ takes $(37+16n)+(37+16(n+1))=90+32n$ head steps, not $2(37+16n)=74+32n$. One cycle of
+$\conj(c_{21},1)$ takes $(14+8n)+(15+8n)=29+16n$.
 \end{example}
 
 \subsection{What ``the same'' means}\label{sec:same}
@@ -300,15 +305,15 @@ Two certificates are \emph{equal} if their six fields are equal: counter $(\gamm
 list, $\tau$, $n_0$ and $z_0$, phases being compared field by field
 (\lean{OrbitPrim.mcert\_ext}). Two certificates \emph{certify the same term} if both pass for it.
 These differ: $c_{21}$, $\pow(c_{21},2)$ and $\conj(c_{21},1)$ are three unequal certificates of
-$t_{21}$. Every statement of uniqueness below is about equality.
+$t_{21}$. Uniqueness below is of certificate data, not of terms or runs.
 
 \subsection{Primitive certificates}
 For a list $v$ and $k\ge0$, $v^k$ is $v$ repeated $k$ times (\lean{OrbitAlg.rep}). A list $u$ is
 \emph{primitive} if $u\ne[\,]$ and $u\ne v^k$ for every list $v$ and every $k\ge2$
-(\lean{OrbitPrim.Primitive}). A certificate is \emph{primitive} if its phase list is.
+(\lean{OrbitPrim.Primitive}). A certificate is \emph{primitive}, a \emph{primitive cycle}, if its
+phase list is primitive; a \emph{certified cycle} is a certificate that passes for some term.
 Primitivity is decidable (\lean{OrbitPrim.primitive\_iff}), and $c_{21}$ is primitive
-(\lean{OrbitPrim.primitive21}). A primitive certificate is a \emph{primitive cycle}; a passing
-certificate is a \emph{certified cycle}.
+(\lean{OrbitPrim.primitive21}).
 
 \section{Unique primitive factorization}\label{sec:main}
 
@@ -330,7 +335,7 @@ All names are in the namespace \lean{OrbitPrim}.
 (1) $d=|w|$ qualifies, so $\mathrm{per}(w)$ exists. If the root were $v^m$ with $m\ge2$, then $w$
 would be a power of $v$ with $|v|<\mathrm{per}(w)$, against minimality.
 
-(2) Let $w=u^k$ and $N=|w|>0$. Call $d$ a \emph{cyclic period} of $w$ if
+(2) Let $w=u^k$ and $N=|w|>0$ (so $k'\ge1$ too). Call $d$ a \emph{cyclic period} of $w$ if
 $w_i=w_{(i+d)\bmod N}$ for all $i<N$. Cyclic periods contain $0$ and are closed under sums and under
 differences $d-d'$ with $d'\le d$, hence under $\bmod$ and, by Euclid's algorithm, under $\gcd$.
 Both $|u|$ and $|u'|$ are cyclic periods, so $g=\gcd(|u|,|u'|)$ is one; as $g\mid N$, the list $w$
@@ -341,9 +346,8 @@ $v$, and primitivity forces $u=v$; likewise $u'=v$. Then $k|u|=k'|u|$ gives $k=k
 $\rot_ju=v^m$, rotating back gives $u=(\rot_{-j}v)^m$. Apply (2).
 \end{proof}
 
-Part (2) is the classical uniqueness of primitive roots~\citep{ls62,lothaire}. Because both
-periods divide $N$, the argument above needs no Fine--Wilf theorem~\citep{fw65}; the Lean proof
-follows it.
+Part (2) is the classical uniqueness of primitive roots~\citep{ls62,lothaire}; since both periods
+divide $N$, the argument needs no Fine--Wilf theorem~\citep{fw65}.
 
 For a certificate $c$, let $\prim(c)$ be $c$ with its phase list replaced by the root of that list,
 and $\expo(c)$ the exponent (\lean{OrbitPrim.prim}, \lean{OrbitPrim.expo}).
@@ -358,77 +362,84 @@ $p=\prim(c)$ and $k=\expo(c)$.
 \begin{proof}
 $L\ge1$, so Lemma~\ref{lem:words}(1) gives $\pow(\prim(c),\expo(c))=c$ with $\prim(c)$ primitive
 and $\expo(c)\ge1$ (\lean{pow\_prim}); $\pow$ and $\prim$ change only the phase list. By
-Proposition~\ref{prop:ops}(2), $\prim(c)$ passes for $t$ because its power $c$ does
-(\lean{check\_prim}). If $\pow(p',k')=c$, then the five other fields of $p'$ are those of $c$, and the
-phase lists satisfy $u'^{k'}=u^{\expo(c)}$ with $u$ the root; Lemma~\ref{lem:words}(2) gives $u'=u$
-and $k'=\expo(c)$ (\lean{pow\_inj}, \lean{prim\_unique}).
+Proposition~\ref{prop:ops}(2), which assumes nothing of $\prim(c)$, $\prim(c)$ passes for $t$ if
+and only if its power $c$ does (\lean{check\_prim}). If $\pow(p',k')=c$, then the five other fields
+of $p'$ are those of $c$, and the phase lists satisfy $u'^{k'}=u^{\expo(c)}$ with $u$ the root;
+Lemma~\ref{lem:words}(2) gives $u'=u$ and $k'=\expo(c)$ (\lean{pow\_inj}, \lean{prim\_unique}).
 \end{proof}
 
 \begin{corollary}\label{cor:main}
 Let $c$ pass, and let $p=\prim(c)$, $k=\expo(c)$, $d=\drift(p)$.
 \begin{enumerate}
-\item \textup{(\lean{steps\_prim}, \lean{nAt\_prim})} $p$ and $c$ have the same counter value and
-step count at every round.
+\item \textup{(\lean{steps\_prim}, \lean{nAt\_prim}, \lean{zAt\_prim})} $p$ and $c$ have the same
+counter value, step count and entry at every round.
 \item \textup{(\lean{len\_prim}, \lean{drift\_prim})} $L_c=k\,L_p$ and $\drift(c)=k\,d$.
 \item \textup{(\lean{cycLen\_sum})}
 $\Len_c(n)=\Len_p(n)+\Len_p(n+d)+\dots+\Len_p(n+(k-1)d)$ for every $n$.
 \item \textup{(\lean{prim\_conj}, \lean{prim\_conj\_comm})} For every $j$, the root
 $\prim(\conj(c,j))$ is $\conj(p,j)$, whose phase list is that of $p$ rotated by $j$, and
 $\expo(\conj(c,j))=k$.
+\item \textup{(\lean{cycLen\_sum}, \lean{OrbitHeis.cycSum\_closed}, \lean{OrbitHeis.cycLen\_phi},
+\lean{OrbitHeis.drift\_phi})} $\Len_p(n)=\Len_p(0)+B\,n$ for a number $B$, and
+$\Len_c(n)=k\,\Len_p(n)+B\,d\,k(k-1)/2$.
 \end{enumerate}
-All names are in the namespace \lean{OrbitPrim}.
+Names without a module are in the namespace \lean{OrbitPrim}.
 \end{corollary}
 
 \begin{proof}
 (1) and (2) are Proposition~\ref{prop:ops}(2) for $c=\pow(p,k)$, with $|u^k|=k|u|$. (3) One cycle
 of $c$ is $k$ consecutive cycles of $p$, and by Lemma~\ref{lem:sound} the $j$-th starts at
-$n+jd$. (4) The phase lists follow from Lemma~\ref{lem:words}(3) and
-$\conj$'s phases being a rotation; the transients agree by (1).
+$n+jd$. (4) The phase lists follow from Lemma~\ref{lem:words}(3) and $\conj$'s phases being a
+rotation; the transients agree by (1). (5) $\Len_p$ is affine in $n$; sum (3) over $j<k$.
 \end{proof}
 
-So a certified cycle is the power of a unique primitive cycle, and a change of origin rotates that
-cycle; up to rotation, the primitive cycle does not depend on which phase is read first. By
-Example~\ref{ex:times}, $\prim(\pow(c_{21},2))=c_{21}$ with exponent $2$ (\lean{prim\_pow21}), and
-Corollary~\ref{cor:main}(3) is the identity $90+32n=(37+16n)+(37+16(n+1))$. In general
-$\Len_p(n)=\Len_p(0)+Bn$, where $B$ is the sum of the block lengths of $p$
-(\lean{OrbitArith.lenK\_closed}), so $\Len_c(n)=k\,\Len_p(n)+B\,d\,k(k-1)/2$: the factor $k$ is
-literal for the number of phases and the drift, and for the cycle length only when $k=1$, $d=0$ or
-$B=0$.
+The slope $B$ in (5) is the sum of the block lengths of $p$ (\lean{OrbitArith.lenK\_closed}). So
+the factor $k$ is literal for the number of phases and the drift, and for the cycle length only
+when $k=1$, $d=0$ or $B=0$. By Example~\ref{ex:times}, $\prim(\pow(c_{21},2))=c_{21}$ with exponent
+$2$ (\lean{prim\_pow21}), and (3) is the identity $90+32n=(37+16n)+(37+16(n+1))$.
+
+A certified cycle is thus the power of a unique primitive cycle. Among the conjugates $\conj(c,j)$
+of one certificate $c$, the primitive cycle is unique up to rotation: a change of origin rotates
+it. Across different certificates of the same term this fails.
 
 \begin{remark}\label{rem:same}
-The theorem is about one certificate. A term can have passing certificates whose roots are not
-rotations of one another. The certificate $c_{21}$ with the frame of its second phase cut after $7$
-of its $14$ steps, through a new phase with block length $0$, passes for $t_{21}$ with the counter
-and transient of $c_{21}$, three phases, and the same return times to phase $0$
-(\lean{OrbitHeis.split21}, \lean{split21\_ret}); its root has length $1$ or $3$, and the root
-$c_{21}$ of the first has length $2$. A cut at the first or the last step of a frame does not pass,
-since every frame needs at least one step.
+The certificate $c_{21}$ with the frame of its second phase cut after $7$ of its $14$ steps,
+through a new phase with block length $0$, passes for $t_{21}$ with the counter and transient of
+$c_{21}$, three phases, and the same return times to phase $0$ (\lean{OrbitHeis.split21},
+\lean{split21\_ret}). Its phases $0$ and $2$ have block lengths $8$ and $0$, so its phase list is
+primitive and its root has length $3$, while the root $c_{21}$ of the first has length $2$. A cut at
+the first or the last step of a frame does not pass, since every frame needs at least one step.
 \end{remark}
 
 \section{Related work and limits}\label{sec:limits}
 
-Waldmann's theorem~\citep{waldmann-ic} settles normalization of $S$-terms, so the certificates here
-add proofs, not decisions. Endrullis and Zantema~\citep{ez15} certify non-termination for $S$ by an
-automaton and exhibit an affine pattern family; Emmes, Enger and Giesl~\citep{eeg12} give inference
-rules for pattern terms $t\,\sigma^n\mu$ with one pumping parameter, including the narrowing of one
-pattern rule with another; the bouncer certificates of the Busy Beaver
-deciders~\citep{bbc-part1} pump repeaters of a formula tape, merge shift rules, and grow the tape
-linearly while the time grows quadratically. A round certificate is an $S$-specific case of the same
-shape, a pattern with one pumping parameter and a cyclic list of phases; what this paper adds is an
-algebra on such certificates and the factorization theorem in it.
+Whether a closed $S$-term has a normal form is decidable by a theorem of
+Waldmann~\citep{waldmann-ic}, so the certificates here add proofs, not decisions. Endrullis and
+Zantema~\citep{ez15} certify non-termination for $S$ by an automaton and exhibit an affine pattern
+family; Emmes, Enger and Giesl~\citep{eeg12} give inference rules for pattern terms
+$t\,\sigma^n\mu$ with one pumping parameter, including the narrowing of one pattern rule with
+another; the bouncer certificates of the Busy Beaver deciders~\citep{bbc-part1} pump repeaters of a
+formula tape, merge shift rules, and grow the tape linearly while the time grows quadratically. A
+round certificate is an $S$-specific case of the same shape, a pattern with one pumping parameter
+and a cyclic list of phases; what this paper adds is an algebra on such certificates and the
+factorization theorem in it.
 
-The statements are per certificate. Nothing here says that a term has a canonical certificate,
-that every non-normalizing term has a round certificate, or anything about universality. The
-operations of Section~\ref{sec:alg} are sufficient constructions; we state no converse of
-Proposition~\ref{prop:ops}(1) or~(3). Fusing $k$ cycles into a single phase is not an operation of
-this syntax, because a phase has one block run whose length depends on the counter, and $k$ cycles
-have $k$.
+The statements concern single certificates. We do not claim that a term has a canonical
+certificate or that every non-normalizing term has a round certificate, and nothing here bears on
+whether pure $S$, which is not a combinatory basis since it defines only
+$\lambda I$-terms~\citep{church41}, is computationally universal, the question asked by
+Wolfram~\citep{wolfram-cv}. The operations of Section~\ref{sec:alg} are sufficient constructions;
+we prove no converse of Proposition~\ref{prop:ops}(1) or~(3). Fusing $k$ cycles into a single
+phase is not an operation of this syntax, because a phase has one block run whose length depends
+on the counter, and $k$ cycles have $k$.
 
-We close with a question. Over one counter, the only freedom we know in certifying a fixed run is
-the origin of the cycle (conjugation), cuts of frames strictly inside their open runs as in
-Remark~\ref{rem:same}, the choice of entry where a template does not read it, a shift of the
-counter's origin at one phase, and the absorption of a block into the preceding frame. We conjecture that, modulo these moves, every term with a passing
-certificate over a given counter has a unique primitive cycle up to rotation.
+\begin{conjecture}\label{conj:moves}
+For a fixed counter $(\gamma,\beta)$ and term $t$, the root phase lists of any two certificates over
+$(\gamma,\beta)$ that pass for $t$ are rotations of each other modulo the equivalence generated by:
+conjugation; cuts of a frame strictly inside its open run; the choice of an entry the template does
+not read; a shift of the counter origin at one phase; and absorption of a block into the preceding
+frame.
+\end{conjecture}
 
 {\footnotesize\setlength{\bibsep}{0pt}
 \bibliographystyle{plainnat}

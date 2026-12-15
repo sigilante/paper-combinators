@@ -576,7 +576,7 @@ and it would strengthen Statman's theorem.
 \lean{\texttt{OrbitAlg.conj}, \texttt{OrbitAlg.check\_conj}, \texttt{OrbitPrim.conj\_phases}}
 The certificate that reads the cycle of $c$ from phase $j$: its phase list is that of $c$ rotated left
 by $j$, and its transient is the run of $c$ up to round $j$. It passes whenever $c$ does, round $r$ of
-it is round $r+j$ of $c$, and the drift is unchanged (S38, Prop.~7(3)). \see{g:orbit-algebra}
+it has the counter value and step count of round $r+j$ of $c$, and the drift is unchanged (S38, Prop.~7(3)). \see{g:orbit-algebra}
 \end{entry}
 
 \begin{entry}{g:consistent-labelling}{consistent labelling}{2026-11-26}
@@ -1485,8 +1485,10 @@ with relative partial combinatory algebras. \see{g:cancellation}, \see{g:leaf-co
 \begin{entry}{g:orbit-algebra}{orbit algebra}{2026-12-15}
 \src{S38, \S4}
 \lean{\texttt{OrbitAlg}, \texttt{OrbitPrim}}
-The algebra of round certificates: generators are phases over one counter, and certificates compose by
-sequencing, powers and conjugation, with the drift as an additive invariant. Its one theorem in S38 is
+The set of round certificates over a counter $(\gamma,\beta)$ that pass for some term, with the
+operations sequencing, powers and conjugation; an orbit is the endless head run of a closed term. Its
+generators are phases, each with the entry its frame exits into; the drift adds under sequencing,
+multiplies by $k$ under the $k$-th power and is unchanged by conjugation. Its one theorem in S38 is
 unique primitive factorization of certified cycles (S38, Thm.~10).
 \see{g:sequencing}, \see{g:power-cert}, \see{g:conjugation}, \see{g:primitive-certificate}
 \end{entry}

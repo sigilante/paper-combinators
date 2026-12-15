@@ -141,7 +141,7 @@ S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} i
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -263,6 +263,13 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\sigma$}{normalizing terms of size $\le M$}{S8, \S3}{g:family}
 \sym{$t_k$, $u_k$}{convertible pairs with large joins}{S4, Thm.~4}{g:join-family}
 \sym{$\mu(u)$}{largest variable of $u$ in the fixed variable order ($-\infty$ if closed)}{S19, \S2}{g:ord}
+\sym{$\mathrm{trun}(m,u)$}{open run of $m$ head steps}{S38, Lemma~1}{g:open-run}
+\sym{$X_n=\gamma^n[\beta]$}{counter value $n$ of a round certificate}{S38, Def.~2}{g:round-certificate}
+\sym{$R_i(n,Z)$, $\mathrm{nAt}_c(r)$}{round state; counter value at round $r$}{S38, \S3}{g:round-state}
+\sym{$\mathrm{drift}(c)$}{growth of the counter in one cycle}{S38, \S3}{g:drift}
+\sym{$\Lambda_c(n)$}{head steps of one cycle at value $n$}{S38, \S3}{g:cycle-length}
+\sym{$\mathrm{seq}$, $\mathrm{pow}$, $\mathrm{conj}$}{operations on round certificates}{S38, Def.~6}{g:orbit-algebra}
+\sym{$\mathrm{prim}(c)$, $\mathrm{expo}(c)$}{primitive root and exponent}{S38, Thm.~10}{g:primitive-certificate}
 \hline
 \multicolumn{4}{@{}l}{\emph{Working labels (Part II)}}\\
 \sym{$\approx$}{equal infinitary normal forms; also $\conv$}{LOCK1-structure \S0}{g:wl-bad-pair}
@@ -468,6 +475,12 @@ claims. Once the checker is proved sound (S2, Lemma~12), the list settles hypoth
 Prop.~13). \lean{\texttt{HnfCert.checkClaim}, \texttt{HnfCert.claims\_sound}}
 \end{entry}
 
+\begin{entry}{g:certified-cycle}{certified cycle}{2026-12-15}
+\src{S38, \S4.4}
+A round certificate that passes for some term, read as a cycle of phases. S38, Thm.~10 factors it
+uniquely as a power of a primitive certificate. \see{g:round-certificate}, \see{g:primitive-certificate}
+\end{entry}
+
 \begin{entry}{g:claim}{claim, symbolic term}{2026-11-26}
 \src{S2, \S6}
 \lean{\texttt{HnfCert.checkClaim}, \texttt{HnfCert.Inst}}
@@ -556,6 +569,14 @@ it Lock~1 (\see{g:wl-lock1}), and CT is one half of it (\see{g:ct}).
 \src{S7, Conj.~6}
 Conjecture. No $t\in\Ter$ and context $E\ne[\,]$ satisfy $t\conv E[t]$. It is NCFP (\see{g:ncfp}),
 and it would strengthen Statman's theorem.
+\end{entry}
+
+\begin{entry}{g:conjugation}{conjugation $\mathrm{conj}(c,j)$ (of a round certificate)}{2026-12-15}
+\src{S38, Def.~6}
+\lean{\texttt{OrbitAlg.conj}, \texttt{OrbitAlg.check\_conj}, \texttt{OrbitPrim.conj\_phases}}
+The certificate that reads the cycle of $c$ from phase $j$: its phase list is that of $c$ rotated left
+by $j$, and its transient is the run of $c$ up to round $j$. It passes whenever $c$ does, round $r$ of
+it is round $r+j$ of $c$, and the drift is unchanged (S38, Prop.~7(3)). \see{g:orbit-algebra}
 \end{entry}
 
 \begin{entry}{g:consistent-labelling}{consistent labelling}{2026-11-26}
@@ -676,6 +697,15 @@ convertible with $p_K$; so is every such $q$ against a state $\rest^n(p_K)$, wit
 by $n$. The Lean proof uses only the axioms \texttt{propext} and \texttt{Quot.sound}. \see{g:pK}
 \end{entry}
 
+\begin{entry}{g:cycle-length}{cycle length $\Lambda_c(n)$}{2026-12-15}
+\src{S38, \S3}
+\lean{\texttt{MultiCert.MCert.lenK}, \texttt{OrbitPrim.cycLen\_sum}}
+The number of head steps of one cycle of a round certificate $c$ from phase $0$ at counter value $n$:
+the sum over the phases of $f_{p_i}+\ell_{p_{i+1}}(n_i+a_{p_i})$, the $i$-th round at value
+$n_i=n+\delta_0+\dots+\delta_{i-1}$. For $c=p^k$ it is $\Lambda_p(n)+\Lambda_p(n+d)+\dots+\Lambda_p(n+(k-1)d)$,
+$d$ the drift of $p$, not $k\,\Lambda_p(n)$ (S38, Cor.~11, Ex.~8). \see{g:drift}
+\end{entry}
+
 \begin{entry}{g:sym-D}{$D$, $d$, $D(v)$}{2026-12-06}
 Overloaded.
 \sense{S1, \S3} $d(t)$, the state of the 35-state automaton (\see{g:automaton-35}).
@@ -718,6 +748,15 @@ head reduction reaches. It shows the head $S$ of an hnf, which S3's prefix cuts.
 \lean{\texttt{D2.Pre}, \texttt{D2.pre\_nf}}
 \sense{S6, \S2} $\pi_d$, the prefix of S5 (cited there as ``Def.~2''; S5 numbers it Def.~1).
 \lean{\texttt{D2.Pre}, \texttt{Conv.pre\_unique}}
+\end{entry}
+
+\begin{entry}{g:drift}{drift (of a round certificate)}{2026-12-15}
+\src{S38, \S3}
+\lean{\texttt{MultiCert.MCert.drift}}
+The growth of the counter value in one cycle: the sum of the increments
+$\delta_i=e_{p_i}-c_{p_{i+1}}$ of the phases. On certificates whose phases pass it is additive under
+sequencing, multiplied by $k$ under powers and unchanged by conjugation (S38, Prop.~7).
+\see{g:cycle-length}, \see{g:orbit-algebra}
 \end{entry}
 
 \begin{entry}{g:sym-E}{$E$}{2026-11-26}
@@ -953,6 +992,15 @@ unreachable, and no invariant built from those node clauses proves Law~H (pencil
 \src{Unpublished notes}
 The three cells $S\,S\,J_\beta$, with $J_c=S\,(S\,S\,c)$, read with a flag on top of a number $T_n$ (\see{g:pump}). The flag $\beta\,a$ sends the head to the address $a$ with $T_n$ on top, after a run of $T_n$; the flag $S\,a$ sends it
 to $a$ at once, and if the cell at $a$ is a jump $J_c$, on to the cell after the gate with $S\,a\,T_n$ on top. Flag and number are given; the gate decides once. By hand; not mechanized.
+\end{entry}
+
+\begin{entry}{g:generator}{generator, entry (of a round certificate)}{2026-12-15}
+\src{S38, \S4.1}
+\lean{\texttt{OrbitAlg.Gen}, \texttt{OrbitAlg.Entry}, \texttt{OrbitAlg.check\_factor}}
+A generator is a phase together with the entry its frame exits into; the entry of a phase is its
+template, its block and its read offset $c_p$. A round certificate passes exactly when its word of
+generators is closed, every generator passes and the transient passes (S38, Prop.~5).
+\see{g:phase}, \see{g:orbit-algebra}
 \end{entry}
 
 \begin{entry}{g:ground-loop}{ground loop}{2026-11-26}
@@ -1410,6 +1458,14 @@ classes, a step not mechanized. The proof is a lockstep simulation and does not 
 \see{g:sym-EC}, \see{g:marker}, \see{g:inert-data}
 \end{entry}
 
+\begin{entry}{g:open-run}{open run $\mathrm{trun}(m,u)$}{2026-12-15}
+\src{S38, \S2, Lemma~1}
+\lean{\texttt{StallLaw.trun}, \texttt{StallLaw.lift}}
+The head run of an open term, built from $S$ and variables, in which a variable at the head is never
+contracted. If $\mathrm{trun}(m,u)=v$, then every instance of $u$ reaches the same instance of $v$ in
+exactly $m$ head steps (S38, Lemma~1), so one finite open computation proves infinitely many closed runs.
+\end{entry}
+
 \begin{entry}{g:open-system}{open system $\mathsf O(t')$}{2026-12-01}
 \src{S21, Def.~10}
 From $t'\,x_1\cdots x_K$ ($t'$ closed), head steps and \emph{openings}: a head box $x_j$, $j\ge2$, may be
@@ -1424,6 +1480,15 @@ A requirement is on spare arguments if it holds for every number $r\ge0$ of fres
 $\vec w=w_1\cdots w_r$ appended to both sides, as in $t\,x\,\vec w\red x\,\vec w$ for the identity. S16
 avoids the notes' phrase ``relative combinatory completeness'' (LOCK1-RELCOMP), which could be confused
 with relative partial combinatory algebras. \see{g:cancellation}, \see{g:leaf-count}
+\end{entry}
+
+\begin{entry}{g:orbit-algebra}{orbit algebra}{2026-12-15}
+\src{S38, \S4}
+\lean{\texttt{OrbitAlg}, \texttt{OrbitPrim}}
+The algebra of round certificates: generators are phases over one counter, and certificates compose by
+sequencing, powers and conjugation, with the drift as an additive invariant. Its one theorem in S38 is
+unique primitive factorization of certified cycles (S38, Thm.~10).
+\see{g:sequencing}, \see{g:power-cert}, \see{g:conjugation}, \see{g:primitive-certificate}
 \end{entry}
 
 \begin{entry}{g:ord}{ORD (Lemma); labelled leaves}{2026-12-01}
@@ -1477,12 +1542,30 @@ closes two patterns $P_{\mathrm e}$, $P_{\mathrm o}$ under $d\,e\,d\,e$. Apparen
 is not read within $10^5$ steps (computed). \see{g:nmc}, \see{g:gap}
 \end{entry}
 
+\begin{entry}{g:passing-certificate}{passing certificate, $\mathrm{check}(c,t)$}{2026-12-15}
+\src{S38, \S3}
+\lean{\texttt{MultiCert.check}, \texttt{MultiCert.MCert.phaseOk}}
+A round certificate $c$ passes for a closed term $t$ if it has at least one phase, every phase passes its
+block and frame tests, and the head run of $t$ reaches the round state of phase $0$ at value $n_0$ in
+$\tau$ steps. Then the head run of $t$ is endless and follows the round law (S38, Lemma~3).
+\see{g:round-certificate}
+\end{entry}
+
 \begin{entry}{g:path}{path of a probe, arrival, pointer}{2026-12-08}
 \src{S27, \S1, Lemmas~5 and~8}
 Keep each suffix $t_i$ of the tape as a symbol, a pointer, which is replaced by its cell applied to $t_{i+1}$ only when it is at the head. An
 arrival at $i$ is a moment when $t_i$ is at the head. A probe is a short word read after a word of length $L$; its path lists $j-L$ over the arrivals at $j$ after the
 first arrival at $L$, up to the first arrival at the end of the probe, so $0$ is the first cell of the probe. Lemma~8: convertible cells give the same arrivals, for reads that end, though the gaps may differ.
 \see{g:gap}, \see{g:first-arrival}
+\end{entry}
+
+\begin{entry}{g:phase}{phase, block, frame (of a round certificate)}{2026-12-15}
+\src{S38, Def.~2}
+\lean{\texttt{MultiCert.Phase}, \texttt{MultiCert.MCert.phase}}
+A phase $p$ has a template $T_p$ in the variables $g$, $Y$, $Z$; a block, an open run of $\ell_p$ steps that
+removes one layer $\gamma$ from $g$; and a frame, an open run of $f_p\ge1$ steps from $T_p$ with $g=\beta$ and
+$Y=\gamma^{c_p}[x_0]$ to the next template with $g=\gamma^{a_p}[x_0]$, $Y=\gamma^{e_p}[x_0]$. A round is the
+frame of phase $i$ followed by $n+a_{p_i}$ blocks of phase $i+1$. \see{g:round-certificate}
 \end{entry}
 
 \begin{entry}{g:pk}{$P_k$ (approximants of productivity)}{2026-11-26}
@@ -1536,6 +1619,14 @@ a proper subterm) and raising if $k\ge1$ (the heap grows to a proper right exten
 $\mathrm{pop}(Z)=P_0$.
 \end{entry}
 
+\begin{entry}{g:power-cert}{power $\mathrm{pow}(c,k)$ (of a round certificate)}{2026-12-15}
+\src{S38, Def.~6}
+\lean{\texttt{OrbitAlg.pow}, \texttt{OrbitAlg.check\_pow}}
+The certificate $c$ with its phase list repeated $k$ times. For $k\ge1$ it passes for exactly the terms
+$c$ passes for, with the same run, and its drift is $k$ times that of $c$ (S38, Prop.~7(2)); its
+cycle length is not $k$ times that of $c$. \see{g:cycle-length}, \see{g:primitive-certificate}
+\end{entry}
+
 \begin{entry}{g:prefix-regularity}{prefix regularity, $M_d$}{2026-11-26}
 \src{S6, Thm.~1}
 \lean{\texttt{Tower.prefix\_regularity}}
@@ -1552,6 +1643,15 @@ Theorem. If $t\,D_1\cdots D_k\red u$ contracts only $S$ leaves of colour at most
 $D_m$ has fired, internal steps included), then $u$ is the image of a reduct of $(t\,D_1\cdots D_m)\,x_{m+1}\cdots x_k$
 in which each $x_j$ stands for an intact copy of $D_j$; so CP, W, NOB and ORD hold for the unfired data. In-order
 computation on data is a closed program applied to untouched variables. \see{g:colour}, \see{g:theorem-w}
+\end{entry}
+
+\begin{entry}{g:primitive-certificate}{primitive certificate, primitive cycle, root $\mathrm{prim}(c)$, exponent $\mathrm{expo}(c)$}{2026-12-15}
+\src{S38, \S4.4, Thm.~10}
+\lean{\texttt{OrbitPrim.Primitive}, \texttt{OrbitPrim.prim}, \texttt{OrbitPrim.passing\_factor}}
+A round certificate whose phase list is not $v^k$ for any list $v$ and $k\ge2$. Every passing $c$ is
+$\mathrm{pow}(\mathrm{prim}(c),\mathrm{expo}(c))$ for exactly one primitive certificate and one exponent
+$\ge1$, the root passes with the same run, and conjugation rotates the root (S38, Thm.~10, Cor.~11).
+Uniqueness is equality of certificate data, not a property of the term. \see{g:certified-cycle}
 \end{entry}
 
 \begin{entry}{g:product-state}{product state $\operatorname{st}(t)$}{2026-11-26}
@@ -1796,6 +1896,23 @@ property is decidable; only the link to the automaton is mechanized.
 A closed $S$-term with exactly three items, so that its head step rewrites the root.
 \end{entry}
 
+\begin{entry}{g:round-certificate}{round certificate, counter $X_n=\gamma^n[\beta]$}{2026-12-15}
+\src{S38, Def.~2}
+\lean{\texttt{MultiCert.MCert}}
+A certificate of an endless head run with six fields: a counter, a context $\gamma$ and a base $\beta$
+with value $n$ read as $X_n=\gamma^n[\beta]$; a cyclic list of phases; a transient length $\tau$; an
+initial value $n_0$; and an initial entry $z_0$. Two round certificates are equal when the six fields are
+equal, which is stronger than certifying the same term (S38, \S4.3). \see{g:phase}, \see{g:passing-certificate}
+\end{entry}
+
+\begin{entry}{g:round-state}{round state $R_i(n,Z)$, counter value $\mathrm{nAt}_c(r)$}{2026-12-15}
+\src{S38, \S3}
+\lean{\texttt{MultiCert.MCert.R}, \texttt{MultiCert.MCert.nAt}}
+The term $T_{p_i}[\beta,X_{n+c_{p_i}},Z]$ applied to a rest that the run never reads: phase $i$ at counter
+value $n$ with rotating entry $Z$. A passing certificate puts the head run of its term at the round state
+of phase $r$ and value $\mathrm{nAt}_c(r)$ after $\mathrm{steps}_c(r)$ steps (S38, Lemma~3).
+\end{entry}
+
 \begin{entry}{g:rs}{(RS)}{2026-11-26}
 \src{S12, \S2}
 Lemma. If $e\sqsubset t$ and $t$ normalizes, then $e$ normalizes and $\nf(e)\sqsubset\nf(t)$; it comes
@@ -1869,6 +1986,15 @@ $\Self$ are self-dead, and so is every member of $\Zc$ (S12, Lemma~16(c)). \see{
 \lean{\texttt{Lock1Tables.SELF}, \texttt{Lock1Tables.mem\_SELF}}
 The set of blocks $w$ with $\beta(w,\beta(\kappa,w))=36$ for every block $\kappa$; a term with block
 in $\Self$ is self-dead. \see{g:self-dead}
+\end{entry}
+
+\begin{entry}{g:sequencing}{sequencing $\mathrm{seq}(c,d)$ (of round certificates)}{2026-12-15}
+\src{S38, Def.~6}
+\lean{\texttt{OrbitAlg.seq}, \texttt{OrbitAlg.check\_seq}, \texttt{OrbitAlg.drift\_seq}}
+The certificate $c$ with the phases of $d$ appended. If $c$ passes for $t$, the phases of $d$ pass, and $d$
+has the counter of $c$ and the entry of its first phase, then $\mathrm{seq}(c,d)$ passes for $t$, the drifts
+add, and the cycle length is $\Lambda_c(n)+\Lambda_d(n+\mathrm{drift}(c))$ (S38, Prop.~7(1)).
+\see{g:orbit-algebra}
 \end{entry}
 
 \begin{entry}{g:settled}{settled term}{2026-11-28}

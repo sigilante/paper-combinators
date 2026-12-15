@@ -54,3 +54,5 @@ fails (`phaseOk` requires `frameLen ≥ 1`); Conjecture 13.
   the loop in Theorem 10's proof); Corollary 11(5) added; Conjecture 13 stated once; related work and
   disclaimers moved to §6. 9 pages, builds clean. `\leancommit` macro removed; commit written literally in
   `refs.bib`.
+
+- 2026-12-15: all cited Lean modules are on lean-ski master; the bibliography now cites master at 17d3912 (merge train #130–#135).

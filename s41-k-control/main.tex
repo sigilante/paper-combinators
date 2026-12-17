@@ -1,0 +1,251 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The lean-ski commit cited in refs.bib (branch p3-endless, pull request 138).  Change it here only.
+\newcommand{\leancommit}{ba095a0}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\sr}[1]{\mathrel{\to_{S}^{#1}}}
+\newcommand{\kr}[1]{\mathrel{\to_{SKI}^{#1}}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\tw}[2]{u^{#2}(#1)}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\Ex}{\mathrm{Exit}}
+
+\title[Laws of Head Reduction over $S$ under the Rules of $K$ and $I$]{Which Laws of Head Reduction over $\bm S$ Survive the Rules of $\bm K$ and $\bm I$: A Control Experiment}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The papers of this series and their Lean library prove laws of head reduction over the combinator $S$ that obstruct programs; the laws are proved for the rule of $S$ only. As a control, we restate a list of them for head reduction with the rules of $K$ and $I$ switched on. Seven survive with their hypotheses unchanged: the frozen first argument, the order law, four laws on the templates of nested counters, and the protection of an input held in leads. Five fail, each by an explicit term or run: the no-decrement theorem of paper S40, the invariance of the order of last occurrences, the twin-pair law, the law of the run after a race, and the baton law, the last only by a witness whose inner context is the identity. By inspection, in every witness a step of $K$ discards a term. We apply the control to the unit of a driver tower: with $K$ a unit exists, with runs of $10$ and $7$ steps. For $S$ alone its existence is open; in one concrete format a round of the driver follows from a routing specification, on which we prove two partial bounds. We build no endless search, and nothing here decides whether $S$ is universal. The statements are proved in Lean~4.
+\end{abstract}
+\keywords{combinatory logic, combinator $S$, head reduction, invariants, control experiment}
+\maketitle
+
+\section{Introduction}
+
+Whether the combinator $S$ alone is computationally universal is open~\citep{wolfram-cv}. Terms over $S$ are terms of the $\lambda I$-calculus, so $S$ alone is not a combinatory basis~\citep{church41}, and a run over $S$ discards nothing. The papers of this series, and the Lean library behind them, prove \emph{laws}: invariants of head reduction over $S$, each of which rules out one way to build a program, such as the closed decrement of~\citep{s40}. Each law is proved for the head step of $S$, with $K$ and $I$ as inert constants.
+
+A law of this kind holds for one of two reasons. It may depend on $S$ being the only rule. Or it may depend only on reduction being at the head; it then holds as well for $S$, $K$ and $I$ together and says nothing special about $S$. To tell the two apart we switch on the rules of $K$ and $I$ and state each law again. A law \emph{survives} if the same statement, with the same hypotheses, is a theorem for the head run with all three rules; it \emph{fails} if one term or run satisfies its hypotheses and violates its conclusion. The three rules are the control; the laws for $S$ are the experiment.
+
+Theorems~\ref{thm:frozen}, \ref{thm:order}, \ref{thm:templates} and~\ref{thm:towers} are the laws that survive. Theorem~\ref{thm:fail} gives the failures and their witnesses; in each, a step of $K$ discards a term (Remark~\ref{rem:reason}). Section~\ref{sec:unit} applies the control to one construction, the unit of a driver tower, and states the questions it leaves open. We build no endless search, that is, no term over $S$ whose run tests one input after another without end, and no loop; and no statement here bears on universality.
+
+\section{Terms and two head runs}\label{sec:terms}
+
+\emph{Terms} are built by application, associating to the left, from $S$, $K$, $I$ and the \emph{atoms} $x_0,x_1,\ldots$. A term is \emph{closed} if it has no atom; a closed term may contain $K$ and $I$. Every term is $h\,a_1\cdots a_m$ for a unique $h$ that is $S$, $K$, $I$ or an atom: $h$ is its \emph{head}, and $a_1,\dots,a_m$ are its \emph{arguments}, $a_i$ at \emph{index} $i-1$. (For a term with head $S$ these are the items of~\citep{s40}.) A term is \emph{$h$-headed} if its head is $h$.
+
+The three \emph{head steps} are, for a list $\vec r=r_1\cdots r_k$ of $k\ge0$ further arguments,
+\[
+S\,a\,b\,c\,\vec r\to a\,c\,(b\,c)\,\vec r,\qquad
+K\,a\,b\,\vec r\to a\,\vec r,\qquad
+I\,a\,\vec r\to a\,\vec r .
+\]
+A step contracts at the head and never inside an argument. We write $t\sr n v$ if $n$ steps of $S$ lead from $t$ to $v$: this is the \emph{$S$-run}, the run of the earlier papers, in which $K$ and $I$ are inert. We write $t\kr n v$ if $n$ steps of any of the three kinds lead from $t$ to $v$: this is the \emph{$SKI$-run}. Both are deterministic. An $S$-run stops at a term whose head is not $S$ or has fewer than three arguments; an $SKI$-run stops at a term with an atom at the head and at a term whose head has too few arguments.
+
+\begin{lemma}[embedding]\label{lem:embed}
+If $t\sr n v$, then $t\kr n v$.
+\end{lemma}
+
+\begin{proof}
+A step of $S$ is a step of the $SKI$-run. (\lean{KControl.kstep\_of\_tstep}, \lean{krun\_of\_trun}.)
+\end{proof}
+
+So a law that says ``no $SKI$-run does~X'' implies the same law for $S$-runs (\lean{KControl.trun\_ne\_of\_krun\_ne}), and each survival below implies the original law.
+
+\section{Laws that survive}\label{sec:survive}
+
+Each law below is a law for the $S$-run, from an earlier paper or from the Lean library, restated for the $SKI$-run with its hypotheses unchanged.
+
+\begin{theorem}[frozen first argument]\label{thm:frozen}
+Let $x$ be an atom that occurs in none of the terms $y$, $A$, $r_1,\dots,r_k$. If $S\,y\,x\,A\,r_1\cdots r_k\kr n x\,A'\,r'_1\cdots r'_m$, then $A'=A$.
+\end{theorem}
+
+\begin{proof}
+The first step gives $y\,A\,(x\,A)\,r_1\cdots r_k$. Call a term \emph{good} if every occurrence of $x$ in it lies in a copy of the node $x\,A$. A head step of any of the three kinds moves, copies and drops arguments and unfolds the head, so it keeps a term good unless the node itself is at the head; and the node is $x$-headed, so the run stops there. The end term is good, hence so is $x\,A'$, which is therefore the node. (\lean{KControl.good\_or\_fire\_K}, \lean{good\_krun}, \lean{frozen\_arg1\_K}; the law for $S$ is \lean{OrbitCouple.frozen\_arg1}.)
+\end{proof}
+
+For the order law we use the atom model of~\citep[Sect.~2]{s40}: $Z=x_0$ is the continuation, and the passenger is the letter $e=S\,(S\,(S\,S\,c)\,N)$ of~\citep{s29}, with code $c=x_1$ and rest $N=x_2$. The atoms other than $Z$ are \emph{passenger atoms}.
+
+\begin{theorem}[order law]\label{thm:order}
+Let $t$ be closed and $t\,Z\,e\kr n v$. If $i<j$, the argument of $v$ at index $i$ contains a passenger atom, and the argument at index $j$ contains $Z$, then the argument at index $j$ contains a passenger atom.
+\end{theorem}
+
+\begin{proof}
+Call a term \emph{ordered} if in each of its subterms $f\,g$ where $g$ contains $Z$ and no passenger atom, $f$ contains no passenger atom. The start is ordered, and a step of $S$ keeps a term ordered~\citep[Lemma~4]{s40}. A step of $K$ or $I$ replaces $K\,a\,b$ or $I\,a$ at the head by its subterm $a$. Each subterm $f\,g$ of the result either is a subterm of the term before the step, or has the same $g$ as one and an $f$ with no new atom. So the step keeps a term ordered. (\lean{KControl.ord\_kstep}, \lean{ord\_krun}, \lean{order\_law\_K}; the law for $S$ is \lean{TwinLaw.order\_law}.)
+\end{proof}
+
+The next laws concern the \emph{frame}, the second of the three runs of a nested certificate (lean-ski, \lean{OrbitNest.NCert}): by that module's description, it removes one layer from an outer counter and starts an inner counter again. Write $g=x_0$, $Y=x_1$, $h=x_2$, $P=x_3$. A \emph{context} is a term $C$, and $C[t]$ is $C$ with every atom replaced by $t$. We write $[\cdot]$ for the context $x_0$ and $S\,y\,[\cdot]$ for the context $S\,y\,x_0$, where $y$ is closed.
+
+\begin{definition}[frame]\label{def:frame}
+Let $T$ be a term, the \emph{template}; $C_o$ and $C_i$ contexts, the \emph{outer} and the \emph{inner}; $b$ a closed term, the \emph{inner base}; and $\ell_1,\dots,\ell_m$ terms, the \emph{push}. The \emph{frame start} is $T[g:=C_o[g],\,h:=b]$. The \emph{end template} is $T^*=T[h:=P,\,P:=C_i[P]]$, a simultaneous substitution, and the \emph{frame end} is $T^*\,\ell_1\cdots\ell_m$. An \emph{$S$-frame} is an $S$-run, of any length, from the frame start to the frame end; an \emph{$SKI$-frame} is such an $SKI$-run. A \emph{call} is a term $g\,a$, and \emph{every $g$ of $T$ is in a call $g\,a$} if every occurrence of $g$ in $T$ lies in a subterm equal to $g\,a$.
+\end{definition}
+
+The proofs below use only this definition.
+
+\begin{theorem}[template laws]\label{thm:templates}
+In each case below there is no $SKI$-frame for any inner context, inner base and push, except where the case restricts them.
+\begin{enumerate}
+\item \textup{(bare call)} $C_o=S\,y\,[\cdot]$ with $y$ closed; $a$ is closed and every $g$ of $T$ is in a call $g\,a$; and $T^*$ has a subterm $f\,(g\,a)$ in which $f$ contains an atom.
+\item \textup{(bare counter)} $C_o=S\,y\,[\cdot]$ with $y$ closed; and $T^*$ has a subterm $f\,g$ with $f\ne S\,y$.
+\item \textup{(flip)} $C_o=S\,y\,[\cdot]$ with $y$ closed; none of $g$, $h$, $P$ occurs in $a$, and every $g$ of $T$ is in a call $g\,a$; and $T^*$ has a subterm $f\,(g\,a)$ in which $f$ contains $P$.
+\item \textup{(re-entry)} $C_o=S\,(S\,S)\,[\cdot]$; neither $g$ nor $P$ occurs in $a$, and every $g$ of $T$ is in a call $g\,a$; $g$ occurs in $T$; and $T$ is $h$-headed.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1), (3) At the frame start every $g$ lies in an \emph{unfired} call $S\,y\,g\,a$. Let $\mathcal W$ say: every $g$ lies in an unfired call or in a \emph{peeled} call $g\,a$, and no peeled call is the argument of a function in the class $q$, where $q$ is ``contains an atom'' in (1) and ``contains $P$'' in (3). When an unfired call fires, $S\,y\,g\,a\to y\,a\,(g\,a)$, the peeled call becomes the argument of $y\,a$, which is outside $q$. In every other step, an argument to which the step applies a function is of one of two kinds. It may be an old argument; the function is then a subterm of the function it was applied to before, and a subterm of a term outside $q$ is outside $q$. Or it is the new term $b\,c$ of a step of $S$, which is not a peeled call, because $b$ is not the bare $g$. So every step keeps $\mathcal W$, and the frame end violates it. (2) At the frame start every $g$ is the argument of $S\,y$, and no step makes $g$ the argument of another function. (4) Either no call fires, and then $g$ is never applied to an argument, while $T^*$ contains $g\,a$; or a call comes to the head, and $S\,(S\,S)\,g\,a\,r\kr3 g\,a\,r\,(a\,(g\,a)\,r)$ stops with $g$ at the head, while the frame end is $P$-headed. (\lean{KControl.w\_kstep}, \lean{w\_frame}, \lean{bare\_law\_K}, \lean{flip\_law\_K}; \lean{arg0\_kstep}, \lean{bareg\_law\_K}; \lean{run\_good\_or\_fire\_K}, \lean{noReturn\_M\_K}, \lean{reentryM\_law\_K}. The laws for $S$ are \lean{OrbitNestS.bare\_law}, \lean{bareg\_law} and \lean{reentryM\_law}; they follow by Lemma~\ref{lem:embed}. Case (3) is the part of the baton law of Section~\ref{sec:fail} that survives.)
+\end{proof}
+
+Case (3) covers the templates $h\,P\,(g\,Y)$ and $h\,(g\,Y)\,P$, for every closed $y$ (\lean{KControl.try\_no\_frame\_K}, \lean{try\_no\_frame'\_K}). Case (4) also holds for the outer context $S\,(S\,S)\,E\,[\cdot]$ with $E=S\,(S\,S)\,(S\,S\,(S\,(S\,S)))$ (\lean{KControl.reentryE\_law\_K}).
+
+The last survivor concerns closed terms, in which $K$ serves as a \emph{marker}, the base of an input. Let $\T=S\,(S\,(S\,S))$; the \emph{unit} on $P$ is $u(P)=\T\,(S\,P)$, the \emph{tower} is $\tw e0=e$, $\tw e{k+1}=u(\tw ek)$, and a \emph{handle} is a term $S\,P\,a$ with \emph{slot} $a$~\citep[Sect.~2]{s35}. A \emph{wrapped tower} is $K$, or $S\,t$ or $\T\,t$ for a wrapped tower $t$; every $\tw Kn$ is one. A closed term is \emph{protected} if in each of its subterms $f\,a$ with $a$ a wrapped tower, $f$ is $S$ or $\T$.
+
+\begin{theorem}[protected towers]\label{thm:towers}
+Let $t$ be closed and protected. If $t\kr n t'$, then $t'$ is protected, and every wrapped tower that is a subterm of $t'$ is a subterm of $t$.
+\end{theorem}
+
+\begin{proof}
+A step $S\,y\,z\,x\to y\,x\,(z\,x)$ makes $x$ the argument of $y$ and of $z$. The subterm $S\,y\,z\,x$ shows that $x$ is not a wrapped tower, since $S\,y\,z$ is neither $S$ nor $\T$; and the new subterms $y\,x$, $z\,x$, $y\,x\,(z\,x)$ are wrapped towers only if $x$ is. The steps of $K$ and $I$ only remove subterms at the head. (\lean{ProtectedTower.step\_inv}, \lean{iter\_inv}; the law for $S$ is \lean{ProtectedTower.hd\_inv}.)
+\end{proof}
+
+Let $\sigma_p=S\,\tw Sp$, and let $Z^{\,j}_U(w)$ be $j$ nested leads on the input $U$ over a last continuation $w$~\citep[Sect.~5]{s35}. When $K$ occurs in none of $w$, $r_1,\dots,r_k$, the start $Z^{\,j}_{\tw Kn}(w)\,\sigma_p\,r_1\cdots r_k$ of $j$ rounds is protected and does not contain $\tw K{n+1}$. So no term of its $SKI$-run contains $\tw K{n+1}$, the input with one more unit (\lean{ProtectedTower.rs\_ok}, \lean{no\_restart\_iter}; for the $S$-run, \lean{no\_restart}). This holds although the marker $K$ now has a rule.
+
+\section{Laws that fail}\label{sec:fail}
+
+Each of the five laws of this section holds for the $S$-run and fails for the $SKI$-run. Three need notation.
+
+For a term $t$ let $\lo(t)$ be the list of the atoms of $t$ in the order of their last occurrences, read from left to right.
+
+A \emph{twin pair} is a pair of adjacent arguments $c$, $b\,c$. Let $x=x_0$, $\sigma=x_1$, $s=x_2$, $\sigma'=S\,(\T\,\sigma)$ and $T_g=S\,(S\,\sigma')\,(x\,\sigma')\,s$; Section~\ref{sec:unit} gives these atoms their roles.
+
+For closed terms $u$, $c$, $N$, $X$ and a list $\beta=\beta_1,\dots,\beta_k$ of closed terms let $D=S\,(S\,(S\,S\,c)\,N)\,X$, $G=S\,u\,D$, $H=N\,G$ and
+\[
+\Ex(u,c,N,X,\beta)=u\,H\,(D\,H)\,(c\,G\,H)\,\beta_1\cdots\beta_k,
+\]
+a term in which a race of two numbers of~\citep{s29} ends when the number with base $S\,u$ is used up first (\lean{Forget.to\_exit\_le}).
+
+\begin{theorem}[failures]\label{thm:fail}
+Each of the following laws holds for the $S$-run; each fails for the $SKI$-run by the witness given.
+\begin{enumerate}
+\item \textup{(no decrement; the case $k=0$ of \citep[Theorem~10]{s40})} For closed $t$, if $t\,Z\,e\sr m Z\,w\cdots$, then $w$ is not $N$-headed. \emph{Witness:} for the closed term $t_D=S\,(K\,(S\,(S\,I\,(K\,S))))\,K$ and $\kappa=K\,Z\,e$,
+\[
+t_D\,Z\,e\kr{10}Z\,(N\,\kappa)\,\bigl(c\,\kappa\,(N\,\kappa)\bigr)\,(K\,S\,e\,\kappa).
+\]
+\item \textup{(last occurrences)} If $t\sr n v$, then $\lo(v)=\lo(t)$. \emph{Witness:} $K\,(x_0\,x_1)\,x_0\kr1 x_0\,x_1$, so $\lo$ changes from $(x_1,x_0)$ to $(x_0,x_1)$.
+\item \textup{(twin pair)} If $t\sr1 v$, then $v$ has a twin pair. \emph{Witness:} $K\,T_g\,y\kr1 T_g$ for every term $y$, and $T_g$ has no twin pair.
+\item \textup{(the run after a race)} If $\Ex(u,c,N,X,\beta)\sr n v$, then for all $X'$ and $\beta'$, $\Ex(u,c,N,X',\beta')\sr n v'$ for a term $v'$ with the head of $v$. \emph{Witness:} for $u=K\,(K\,(K\,I))$ and every closed $b$, $\Ex(u,c,N,X,(b,\beta_1,\dots,\beta_k))\kr4 b\,\beta_1\cdots\beta_k$; so after four steps the head is $S$ for the list $(S)$ and $K$ for the list $(K)$.
+\item \textup{(baton)} If $C_o=S\,y\,[\cdot]$ with $y$ closed, $a$ is atom-headed and contains none of $g$, $h$, $P$, every $g$ of $T$ is in a call $g\,a$, $g$ occurs in $T$, and $T$ is $h$-headed, then there is no $S$-frame. \emph{Witness:} $T=h\,(g\,Y\,P)$, $a=Y$, $y=K\,(S\,I)$, inner base $I$, inner context $[\cdot]$, empty push: the frame start $I\,(S\,y\,g\,Y\,P)$ reaches the frame end $P\,(g\,Y\,P)$ in $5$ steps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{sloppypar}The Lean kernel checks the witnesses, which are finite runs. We name the law for $S$ and then the witness.
+(1) \lean{NoDec.no\_dec}; \lean{KControl.dec\_run\_K} and \lean{no\_dec\_fails\_K}.
+(2) \lean{OrbitNestS.lastOcc\_trun}; \lean{KControl.lastOcc\_fails\_K} and \lean{lastOcc\_krun\_fails}.
+(3) \lean{UnitLaw.twin\_pair}; \lean{UnitLaw.tg\_step\_K}. Lean states that $T_g$ is the result of no step of $S$ (\lean{tg\_no\_step}); that it has no twin pair is read off its three arguments $S\,\sigma'$, $x\,\sigma'$, $s$.
+(4) \lean{Forget.exit\_heads}; \lean{RaceForget.exit\_K} and \lean{exit\_parallel\_fails\_K}.
+(5) \lean{OrbitNestS.baton\_law}; \lean{KControl.batonK\_frame} and \lean{baton\_law\_fails\_K}.\end{sloppypar}
+\end{proof}
+
+We add one note on each part.
+
+(1) Every hypothesis of the law holds with the $SKI$-run in place of the $S$-run, and the first argument $N\,\kappa$ is $N$-headed.
+
+(2) A second witness, \lean{KControl.lastOcc\_drop\_K}, drops an atom: $K\,x_0\,x_1\kr1 x_0$. A step of $I$ keeps $\lo$ (\lean{lastOcc\_I}).
+
+(3) So no $S$-run of positive length ends at $T_g$ (\lean{UnitLaw.tg\_no\_run}), and one step of $K$ does.
+
+(4) The law for $S$ has a stronger form, in which the two runs are images of one labelled state (\lean{RaceForget.exit\_parallel}). The witness brings to the head the fourth argument of $u$, the first term of the list.
+
+(5) The failure is narrow. The inner context of the witness is the identity, so the frame end does not grow $P$; and by Theorem~\ref{thm:templates}(3) the templates $h\,P\,(g\,Y)$ and $h\,(g\,Y)\,P$ have no $SKI$-frame. Whether the baton law holds for $SKI$-frames whose inner context is an application that contains an atom is open. One of its lemmas does fail: with $y=K\,(K\,I)$, $S\,y\,g\,Y\,P\kr4 P$ (\lean{KControl.noReturn\_baton\_fails\_K}).
+
+\emph{The left-neighbour law is not among the failures.} The law~\citep[Lemma~2]{s40} says that while an item $b\,c$ created by a step stays at an index $\ge3$, the item before it is built on its twin $c$. A step of $K$ can remove a twin: $S\,(K\,A)\,S\,c\kr2 A\,(S\,c)$ for all terms $A$ and $c$ (\lean{UnitLaw.neighbour\_fails\_K}); by inspection, the first step creates $S\,c$ just after $c$, and the second discards $c$. But there $S\,c$ stands at index $2$, outside the hypothesis of the law. We do not restate the law for the $SKI$-run, and whether it survives is not decided here.
+
+\begin{remark}[a common feature of the witnesses]\label{rem:reason}
+By inspection, each witness run contains a step of $K$ that discards a term: a copy of $Z$ and then $e$ in (1), $x_0$ in (2), $y$ in (3), the first three arguments of $u$ in (4), and $Y$ in (5). The laws that fail count occurrences or need every term to stay; the laws that survive say where a head step can put an argument. This is a reading of the witnesses and the proofs, not a theorem: we prove no statement of the form ``a law fails only if a term is discarded''.
+\end{remark}
+
+\section{The unit of a driver tower}\label{sec:unit}
+
+This section defines the unit of a driver tower, gives one with $K$, and asks whether $S$ alone has one. The search of~\citep[Cor.~7]{s35} holds one lead for each round; a driver made of identical units would need such a unit. Let $x=x_0$ stand for the rest of the driver, $\sigma=x_1$ for a count item, $s=x_2$ for an input item and $X=x_3$ for any further argument. (In use $\sigma=S\,\tw Sk$, so that $\T\,\sigma=\tw S{k+1}$ and $S\,(\T\,\sigma)$ is the next count item.)
+
+\begin{definition}\label{def:unit}
+A term $t$ in which no atom but $x$ occurs is a \emph{unit of a driver tower} for a run if there are a term $a$ and lists $R$, $R'$ of terms such that the run leads from $t\,\sigma\,s$ to $\T\,\sigma\,(s\,a)\,R$ and from $a\,X$ to $x\,(S\,(\T\,\sigma))\,s\,R'$.
+\end{definition}
+
+The first run fires the count with one more unit on the input, whose slot is $a$. The second makes the slot, applied to any argument $X$, call the rest of the driver on the next count and the same input.
+
+\begin{proposition}[the unit, with $K$]\label{prop:unitK}
+Let $E_1=S\,(K\,S)\,(S\,(K\,S)\,K)$, $E_2=S\,(K\,(S\,(K\,K)))\,(S\,(K\,x)\,S)$ and $t_K=S\,(K\,(S\,E_1\,E_2))\,\T$. Then $t_K$ is a unit of a driver tower for the $SKI$-run: with $a=E_2\,(\T\,\sigma)\,s$,
+\[
+t_K\,\sigma\,s\kr{10}\T\,\sigma\,(s\,a),\qquad a\,X\kr7 x\,(S\,(\T\,\sigma))\,s .
+\]
+\end{proposition}
+
+\begin{proof}
+The Lean kernel checks the two runs (\lean{UnitLaw.tK\_run}, \lean{aK\_run}, \lean{unit\_K}).
+\end{proof}
+
+Whether a term over $S$ alone is a unit of a driver tower for the $S$-run is open. One exact target is excluded: the term $T_g$ of Section~\ref{sec:fail}, which in three steps fires $\T\,\sigma$ on $s\,(x\,\sigma'\,s)$ (the run of \lean{FreeInput.start3}, read with atoms), ends no $S$-run of positive length.
+
+A second format lies outside Definition~\ref{def:unit}: the count and the input are closed items, and the unit $S\,S\,b$ brings the count to the head. For it one round follows from a routing specification. From here to Proposition~\ref{prop:round}, terms are closed, $\sigma$ and $s$ stand for terms and not for atoms, and $\sigma_k=S\,\tw Sk$ as before. For terms $b$, $\sigma$, $s$, $\nu$ let $\mathrm{Spec}(b,\sigma,s,\nu)$ say: for all terms $A$, $B$ and every list $r$ of terms there are a number $n$ and a list $\ell$ with $b\,\sigma\,s\,A\,B\,r\sr n A\,B\,\nu\,\ell\,r$. So $b$, given $\sigma$, $s$, $A$, $B$, applies $A$ to $B$ and puts $\nu$ right after $B$.
+
+\begin{proposition}[a round from the routing specification]\label{prop:round}
+Let $b$, $P$, $\nu$ be terms, let $k$ and $n$ be numbers with $1\le k<n$ and $3\le n$, and let $s=S\,\tw Pn$. If $\mathrm{Spec}(b,\sigma_{k+1},s,\nu)$, then $S\,S\,b\,\sigma_{k+1}\,s\sr m\nu\,\ell$ for some number $m$ and some list $\ell$.
+\end{proposition}
+
+\begin{proof}
+In $7$ steps $S\,S\,b\,\sigma_{k+1}\,s$ brings $b$ to the head on $\sigma_{k+1}$, $s$, the handle $S\,\tw Sk\,a$, the term $s\,a$ and one more argument, where $a=b\,\sigma_{k+1}\,s$. The specification and one step give the start of the slot law~\citep[Theorem~5]{s35} for the count $\tw Sk$ and the input handle $s\,a$, whose slot is $a$, with $\nu$ behind. Since $1\le k<n$, the slot law brings $a$ to the head on a term $V$ and a handle; the specification applies again, and $7$ more steps bring $\nu$ to the head. (\lean{UnitProtocol.entry1}, \lean{fire1}, \lean{entry2}, \lean{round\_of\_spec}.)
+\end{proof}
+
+With $\nu=x\,\sigma_{k+2}\,s$ this would be one round of a driver with unit $S\,S\,b$. The proposition is conditional: we give no pair $b$, $\nu$ that satisfies $\mathrm{Spec}$. We prove two partial bounds on routing, for terms with atoms and without a trailing list. Let $A=x_3$ and $B=x_4$.
+
+\begin{proposition}[two bounds on routing]\label{prop:bounds}
+\begin{enumerate}
+\item Let $A$ and $B$ occur in neither $f$ nor $q$. If $f\,q\,A\,B\sr n A\,B\,r_1\cdots r_m$, then $m\ge1$ and $r_m$ is an application.
+\item Let $f$ be any term. If $f\,x_2\,A\,B\sr{n+1}v$, then the list of the arguments of $v$ is not $(S,L,A,B)$, for any term $L$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Along the run the list of arguments keeps one of three shapes: it ends in $L$, $A$, $B$ with $A$, $B$ nowhere else and $A$ not at the head; or it ends in $M$, $B$ with $B$ nowhere else; or its last argument is an application. A term $A\,B\cdots$ has neither of the first two shapes, and $B$ is not an application. (2) The rightmost leaf of the argument before $A$, $B$ never changes, so it is $x_2$; but the term is the result of a step, so it has a twin pair, which can only be $S$, $L$ with $L=\beta\,S$, whose rightmost leaf is $S$. (\lean{SpecBound.step\_inv}, \lean{run\_inv}, \lean{start\_P0}, \lean{needs\_copy}; \lean{q\_run}, \lean{no\_SSLAB}. Part (1) composes \lean{start\_P0} with \lean{needs\_copy}.)
+\end{proof}
+
+In the Lean proof of (1) the third shape arises only when a step takes the last argument $B$ as its third argument; read this way, $A\,B\cdots$ is reached only after $B$ has been copied. Part (2) closes the route $S\,S\,L\,A\,B\to S\,A\,(L\,A)\,B\to A\,B\,(L\,A\,B)$. Both bounds leave open the case that $A\,B\cdots$ is reached after $B$ has been copied. They concern terms with atoms, and no Lean result carries them over to $\mathrm{Spec}$, whose terms are closed and which has a trailing list.
+
+\emph{Open.} First, whether a term over $S$ is a unit of a driver tower for the $S$-run. Second, whether a term $b$ over $S$ and a term $\nu$ satisfy $\mathrm{Spec}(b,\sigma_{k+1},s,\nu)$. A negative answer to the second would leave Proposition~\ref{prop:round} without a use for $b$ over $S$, but it would not exclude the unit $S\,S\,b$: the proof uses the specification at two instances only. And it would say nothing about Definition~\ref{def:unit}.
+
+\section{Scope and the Lean development}\label{sec:scope}
+
+\emph{Scope.} A failure says that the law as stated is false for the $SKI$-run, by the witness given. It says nothing about $S$ alone, where the law stands, and it builds no counter, no nested certificate and no decrement that returns to a loop. A survival is the law with the $SKI$-run in place of the $S$-run and the same hypotheses, nothing more. We control only the laws named here and restate no other theorem of~\citep{s40} or of the modules cited. The $SKI$-run contracts at the head only; we say nothing about reduction inside arguments or about normal forms. Section~\ref{sec:unit} proves one conditional round and two bounds, and its two questions are open.
+
+\emph{Lean.} Every numbered statement is proved in Lean~4~\citep{lean4} in the repository lean-ski~\citep{leanski}, except Remark~\ref{rem:reason} and the fact in Theorem~\ref{thm:fail}(3) that $T_g$ has no twin pair; Proposition~\ref{prop:bounds}(1) is a composition of two named Lean results. The proofs printed here summarize the Lean proofs. By hand are these two, and the readings of the run $S\,(K\,A)\,S\,c\kr2 A\,(S\,c)$ and of the proof of Proposition~\ref{prop:bounds}(1). The modules are \lean{KControl} (in the namespace \lean{OrbitImage}), \lean{ProtectedTower}, \lean{RaceForget}, \lean{UnitLaw}, \lean{UnitProtocol} and \lean{SpecBound}, built on \lean{OrbitCouple}, \lean{OrbitNestS}, \lean{TwinLaw}, \lean{NoDec}, \lean{Forget}, \lean{FreeInput} and \lean{SlotLaw}. The bibliography entry fixes the commit, which is on a branch not yet merged into the main line.
+
+Every theorem named here is listed in the axiom gate \lean{\#audit\_clean} of \lean{Ski/Audit.lean}, which admits only \lean{propext} and \lean{Quot.sound}. The Lean kernel checks the finite runs by \lean{rfl} or \lean{decide}.
+
+\begin{sloppypar}Lean represents terms in two ways. Terms with atoms use the $S$-run \lean{StallLaw.trun} and the $SKI$-run \lean{KControl.krun}; these serve Theorems~\ref{thm:frozen}--\ref{thm:templates}, Theorem~\ref{thm:fail}(1)--(3) and~(5), Proposition~\ref{prop:unitK} and Proposition~\ref{prop:bounds}. Closed terms use the $S$-run \lean{ParityStack.Hd} and the $SKI$-run \lean{iter} of \lean{Ski/Fuel.lean}; these serve Theorem~\ref{thm:towers}, Theorem~\ref{thm:fail}(4) and Proposition~\ref{prop:round}.\end{sloppypar}
+
+{\footnotesize\setlength{\bibsep}{0pt plus 0.3ex}
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

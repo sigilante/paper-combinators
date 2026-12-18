@@ -38,18 +38,20 @@
 \setlength{\emergencystretch}{6em}
 \begin{document}
 \begin{abstract}
-A one-counter certificate proves that the head run of a pure-$S$ term never stops: a cycle of $L$
-phases repeats forever while a counter grows. The certificate cuts the run into rounds, and a
-\emph{cut time} is the number of head steps before a round starts. We prove that the cut times of a
-certificate whose phases pass form $L$ quadratic progressions, one for each residue of the round
-mod~$L$, and that all of them have the same coefficient $A$ of $\binom m2$. On the class of $r$, the
-constant term is the cut time of round $r$, and the linear coefficient is the length of the cycle
-that starts there. The next cycle of the class is longer by exactly $A$. If the Heisenberg image of
-the certificate is $(x,y,z)$, then $A=xy$. Four corollaries follow: a power law for the coefficients,
-a residue class that the cut times miss, a bound of order $\sqrt X$ on the number of cut times up to
-$X$, and two progressions that factor. The theorem and the corollaries are proved in Lean~4, apart
-from three short readings by hand. We do not know which values of $A$ occur. The $44$ tabulated certificates are a sample,
-not a census. We claim nothing about terms without a certificate, and nothing about universality.
+We give a closed form for the cut times of a certified cycle of pure $S$. A one-counter certificate
+proves that the head run of a pure-$S$ term never stops: a cycle of $L$ phases repeats forever while
+a counter grows. The certificate cuts the run into rounds, and a \emph{cut time} is the number of
+head steps before a round starts. We prove that the cut times of a certificate whose phases pass
+form $L$ quadratic progressions, one for each residue of the round mod~$L$, and that all of them
+have the same coefficient $A$ of $\binom m2$. For the progression of round $r$, the constant term is
+the cut time of round $r$, and the linear coefficient is the length of the cycle from round $r$ to
+round $L+r$. The cycle from round $L+r$ to round $2L+r$ is longer by exactly $A$. If the Heisenberg
+image of the certificate is $(x,y,z)$, then $A=xy$. Four corollaries follow: a power law for the
+coefficients; two residue classes that the cut times of one certificate miss; when $A>0$, a bound of
+order $\sqrt X$ on the number of cut times up to $X$; and two progressions that factor.
+The theorem and the corollaries are proved in Lean~4, apart from three short readings by hand. We
+do not know which values of $A$ occur. The $44$ certificates of our table are a sample, not a
+census. We claim nothing about terms without a certificate, and nothing about universality.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, non-termination certificates, quadratic progressions, head reduction}
@@ -75,18 +77,23 @@ Section~\ref{sec:scope} lists what we do not claim.
 We use the certificates of S38~\citep[Def.~2]{s38} in the notation of S39~\citep[\S2]{s39}.
 A certificate $c$ has $L$ phases $p_0,\dots,p_{L-1}$, indices mod~$L$
 (\lean{MultiCert.MCert}). Phase $p_i$ has a frame length $f_i$, a block length $\lambda_i$ and an
-offset $a_i$ (Lean \lean{ga}). The certificate has a transient length $\tau$ and an initial counter
-value $n_0$. Write $\nAt_c(r)$ for the counter value at the start of round $r$, and $\steps_c(r)$ for
-the step count there (\lean{MultiCert.MCert.nAt}, \lean{MultiCert.MCert.steps}). Then
-$\nAt_c(0)=n_0$ and $\steps_c(0)=\tau$, and round $j$ takes
+offset $a_i$ (Lean \lean{ga}), and the counter offsets $s_i$ and $e_i$ at its start and end (Lean
+\lean{cY}, \lean{yb}). The certificate has a transient length $\tau$ and an initial counter value
+$n_0$. Write $\nAt_c(r)$ for the counter value at the start of round $r$, and $\steps_c(r)$ for the
+step count there (\lean{MultiCert.MCert.nAt}, \lean{MultiCert.MCert.steps}).
+
+The run of rounds starts with $\nAt_c(0)=n_0$ and $\steps_c(0)=\tau$, and round $j$ takes
 \begin{equation}\label{eq:round}
   f_j+\lambda_{j+1}\bigl(\nAt_c(j)+a_j\bigr)\tag{$\ast$}
 \end{equation}
 head steps (\lean{MultiCert.MCert.phaseLen}). If phase $j$ passes, round $j$ raises the counter by
-$\delta_j=e_j-s_{j+1}\ge0$, in the notation of S39. The drift $D=\delta_0+\dots+\delta_{L-1}$ is the
-growth of the counter in one cycle. If $c$ passes for a term $t$, the head run of $t$ reaches the
-round state of round $r$ after exactly $\steps_c(r)$ steps~\citep[Lemma~3]{s38}
-(\lean{MultiCert.run}).
+$\delta_j=e_j-s_{j+1}\ge0$. The drift $D=\delta_0+\dots+\delta_{L-1}$ is the growth of the counter in
+one cycle. If $c$ passes for a term $t$, the head run of $t$ reaches the round state of round $r$
+after exactly $\steps_c(r)$ steps~\citep[Lemma~3]{s38} (\lean{MultiCert.run}).
+
+The cut times depend on how the certificate presents the run, not on the run alone: cutting a frame
+into two phases~\citep[\S6]{s39} adds a phase, and so a residue class of cut times, while it keeps
+$\Phi$ and $A$.
 
 \begin{definition}\label{def:coeff}
 Let $\tri m=m(m-1)/2=\binom m2$. For $r\ge0$ let
@@ -124,14 +131,14 @@ $\steps_c(2L+r)=\steps_c(L+r)+B_r+A$ \textup{(\lean{InverseTable.C\_eq}, \lean{I
 \end{theorem}
 
 So on the class of $r$ the constant term is the cut time of round $r$. The linear coefficient is the
-length of the cycle that starts at round $r$. The next cycle of the class is longer by exactly $A$,
-and the same $A$ serves every class.
+length of the cycle from round $r$ to round $L+r$. The cycle from round $L+r$ to round $2L+r$ is
+longer by exactly $A$, and the same $A$ serves every class.
 
 \begin{proof}
 (1) The phase data have period $L$, and every increment $\delta_j$ is exact because phase $j$ passes.
 So $\nAt_c(qL+j)=n_0+qD+o_j$ (\lean{OrbitArith.nAt\_closed}). By~\eqref{eq:round}, round $qL+j$ takes
 $f_j+\lambda_{j+1}(o_j+a_j)+\lambda_{j+1}(n_0+qD)$ steps. The rounds before $mL+r$ are $m$ full
-cycles, $q<m$, and then the rounds $j<r$ of cycle $m$. Summing,
+cycles, $q<m$, and then the rounds $j<r$ of cycle $m$. Summing gives
 \begin{align*}
 \steps_c(mL+r)&=\tau+\sum_{q<m}\bigl(F_L+\sigma_L(n_0+qD)\bigr)+F_r+\sigma_r(n_0+mD)\\
 &=(\tau+F_r+\sigma_r n_0)+(F_L+\sigma_L n_0+\sigma_r D)\,m+\sigma_L D\tri m,
@@ -145,21 +152,23 @@ $q_r(m)$ is the cut time of round $mL+r$.
 
 (3) Put $m=0,1,2$ in~(1), with $\tri0=\tri1=0$ and $\tri2=1$.
 
-(4) $C_0=\steps_c(0)=\tau$ by~(3). The first cycle starts at round $0$, at counter value $n_0$, and
-ends at round $L$. By~(3) it takes $B_0$ steps, and by S39~\citep[Thm.~5]{s39} it takes $z+y\,n_0$ steps
-(\lean{OrbitHeis.cycLen\_phi}). By S39~\citep[Cor.~6]{s39}, $\steps_c(2L)=\tau+2(z+y\,n_0)+xy$
-(\lean{OrbitHeis.ret\_closed}); by~(1), $\steps_c(2L)=\tau+2B_0+A$. Hence $A=xy$.
+(4) $C_0=\steps_c(0)=\tau$ by~(3). By S39, Cor.~6~\citep{s39} with $q=1$,
+$\steps_c(L)=\tau+z+y\,n_0$ (\lean{OrbitHeis.ret\_closed}); by~(1), $\steps_c(L)=\tau+B_0$. Hence
+$B_0=z+y\,n_0$. With $q=2$, the same corollary gives $\steps_c(2L)=\tau+2(z+y\,n_0)+xy$; by~(1),
+$\steps_c(2L)=\tau+2B_0+A$. Hence $A=xy$.
 \end{proof}
 
 The classes share $A$ but not $B_r$: $B_r=B_0+\sigma_r D$, so $B_0\le B_r\le B_0+A$ for $r\le L$
 (\lean{InverseTable.B\_shift}, \lean{InverseTable.B\_range}). The constant terms increase,
-$C_r<C_{r+1}$ (\lean{InverseTable.C\_lt}). By~(3) the three cut times of rounds $r$, $L+r$ and $2L+r$
-fix $q_r$. For $r=0$, parts~(1) and~(4) give S39, Cor.~6.
+$C_r<C_{r+1}$ (\lean{InverseTable.C\_lt}).
+
+By~(3), the three cut times of rounds $r$, $L+r$ and $2L+r$ fix $q_r$ (by hand). For $r=0$,
+parts~(1) and~(4) restate S39, Cor.~6.
 
 \begin{example}\label{ex:c21}
 Let $t_{21}=S(S(S(S(SS)SS)))SSS$ and let $c_{21}$ be its two-phase
-certificate~\citep[Ex.~4]{s38}. It has $\Phi(c_{21})=(1,16,37)$, $\tau=14$ and
-$n_0=0$~\citep[Ex.~7]{s39}. Then $A=16$, $B_0=37$, $B_1=45$,
+certificate. The certificate $c_{21}$ has $\tau=14$ and $n_0=0$~\citep[Ex.~4]{s38}, and
+$\Phi(c_{21})=(1,16,37)$~\citep[Ex.~7]{s39}. Then $A=16$, $B_0=37$, $B_1=45$,
 $C_0=14$ and $C_1=29$ (\lean{OrbitTimes.coeffs}), so
 \[
   \steps(2m)=14+37m+16\tri m,\qquad \steps(2m+1)=29+45m+16\tri m
@@ -173,32 +182,36 @@ cycle takes $51-14=37=B_0$ steps and the second $104-51=53=37+16$ (\lean{Inverse
 In this section every phase of $c$ passes.
 
 \begin{corollary}[Powers]\label{cor:pow}
-For $k\ge1$, the power $\pw(c,k)$ has the same cut times as $c$ (\lean{OrbitTimes.pow\_same\_times}),
-its coefficient $A$ is $k^2A$ (\lean{InverseTable.pow\_A}), and on the class $jL+i$, for $j<k$ and
-$i<L$, its linear coefficient is $kB_i+A(\tri k+kj)$ (\lean{InverseTable.pow\_B}) and its constant
-term is $\steps_c(jL+i)$ (\lean{InverseTable.pow\_C\_steps}).
+For $k\ge1$: $\pw(c,k)$ has the same cut times as $c$ (\lean{OrbitTimes.pow\_same\_times}); its
+coefficient $A$ is $k^2A$, for the $A$ of $c$ (\lean{InverseTable.pow\_A}); and on the class $jL+i$,
+for $j<k$ and $i<L$, its linear coefficient is $kB_i+A(\tri k+kj)$ (\lean{InverseTable.pow\_B}) and
+its constant term is $\steps_c(jL+i)$ (\lean{InverseTable.pow\_C\_steps}).
 \end{corollary}
 
 For $c_{21}$ and $k=2$ this gives $A=64$ and $B_0=2\cdot37+16=90$
-(\lean{InverseTable.table\_pow}). Since $n_0=0$, this $B_0$ is the $z$ of
-$\Phi(\pw(c_{21},2))=(2,32,90)$, as Theorem~\ref{thm:main}(4) requires.
+(\lean{InverseTable.table\_pow}). A power keeps the counter and the transient~\citep[\S2]{s39}, so
+the $n_0$ of $\pw(c_{21},2)$ is also $0$, and the power's $B_0$ is the $z$ of
+$\Phi(\pw(c_{21},2))=(2,32,90)$ (\lean{OrbitTimes.phi\_powers}), as Theorem~\ref{thm:main}(4)
+requires.
 
 \begin{corollary}[A residue obstruction]\label{cor:res}
 No cut time of $c_{21}$ is $\equiv1\pmod 3$, and none is $\equiv3\pmod 7$ (\lean{OrbitTimes.missed21}).
 \end{corollary}
 
-The proof is a finite check. A residue quadratic taken mod~$M$ has period $2M$ in $m$
-(\lean{OrbitTimes.quad\_mod\_periodic}), so the cut times mod~$M$ have period $2ML$ in the round
+The proof is a finite check. For a residue quadratic taken mod~$M$, $2M$ is a period in $m$
+(\lean{OrbitTimes.quad\_mod\_periodic}), so for the cut times mod~$M$, $2ML$ is a period in the round
 (\lean{OrbitTimes.steps\_mod\_periodic}). If none of the first $2ML$ cut times lies in a class mod~$M$,
-then none does (\lean{OrbitTimes.steps\_misses\_sound}). The test is sound only: a failing test is not
-proved to exhibit a hit.
+then none does (\lean{OrbitTimes.steps\_misses\_sound}). Lean proves that a passing test certifies
+that the class is missed; it does not prove the converse, that a failing test exhibits a cut time in
+the class.
 
 \begin{corollary}[Density]\label{cor:dens}
 If $N(X)$ is the number of rounds $n$ with $\steps_c(n)\le X$, then $A\,N(X)^2\le L^2(4X+8A)$
 (\lean{OrbitTimes.density}, \lean{OrbitTimes.steps\_le\_iff}).
 \end{corollary}
 
-So if $A>0$, at most $2L\sqrt{X/A+2}$ cut times are at most $X$. We take this square root by hand.
+So if $A>0$, the number of cut times up to $X$ is at most $2L\sqrt{X/A+2}$. We take this square root
+by hand.
 
 \begin{corollary}[Two factorizations]\label{cor:fact}
 For the one-phase certificate \lean{LinearCerts.c29}, $\steps(n)=(n+1)(3n+4)$
@@ -206,9 +219,9 @@ For the one-phase certificate \lean{LinearCerts.c29}, $\steps(n)=(n+1)(3n+4)$
 (\lean{InverseTable.c21\_odd\_factor}).
 \end{corollary}
 
-So every cut time of \lean{LinearCerts.c29} is composite: it is $4$ for $n=0$, and both factors exceed
-$1$ for $n\ge1$. Every odd-round cut time of $c_{21}$ after $29$ is composite. These two readings are by
-hand, and the two factorizations are a curiosity: we know no law behind them.
+So every cut time of \lean{LinearCerts.c29} is composite: the value at $n=0$ is $4=2\cdot2$, and both
+factors exceed $1$ for $n\ge1$. Every odd-round cut time of $c_{21}$ after $29$ is composite. These two
+readings are by hand. We know no law behind the two factorizations.
 
 \section{Scope, and what is open}\label{sec:scope}
 
@@ -216,21 +229,23 @@ The declarations named with each result are proved in Lean~4~\citep{lean4} in
 lean-ski~\citep{leanski}, commit \lean{\leancommit} on \lean{master}, in the modules
 \lean{Ski/OrbitTimes.lean} and \lean{Ski/InverseTable.lean} and in the modules of S38 and S39 they
 import. Every named declaration is in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean}, which
-admits no axioms beyond \lean{propext} and \lean{Quot.sound}. By hand are the reading of
-Theorem~\ref{thm:main}(3) as ``three cut times fix $q_r$'', the square root after
+admits no axioms beyond \lean{propext} and \lean{Quot.sound}. Three readings are by hand: the reading
+of Theorem~\ref{thm:main}(3) as ``three cut times fix $q_r$'', the square root after
 Corollary~\ref{cor:dens}, and the compositeness after Corollary~\ref{cor:fact}.
 
 We do not claim the following.
 \begin{itemize}
-\item \emph{Which $A$ occur.} On the $44$ sample certificates of the library, $A$ takes the values
+\item \emph{Which $A$ occur.} On the $44$ certificates of the table, $A$ takes the values
 $4,5,6,8,9,10,12,14,16$ and no others (\lean{InverseTable.avals\_complete},
-\lean{InverseTable.grouped}). Whether some passing certificate has $A\in\{1,2,3,7,11,13,15\}$ is open.
-Every sample has drift $x=1$, so $A=y$ there (\lean{OrbitTimes.phi\_table}).
+\lean{InverseTable.grouped}). Every certificate of the table has drift $x=1$, so $A=y$ there
+(\lean{OrbitTimes.phi\_table}, \lean{InverseTable.phi\_rows}). Whether some passing certificate has
+$A\in\{1,2,3,7,11,13,15\}$ is open.
 \item \emph{A census.} The $44$ certificates of the table (\lean{InverseTable.table}) are a sample of
-those in the library, not an enumeration of certificates or of terms. A table of them decides nothing about certificates outside it.
+those in the library, not an enumeration of certificates or of terms, and the table decides nothing
+about certificates outside it.
 \item \emph{Terms without certificates.} Every statement concerns one certificate whose phases pass,
 or one term with a passing certificate. The cut times count round starts, not every head step.
-Several counters are not covered.
+Certificates with several counters are not covered.
 \item \emph{Universality.} Nothing here decides whether $S$ alone is universal.
 \end{itemize}
 

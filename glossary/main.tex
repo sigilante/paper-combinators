@@ -735,10 +735,11 @@ by $n$. The Lean proof uses only the axioms \texttt{propext} and \texttt{Quot.so
 \begin{entry}{g:cut-time}{cut time; residue quadratic $q_r$, coefficients $A$, $B_r$, $C_r$}{2026-12-18}
 \src{S42, \S2 and Def.~1}
 \lean{\texttt{MultiCert.MCert.steps}, \texttt{OrbitTimes.qpoly}}
-A step count of a round certificate $c$: its cut time at round $r$ is $\mathrm{steps}_c(r)$, the
-number of head steps before round $r$ starts. For $c$ with $L$ passing phases, the cut time of round $mL+r$ is the residue quadratic
-$q_r(m)=C_r+B_r\,m+A\binom m2$; $A$ is the same for every $r$, $C_r$ is the cut time of round $r$, and
-$B_r$ is the length of the cycle that starts there (S42, Thm.~2). Not the cut of a frame
+The number of head steps that a round certificate $c$ takes before round $r$ starts,
+$\mathrm{steps}_c(r)$. If the $L$ phases of $c$ pass, the cut time of round $mL+r$ is the residue
+quadratic $q_r(m)=C_r+B_r\,m+A\binom m2$: $A$ is the same for every $r$, $C_r$ is the cut time of
+round $r$, and $B_r$ is the length of the cycle from round $r$ to round $L+r$ (S42, Thm.~2). Not the
+cut of a frame
 (\see{g:gauge-cut}). \see{g:cycle-length}
 \end{entry}
 

@@ -1182,8 +1182,10 @@ $xy'=x'y$. \see{g:heis-image}
 \lean{\texttt{ClassTwoK.HeisK}, \texttt{MultiCounter.KCert.heisK}, \texttt{MultiCounter.KCert.eventual\_heis}}
 The triples $(x,y,z)$ with $x,y\in\mathbb N^k$, $z\in\mathbb N$ and product
 $(x,y,z)(x',y',z')=(x+x',\,y+y',\,z+z'+x\cdot y')$, acting on a slot vector and a time by
-$(n,T)\mapsto(n+x,\,T+z+y\cdot n)$; $\mathsf H_1$ is $\mathsf H$. Two products of the same elements
-differ by a central element. The eventual element $h_\ell(c)$ of an uncoupled certificate $c$ and a
+$(n,T)\mapsto(n+x,\,T+z+y\cdot n)$; $\mathsf H_1$ is $\mathsf H$. The products $ab$ and $ba$ differ
+by a central element. A one-counter certificate enters through \texttt{MultiCounter.ofMulti} as a
+two-slot certificate, so its element lies in $\mathsf H_2$, with the counter in slot $1$. The eventual
+element $h_\ell(c)$ of an uncoupled certificate $c$ whose phases pass and a
 period $\ell$ is (drift, time coefficients, constant time) of $\ell$ cycles; from cycle $k+1$ on, $\ell$
 cycles act on the orbit as $h_\ell(c)$, and the area term $y\cdot x$ is the second difference of the
 step count. \see{g:heis-monoid}, \see{g:uncoupled}
@@ -2526,12 +2528,15 @@ $U_j\,U_m$ has no hnf.
 \begin{entry}{g:uncoupled}{uncoupled; layer conservation; visible; phantom}{2026-12-18}
 \src{S43, \S2 and \S5}
 \lean{\texttt{MultiCounter.KCert.Uncoupled}, \texttt{Conserve.Conserve}, \texttt{MultiCounter.KCert.Visible}, \texttt{Conserve.conserve\_iff}, \texttt{Conserve.phantom\_witness}}
-Of a certificate with $k$ slots. Phase $i$ is coupled at slot $j$ if the next block gains $w\ge1$ layers
-of the non-driver slot $j$ per block and the number of blocks is not a constant (a decidable test on
-the data); the certificate is uncoupled if no phase is coupled at any slot, and then every phase
-updates the slots by a copy map. It conserves layers if every block writes back each non-driver slot
-with exactly as many layers as it read; conservation implies uncoupled. It is visible if every
-template mentions every slot, each context non-degenerate; for checked visible certificates the two
+Of a certificate with $k$ slots. With $w$ the number of layers of slot $j$ that the block of phase
+$i+1$ gains, phase $i$ is coupled at slot $j$ (\texttt{MultiCounter.KCert.CoupledAt}, a decidable test
+on the data) if $j$ is not the next driver, $w\ge1$, the next driver is not copied from the driver just
+consumed, and either slot $j$ is not copied from that driver or $w\ge2$; then the gain $w$ times the
+number of blocks need not be a constant. The certificate is uncoupled if no phase is coupled at any
+slot, and then, if its phases pass, every phase updates the slots by a copy map. It conserves layers if
+every block writes back each non-driver slot with exactly as many layers as it read; conservation
+implies uncoupled. It is visible if every template mentions every slot and every context is a
+non-degenerate application with a hole; for visible certificates checked for some term the two
 conditions are equivalent. The phantom, a three-slot certificate for $t_{15}$ whose third slot no
 template mentions, is checked, not visible, and not uncoupled. Whether every checked visible
 certificate conserves layers is open. \see{g:kslot-cert}, \see{g:heis-k}

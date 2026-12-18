@@ -37,20 +37,21 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-A certificate with $k$ counter slots proves that the head run of a term never stops: a cycle of phases
-repeats forever while the slots change. Paper S39 sends each one-counter certificate to the Heisenberg
-monoid. Certificates with $k$ slots have no sequencing operator, so that argument does not apply. We
-prove a statement about one orbit instead. Let a checked certificate be uncoupled: no block adds a
-counter-dependent number of layers to another slot. Then from cycle $k+1$ on, every $\ell$ consecutive
-cycles, for $\ell$ a period of the cycle's copy map, act on the slot values and the step count as one
-fixed element $(x,y,z)$ of the generalized Heisenberg monoid on $k$ slots. Its area term $y\cdot x$ is
-the second difference of the step count at every $\ell$-th cycle start. The linear part of the element
-is nilpotent of index exactly three if and only if that second difference is not zero, that is, if
-and only if the step count is quadratic in the number of periods. For a checked certificate in which
-every slot occurs in every template, being uncoupled is the same as conserving layers. Whether every
-such certificate conserves layers is open. Every numbered result rests on Lean~4 statements that use
-no axioms beyond propositional extensionality and quotient soundness; the reading of one of them as a
-nilpotency index is by hand.
+We prove one statement about the head run of a term with a certificate that has $k$ counter slots.
+Call the certificate \emph{uncoupled} if no block adds a counter-dependent number of layers to another
+slot. For an uncoupled certificate whose phases pass, from cycle $k+1$ on, every $\ell$ consecutive
+cycles act on the slot values and the step count as one fixed element $(x,y,z)$ of the generalized
+Heisenberg monoid on $k$ slots, for $\ell$ a period of the cycle's copy map. The area term $y\cdot x$
+is the second difference of the step count at every $\ell$-th cycle start. The linear part of the
+element is nilpotent of index exactly three if and only if that second difference is not zero, that
+is, if and only if the step count is quadratic in the number of periods. Paper S39 sends each
+one-counter certificate to the Heisenberg monoid; certificates with $k$ slots have no sequencing
+operator, so the statement here concerns one orbit. Call a certificate \emph{visible} if every slot
+occurs in every template and every slot context is a non-degenerate application with a hole. For a
+visible certificate checked for some term, being uncoupled is the same as conserving layers. Whether
+every such certificate conserves layers is open. Every numbered result rests on Lean~4 statements that
+use no axioms beyond propositional extensionality and quotient soundness; the reading of one of them
+as a nilpotency index is by hand.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, non-termination certificates, Heisenberg group, nilpotent matrices}
@@ -64,23 +65,25 @@ S38~\citep{s38} certifies a class of them by one-counter certificates, and S39~\
 certificates into the Heisenberg monoid: sequencing of certificates becomes multiplication, and a
 cycle at counter value $n$ takes $z+yn$ head steps.
 
-This paper treats certificates with $k$ counter slots. For them the library has no sequencing
-operator and no homomorphism law, so S39's argument does not carry over. What survives is a statement
-about a single orbit. Its one demonstration is Theorem~\ref{thm:main}: if a checked certificate is
-uncoupled, then from some cycle on, $\ell$ consecutive cycles act on the slot values and the step
-count as one fixed element of a generalized Heisenberg monoid; the area term of that element is the
-second difference of the step count; and its linear part has nilpotency index exactly three precisely
-when that second difference is not zero. Two one-line corollaries follow: the power law for iterates
-and the absence of a cubic term on every residue class.
+This paper treats certificates with $k$ counter slots. For them the Lean library
+lean-ski~\citep{leanski} has no sequencing operator and no homomorphism law, so S39's argument does not
+carry over; what survives is a statement about a single orbit. This paper's one demonstration is
+Theorem~\ref{thm:main}: if a certificate is uncoupled and its phases pass, then from cycle $k+1$ on,
+$\ell$ consecutive cycles act on the slot values and the step count as one fixed element of a
+generalized Heisenberg monoid; the area term of that element is the second difference of the step
+count; and its linear part has nilpotency index exactly three precisely when that second difference is
+not zero. Two one-line corollaries follow: the power law for iterates and the absence of a cubic term
+on every residue class.
 
-Section~\ref{sec:cert} shows that layer conservation implies the hypothesis, and that for checked
-certificates in which every template mentions every slot the two are equivalent. Whether every such
-certificate conserves layers is open (Section~\ref{sec:scope}). One checked certificate of a pure-$S$
-term is neither visible nor uncoupled; the theorem says nothing about it.
+Section~\ref{sec:cert} shows that layer conservation implies the hypothesis. It also shows that the
+two are equivalent for visible certificates checked for some term, where \emph{visible} means that every
+slot occurs in every template and every slot context is a non-degenerate application with a hole.
+Whether every such certificate conserves layers is open (Section~\ref{sec:scope}).
 
 \section{Certificates with \texorpdfstring{$k$}{k} slots}\label{sec:cert}
 
-We restate from the Lean library only what the theorem uses. A certificate $c$
+We restate from lean-ski only what the theorem uses. Unqualified \lean{KCert.} names are in
+\lean{MultiCounter.KCert}, and \lean{HeisK.} names in \lean{ClassTwoK.HeisK}. A certificate $c$
 (\lean{MultiCounter.KCert}) has $k$ \emph{slots} and a cyclic list of $L\ge1$ phases, indices read
 mod~$L$. Slot $j<k$ has a context $\gamma_j$ and a base $\beta_j$, and value $m$ stands for the term
 $\gamma_j^m[\beta_j]$. Phase $i$ has a template, a \emph{driver} slot, a \emph{block} and a
@@ -91,15 +94,20 @@ copies into each slot $j$ the value of one slot plus a constant. A phase \emph{p
 (\lean{KCert.PhaseOk}) if its block and frame replay by head reduction on open terms and the slot
 conditions hold; $c$ is \emph{checked} for a term $t$ (\lean{MultiCounter.check}) if every phase
 passes and the head run of $t$ reaches the round state of phase $0$ after a transient.
-Round $r$ starts with the slot vector $n_r\in\mathbb N^k$ (\lean{KCert.nAt}) after $\steps(r)$ head
-steps (\lean{KCert.steps}); cycle $q$ starts at round $qL$. If $c$ is checked for $t$, the head run of
-$t$ is at the round state of round $r$ after $\steps(r)$ steps, for every $r$
+Round $r$ starts after $\steps(r)$ head steps (\lean{KCert.steps}), with slot vector
+$n_r\in\mathbb N^k$ (\lean{KCert.nAt}); cycle $q$ starts at round $qL$. If $c$ is checked for $t$, the
+head run of $t$ is at the round state of round $r$ after $\steps(r)$ steps, for every $r$
 (\lean{MultiCounter.run}), so the run never stops (\lean{MultiCounter.endless}).
 
-Phase $i$ is \emph{coupled at} slot $j$ (\lean{KCert.CoupledAt}) if, with $w$ the number of layers of
-slot $j$ that the block of phase $i+1$ gains, $j$ is not the next driver, $w\ge1$, the next driver is
-not copied from the driver just consumed, and either slot $j$ is not copied from that driver or
-$w\ge2$. Then the gain $w$ times the number of blocks need not be a constant. The certificate is
+Let $w$ be the number of layers of slot $j$ that the block of phase $i+1$ gains. Phase $i$ is
+\emph{coupled at} slot $j$ (\lean{KCert.CoupledAt}) if all four of the following hold:
+\begin{itemize}
+\item $j$ is not the next driver;
+\item $w\ge1$;
+\item the next driver is not copied from the driver just consumed;
+\item slot $j$ is not copied from that driver, or $w\ge2$.
+\end{itemize}
+Then the gain $w$ times the number of blocks need not be a constant. The certificate is
 \emph{uncoupled} (\lean{KCert.Uncoupled}) if no phase is coupled at any slot $j<k$. For an uncoupled
 certificate whose phases pass, the update of each phase is a \emph{copy map}: slot $j$ receives the
 value of at most one slot plus a constant (\lean{KCert.nxt\_ap}). The cycle map, the composite over $L$
@@ -109,8 +117,8 @@ periodic from cycle $k+1$ on, with a common period $\ell\ge1$ (\lean{KCert.IsPer
 \emph{drift} $\delta_\ell(j)$ (\lean{KCert.drift}, \lean{KCert.nAt\_per}). The $\ell$ cycles
 that start at cycle $q$ take $z+\sum_{j<k}y_jn_{qL}(j)$ head steps, for natural numbers $z$, $y_j$
 read off the data (\lean{KCert.tcyc}, \lean{KCert.tcyc\_len}, \lean{KCert.steps\_tcyc}). Let $D_\ell$
-be the amount by which the length of one cycle grows over $\ell$ cycles from cycle $k+1$ on
-(\lean{KCert.Dk}, \lean{KCert.cycLen\_per}).
+be the growth of the cycle length over $\ell$ cycles, from cycle $k+1$ on (\lean{KCert.Dk},
+\lean{KCert.cycLen\_per}).
 
 The library names a second, local condition. The certificate \emph{conserves layers}
 (\lean{Conserve.Conserve}) if every block writes back each non-driver slot with exactly as many layers
@@ -156,7 +164,7 @@ In $\Hk$, for all $a,b,h$ and all $m$:
 \item $\act_{ab}=\act_b\circ\act_a$ \textup{(\lean{HeisK.act\_mul})}: $a$ first, then $b$;
 \item $h^m=(mx,\ my,\ mz+\tri m\cdot x\cdot y)$ \textup{(\lean{HeisK.pow\_formula})}, so
 $\act_{h^m}(n,T)=(n+mx,\ T+m(z+y\cdot n)+\tri m\cdot x\cdot y)$ \textup{(\lean{HeisK.act\_pow})};
-\item $ab$ and $ba$ agree in $x$ and $y$; with the central elements $(0,0,u)$ they satisfy
+\item $ab$ and $ba$ agree in $x$ and $y$ and differ only in $z$, by a central element; precisely,
 $ab\,(0,0,x_b\cdot y_a)=ba\,(0,0,x_a\cdot y_b)$ \textup{(\lean{HeisK.comm\_central})}, and $ab=ba$ if
 and only if $x_a\cdot y_b=x_b\cdot y_a$ \textup{(\lean{HeisK.mul\_comm\_iff})};
 \item $N_h^2(s,n,T)=(0,0,s\,(y\cdot x))$ \textup{(\lean{HeisK.N\_sq})}, $N_h^3=0$
@@ -172,15 +180,15 @@ $z$-coordinate at each step. In (5) $N_h$ applied to $(0,sx,sz+y\cdot n)$ gives
 $(0,0,y\cdot(sx))$, and once more gives $0$.
 \end{proof}
 
-We say $\Hk$ has \emph{class two} in the sense of (4): any two products of the same elements differ by
-a central element. For $k\ge1$ the monoid is not commutative: the pair $a=(e_0,0,0)$, $b=(0,e_0,0)$,
-with $e_0$ the first unit vector, fails the criterion of (4), since $1\ne0$. For $k=0$ it is
-commutative. On the slots $j<k$, the map
+We say $\Hk$ has \emph{class two} in the sense of (4): $ab$ and $ba$ differ by a central element. For
+$k\ge1$ the monoid is not commutative: the pair $a=(e_0,0,0)$, $b=(0,e_0,0)$, with $e_0$ the first
+unit vector, fails the criterion of (4), since $1\ne0$. For $k=0$ it is commutative. On the slots
+$j<k$, the map
 $(x,y,z)\mapsto\left(\begin{smallmatrix}1&x^{\top}&z\\0&I&y\\0&0&1\end{smallmatrix}\right)$ is
 multiplicative, by one matrix product, and embeds $\Hk$ in a generalized Heisenberg group over
-$\mathbb Z$, which for $k\ge1$ is nilpotent of class two~\citep{cmz17}. The last remark and the
-non-commuting pair are by hand; nothing below uses them. By (5), the linear part of $h$ is nilpotent
-of index exactly three when $y\cdot x\ne0$, and of index at most two when $y\cdot x=0$.
+$\mathbb Z$, which for $k\ge1$ is nilpotent of class two~\citep{cmz17}. The non-commuting pair and this
+embedding are by hand; nothing below uses them. By (5), the linear part of $h$ is nilpotent of index
+exactly three when $y\cdot x\ne0$, and of index at most two when $y\cdot x=0$.
 
 \section{One orbit, one element}
 
@@ -194,8 +202,9 @@ Section~\ref{sec:cert}. The \emph{orbit point} of cycle $q$ is $(n_{qL},\steps(q
 (\lean{KCert.st}).
 
 \begin{theorem}\label{thm:main}
-Let $c$ be a certificate with $k$ slots, checked for a term $t$ and uncoupled, let $\ell$ be a period
-of its cycle map, and let $h_\ell(c)=(x,y,z)$. For every cycle $q\ge k+1$:
+Let $c$ be an uncoupled certificate with $k$ slots whose phases pass (in particular, any certificate
+checked for some term, \lean{KCert.phaseOk\_all}), let $\ell$ be a period of its cycle map, and let
+$h_\ell(c)=(x,y,z)$. For every cycle $q\ge k+1$:
 \begin{enumerate}
 \item $\ell$ more cycles act on the orbit point as $h_\ell(c)$:
 $n_{(q+\ell)L}=n_{qL}+x$ on the slots $j<k$, and $\steps((q+\ell)L)=\steps(qL)+z+y\cdot n_{qL}$
@@ -207,26 +216,25 @@ $\steps((q+2\ell)L)+\steps(qL)=2\steps((q+\ell)L)+\ell\,D_\ell$
 \item the linear part $N$ of $h_\ell(c)$ satisfies $N^3=0$, and $N^2\ne0$ if and only if this second
 difference is not zero \textup{(\lean{HeisK.N\_cube}, \lean{HeisK.N\_sq\_eq\_zero\_iff})}.
 \end{enumerate}
-If $c$ is checked and conserves layers, the hypothesis holds by Lemma~\ref{lem:conserve}(1), and (1)
-is \lean{KCert.eventual\_heis\_of\_conserve}.
+If the phases of $c$ pass and $c$ conserves layers, the uncoupled hypothesis holds by
+Lemma~\ref{lem:conserve}(1), and (1) is \lean{KCert.eventual\_heis\_of\_conserve}.
 \end{theorem}
 
 \begin{proof}
 (1) The slots: from cycle $k+1$ on, $\ell$ cycles add the drift (\lean{KCert.nAt\_per}). The time:
 $\ell$ cycles from cycle $q$ take $z+\sum_jy_jn_{qL}(j)$ head steps, because each phase's length is
-its frame length plus its block length times a copied slot value (\lean{KCert.phaseLen\_eq}), and the
-copies compose (\lean{KCert.tseg\_len}, \lean{KCert.steps\_tcyc}); the sum over $j<k$ is the dot
-product (\lean{ClassTwoK.lin\_eq\_dot}). (2) The length of $\ell$ cycles grows by $y\cdot\delta_\ell$
-over $\ell$ cycles (\lean{KCert.tseg\_len\_per}); comparing with the second difference of the step
-count, which is $\ell\,D_\ell$ (\lean{KCert.steps\_second\_diff\_K}), gives $y\cdot x=\ell\,D_\ell$.
-(3) is Lemma~\ref{lem:Hk}(5) with (2).
+its frame length plus the next phase's block length times a copied slot value plus a constant
+(\lean{KCert.phaseLen\_eq}), and the copies compose (\lean{KCert.tseg\_len}, \lean{KCert.steps\_tcyc});
+the sum over $j<k$ is the dot product (\lean{ClassTwoK.lin\_eq\_dot}). (2) The length of $\ell$ cycles
+grows by $y\cdot\delta_\ell$ over $\ell$ cycles (\lean{KCert.tseg\_len\_per}); comparing with the second
+difference of the step count, which is $\ell\,D_\ell$ (\lean{KCert.steps\_second\_diff\_K}), gives
+$y\cdot x=\ell\,D_\ell$. (3) is Lemma~\ref{lem:Hk}(5) with (2).
 \end{proof}
 
-Read with Lemma~\ref{lem:Hk}(5), clause (3) says: the linear part of $h_\ell(c)$ has nilpotency index
-exactly three if and only if the step count at cycles $q,q+\ell,q+2\ell,\dots$ has a nonzero second
-difference, that is, if and only if it is a polynomial of degree two in the number of periods
-(Corollary~\ref{cor}(1)). Otherwise it is affine there. This reading and the assembly of (3) are by
-hand.
+Clause (3) with Lemma~\ref{lem:Hk}(5) gives the headline: the linear part of $h_\ell(c)$ has nilpotency
+index exactly three if and only if the step count at cycles $q,q+\ell,q+2\ell,\dots$ is quadratic in the
+number of periods (Corollary~\ref{cor}(1)), and affine otherwise. This reading and the assembly of (3)
+are by hand.
 
 \begin{corollary}\label{cor}
 Under the hypotheses of Theorem~\ref{thm:main}, for $q\ge k+1$:
@@ -249,54 +257,54 @@ $h_1(c_{15})=((0,1),(0,12),13)$ (\lean{ClassTwoK.Inst.heis15}), with area term $
 (\lean{ClassTwoK.Inst.area15}); so its linear part has index exactly three
 (\lean{ClassTwoK.Inst.nsq15}). The step count is $\steps(q)=66+43q+6q^2$
 (\lean{OrbitJordan.Inst.steps15}), with second difference $12$. From cycle $3$ on, $m$ more cycles
-add $m(13+12\,n_q(1))+12\tri m$ head steps (\lean{ClassTwoK.Inst.steps15\_heis}). The certificate
-$c_{39}$ has element $((0,1),(0,10),7)$ (\lean{ClassTwoK.Inst.heis39}). The two-phase certificate
-obtained from S39's $c_{21}$ has element $((0,1),(0,8),16)$ (\lean{ClassTwoK.Inst.heis21}). The linear
-parts of both elements have index exactly three (\lean{ClassTwoK.Inst.nsq39},
-\lean{ClassTwoK.Inst.nsq21}).
-\end{example}
+add $m(13+12\,n_q(1))+12\tri m$ head steps (\lean{ClassTwoK.Inst.steps15\_heis}).
 
-The last element is not S39's image $\Phi(c_{21})=(1,16,37)$~\citep{s39}. That triple reads the single
-counter of the one-counter certificate; this one reads slot~$1$ of the two-slot certificate. Only the
-drift $1$ is visibly shared, and no identification is proved.
+\emph{Two further instances.} Let $t_{39}=SS(SSS(S(S(SS))))(SS)$. The one-phase two-slot certificate
+$c_{39}$ is checked for the term reached from $t_{39}$ by a fixed path of head steps, each followed by
+the choice of an argument (\lean{MultiCounter.Ex39.check39}). The two-phase certificate
+$\mathrm{ofMulti}\,c_{21}$ for $t_{21}'=S(SSS)S(S(SSS))S$ (a different term from S39's $t_{21}$) is
+checked (\lean{MultiCounter.Ex21.check21K}). The triple $\mathrm{heisK}(c,1)$ is $((0,1),(0,10),7)$
+for $c_{39}$ and $((0,1),(0,8),16)$ for $\mathrm{ofMulti}\,c_{21}$ (\lean{ClassTwoK.Inst.heis39},
+\lean{ClassTwoK.Inst.heis21}), and the linear parts of both triples have index exactly three
+(\lean{ClassTwoK.Inst.nsq39}, \lean{ClassTwoK.Inst.nsq21}). That $\ell=1$ is a period is not proved for
+these two, so the triples are not shown to be their eventual elements. The certificate
+$\mathrm{ofMulti}\,c_{21}$ is a different certificate of a different term from S39's $c_{21}$, whose
+image is $(1,16,37)$~\citep{s39}.
+\end{example}
 
 \section{Scope, and what is open}\label{sec:scope}
 
-\emph{One orbit.} Theorem~\ref{thm:main} concerns the orbit of one certificate. The elements
-$h_\ell(c)^m$ form a cyclic, hence commutative, monoid. ``Class two'' here means two things only: the
-element lies in the monoid $\Hk$ of Lemma~\ref{lem:Hk}(4), and its linear part has index at most three,
-exactly three when the time is quadratic. The cycle map is a translation only on the tail of the
-orbit and only for $\ell$ cycles at once. On arbitrary slot vectors the $\ell$-fold cycle map is a
-copy map; a reset slot is constant on the orbit, and within a period the sources may permute.
+\emph{One orbit.} Theorem~\ref{thm:main} concerns the orbit of one certificate, and ``class two''
+means two things only: the element lies in the monoid $\Hk$, which has class two in the sense of
+Lemma~\ref{lem:Hk}(4), and its linear part has index at most three, exactly three when the time is
+quadratic. The limits are these. The elements $h_\ell(c)^m$ form a cyclic, hence commutative, monoid.
+The cycle map is a translation only on the tail of the orbit and only for $\ell$ cycles at once; on
+arbitrary slot vectors the $\ell$-fold cycle map is only a copy map.
 
-\emph{A monoid of natural numbers.} $\Hk$ has natural entries. It is not commutative for $k\ge1$ and
-is commutative for $k=0$.
+\emph{No composition.} The library has no sequencing of certificates with $k$ slots and no
+homomorphism law like S39's, so nothing here composes two certificates.
 
-\emph{Nothing composes.} The library has no sequencing of certificates with $k$ slots and no
-homomorphism law like S39's; nothing here composes two certificates.
+\emph{We do not prove that every checked certificate is uncoupled.} Theorem~\ref{thm:main} assumes it.
+Lemma~\ref{lem:conserve} reduces this, for visible certificates checked for some term, to layer
+conservation, and the three certificates of Example~\ref{ex:c15} conserve layers by computation.
+Whether every checked visible certificate conserves layers is open. A proof would make
+Theorem~\ref{thm:main} apply to every such certificate. The word ``visible'' cannot be dropped from
+that question. The \emph{phantom} $c_{15}'$, a certificate for $t_{15}$ with three slots, the third
+mentioned by no template, is checked, is not visible, does not conserve layers and is not uncoupled
+(\lean{Conserve.phantom\_witness}).
 
-\emph{The hypothesis is not proved in general.} Theorem~\ref{thm:main} assumes that $c$ is uncoupled.
-Lemma~\ref{lem:conserve} reduces this, for checked visible certificates, to layer conservation, and
-the three instances of Example~\ref{ex:c15} conserve layers by computation. Whether every checked
-visible certificate conserves layers is open. A proof would make Theorem~\ref{thm:main} apply to every
-such certificate. The word ``visible'' cannot be dropped from that question. The \emph{phantom}
-$c_{15}'$, a certificate for $t_{15}$ with three slots, the third mentioned by no template, is checked,
-is not visible, does not conserve layers and is not uncoupled (\lean{Conserve.phantom\_witness}).
+\emph{Pure $S$.} The theorem uses no property of $S$: it holds for every uncoupled certificate whose
+phases pass. The certificates of Example~\ref{ex:c15} are for the pure-$S$ terms $t_{15}$ and $t_{21}'$
+and for a term reached from $t_{39}$. Nothing here bears on whether $S$ is universal.
 
-\emph{Pure $S$.} The theorem uses no property of $S$: it holds for every certificate whose phases pass.
-Its instances are certificates for the pure-$S$ terms $t_{15}$ and $t_{21}$
-(\lean{MultiCounter.Ex21.check21K}) and for a term reached from the pure-$S$ term
-$t_{39}=SS(SSS(S(S(SS))))(SS)$ along a path (\lean{MultiCounter.Ex39.check39}). Nothing here bears on
-whether $S$ is universal.
-
-\emph{Formalisation.} The declarations named with each result are proved in Lean~4~\citep{lean4} in
+\emph{Formalisation.} The named declarations are proved in Lean~4~\citep{lean4} in
 lean-ski~\citep{leanski}, commit \lean{\leancommit} on \lean{master}, modules \lean{Ski/ClassTwoK.lean},
-\lean{Ski/Conserve.lean} and \lean{Ski/OrbitJordan.lean}. Unqualified \lean{KCert.} names are in
-\lean{MultiCounter.KCert}, and \lean{HeisK.} names in \lean{ClassTwoK.HeisK}. Every named declaration
-is listed in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean} and uses no axioms beyond
-\lean{propext} and \lean{Quot.sound}. By hand are the reading of Lemma~\ref{lem:Hk}(5) as a nilpotency
-index, its assembly with Theorem~\ref{thm:main}(2) into clause (3), the non-commuting pair for
-$k\ge1$, and the embedding in a group over $\mathbb Z$.
+\lean{Ski/Conserve.lean} and \lean{Ski/OrbitJordan.lean}, with the certificates and the coupling
+test in \lean{Ski/MultiCounter.lean} and \lean{Ski/OrbitImage.lean}. Each is listed in an
+\lean{\#audit\_clean} block of \lean{Ski/Audit.lean} and uses no axioms beyond \lean{propext} and
+\lean{Quot.sound}. The reading of Lemma~\ref{lem:Hk}(5) as a nilpotency index, its assembly with
+Theorem~\ref{thm:main}(2) into clause (3), the non-commuting pair for $k\ge1$ and the embedding in a
+group over $\mathbb Z$ are by hand.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

@@ -36,21 +36,22 @@
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-To read a stored tape, a program must let the letter in front choose one of two continuations and
+To read a stored tape, a program must let the bit in front choose one of two continuations and
 pass on the rest of the tape. We test this for the head run of the combinator $S$ in six layouts of
 program, letter, rest and continuations, with the rest and the continuations generic variables, and
-find it impossible in each. The demonstration concerns the interleaved layout, in which a chain
+find it impossible in each. The main theorem concerns the interleaved layout, in which a chain
 $c=S\,S$ stands in front of each continuation: from the read $S\,x\,R\,c\,k_0\,c\,k_1$ of any closed
 pure-$S$ letter $x$, every term reached has at most one item headed by $k_1$, so no read writes a
-$k_1$-tag behind $k_1$. The proof rests on a law for every head run of $S$, head persistence: an item
-headed by a variable stays an item with that head until the run stops at it. With it, a fresh last
-datum keeps a single headed item as long as every contact with it has a front item that is not
-headed by $S$. This hypothesis cannot be dropped: $S\,(S\,(S\,S)\,S)\,S\,k$ reaches two $k$-headed
-items in four steps. The other five layouts fall to the last-argument law of paper S28 applied at every
-time of a run, to an argument law, to genericity and to a leaf count. Each result holds for the
-layout stated, some only for the first read; no other layout is excluded, and nothing is decided about
-universality. Every numbered result rests on Lean~4 statements that use no axioms beyond propositional
-extensionality and quotient soundness.
+$k_1$-tag behind $k_1$ (a tag is an item headed by the continuation chosen by the bit read). The proof
+rests on a law for every head run of $S$, head persistence: an item headed by a variable stays an item
+with that head until the run stops at it. With it, a variable $d$ that is the last argument and occurs
+nowhere else heads at most one item of every term reached, provided that every term $S\,a\,b\,d$
+reached has a front item $a$ not headed by $S$. The front-item condition cannot be dropped:
+$S\,(S\,(S\,S)\,S)\,S\,k$ reaches two $k$-headed items in four steps. The other five layouts are
+refuted by the last-argument law of S28 applied at every time of a run, an argument law, genericity,
+and a leaf count. Each result holds for the layout stated, some only for the first read; no other
+layout is excluded, and nothing is decided about universality. Every numbered lemma and theorem rests
+on Lean~4 statements that use no axioms beyond propositional extensionality and quotient soundness.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, head reduction, tape reading, invariants}
@@ -58,27 +59,27 @@ extensionality and quotient soundness.
 
 \section{Introduction}
 
-Whether the combinator $S$ alone is computationally universal is Wolfram's
-question~\citep{wolfram-cv}. A universal machine reads a tape. The simplest read lets the letter in
-front choose between two continuations and hands the rest of the tape to the one chosen. This paper
+Wolfram asks whether the combinator $S$ alone is computationally universal~\citep{wolfram-cv}. A
+universal machine reads a tape. The simplest read lets the bit in front choose between two continuations and hands the rest of the tape to the one chosen. This paper
 asks whether the head run of $S$ can do that with a tape that is stored in the term, and answers no
 for six layouts.
 
 The rest and the continuations are generic: a specification that must hold for all rests and all
 continuations must hold when they are distinct variables, and every refutation here uses only that
 case. In the first three layouts the continuations are called; in the last three the rest stays at the
-head and the read writes a \emph{tag}, an item headed by the continuation of the letter read. Two
+head and the read writes a \emph{tag}, an item headed by the continuation of the bit read. Two
 laws do most of the work. The \emph{alternation law} (Lemma~\ref{lem:alt}) is the last-argument law of
-paper S28~\citep{s28} applied at every time of every run: an item is used only while a chain stands
-among the three terms in front of it. \emph{Head persistence} (Lemma~\ref{lem:persist}) says that an
+paper S28~\citep{s28} applied at every time of every run: an item that meets a leaf condition is used
+later only if a chain stands in its \emph{front} now, where the front is the two items just before it
+together with the term that precedes them. \emph{Head persistence} (Lemma~\ref{lem:persist}) says that an
 item headed by a variable keeps that head until the run stops at it.
 
 The one demonstration is Theorem~\ref{thm:main}, for the interleaved layout with tags written
-behind $k_1$. There a chain stands in front of every continuation, so the alternation law is silent.
-Head persistence does the work: the datum $k_1$, last and fresh, can be duplicated into a second
-headed item only at a contact whose front item is headed by $S$, and in a read that item is always
-the rest or $k_0$. Example~\ref{ex:two} shows a contact of the other kind. It marks the one place
-that this paper's laws leave open for a design.
+behind $k_1$. In that layout a chain stands in front of every continuation, so the alternation law is
+silent. Head persistence does the work: the datum $k_1$, last and fresh, can be duplicated into a
+second headed item only after a term $S\,a\,b\,k_1$ whose front item $a$ is headed by $S$, and in a
+read that item is always headed by the rest or by $k_0$. Example~\ref{ex:two} shows a contact of the
+other kind. It marks the one place within these layouts that the laws leave open.
 
 \section{Setting}\label{sec:setting}
 
@@ -96,9 +97,10 @@ variable occurs in it, and \emph{pure-$S$} if it is built from $S$ alone; a \emp
 pure-$S$ term. The terms $S$, $S\,S$, $S\,(S\,S)$, \dots{} are the \emph{chains}
 (\lean{FifthArg.chain}); if $q\,x$ is a chain, so is $x$. Throughout, $c=S\,S$.
 
-\emph{Reads.} A letter $a\in\{0,1\}$ is stored with the rest $R$ of the tape, for instance as
-$X_a\,R$. A \emph{call} is a run that reaches a term headed by the continuation $C_a$, ideally
-$C_a\,R\cdots$. A \emph{tag read} keeps the rest at the head: it reaches an $R$-headed term whose
+\emph{Reads.} We say \emph{bit} for $a\in\{0,1\}$ and keep \emph{letter} for closed pure-$S$
+terms. A bit $a$ is stored with the rest $R$ of the tape, for instance as $X_a\,R$. A \emph{call} is a
+run that reaches a term headed by the continuation $C_a$; a call that passes on the rest reaches one
+of the form $C_a\,R\cdots$. A \emph{tag read} keeps the rest at the head: it reaches an $R$-headed term whose
 item at a fixed slot is headed by $k_a$. The six layouts and where each is treated:
 
 \smallskip
@@ -126,11 +128,13 @@ every later time of the run the items are $F,N,a_j,a_{j+1},\dots,a_{m-1}$ for so
 term $N$: it is never used, copied or moved. Otherwise it is \emph{live}.
 
 \begin{lemma}[alternation law]\label{lem:alt}
-Let $t$ be reached at some time of a run, let $T=a_j$ be an item of $t$ at a slot $j\ge2$ that is an
-application or an atom occurring in no term of its front, and let no term of the front be a chain.
-Then $T$ is dead from that time on, and if $T$ is an atom it occurs in no item in front of it
+Let $t$ be reached at some time of a run, and let $T=a_j$ be an item of $t$ at a slot $j\ge2$.
+Suppose that $T$ is an application, or an atom occurring in no term of its front \textup{(}the
+\emph{leaf condition}\textup{)}. Suppose also that no term of the front is a chain. Then $T$ is dead
+from that time on, and if $T$ is an atom it occurs in no item in front of it
 \textup{(\lean{Alternation.alternation}, \lean{Alternation.alternation\_run})}. Contrapositively, a
-slot that is later used had a chain in its front at every earlier time at which it had a front
+slot that satisfies the leaf condition and is later used had a chain in its front at every earlier
+time at which it had a front and satisfied the leaf condition
 \textup{(\lean{Alternation.consumed\_needs\_chain})}.
 \end{lemma}
 
@@ -151,8 +155,8 @@ items of $t$. For every term $t$:
 $h$-headed and the run stops at $u$ \textup{(\lean{HeadPersist.persist})};
 \item if a step opens the front item $a$ of $t$ and gives $t_1$, then
 $\nk_k(t_1)+[a\text{ is }k\text{-headed}]=\nk_k(t)+\nk_k(a)$
-\textup{(\lean{HeadPersist.count\_step})}; so along a run $\nk_k$ never drops, except by the item
-opened at a step after which the run stops \textup{(\lean{HeadPersist.count\_run})}.
+\textup{(\lean{HeadPersist.count\_step})}; so along a run $\nk_k$ never drops, unless a step opens a
+$k$-headed item and the run then stops \textup{(\lean{HeadPersist.count\_run})}.
 \end{enumerate}
 \end{lemma}
 
@@ -170,9 +174,10 @@ Let $d$ be a variable and $t=t'\,d$ with $d$ not in $t'$: $d$ is a \emph{fresh l
 Let $d$ be a fresh last datum of $t$ and $t\run n u$. Then $u=t''\,d$ with $d$ not in $t''$, or the run
 reaches $S\,a\,b\,d$ with $d$ in neither $a$ nor $b$ and $a\,d\,(b\,d)\run{n'}u$ for some $n'$
 \textup{(\lean{HeadPersist.fresh\_shape})}. Both $t''\,d$ and $a\,d\,(b\,d)$ have exactly one
-$d$-headed item \textup{(\lean{HeadPersist.nV\_pre}, \lean{HeadPersist.nV\_contact})}. Hence if the
-front item $a$ of every contact reached is not $S$-headed, every term reached has at most one
-$d$-headed item \textup{(\lean{HeadPersist.fresh\_one})}.
+$d$-headed item \textup{(\lean{HeadPersist.nV\_pre}, \lean{HeadPersist.nV\_contact})}. Hence if
+every term $S\,a\,b\,d$ reached by the run, with $d$ as third item, has a front item $a$ that is not
+$S$-headed, then every term reached has at most one $d$-headed item
+\textup{(\lean{HeadPersist.fresh\_one})}.
 \end{lemma}
 
 \begin{proof}
@@ -189,7 +194,7 @@ The hypothesis of the last clause cannot be dropped. With $k$ a variable,
   S\,(S\,(S\,S)\,S)\,S\,k\ \run4\ S\,k\,(S\,k)\,\bigl(k\,(S\,k)\,(S\,k)\bigr),
 \]
 which has two $k$-headed items.
-The first step is a contact whose front item $S\,(S\,S)\,S$ is $S$-headed; the run goes on, and opening
+The first step is a contact whose front item $S\,(S\,S)\,S$ is $S$-headed. The run goes on; opening
 $S\,k$ later releases a second $k$ (\lean{HeadPersist.fresh\_two},
 \lean{HeadPersist.fresh\_two\_count}).
 \end{example}
@@ -206,26 +211,27 @@ so Lemma~\ref{lem:alt} says nothing here.
 Let $x$ be a letter. Every term reached by the head run of $r_x=S\,x\,R\,c\,k_0\,c\,k_1$, whatever its
 head, has at most one $k_1$-headed item \textup{(\lean{HeadPersist.one\_k1\_arg\_of\_laws}; also
 \lean{TagAfter.one\_k1\_arg}, by a different proof)}. In particular no term reached has $k_1$-headed
-items at slots $3$ and $4$ \textup{(\lean{TagAfter.tag1\_after\_k1\_obstructed})}: no read of $x$
+items at both slots $3$ and $4$ \textup{(\lean{TagAfter.tag1\_after\_k1\_obstructed})}: no read of $x$
 writes a $k_1$-tag behind $k_1$.
 \end{theorem}
 
 \begin{proof}
 Since $x$ is closed, $k_1$ is a fresh last datum of $r_x$. Let $r_x\run n u$. By
-Lemma~\ref{lem:fresh} it suffices to show that the front item of every contact reached is not
-$S$-headed. Let the run reach $S\,a\,b\,k_1$ at time $m$. The items of $r_x$ include $R$ and $k_0$. By
+Lemma~\ref{lem:fresh} it suffices to show that every term $S\,a\,b\,k_1$ reached has a front item
+$a$ that is not $S$-headed. Let the run reach $S\,a\,b\,k_1$ at time $m$. The items of $r_x$ include $R$ and $k_0$. By
 Lemma~\ref{lem:persist}(1), since $S\,a\,b\,k_1$ is headed by $S$ and not by $R$ or $k_0$, it has an
 $R$-headed item and a $k_0$-headed item (\lean{HeadPersist.persist\_var}). Its items are $a$, $b$ and
 $k_1$, and $k_1$ is neither. If the $R$-headed item is $a$, then $a$ is not $S$-headed. Otherwise it is
 $b$; then the $k_0$-headed item is not $b$, so it is $a$, which again is not $S$-headed
 (\lean{HeadPersist.rd\_contact}). Hence every term reached has at most one $k_1$-headed item. Two
-$k_1$-headed items at slots $3$ and $4$ would be two.
+$k_1$-headed items at slots $3$ and $4$ would contradict this bound.
 \end{proof}
 
-The tag of the letter $0$ is excluded as well if slot $2$ holds an $S$-headed item, as it does in the
-restored state; for the letter $1$ the theorem needs no condition on slot $2$.
+If slot $2$ holds an $S$-headed item, as it does in the restored state, then nothing at all stands
+behind a $k_1$-headed slot $3$; in particular no $k_0$-tag. For the bit $1$ the theorem needs no
+condition on slot $2$.
 
-\begin{lemma}[tag $0$ behind $k_1$]\label{lem:zero}
+\begin{lemma}[no item behind a $k_1$-headed slot $3$]\label{lem:zero}
 Let $x$ be a letter. No term reached from $r_x$ has items $a_0,a_1,s,Y,T,\dots$ with $s$ $S$-headed and
 $Y$ $k_1$-headed, whatever $T$ is \textup{(\lean{LaterRead.tag\_after\_loose};
 \lean{TagAfter.tag\_after\_k1\_obstructed} is the case $s=c$)}.
@@ -233,43 +239,63 @@ $Y$ $k_1$-headed, whatever $T$ is \textup{(\lean{LaterRead.tag\_after\_loose};
 
 \begin{proof}[Proof sketch]
 By Lemma~\ref{lem:fresh} and the proof of Theorem~\ref{thm:main}, such a term is $a\,k_1\,(b\,k_1)$ right
-after the contact $S\,(f\,s)\,b\,k_1$, with $b$ headed by $R$ or $k_0$. The terms $S\,(Y'\,s)\,B\,k_1$
-and $S\,S\,B\,S\cdots S\,(Y'\,s)\,k_1$ with $B$ not $S$-headed, and the terms whose last two items are
-$S$, $k_1$, form a set that is closed under predecessors of head steps and does not contain $r_x$
+after the contact $S\,(f\,s)\,b\,k_1$, with $b$ headed by $R$ or $k_0$. Consider the set of terms of
+three forms:
+\begin{enumerate}
+\item $S\,(Y'\,s)\,B'\,k_1$ with $B'$ not $S$-headed;
+\item $S\,S\,B'\,S\cdots S\,(Y'\,s)\,k_1$ with $B'$ not $S$-headed;
+\item the terms whose last two items are $S$, $k_1$.
+\end{enumerate}
+This set is closed under predecessors of head steps and does not contain $r_x$
 (\lean{LaterRead.badL\_run}, \lean{LaterRead.not\_badL\_rd}).
 \end{proof}
 
 \begin{lemma}[later reads]\label{lem:later}
-Let $x$ be a letter and $\rho$ any list of terms behind $k_1$, such as older tags. Every term reached
-from $r_x\,\rho$ is $u\,\rho$ with $r_x$ reaching $u$ in the same number of steps
-\textup{(\lean{LaterRead.rest\_read})}. Hence it has at most $1+\nk_{k_1}(\rho)$ $k_1$-headed items
-\textup{(\lean{LaterRead.one\_k1\_rest})}; if $\rho$ has no $k_1$-headed item, slots $3$ and $4$ are not
-both $k_1$-headed \textup{(\lean{LaterRead.tag1\_after\_rest})}; and if slot $2$ is $S$-headed and slot
-$3$ is $k_1$-headed, the item at slot $4$ comes from $\rho$ \textup{(\lean{LaterRead.tag\_after\_rest})}.
+Let $x$ be a letter and $\rho$ any list of terms behind $k_1$, such as older tags.
+\begin{enumerate}
+\item Every term reached from $r_x\,\rho$ is $u\,\rho$ with $r_x$ reaching $u$ in the same number of
+steps \textup{(\lean{LaterRead.rest\_read})}.
+\item The number of $k_1$-headed items of that term is at most $1+\nk_{k_1}(\rho)$
+\textup{(\lean{LaterRead.one\_k1\_rest})}.
+\item If $\rho$ has no $k_1$-headed item, slots $3$ and $4$ of that term are not both $k_1$-headed
+\textup{(\lean{LaterRead.tag1\_after\_rest})}.
+\item If slot $2$ of that term is $S$-headed and slot $3$ is $k_1$-headed, then $u$ has at most four
+items, so an item at slot $4$ is an old tag from $\rho$ \textup{(\lean{LaterRead.tag\_after\_rest})}.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
 By head persistence the $R$- and $k_0$-items survive, so the run of $r_x$ never stops at an $S$-headed
 term with fewer than three items (\lean{LaterRead.rd\_steps}), and items behind are never reached
-(\lean{LaterRead.run\_lift}). The rest follows from Theorem~\ref{thm:main} and Lemma~\ref{lem:zero}.
+(\lean{LaterRead.run\_lift}). The remaining claims follow from Theorem~\ref{thm:main} and
+Lemma~\ref{lem:zero}.
 \end{proof}
 
-With one older tag the slot-$4$ case occurs: the letter $S$ passes at time $3$ through
+With one older tag, slot $4$ can hold an old tag: the letter $S$ passes at time $3$ through
 $S\,(R\,c\,k_0)\,(k_0\,(R\,c\,k_0))\,c\,k_1\,T$ (\lean{LaterRead.rest\_mid}), so the bound of four items
-in Lemma~\ref{lem:later} is reached, and the item at slot $4$ is the old tag.
+in Lemma~\ref{lem:later}(4) is reached, and the item at slot $4$ is the old tag.
 
 \section{The other five layouts}\label{sec:other}
 
+\begin{definition}[argument property]\label{def:arg}
+A term $t$ has the \emph{argument property} for a variable $v$ if at every node $f\,v$ of $t$ the term
+$f$ is closed.
+\end{definition}
+
 \begin{lemma}[tape first]\label{lem:tapefirst}
-Say $t$ has the \emph{argument property} for a variable $v$ if at every node $f\,v$ of $t$ the term $f$
-is closed. Head steps keep it \textup{(\lean{TapeCell.trun\_arg})}. Hence, for closed $X$ and
-$R,C_0,C_1=x_0,x_1,x_2$: no term reached from $X\,R\,C_0\,C_1\,J$ or from $P\,C_0\,C_1\,(X\,R)\,J$
-\textup{(}$P$ closed\textup{)} has the form $C\,R\cdots$ with a variable in $C$
-\textup{(\lean{TapeCell.no\_store\_first}, \lean{TapeCell.no\_store\_prog})}, for tails $J$ with the
-property and without a bare $R$. So no closed $X$ and $n$ give $X\,R\,C_0\,C_1\,J\run n C_a\,R\,j\,J$ for
-all $R$, $C_0$, $C_1$, $J$, where the continuation $C_a\in\{C_0,C_1\}$ and the list $j$ may depend on $R$, $C_0$, $C_1$, $J$
-\textup{(\lean{TapeCell.no\_tape\_cell\_first})}, and none give $P\,C_0\,C_1\,(X\,R)\,J\run n
-C_a\,R\,j\,J$ \textup{(\lean{TapeCell.no\_tape\_cell\_prog})}.
+Head steps keep the argument property \textup{(\lean{TapeCell.trun\_arg})}. Let $X$ and $P$ be closed.
+\begin{enumerate}
+\item For $R,C_0,C_1=x_0,x_1,x_2$ and a tail $J$ whose terms have the argument property for $R$ and
+are not $R$ itself, no term reached from $X\,R\,C_0\,C_1\,J$ or from $P\,C_0\,C_1\,(X\,R)\,J$ has the
+form $C\,R\cdots$ with a variable in $C$
+\textup{(\lean{TapeCell.no\_store\_first}, \lean{TapeCell.no\_store\_prog})}.
+\item Hence no $n$ gives $X\,R\,C_0\,C_1\,J\run n C_a\,R\,j\,J$ for every choice of terms $R$, $C_0$,
+$C_1$ and list $J$ \textup{(\lean{TapeCell.no\_tape\_cell\_first})}, and none gives
+$P\,C_0\,C_1\,(X\,R)\,J\run n C_a\,R\,j\,J$ for every such choice
+\textup{(\lean{TapeCell.no\_tape\_cell\_prog})}.
+\end{enumerate}
+In \textup{(2)} the continuation $C_a\in\{C_0,C_1\}$ and the list $j$ may depend on $R$, $C_0$, $C_1$,
+$J$.
 \end{lemma}
 
 \begin{proof}
@@ -277,16 +303,16 @@ In $S\,y\,z\,v\to y\,v\,(z\,v)$ the new nodes with argument $v$ are $y\,v$ and $
 closed because $S\,y\,z$ was. Both starts have the property for $R$.
 \end{proof}
 
-The rest cannot reach the continuation under a closed wrapper either, in the first of these layouts:
-for $X$ closed pure-$S$, no term reached from $X\,x_0\,x_1\,x_2$ has the form $x_c\,q\cdots$ with every variable of
-$q$ below $x_c$ (\lean{TapeCell.no\_wrapped\_first}), a corollary of the order law of
-S19~\citep{s19}.
+In the tape-first layout the rest also cannot reach a continuation under a closed wrapper: for $X$
+closed pure-$S$, no term reached from $X\,x_0\,x_1\,x_2$ has the form $x_c\,q\cdots$ with every variable
+of $q$ below $x_c$, that is, every variable of $q$ is some $x_m$ with $m<c$
+(\lean{TapeCell.no\_wrapped\_first}). This is a corollary of the order law of S19~\citep{s19}.
 
 \begin{lemma}[program first]\label{lem:progfirst}
 Let $P$ be a term in which $x_3$ does not occur, $C_0=x_1$, $C_1=x_2$. No term reached from
 $P\,C_0\,C_1\,x_3$ is $x_3$-headed \textup{(\lean{TapeHead.tape\_never\_head})}. For any tapes $T$, $T'$,
-if the runs of $P\,C_0\,C_1\,T$ and $P\,C_0\,C_1\,T'$ both reach terms headed by a continuation, it is
-the same continuation \textup{(\lean{TapeHead.no\_branch})}. So no $P$, $X_0$, $X_1$, $n_0$, $n_1$ make
+if the runs of $P\,C_0\,C_1\,T$ and $P\,C_0\,C_1\,T'$ both reach terms headed by a continuation, they
+reach the same continuation \textup{(\lean{TapeHead.no\_branch})}. So no $P$, $X_0$, $X_1$, $n_0$, $n_1$ make
 $P\,C_0\,C_1\,(X_a\,R)$ reach a $C_a$-headed term in $n_a$ steps for both $a$ and all $R$
 \textup{(\lean{TapeHead.no\_branch\_spec})}. For pure-$S$ $P$, $X_0$, $X_1$ the same holds for reduction
 at any position \textup{(\lean{TapeHead.no\_branch\_spec\_any})}.
@@ -312,14 +338,14 @@ On $P\,C_0\,C_1\,x_3$ the invariant of Lemma~\ref{lem:alt} holds, every leaf is 
 avoids $x_3$, so it is $S$. Substituting $T$ for $x_3$ lifts the run.
 \end{proof}
 
-The fold cell stores letter $a$ as $S\,x_a\,R$ and reads one letter: with $x_1=S\,S$ and
+The fold cell stores bit $a$ as $S\,x_a\,R$ and reads one bit: with $x_1=S\,S$ and
 $x_0=S\,(S\,S)\,(S\,S)$, for all $R$, $K_0$, $K_1$,
 \begin{gather*}
   S\,x_1\,R\,K_0\,K_1\run3 R\,K_0\,K_1\,(K_0\,(R\,K_0)\,K_1),\\
   S\,x_0\,R\,K_0\,K_1\run6 R\,K_0\,A\,(K_0\,(R\,K_0)\,A)\,K_1,\qquad A=K_0\,(S\,S\,K_0)\,(R\,K_0),
 \end{gather*}
 so that item $1$ is headed by $K_1$ in the first run and by $K_0$ in the second
-(\lean{RenewCell.branch1}, \lean{RenewCell.branch0}). The second letter is where the fold cell
+(\lean{RenewCell.branch1}, \lean{RenewCell.branch0}). The second bit is where the fold cell
 fails.
 
 \begin{lemma}[fold cell]\label{lem:fold}
@@ -331,8 +357,8 @@ reached from $S\,y_0\,(S\,y_1\,R)\,k_0\,k_1$ is $R$-headed with item $1$ headed 
 \begin{proof}
 After one step the term is $y_0\,k_0\,(S\,y_1\,R\,k_0)\,k_1$, and no term of the front of $k_1$ is a
 chain, so $k_1$ is dead (Lemma~\ref{lem:alt}). Every $R$-headed term reached has item $0$ equal to $k_0$
-(\lean{RenewCell.first\_arg\_fixed}), so the only candidate is $R\,k_0\,k_1$. It has three leaves,
-fewer than the start, and head steps never lower the number of leaves (\lean{RenewCell.lv\_run}).
+(\lean{RenewCell.first\_arg\_fixed}), so the only candidate is $R\,k_0\,k_1$. The term $R\,k_0\,k_1$ has three
+leaves, fewer than the start, and head steps never lower the number of leaves (\lean{RenewCell.lv\_run}).
 \end{proof}
 
 \begin{lemma}[interleaved, tags before $k_1$]\label{lem:before}
@@ -340,8 +366,8 @@ For the letter $S$,
 \[
   S\,S\,R\,c\,k_0\,c\,k_1\run4 R\,c\,k_0\,c\,(k_0\,(R\,c\,k_0)\,c)\,k_1,
 \]
-a $k_0$-tag at slot
-$3$, in front of $k_1$ \textup{(\lean{Interleave.read\_S})}. Let $x$ be a letter whose read
+which puts a $k_0$-tag at slot $3$, in front of $k_1$
+\textup{(\lean{Interleave.read\_S})}. Let $x$ be a letter whose read
 $S\,x\,R\,c\,k_0\,c\,k_1$ stops at an $R$-headed term with at least four items, and let $T$ be a tag not
 headed by $k_1$. Then the next read $S\,x\,R\,c\,k_0\,c\,T\,\rho$, for any list $\rho$ that holds $k_1$
 and older tags, stops at an $R$-headed term whose item at slot $3$ is not $k_1$-headed
@@ -353,10 +379,10 @@ The run of $S\,x\,R\,c\,k_0\,c\,T\,\rho$ is the first read with $T$ for $k_1$, f
 (\lean{Interleave.second\_read}); $k_1$ stays hidden in $\rho$.
 \end{proof}
 
-\begin{remark}
-These laws need $S$ to be the only rule. With the rule of $K$ at the head the last-argument law fails
-(\lean{RoutingLaw.routing\_fails\_K}; see S41~\citep{s41}). Under reduction at any position with $K$ and
-$I$, the term $S\,(K\,K)\,(S\,(K\,(S\,I))\,K)$ applied to $R\,C_0\,C_1$ reduces to $C_1\,R$, by hand, so
+\begin{remark}\label{rem:K}
+These laws are stated for $S$ as the only rule. With the rule of $K$ at the head the last-argument law
+fails (\lean{RoutingLaw.routing\_fails\_K}; see S41~\citep{s41}). Under reduction at any position with
+$K$ and $I$, the term $S\,(K\,K)\,(S\,(K\,(S\,I))\,K)$ applied to $R\,C_0\,C_1$ reduces to $C_1\,R$, so
 the argument property fails there.
 \end{remark}
 
@@ -364,29 +390,30 @@ the argument property fails there.
 
 \emph{Generic items only.} The rest, the continuations, $k_0$ and $k_1$ are distinct variables; each
 refutation specializes a ``for all'' to them. If a continuation is replaced by an $S$-headed term, the
-run can go on after the generic run stops, and nothing is said about that part.
+run can go on after the generic run stops, and nothing is said about that case.
 
 \emph{Scope of each layout.} Theorem~\ref{thm:main} and Lemma~\ref{lem:zero} concern the first read.
-Lemma~\ref{lem:later} adds any rest, but a rest that already holds $k_1$-headed tags gets only the bound
-$1+\nk_{k_1}(\rho)$. Lemma~\ref{lem:before} covers the letters whose read stops at an $R$-headed term with
-at least four items, not those whose read runs forever or stops elsewhere. Lemma~\ref{lem:fold} needs
-$y_0$ not to be a chain; the chain $S\,(S\,(S\,S))$ also reads $0$
-(\lean{RenewCell.branch0\_chain}) and is not covered. The program-first and closed-continuation
-lemmas hold for reduction at any position only for pure-$S$ terms. All layouts use the chain $c=S\,S$
-where they use a chain.
+Lemma~\ref{lem:later} allows any rest, but a rest that already holds $k_1$-headed tags gets only the
+bound $1+\nk_{k_1}(\rho)$. Lemma~\ref{lem:before} covers the letters whose read stops at an $R$-headed
+term with at least four items, not those whose read runs forever or stops elsewhere.
+Lemma~\ref{lem:fold} requires that $y_0$ not be a chain; the chain $S\,(S\,(S\,S))$ also reads $0$
+(\lean{RenewCell.branch0\_chain}) and is not covered. Lemma~\ref{lem:progfirst} holds for reduction at
+any position only for pure-$S$ terms; the other results concern the head run only. All layouts use the
+chain $c=S\,S$ where they use a chain.
 
 \emph{Not all layouts.} Layouts such as $P\,A\,(X\,R)\,C_0\,C_1$, with the tape between program items,
 and states with chains other than $c$ or with chains at other slots are not treated. The title
 claims six layouts, not all.
 
-\emph{The argument property is not an instance.} Lemma~\ref{lem:tapefirst} constrains the function part
+\emph{The argument property is separate from the two laws.} Lemma~\ref{lem:tapefirst} constrains the function part
 of every node $f\,v$, at any depth. Neither the alternation law nor head persistence implies it: they
 speak of items only.
 
-\emph{Where a design could live.} Example~\ref{ex:two} is a contact whose front item is $S$-headed.
+\emph{Where a layout could escape.} Example~\ref{ex:two} is a contact whose front item is $S$-headed.
 There a fresh datum is duplicated into two headed items, and the proof of Theorem~\ref{thm:main} does
-not apply. In the reads above, the persistent rest and $k_0$ fill that place. A layout in which they do
-not is not excluded by anything here.
+not apply. This is the one place within these layouts that the laws leave open. In the reads above,
+the persistent items $R$ and $k_0$ supply the non-$S$-headed front item. Nothing here excludes a layout
+in which they do not.
 
 \emph{Universality.} Nothing here decides whether $S$ is universal.
 
@@ -394,11 +421,12 @@ not is not excluded by anything here.
 lean-ski~\citep{leanski}, commit \lean{\leancommit} on \lean{master}, modules \lean{Ski/FifthArg.lean},
 \lean{Ski/Alternation.lean}, \lean{Ski/HeadPersist.lean}, \lean{Ski/TagAfter.lean},
 \lean{Ski/LaterRead.lean}, \lean{Ski/Interleave.lean}, \lean{Ski/TapeCell.lean},
-\lean{Ski/TapeHead.lean}, \lean{Ski/ChainGate.lean} and \lean{Ski/RenewCell.lean}. Each is listed in an
-\lean{\#audit\_clean} block of \lean{Ski/Audit.lean} and uses no axioms beyond \lean{propext} and
-\lean{Quot.sound}. The traces (Example~\ref{ex:two}, the fold-cell reads, Lemma~\ref{lem:before}'s first
-clause, \lean{LaterRead.rest\_mid}) are checked by kernel evaluation. The remark on reduction with $K$
-and $I$ at any position is by hand.
+\lean{Ski/TapeHead.lean}, \lean{Ski/ChainGate.lean} and \lean{Ski/RenewCell.lean}. Each module's
+declarations are listed in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean}, and none uses an
+axiom beyond \lean{propext} and \lean{Quot.sound}. Every numbered lemma and theorem rests on these
+declarations. The traces (Example~\ref{ex:two}, the fold-cell reads, Lemma~\ref{lem:before}'s first
+clause, \lean{LaterRead.rest\_mid}) are checked by kernel evaluation. The claim of
+Remark~\ref{rem:K} on reduction with $K$ and $I$ at any position is by hand.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

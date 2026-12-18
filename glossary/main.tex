@@ -1032,8 +1032,9 @@ two bounds on head reduction count non-free steps. \see{g:two-bounds}
 \begin{entry}{g:fresh-datum}{fresh last datum}{2026-12-19}
 \src{S44, \S3 and Lemma~3}
 \lean{\texttt{HeadPersist.PreV}, \texttt{HeadPersist.fresh\_one}, \texttt{HeadPersist.fresh\_two}}
-A variable $d$ that is the last item of $t=t'\,d$ and does not occur in $t'$. Lemma: if the front item
-of every contact reached is not $S$-headed, every term reached has at most one $d$-headed item. The
+A variable $d$ that is the last item of $t=t'\,d$ and does not occur in $t'$. Lemma: if every term
+$S\,a\,b\,d$ reached has a front item $a$ that is not $S$-headed, every term reached has at most one
+$d$-headed item. The
 hypothesis cannot be dropped: $S\,(S\,(S\,S)\,S)\,S\,k$ reaches two $k$-headed items in four steps.
 \see{g:contact}, \see{g:head-persistence}
 \end{entry}
@@ -1290,9 +1291,9 @@ prefix theorem it plays the variable $x_j$. \see{g:colour}
 \lean{\texttt{Interleave.rd}, \texttt{TagAfter.rd0}}
 The state $R\,c\,k_0\,c\,k_1$, $c=S\,S$, with a chain in front of each continuation; the read of a letter
 $x$ is $S\,x\,R\,c\,k_0\,c\,k_1$. A tag read keeps the rest $R$ at the head and writes a tag, an item
-headed by $k_a$ for the letter $a$ read. Tags written after $k_1$ are obstructed for every letter (S44,
+headed by $k_a$ for the bit $a$ read. Tags written after $k_1$ are obstructed for every letter (S44,
 Thm.~5, Lemma~6); tags written before $k_1$ for every letter whose read stops at an $R$-headed term with
-at least four items (S44, Lemma~12). \see{g:alternation-law}, \see{g:head-persistence}
+at least four items (S44, Lemma~13). \see{g:alternation-law}, \see{g:head-persistence}
 \end{entry}
 
 \begin{entry}{g:items}{items}{2026-11-26}

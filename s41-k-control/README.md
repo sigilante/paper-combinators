@@ -1,8 +1,8 @@
 # S41: Which Laws of Head Reduction over S Survive the Rules of K and I: A Control Experiment
 
-`main.tex` is the paper; `make` builds `main.pdf` with latexmk. The draft has 9 pages.
+`main.tex` is the paper; `make` builds `main.pdf` with latexmk. The draft has 10 pages.
 
-Lean: lean-ski, modules `Ski/KControl.lean` (namespace `OrbitImage.KControl`), `Ski/ProtectedTower.lean`, `Ski/RaceForget.lean`, `Ski/UnitLaw.lean`, `Ski/UnitProtocol.lean`, `Ski/SpecBound.lean`, at commit `ba095a0` (the macro `\leancommit` in `main.tex`) on the branch `p3-endless`, pull request [lean-ski #138](https://github.com/sigilante/lean-ski/pull/138), which is NOT yet merged into master. Every theorem named below is listed in an `#audit_clean` block of `Ski/Audit.lean` (only `propext` and `Quot.sound`). The Lean build was not re-run for this paper; the notes `P3-E-endless-search` record a clean `lake build Ski.Audit Ski` on that branch.
+Lean: lean-ski, modules `Ski/KControl.lean` (namespace `OrbitImage.KControl`), `Ski/ProtectedTower.lean`, `Ski/RaceForget.lean`, `Ski/UnitLaw.lean`, `Ski/UnitProtocol.lean`, `Ski/SpecBound.lean` and `Ski/Ledger.lean`, at commit `f551810` (the macro `\leancommit` in `main.tex`) on `master`, after pull requests [lean-ski #138](https://github.com/sigilante/lean-ski/pull/138) and [#146](https://github.com/sigilante/lean-ski/pull/146). Every theorem named below is listed in an `#audit_clean` block of `Ski/Audit.lean` (only `propext` and `Quot.sound`). The Lean build was not re-run for this paper; the notes `P3-E-endless-search` record a clean `lake build Ski.Audit Ski` for the first six modules, and the merge of #146 a clean build with `Ledger`.
 
 The paper builds no endless search and no loop, and decides nothing about universality.
 

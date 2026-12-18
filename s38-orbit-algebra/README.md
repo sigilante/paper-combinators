@@ -37,11 +37,12 @@ Lean: every cited module (`Ski/ParityStack.lean`, `Ski/Race.lean`, `Ski/SpineLif
 | Corollary 11 | (1) `OrbitPrim.steps_prim`, `nAt_prim`, `zAt_prim`; (2) `len_prim`, `drift_prim`; (3) `cycLen_sum`; (4) `prim_conj`, `prim_conj_comm`; (5) `cycLen_sum`, `OrbitHeis.cycSum_closed`, `OrbitHeis.cycLen_phi`, `OrbitHeis.drift_phi` |
 | after Corollary 11 | `OrbitArith.lenK_closed` (slope B = sum of block lengths); `OrbitPrim.prim_pow21` |
 | Remark 12 | `OrbitHeis.c21s`, `OrbitHeis.split21`, `OrbitHeis.split21_ret`, `OrbitHeis.split21_len` |
+| Remark 13 (gauge shift; Lean at lean-ski `p3-drift` @ `13ac74c`, [PR #151](https://github.com/sigilante/lean-ski/pull/151)) | `DriftOne.sh`, `DriftOne.f21`, `DriftOne.f21_check`, `f21_primitive`, `f21_drift`, `f21_phi` (with `OrbitTimes.phi_powers`, `OrbitHeis.cycLen_phi`); rounds `r ≤ 8` only: `DriftOne.same_cuts`, `same_states`, `labels_differ`; one-phase shift: `DriftOne.d21_ok`, `d21_drift`, `d21_phi` |
 
 Not in Lean (pencil): `seq(c21,c21)` having the phase list of `pow(c21,2)` (`rep 2 l = l ++ (l ++ [])`);
 Remark 12's primitivity of the three-phase list (phases 0 and 2 have block lengths 8 and 0;
 `split21_len` gives only the lengths 3 and 2); the remark that a cut at the first or last step of a frame
-fails (`phaseOk` requires `frameLen ≥ 1`); associativity of `seq` and `pow(pow(c,j),k) = pow(c,jk)` after Definition 6 (list form `OrbitPrim.rep_rep`); Conjecture 13.
+fails (`phaseOk` requires `frameLen ≥ 1`); associativity of `seq` and `pow(pow(c,j),k) = pow(c,jk)` after Definition 6 (list form `OrbitPrim.rep_rep`); in Remark 13, that the round state of `sh(p)` at `n` is that of `p` at `n+1` and that a one-phase shift preserves the drift when the shifted phases still satisfy `c_q ≤ e_p` (telescoping; the integer sum Σ(e − c) is preserved on every list); Conjecture 14 and the unchecked assumption after it (cuts, changes of φ, absorption preserve the integer invariant Σ(e − c)).
 
 ## Status
 
@@ -60,3 +61,14 @@ fails (`phaseOk` requires `frameLen ≥ 1`); associativity of `seq` and `pow(pow
   two pencil laws; `wexpo_pos`, `MultiCert.MCert.cnt_add`, `MultiCert.sound` (empty path) made exact;
   bbchallenge authors' initials and Endrullis–Zantema description checked against the sources and fixed;
   fixed date. Lean citation: master @ 17d3912. 10 pages, builds clean.
+- Update: Remark 13 (gauge shift) added after Remark 12. Primitivity is a property of the phase list, not of
+  the run: `f21`, `pow(c21,2)` with three phases origin-shifted, passes for `t21`, is primitive with drift 2,
+  and has the cycle length of `pow(c21,2)`; Lean checks for `r ≤ 8` that the two share step counts and round states.
+  Conjecture 14 restated with roots taken after the moves (the old form fails if cuts, choice of φ and
+  absorption preserve drift; unchecked). Theorem 10 and Corollary 11 stand. Lean: `DriftOne` on
+  lean-ski `p3-drift` @ `13ac74c`, PR #151, not yet merged. 10 pages, builds clean.
+- Update: Remark 13 and the paragraph after Conjecture 14 revised after Wizard (sound with gaps) and
+  Grammarian (needs pruning). Drift preservation under a shift now holds only while `c_q ≤ e_p`; the
+  argument after Conjecture 14 uses the integer invariant Σ(e − c), which rotation and shifts preserve on
+  every list; `DriftOne.d21_ok` cited; Remark 13 split into three paragraphs, Conjecture 14 into
+  definition and claim; "pencil" defined once. 10 pages, builds clean.

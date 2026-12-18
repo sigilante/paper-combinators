@@ -87,10 +87,10 @@ root? Arithmetic suggests the answer: every integer $n\ge2$ is $m^k$ for exactly
 that is not itself a perfect power. Call a passing certificate a \emph{certified cycle}, and a
 certificate whose phase list is not a proper power a \emph{primitive cycle}. Our one theorem
 (Theorem~\ref{thm:main}) says that \emph{every certified cycle is the $k$-th power of exactly one
-primitive cycle, with exactly one $k\ge1$, and conjugation rotates that root.} The root belongs
+primitive cycle, with exactly one $k\ge1$, and conjugation rotates that root.} For words the
+theorem is the classical uniqueness of primitive roots~\citep{ls62,lothaire}. The root belongs
 to the certificate, not to the run: two certificates of one term can have primitive phase lists
-of drifts $1$ and $2$ (Remark~\ref{rem:gauge}). For words this is
-the classical uniqueness of primitive roots~\citep{ls62,lothaire}. What the certificate setting
+of drifts $1$ and $2$ (Remark~\ref{rem:gauge}). What the certificate setting
 adds is modest. That the root passes for the same term, with the same run, is immediate from the
 definitions, since the check reads phases by index modulo the length of the list. The cycle length of the power is a sum over shifted counter values rather than a
 multiple, an instance of the quadratic growth of time against a linearly growing counter that is
@@ -105,9 +105,10 @@ transcribe definitions of the Lean development lean-ski~\citep{leanski}, in Lean
 the words orbit, orbit algebra, certified cycle and primitive cycle, and the relation $\sim_0$, are
 prose names for these objects or for hypotheses of Lean theorems. Every lemma, proposition and
 theorem names its Lean theorem. All of them use only the axioms \lean{propext} and \lean{Quot.sound}, as the
-library's axiom gate checks. The facts of Remark~\ref{rem:gauge} are in the module \lean{DriftOne}
-of lean-ski at commit \lean{13ac74c} on the branch \lean{p3-drift}, pull request~151, not yet
-merged; the other names are at the commit that the bibliography cites.
+library's axiom gate checks. The \lean{DriftOne} names of Remark~\ref{rem:gauge} are in
+lean-ski at commit \lean{13ac74c}, on the branch \lean{p3-drift} (pull request~151 of that
+repository); the other names are at the commit that the bibliography cites. A step marked
+\emph{pencil} is proved on paper, not in Lean.
 
 \section{Head runs and open runs}\label{sec:runs}
 
@@ -261,7 +262,7 @@ The phase list of $\conj(c,j)$ is that of $c$ rotated left by $j$ (\lean{OrbitPr
 Write $c\sim_0 d$ if $c$ and $d$ have the same counter and the first phases of $c$ and $d$ have the
 same port. The operations are partial in use: we show that $\seq(c,d)$ passes for $t$ only under
 $c\sim_0d$ (Proposition~\ref{prop:ops}(1)), and $\pow(c,0)$, which has no phases, is excluded. No
-laws for them are stated in Lean. Two are immediate from the list definitions (pencil):
+laws for them are stated in Lean. Two are immediate from the list definitions (a pencil step each):
 $\seq$ is associative, and $\pow(\pow(c,j),k)=\pow(c,jk)$ for $j,k\ge1$ (the list form is
 \lean{OrbitPrim.rep\_rep}).
 
@@ -319,7 +320,7 @@ Two certificates are \emph{equal} if their six fields are equal: counter $(\gamm
 list, $\tau$, $n_0$ and $z_0$, phases being compared field by field
 (\lean{OrbitPrim.mcert\_ext}). Two certificates \emph{certify the same term} if both pass for it.
 These differ: $c_{21}$, $\pow(c_{21},2)$ and $\conj(c_{21},1)$ are three unequal certificates of
-$t_{21}$. Uniqueness below is of certificate data, not of terms or runs (Remark~\ref{rem:gauge}).
+$t_{21}$. Uniqueness below concerns certificate data, not terms or runs (Remark~\ref{rem:gauge}).
 
 \subsection{Primitive certificates}
 For a list $v$ and $k\ge0$, $v^k$ is $v$ repeated $k$ times (\lean{OrbitAlg.rep}). A list $u$ is
@@ -427,24 +428,29 @@ or after the last step of a frame does not pass, since every frame needs at leas
 \end{remark}
 
 \begin{remark}\label{rem:gauge}
-Primitivity is a property of the phase list, not of the run, and a shift of the counter origin at
-one phase does not preserve it. For a phase $p$ let $\mathrm{sh}(p)$ be $p$ with $c_p$, $a_p$ and
-$e_p$ each raised by one and $x_0$ replaced by $\gamma[x_0]$ in $\phi_p$ and $\rho_p$. Since $T_p$ is
-unchanged, the round state of $\mathrm{sh}(p)$ at value $n$ is that of $p$ at value $n+1$. Let $p_0$,
-$p_1$ be the phases of $c_{21}$, and let $f_{21}$ be $c_{21}$ with the phase list
-$p_0,\mathrm{sh}(p_1),\mathrm{sh}(p_0),\mathrm{sh}^2(p_1)$. Then $f_{21}$ passes for $t_{21}$, its
+Primitivity belongs to the phase list, not to the run, and a shift of the counter origin can
+destroy it. For a phase $p$ let $\mathrm{sh}(p)$ be $p$ with $c_p$, $a_p$ and $e_p$ each raised by
+one and $x_0$ replaced by $\gamma[x_0]$ in $\phi_p$ and $\rho_p$. Since $T_p$ is unchanged and $c_p$
+is raised by one, the round state of $\mathrm{sh}(p)$ at value $n$ is that of $p$ at value $n+1$.
+
+Let $p_0$, $p_1$ be the phases of $c_{21}$, and let $f_{21}$ be $c_{21}$ with its phase list
+replaced by $p_0,\mathrm{sh}(p_1),\mathrm{sh}(p_0),\mathrm{sh}^2(p_1)$: this is $\pow(c_{21},2)$
+with its phases $1$, $2$, $3$ shifted once, once and twice. Then $f_{21}$ passes for $t_{21}$, its
 phase list is primitive, its drift is $2$, and its cycle length is $90+32n$, that of
 $\pow(c_{21},2)$ (\lean{DriftOne.f21\_check}, \lean{DriftOne.f21\_primitive},
 \lean{DriftOne.f21\_drift}, \lean{DriftOne.f21\_phi}, \lean{OrbitTimes.phi\_powers}, with
-\lean{OrbitHeis.cycLen\_phi}). For every round $r\le8$, $f_{21}$ and $\pow(c_{21},2)$ have the same
-step count $\steps(r)$ and the same round state; only the counter values differ
-(\lean{DriftOne.same\_cuts}, \lean{DriftOne.same\_states}, \lean{DriftOne.labels\_differ}). Lean
-checks these rounds only. A shift at phase $i$ adds one to $\delta_i$ and takes one from
-$\delta_{i-1}$, so it preserves the drift (a pencil step; Lean checks the drift and cycle length for
-$c_{21}$ with $p_1$ shifted, \lean{DriftOne.d21\_drift}, \lean{DriftOne.d21\_phi}). Thus $f_{21}$ is
-$\pow(c_{21},2)$ with its phases $1$, $2$, $3$ shifted once, once and twice, yet $f_{21}$ is its own root, of drift $2$, while
-the root of $\pow(c_{21},2)$ is $c_{21}$, of drift $1$. Remark~\ref{rem:same} gives two roots of one
-term with different lengths; this one gives two with different drifts.
+\lean{OrbitHeis.cycLen\_phi}). For every round $r\le8$, and for these rounds only in Lean,
+$f_{21}$ and $\pow(c_{21},2)$ have the same step count $\steps(r)$ and the same round state; the
+counter values differ (at $r=1,2,3,5,6,7$) (\lean{DriftOne.same\_cuts},
+\lean{DriftOne.same\_states}, \lean{DriftOne.labels\_differ}).
+
+A shift at phase $i$ adds one to $\delta_i$ and takes one from $\delta_{i-1}$, so it preserves the
+drift when the shifted phases still satisfy $c_q\le e_p$ (in $\mathbb{Z}$ it always does; a pencil
+step). Lean checks the case of $c_{21}$ with $p_1$ shifted once: it passes, with the drift and
+cycle length of $c_{21}$ (\lean{DriftOne.d21\_ok}, \lean{DriftOne.d21\_drift},
+\lean{DriftOne.d21\_phi}). Yet $f_{21}$ is its own root, of drift $2$, and the root of
+$\pow(c_{21},2)$ is $c_{21}$, of drift $1$. Remark~\ref{rem:same} gave two roots of one term with
+different lengths; this remark gives two with different drifts.
 \end{remark}
 
 \section{Related work and limits}\label{sec:limits}
@@ -470,19 +476,21 @@ phase is not an operation of this syntax, because a phase has one block run whos
 on the counter, and $k$ cycles have $k$.
 
 \begin{conjecture}\label{conj:moves}
-Let $\approx$ be the equivalence on phase lists generated by: rotation; cuts of a frame strictly
-inside its open run; the choice of the rotating entry $\phi_p$ a frame writes when the next template
-does not read $Z$; a shift of the counter origin at one phase; and absorption of a block into the
-preceding frame. For a fixed counter $(\gamma,\beta)$ and term $t$, there is a list $u$ such that the
-phase list of every certificate over $(\gamma,\beta)$ that passes for $t$ is $\approx$ to $u^k$ for
-some $k\ge1$.
+Let $\approx$ be the equivalence on phase lists generated by five moves: rotation; a cut of a frame
+strictly inside its open run; a change of the rotating entry $\phi_p$ that a frame writes, when the
+next template does not read $Z$; a shift of the counter origin at one phase; and absorption of a
+block into the preceding frame.
+
+Fix a counter $(\gamma,\beta)$ and a term $t$. Then there is a list $u$ such that the phase list of
+every certificate over $(\gamma,\beta)$ that passes for $t$ is $\approx$ to $u^k$ for some $k\ge1$.
 \end{conjecture}
 
-The conjecture takes roots after the moves: it concerns the roots of the classes, not the classes of
-the roots. The form for roots fails if cuts, the choice of $\phi_p$ and absorption preserve the drift,
-as rotation and shifts do, for then $\approx$ preserves the drift, and the roots $c_{21}$ and $f_{21}$
-of Remark~\ref{rem:gauge} have drifts $1$ and $2$. We have not checked that these three moves
-preserve the drift.
+The conjecture takes roots after the moves. Taking roots before the moves would fail if cuts,
+changes of $\phi_p$ and absorption preserve the integer invariant
+$\sum_i(e_{p_i}-c_{p_{i+1}})\in\mathbb{Z}$, as rotation and shifts do on every list: this invariant
+equals the drift on passing certificates, so then $\approx$ would preserve it,
+$f_{21}\approx\pow(c_{21},2)$, yet the roots $f_{21}$ and $c_{21}$ of Remark~\ref{rem:gauge} have
+drifts $2$ and $1$. We have not checked that cuts, changes of $\phi_p$ and absorption preserve it.
 
 {\footnotesize\setlength{\bibsep}{0pt}
 \bibliographystyle{plainnat}

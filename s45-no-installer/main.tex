@@ -329,7 +329,7 @@ and $e$ the proof uses only that their values are $0$.
 Before we found the model, we attacked the question with invariants on the shape of terms. For
 $R\ne u$, every left neighbour of a copy of $R$ in a term reached from $\Inst\,\N u\,R$ lies in the
 least class that contains
-$\Inst\,\N u$ and is closed under head runs and under taking either item of a term $S\,a\,b$; so an
+$\Inst\,\N u$ and is closed under head runs and under taking either item of a term $S\,a\,b$. So an
 installer needs $S\,(\Tt\,Y)$ in that class, with $Y=\mu^0\base e{\N u}$
 (\lean{NoInstallerAll.installer\_needs\_cl}). Conditions on the right spines of terms are kept by head runs
 (\lean{ClosureGrammar.good\_hd}), but not by taking the left item of $S\,a\,b$. Strengthened to a
@@ -350,12 +350,13 @@ not describe the shape of the reachable terms, only a finite quotient that the t
 \begin{remark}[trap models as certificates]\label{rem:trap}
 Let $(M,A)$ be a finite structure with a value map on the atoms, $H$ a relation on $M$, and
 $\Reach\subseteq M$. If $H$ contains the image of every redex $S\,x\,y\,z\to x\,z\,(y\,z)$, is closed
-under applying both sides to a common argument, and $\Reach$ is closed under $H$, contains the value of
-the start and misses the value of the target, then no head run leads from the start to the target. For
-head runs, closure on the left is enough, as in (T2), because a head step happens at the head of the
-term; reduction at any position would need closure under application on both sides. The terms whose
-value lies in $\Reach$ form a regular tree language, since a finite structure recognizes them;
-Waldmann showed that the normalizing terms over $S$ form a regular tree language~\citep{waldmann-ic}. We
+under applying both members of a related pair to a common argument, and $\Reach$ is closed under $H$,
+contains the value of the start and misses the value of the target, then no head run leads from the
+start to the target. For head runs, closure with the pair in function position is enough, as in (T2),
+because a head step happens at the head of the term; reduction at any position would need closure with
+the pair in either position. The terms whose value lies in $\Reach$ form a regular tree language, since
+a finite structure recognizes them. Waldmann showed that the normalizing terms over $S$ also form a
+regular tree language~\citep{waldmann-ic}. We
 found our model by a search with the solver Z3~\citep{z3} over structures of seven elements; the proof
 uses only the table.
 \end{remark}
@@ -364,18 +365,18 @@ uses only the table.
 
 \emph{Head runs only.} Every result concerns head runs of $S$; $K$ and $I$ have no rule.
 
-\emph{Generic values.} In Theorem~\ref{thm:main} the visitor's content $u$ and the reader $R$ are inert
-atoms. In the zero branch they are applications: the reader is $G\,v$. The theorem excludes every
+\emph{Generic values.} In Theorem~\ref{thm:main} the visitor's content $u$ (in the zero branch, $\Jc C\,G$, so
+that $v=\N u$) and the reader $R$ are inert atoms. In the zero branch they are applications: the reader is $G\,v$. The theorem excludes every
 $\Inst$ that installs for all $u$ and $R$, but not one that works only for the values that occur. With
 those values substituted, the run agrees with the generic run until the generic run puts $u$ or $R$ at
 the head (by hand); after that nothing is claimed.
 
-\emph{Pure program and base.} $\Inst$ and $e$ are pure; by hand, value $0$ suffices
-(Remark~\ref{rem:more}).
+\emph{Pure program and base.} The theorem assumes that $\Inst$ and $e$ are pure. By hand, the proof uses
+only that their values are $0$ (Remark~\ref{rem:more}).
 
 \emph{This target.} The target is $R$ with a holder of $\mu^m\base e{\N u}$ as its first item and one
-more term $\rho$ (Remark~\ref{rem:more} adds the other lists, by hand). Other target shapes, stores not of
-the form $\mu^m\base e{\N u}$, and holders at other items are not treated.
+more term $\rho$; by hand, Remark~\ref{rem:more} extends this to any list of items. We do not treat other
+target shapes, stores not of the form $\mu^m\base e{\N u}$, or holders at other items.
 
 \emph{This route.} The installer is what the route of Section~\ref{sec:question} needs, and that route is
 a sketch. Theorem~\ref{thm:main} excludes installers at every store depth; it does not show that no

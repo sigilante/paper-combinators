@@ -53,7 +53,7 @@ visitor and a reader; we call this call the \emph{zero branch}. We show that the
 reload: a base program of $10$ leaves around a written store $Y$ hands the reader a holder of $Y$, and
 the run counts $Y$ down next. For a pure program $C_D$ and each $k\ge0$, a start term of pure $S$ whose
 second store holds $k+1$ letters on a base with program $C_D$ makes two reloads and reaches $C_D$
-applied to a packet after exactly $5926+104k$ steps. Each reload installs a store that is written into
+applied to a packet, followed by some list of items, after exactly $5926+104k$ steps. Each reload installs a store that is written into
 the start, so the number of reloads is fixed by the nesting of the start. The route to an endless run
 that we consider puts an \emph{installer} at the bottom of a family of bases. An installer is a
 pure-$S$ program $\Inst$, written once, whose head run on the handed visitor $\N u=S\,S\,u$ and the
@@ -98,7 +98,7 @@ shape of terms that we tried failed.
 
 \section{Setting}\label{sec:setting}
 
-\emph{Terms and runs.} Terms are built from $S$ and the atoms $K$ and $I$, which have no rule here;
+\emph{Terms and runs.} Terms are built from the atoms $S$, $K$ and $I$; $K$ and $I$ have no rule here;
 Lemma~\ref{lem:contact} also admits variables, which have no rule either. A
 term $t=h\,a_0\cdots a_{p-1}$ with $h$ an atom has \emph{head} $h$ and \emph{items} $a_0,\dots,a_{p-1}$;
 its \emph{last argument} is $a_{p-1}$, or $t$ itself if $p=0$. A \emph{head step}

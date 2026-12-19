@@ -1,0 +1,380 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit cited in refs.bib (master, merge of pull request 172).  Change it here only.
+\newcommand{\leancommit}{b05db4e}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%% Lean names in typewriter type, breakable after a dot or an underscore.
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\run}[1]{\to^{#1}}
+\newcommand{\N}[1]{\mathsf N_{#1}}
+\newcommand{\Jc}[1]{\mathsf J_{#1}}
+\newcommand{\Tt}{\mathsf T}
+\newcommand{\Ft}{\mathsf F}
+\newcommand{\Cl}{\mathsf C}
+\newcommand{\Inst}{\mathsf{Inst}}
+\newcommand{\base}[2]{\beta_{#1}(#2)}
+\newcommand{\hold}[2]{[#1\mid#2]}
+\newcommand{\val}[1]{[\![#1]\!]}
+\newcommand{\Reach}{\mathrm{Reach}}
+
+\title[The Zero Exit Cannot Reinstall a Store]{The Zero Exit Cannot Reinstall a Store:\\ A Seven-Element Trap Model for Pure $\bm S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+In a loop of pure $S$ from earlier papers of this series, a program written once takes the letters off
+a store one by one, and when the store is empty the base of the store calls a program of its own on a
+visitor and a reader. We show that this zero branch can reload: a base program of $10$ leaves around a
+written store $Y$ hands the reader a holder of $Y$, and the run counts $Y$ down next. A start term of
+pure $S$ makes two reloads and ends after exactly $5926+104k$ steps. Each reload installs a store that
+is written into the start, so the number of reloads is fixed by the nesting of the start. The route to
+an endless run that we consider puts an \emph{installer} at the bottom of a family of bases: a pure-$S$
+program $\Inst$, written once, whose head run on the handed visitor $\N u=S\,S\,u$ and the reader $R$
+reaches $R\,\hold{\mu^m\base e{\N u}}R\,\rho$, a holder of a store built around the visitor. We prove that no installer exists, at any store depth
+$m$, for pure $e$ and inert atoms $u$ and $R$. The proof is a trap model: a structure with seven
+elements, a relation on it that contains the image of every head step, a set of two elements that
+holds the image of the start and is closed under the relation, and a sink that holds the image of the
+target. We record three laws of head runs that constrain the zero branch, and explain why a syntactic
+invariant could not do the work of the model. The result concerns head runs, this target and this
+route; other designs of an endless reused zero test are open, and nothing is decided about
+universality. Every numbered result rests on Lean~4 statements that use no axioms beyond propositional
+extensionality and quotient soundness.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, finite models, unreachability}
+\maketitle
+
+\section{Introduction}
+
+Wolfram asks whether the combinator $S$ alone is computationally universal~\citep{wolfram-cv}. A
+machine with counters needs a zero test that can be used again: when a counter is empty, the run must
+go on with a counter that it can test once more. Papers S30--S32 of this series build counters as
+stores of letters on a base that holds a program, and a loop that takes letters off a store with one
+program written once~\citep{s30,s31,s32}. When the store is empty, the base calls its program; we call
+this the \emph{zero branch}.
+
+Section~\ref{sec:setting} puts a reload into the zero branch: a base program around a written store
+$Y$ makes the loop count $Y$ down next. A finite run with two reloads is exact
+(Proposition~\ref{prop:two}). The stores of such a run are written into the start, one inside the
+base program of the other, so the run has as many reloads as the start has levels of nesting.
+Section~\ref{sec:question} states what an endless run by this route needs: a program written once that
+builds, around the visitor it is handed, a new store, and hands its holder to the reader. Section~\ref{sec:laws}
+records three laws of head runs that make such a program hard to build.
+
+The one demonstration is Theorem~\ref{thm:main}: no such program exists, at any store depth. The proof
+maps terms into a structure with seven elements, where a head step becomes a relation $H$; the
+image of the start lies in a set closed under $H$, and the image of the target does not.
+Section~\ref{sec:remarks} explains why this finite certificate succeeds where invariants on the shape
+of terms failed.
+
+\section{Setting}\label{sec:setting}
+
+\emph{Terms and runs.} Terms are built from $S$ and the atoms $K$ and $I$, which have no rule here. A
+term $t=h\,a_0\cdots a_{p-1}$ with $h$ an atom has \emph{head} $h$ and \emph{items} $a_0,\dots,a_{p-1}$;
+its \emph{last argument} is $a_{p-1}$, or $t$ itself if $p=0$. A \emph{head step}
+\[
+  S\,a\,b\,c\,r_0\cdots r_{q-1}\ \to\ a\,c\,(b\,c)\,r_0\cdots r_{q-1}
+\]
+applies when the head is $S$ and there are at least three items. We write $t\run n t'$ if $n$ head steps
+lead from $t$ to $t'$ (\lean{ParityStack.Hd}). A term is \emph{pure} if it is built from $S$ alone. An
+\emph{inert atom} is $K$ or $I$; inert atoms stand for free variables, since no step of a head run
+uses them except to carry them along. A term $x$ lies on the \emph{right spine} of $y$ if
+$y=z_k\,(\cdots(z_1\,x))$ for some $k\ge0$ and terms $z_1,\dots,z_k$.
+
+\emph{Stores.} We use the notation of S30~\citep{s30}, with these abbreviations:
+\begin{gather*}
+  \N u=S\,S\,u,\qquad \Jc c=S\,(S\,S\,c),\qquad \Tt=S\,(S\,(S\,S)),\\
+  \hold YX=S\,(\Tt\,Y)\,X,\qquad \base eC=S\,\bigl(S\,(\Jc e\,(S\,S))\bigr)\,\Jc C,\\
+  \mu y=S\,(S\,\Ft)\,\Jc{\varphi y},\qquad \varphi y=S\,\bigl(S\,(\Tt\,(S\,(\Tt\,y)))\bigr),
+\end{gather*}
+where $\Ft$ is the pure term of $17$ leaves that starts a pair in S30 (\lean{Launch.F1}). The
+\emph{base} $\base eC$ holds the \emph{base program} $C$; the \emph{store} $\mu^m\base eC$ is $m$
+letters $\mu$ on it (\lean{MuPair.mus}); the \emph{holder} $\hold YX$ is the first pair of S30 with first
+side $Y$ and second side $X$ (\lean{FirstReader.hl}). In Lean, $\N u$, $\Jc c$, $\Tt$, $\base eC$,
+$\mu$, $\varphi$ are \lean{SameCopy.nn}, \lean{SteeredLoop.J}, \lean{Launch.T3}, \lean{SameCopy.ba},
+\lean{StackTable.mu}, \lean{StackTable.fm}.
+
+\emph{The loop.} In the loop of S30 a pair holds a first store and a second side $S\,\Cl\,D$, where
+$\Cl$ is a pure program of $61$ leaves, written once (\lean{ReusedLoop.cl}), and $D$ is a second
+store. Each round calls $\Cl$, takes one letter off the first store, and builds a new pair around the
+old one. When the first store is $\base eC$ with no letter, the base, applied to the term $G$ that
+the round hands it, calls its program as $C\,n\,R$ in $22$ steps (\lean{SameCopy.base\_rule},
+\lean{EndOfPass.at\_base}). Here the \emph{visitor} $n=\N{\Jc C\,G}$ holds a copy of $C$, and $R=G\,n$
+is the \emph{reader} of the round. This call is the zero branch.
+
+\emph{The reload.} Let $\rho_Y=S\,\bigl(S\,(S\,S\,S)\,(S\,(\Tt\,Y))\bigr)$, a base program of $10$ leaves
+plus $Y$ (\lean{ReloadBase.cb}). For all terms $Y$, $n$, $R$ and every list of items behind them,
+$\rho_Y\,n\,R$ reaches $R\,\hold YR$, followed by some list of items, in $4$ steps
+(\lean{ReloadBase.cb\_rule}). So the zero branch hands the reader a holder of $Y$, and the reader then
+starts the next round on a pair whose first side is $Y$, in $147$ steps (\lean{ReloadBase.reload}). The
+pairs that arise form a class closed under rounds and reloads (\lean{ReloadBase.Lq}), so passes can be
+chained. A \emph{pass} is $m$ rounds and a reload: from a call of $\Cl$ on a pair of the class whose first
+store is $\mu^m\base e{\rho_Y}$, the run takes the $m$ letters off, reloads, and calls $\Cl$ on a pair of
+the class with first side $Y$, for every $m$, after a number of steps given by an explicit recursion
+(\lean{ReloadBase.zero}, \lean{ReloadRun.pass}).
+
+\begin{proposition}[two reloads]\label{prop:two}
+Let $e$, $e'$, $C_D$ be terms and $k\ge0$. Let $Y_2=\mu^2\base e{E}$, with $E$ the end program of S30
+(\lean{ReusedLoop.cy}), $Y_1=\mu^2\base e{\rho_{Y_2}}$, $X_0=\mu^2\base e{\rho_{Y_1}}$, and
+$D=\mu^{k+1}\base{e'}{C_D}$. The head run of $\Ft\,\hold{X_0}{S\,\Cl\,D}$, followed by any items, reaches
+$C_D$ applied to a packet that holds a store of $k$ letters on $\base{e'}{C_D}$ (in the class of
+S30's Definition~5, \lean{FirstReader.Ms}), after exactly $5926+104k$ steps \textup{(\lean{ReloadRun.two\_reloads})}. For
+$e=e'=S$ and pure $C_D$ the start is pure, with $422+33k$ leaves plus those of $C_D$
+\textup{(\lean{ReloadRun.start2\_pure})}.
+\end{proposition}
+
+In Lean the run is composed of two passes and a last pass (\lean{ReloadRun.ends}): two rounds, a reload of
+$Y_1$, two rounds, a reload of $Y_2$, two rounds, and the end of S30, which takes one letter off $D$. The
+second store $D$ is the same term throughout the rounds and reloads.
+
+\section{The installer question}\label{sec:question}
+
+Each reload installs a store that the start holds as text: $Y_1$ inside $\rho_{Y_1}$ inside $X_0$. A
+store cannot hold itself, so a run of this kind has finitely many reloads, and an endless run of
+reloads must \emph{build} some of its stores. The loop offers one place to do so. Let the base program
+of each store be the visitor that the previous zero branch handed out. Then a call of the base falls
+through every earlier level, in $33$ steps per level, to the program at the bottom, which gets the
+current visitor $\N u$ and the oldest reader (\lean{ReloadFamily.cascade}, \lean{ReloadFamily.chain}).
+If the program at the bottom could put in front of the reader a holder of a store whose base program is
+$\N u$, every zero branch would reload a store of the same kind. This is a sketch: we do not prove that
+it gives an endless run, and we do not argue the converse.
+
+\begin{definition}[installer]\label{def:inst}
+Let $e$ be a term and $m\ge0$. A pure term $\Inst$ is an \emph{installer of depth $m$ for $e$} if for
+some inert atoms $u$, $R$, some $n$ and some term $\rho$,
+\[
+  \Inst\,\N u\,R\ \run n\ R\,\hold{\mu^m\base e{\N u}}{R}\,\rho .
+\]
+\end{definition}
+
+The atoms $u$ and $R$ may be equal. An installer meant to work for every visitor and every reader must
+in particular work when they are inert atoms, so Definition~\ref{def:inst} is the generic case of the
+requirement, as with the generic rests and continuations of S44~\citep{s44}. A machine search over all pure $\Inst$ with at most $12$ leaves, with $e=S$, $m=0$ and
+runs of at most $400$ steps, found no installer; that is evidence only, and Theorem~\ref{thm:main} supersedes it.
+
+\section{Three laws of head runs}\label{sec:laws}
+
+The following laws hold for all terms. They explain why an installer is hard to build: a store, a
+base, a letter and a holder are $S$ with two items, and such terms are rigid at the end of a run.
+
+\begin{lemma}[end shape]\label{lem:end}
+If $a\run{n+1}S\,\alpha\,\beta$, then $\beta=y\,\alpha$ for some $y$, and $a\run n S\,S\,y\,\alpha$
+\textup{(\lean{ReloadFix.hd\_two})}. Hence no run of at least one step ends at a letter $\mu y$, a base
+$\base eC$, a store $\mu^m\base eC$ or a base program $\rho_Y$, and one ends at a holder $\hold YX$
+only if $X=y\,(\Tt\,Y)$ for some $y$ \textup{(\lean{ReloadFix.mu\_unreach}, \lean{ba\_unreach},
+\lean{mus\_unreach}, \lean{cb\_unreach}, \lean{hl\_reach})}.
+\end{lemma}
+
+The reason is that a step ends at $S$ with exactly two items only from $S\,S\,y\,\alpha$ with nothing
+behind.
+
+\begin{lemma}[last argument]\label{lem:last}
+If $a\run n b$, then the last argument of $a$ lies on the right spine of the last argument of $b$
+\textup{(\lean{ReloadKeep.hd\_last})}. If moreover $n\ge1$ and $b=S\,\alpha\,\beta$, then the last
+argument of $a$ lies on the right spine of $\alpha$ \textup{(\lean{ReloadKeep.hd\_two\_last})}.
+\end{lemma}
+
+The reason is that a step either keeps the last argument $x$ or, from exactly $S\,y\,z\,x$, replaces it
+by $z\,x$. This law is not the last-argument law of S28~\citep{s28}, which concerns the chains in front of
+the last item.
+
+\begin{lemma}[first contact]\label{lem:contact}
+Let $w$ be a term without variables, and let $x_0,\dots,x_{N-1}$ be distinct variables. If the head
+run of $w\,x_0\cdots x_{N-1}$ reaches a term whose head is a variable $x_i$, then $i\le1$
+\textup{(\lean{RowFour.first\_contact\_le\_one})}.
+\end{lemma}
+
+In the zero branch, the program receives $n$, $R$ and then the items behind them; by
+Lemma~\ref{lem:contact} the first of its arguments to come to the head is $n$ or $R$. For an
+installer, the run of $\Inst\,\N u\,R$ is a run of $\Inst\,\N u$ with $R$ behind it until $R$ is first
+used (\lean{Installer.keep\_prefix}), at a term $S\,a_1\,a_2\,R$. If $\Inst\,\N u$ took at least one step
+to become $S\,a_1\,a_2$, then $a_2=y\,a_1$ for some $y$ and $\N u$ lies on the right spine of $a_1$, by
+Lemmas~\ref{lem:end} and~\ref{lem:last} (\lean{NoInstaller.first\_use}). Results of this kind
+exclude installers along each route checked by hand (for instance \lean{Installer.two\_wrap},
+\lean{NoInstaller.first\_use\_noW$_2$}), but they do not reach every copy of $R$ that a run may make.
+Theorem~\ref{thm:main} does.
+
+\section{No installer}\label{sec:main}
+
+\begin{definition}[the trap model]\label{def:trap}
+Let $M=\{0,1,\dots,6\}$ with the product $A(x,y)$ given by the table, row $x$ and column $y$
+\textup{(\lean{TrapModel.tbl}, \lean{TrapModel.A})}:
+\[
+\begin{array}{c|ccccccc}
+A & 0&1&2&3&4&5&6\\\hline
+0 & 0&2&4&3&5&6&6\\
+1 & 3&1&2&3&4&5&6\\
+2 & 3&4&2&3&4&5&6\\
+3 & 3&3&3&3&3&3&3\\
+4 & 3&1&2&3&4&5&6\\
+5 & 3&3&6&3&4&5&6\\
+6 & 3&3&6&3&5&5&6
+\end{array}
+\]
+The \emph{value} $\val t\in M$ of a term is given by $\val S=0$, $\val K=\val I=1$ and
+$\val{a\,b}=A(\val a,\val b)$ \textup{(\lean{TrapModel.iv})}. The relation $H\subseteq M\times M$ is
+the identity together with the eight pairs
+\[
+  (1,4),\ (3,1),\ (3,2),\ (3,4),\ (3,5),\ (3,6),\ (5,4),\ (6,2)
+\]
+\textup{(\lean{TrapModel.Hl}, \lean{TrapModel.H})}, and $\Reach=\{1,4\}$ \textup{(\lean{TrapModel.Reach})}.
+\end{definition}
+
+The model satisfies four finite conditions:
+\begin{enumerate}
+\item[(T1)] $H\bigl(A(A(A(0,x),y),z),\ A(A(x,z),A(y,z))\bigr)$ for all $x,y,z\in M$ ($343$ cases;
+\lean{TrapModel.h\_redex});
+\item[(T2)] if $H(a,b)$ then $H(A(a,c),A(b,c))$, for all $c\in M$ ($105$ cases; \lean{TrapModel.h\_cong});
+\item[(T3)] if $a\in\Reach$ and $H(a,b)$ then $b\in\Reach$ (\lean{TrapModel.reach\_h});
+\item[(T4)] $A(3,c)=3$ for all $c\in M$ (\lean{TrapModel.sink}).
+\end{enumerate}
+Lean checks all four by \lean{decide} in the kernel. (T3) and (T4) can be read off: the pairs of $H$ that
+start in $1$ or $4$ are $(1,1)$, $(1,4)$, $(4,4)$, and row $3$ is constant. The file
+\texttt{check\_trap.awk} beside this paper rechecks (T1)--(T4) by brute force, independently of Lean.
+
+\begin{theorem}\label{thm:main}
+No pure term is an installer, of any depth $m$, for any pure $e$. That is: for all pure $\Inst$ and $e$,
+all inert atoms $u$, $R$, all $m,n\ge0$ and every term $\rho$,
+\[
+  \Inst\,\N u\,R\ \not\run n\ R\,\hold{\mu^m\base e{\N u}}{R}\,\rho
+\]
+\textup{(\lean{TrapModelAll.no\_installer\_all}; the case $m=0$ is \lean{TrapModel.no\_installer})}.
+\end{theorem}
+
+\begin{proof}
+\emph{Head steps become $H$.} Let $t\to t'$ be a head step, $t=S\,x\,y\,z\,r_1\cdots r_q$ and
+$t'=x\,z\,(y\,z)\,r_1\cdots r_q$. By (T1) with $\val x,\val y,\val z$,
+$H(\val{S\,x\,y\,z},\val{x\,z\,(y\,z)})$, and $q$ uses of (T2) with $c=\val{r_1},\dots,\val{r_q}$ give
+$H(\val t,\val{t'})$ (\lean{TrapModel.step\_h}). By (T3) and induction on $n$, if $t\run n t'$ and
+$\val t\in\Reach$, then $\val{t'}\in\Reach$ (\lean{TrapModel.hd\_reach}).
+
+\emph{The start.} Since $A(0,0)=0$, every pure term has value $0$ (\lean{TrapModel.iv\_pure}); an inert
+atom has value $1$ (\lean{TrapModel.iv\_atom}). So $\val{\N u}=A(A(0,0),1)=A(0,1)=2$ and
+\[
+  \val{\Inst\,\N u\,R}=A(A(0,2),1)=A(4,1)=1\in\Reach .
+\]
+
+\emph{The target.} The term $S\,(\Jc e\,(S\,S))$ is pure, and
+\[
+  \val{\Jc{\N u}}=A(0,A(A(0,0),2))=A(0,4)=5,
+\]
+so $\val{\base e{\N u}}=A(0,5)=6$ (\lean{TrapModelAll.iv\_ba}). If $\val y=6$, then
+$\val{\Tt\,y}=A(0,6)=6$, every further application of $S$ or $\Tt$ in $\varphi y$ keeps the value $6$,
+so $\val{\varphi y}=6$; then $\val{S\,S\,\varphi y}=6$, $\val{\Jc{\varphi y}}=6$, and, as $S\,(S\,\Ft)$ is
+pure, $\val{\mu y}=A(0,6)=6$ (\lean{TrapModelAll.iv\_mu}). By induction on $m$,
+$\val{\mu^m\base e{\N u}}=6$ (\lean{TrapModelAll.iv\_mus}). Hence
+\begin{gather*}
+  \val{\hold{\mu^m\base e{\N u}}R}=A(A(0,A(0,6)),1)=A(6,1)=3,\\
+  \val{R\,\hold{\mu^m\base e{\N u}}R}=A(1,3)=3,
+\end{gather*}
+and $\val{R\,\hold{\mu^m\base e{\N u}}R\,\rho}=A(3,\val\rho)=3$ by (T4) (\lean{TrapModelAll.iv\_RW\_all}).
+Since $3\notin\Reach$, no run from the start reaches the target.
+\end{proof}
+
+\begin{remark}[what the proof gives]\label{rem:more}
+The following is read off the proof by hand; Lean states only Theorem~\ref{thm:main}. Every term reached
+from $\Inst\,\N u\,R$ has value $1$ or $4$. So no run from the start reaches any term of value $3$, such as
+$R\,\hold{\mu^m\base e{\N u}}R$ itself or this term followed by any list of items. The proof uses of
+$\Inst$ and $e$ only that their values are $0$.
+\end{remark}
+
+\section{Two remarks on the method}\label{sec:remarks}
+
+\begin{remark}[why a finite model]\label{rem:why}
+Before the model was found, the question was attacked with invariants on the shape of terms. For
+$R\ne u$, every left neighbour of a copy of $R$ in a term reached from $\Inst\,\N u\,R$ lies in the
+least class that contains
+$\Inst\,\N u$ and is closed under head runs and under taking either item of a term $S\,a\,b$; so an
+installer needs $S\,(\Tt\,Y)$ in that class, with $Y=\mu^0\base e{\N u}$
+(\lean{NoInstallerAll.installer\_needs\_cl}). Conditions on the right spines of terms are kept by head runs
+(\lean{ClosureGrammar.good\_hd}), but not by taking the left item of $S\,a\,b$. Strengthened to a
+hereditary condition, the invariant is kept by every step except a chain step
+$S\,S\,b\,c\,r\to S\,c\,(b\,c)\,r$; under a hypothesis that excludes the bad chain steps, no installer
+exists (\lean{MidOK.no\_installer\_of\_chain}). That hypothesis is false: for the pure
+$\Inst_0=S\,(S\,(S\,S\,S))\,S$,
+\begin{align*}
+  \Inst_0\,\N u&\to S\,(S\,S\,S)\,\N u\,(S\,\N u)\to S\,S\,S\,(S\,\N u)\,\bigl(\N u\,(S\,\N u)\bigr)\\
+  &\to S\,(S\,\N u)\,\bigl(S\,(S\,\N u)\bigr)\,\bigl(\N u\,(S\,\N u)\bigr),
+\end{align*}
+and the third step is a bad chain step, with $b=S$ and $c=S\,\N u$, whose result breaks the invariant
+(\lean{ChainReg.hd\_t1}, \lean{ChainReg.hd\_t2}, \lean{ChainReg.chain\_fails}, \lean{ChainReg.cl\_not\_hg3}).
+Each repair asks for a condition on a longer prefix (by hand). The trap model avoids the regress: it does
+not describe the shape of the reachable terms, only a finite quotient that the target misses.
+\end{remark}
+
+\begin{remark}[trap models as certificates]\label{rem:trap}
+Let $(M,A)$ be a finite structure with a value map on the atoms, $H$ a relation on $M$, and
+$\Reach\subseteq M$. If $H$ contains the image of every redex $S\,x\,y\,z\to x\,z\,(y\,z)$, is closed
+under applying both sides to a common argument, and $\Reach$ is closed under $H$, contains the value of
+the start and misses the value of the target, then no head run leads from the start to the target. For
+head runs, closure on the left is enough, as in (T2), because a head step happens at the head of the
+term; reduction at any position would need closure under application on both sides. The terms whose
+value lies in $\Reach$ form a regular tree language, since a finite structure recognizes them;
+Waldmann showed that the normalizing terms over $S$ form a regular tree language~\citep{waldmann-ic}. Our model was found by a search with the solver
+Z3~\citep{z3} over structures of seven elements; the proof uses only the table.
+\end{remark}
+
+\section{Limits}\label{sec:limits}
+
+\emph{Head runs only.} Every result concerns head runs of $S$; $K$ and $I$ have no rule.
+
+\emph{Generic values.} In Theorem~\ref{thm:main} the visitor's content $u$ and the reader $R$ are inert
+atoms. In the zero branch they are applications: the reader is $G\,n$. The theorem excludes every
+$\Inst$ that installs for all $u$ and $R$, but not one that works only for the values that occur. With
+those values substituted, the run agrees with the generic run until the generic run puts $u$ or $R$ at
+the head (by hand); after that nothing is claimed.
+
+\emph{Pure program and base.} $\Inst$ and $e$ are pure; by hand, value $0$ suffices
+(Remark~\ref{rem:more}).
+
+\emph{This target.} The target is $R$ with a holder of $\mu^m\base e{\N u}$ as its first item and one
+more term $\rho$ (Remark~\ref{rem:more} adds the other lists, by hand). Other target shapes, stores not of
+the form $\mu^m\base e{\N u}$, and holders at other items are not treated.
+
+\emph{This route.} The installer is what the route of Section~\ref{sec:question} needs, and that route is
+a sketch. Theorem~\ref{thm:main} closes it; it does not show that no endless run can use the zero test
+again. Designs that reload from a second counter, or that use the loop itself as a base, are open.
+
+\emph{Universality.} Nothing here decides whether $S$ is universal.
+
+\emph{Formalisation.} The named declarations are proved in Lean~4~\citep{lean4} in
+lean-ski~\citep{leanski}, commit \lean{\leancommit} on \lean{master}, in the modules
+\lean{ReloadBase}, \lean{ReloadRun}, \lean{ReloadFamily}, \lean{ReloadFix}, \lean{ReloadKeep},
+\lean{RowFour}, \lean{Installer}, \lean{NoInstaller}, \lean{NoInstallerAll}, \lean{ClosureGrammar},
+\lean{MidOK}, \lean{ChainReg}, \lean{TrapModel} and \lean{TrapModelAll} of the directory \lean{Ski},
+and, for the notation and the loop, in earlier modules of the library. Each named declaration is
+listed in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean}, which admits no axiom beyond
+\lean{propext} and \lean{Quot.sound}. The table facts (T1)--(T4) are checked by \lean{decide}, not by
+\lean{native\_decide}. The reasons given after Lemmas~\ref{lem:end} and~\ref{lem:last}, the reading of the
+zero branch after Lemma~\ref{lem:contact}, Section~\ref{sec:question}'s sketch, Remark~\ref{rem:more},
+and the regress in Remark~\ref{rem:why} are by hand. The installer search of Section~\ref{sec:question}
+and the model search of Remark~\ref{rem:trap} are evidence and provenance, not proof.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

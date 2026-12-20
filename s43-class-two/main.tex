@@ -136,7 +136,7 @@ layers \textup{(\lean{Conserve.conserve\_iff})}.
 
 Part (1) has no hypothesis: coupling requires a gain $w\ge1$, which conservation forbids. Part (2)
 adds the converse: for a visible certificate whose phases pass, a phase is coupled at a slot $j$ that is not
-the next driver exactly when the next block gains on $j$, so an uncoupled one gains nowhere, and the phase test
+the next driver exactly when the next block gains on $j$ (\lean{OrbitImage.VarLaw.coupledAt\_iff}), so an uncoupled one gains nowhere, and the phase test
 $\mathrm{rd}_j\le\mathrm{wr}_j$ rules out a loss.
 
 \section{The monoid on \texorpdfstring{$k$}{k} slots}
@@ -244,7 +244,7 @@ $j<k$ there are $P\ge1$ and $N_0$ such that $n_{r+mP}(j)=0$ if and only if $n_r(
 $r\ge N_0$ and every $m$ (\lean{VaryTest.zero\_periodic}, \lean{VaryTest.zero\_res}): from round $N_0$ on,
 whether slot $j$ is zero depends only on $r$ mod $P$. The statement concerns the slot vectors $n_r$ of the
 certificate; if $c$ is checked for a term, \lean{MultiCounter.sound} carries them to the head run of that
-term, as the round states it passes through. So a certified run whose zero test has an outcome that depends on the data needs a coupled
+term, as the round states it passes through. Read by hand as a statement about zero tests, this says that a certified run whose zero test has an outcome that depends on the data needs a coupled
 certificate. Whether the converse holds, that is, whether some coupled certificate carries a zero test whose
 outcome is not eventually periodic, is open.
 \end{remark}
@@ -318,7 +318,7 @@ and the coupling test in \lean{Ski/MultiCounter.lean} and \lean{Ski/OrbitImage.l
 \lean{\#audit\_clean} block of \lean{Ski/Audit.lean} and uses no axioms beyond \lean{propext} and
 \lean{Quot.sound}. The reading of Lemma~\ref{lem:Hk}(5) as a nilpotency index, its assembly with
 Theorem~\ref{thm:main}(2) into clause (3), the non-commuting pair for $k\ge1$ and the embedding in a
-group over $\mathbb Z$ are by hand.
+group over $\mathbb Z$, and the reading of Remark~\ref{rem:zero} as a statement about zero tests, are by hand.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

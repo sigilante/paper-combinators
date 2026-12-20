@@ -9,7 +9,7 @@
 
 %% The lean-ski commit cited in refs.bib (master, merge of pull request 174).  Change it here only.
 \newcommand{\leancommit}{8f8a64d}
-\newcommand{\leancommitq}{2fc7f0f}
+\newcommand{\leancommitq}{f1535e3}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -54,10 +54,11 @@ Third, a right-end law, the one demonstration. If an inert atom $R$ is the last 
 $T\,p\,R$ and occurs in neither $T$ nor $p$, then in every term that the head run reaches, every
 subterm that contains $R$ ends in $R$. So every argument that $R$ receives ends in $R$, and $R$ is
 never handed the pair $p$. Reusing $p$ through $S\,p\,R'$ runs the same race on the same numbers.
-Last, no pure program, run on inert atoms, rebuilds a store whose base program contains the program
-itself. This follows from the no-rebirth theorem of paper S34 and Waldmann's theorem that no pure term
-reduces to a term that contains it. The results concern head runs, with $K$ and $I$ as inert
-variables; nothing is decided about universality. Every numbered theorem and proposition rests on
+Fourth, a pure program run on inert atoms never builds a pure store that contains the program itself,
+so the self-rebuilding store program that the other results leave open does not exist. This follows
+from the invariant behind the no-rebirth theorem of paper S34 and from Waldmann's theorem that no pure
+term reduces to a term containing it. The results concern head runs, with $K$ and $I$ as inert
+variables; nothing is decided about universality. Every numbered theorem, proposition and corollary rests on
 Lean~4 statements that use no axioms beyond propositional extensionality and quotient soundness.
 \end{abstract}
 
@@ -73,7 +74,7 @@ series build three things: counters, as stores of letters on a base that holds a
 takes letters off a store with one program written once; and a run that subtracts and compares two
 numbers \citep{s30,s31,s32}. Paper S45 puts a reload into the zero branch of that loop and proves that the
 zero branch cannot install a new store around what it is handed~\citep{s45}. Here we ask what any
-reused zero test must have. We record five results, pose the question they leave, and answer it.
+reused zero test must have. We record five results and a question, which Corollary~\ref{thm:noself} answers.
 
 Section~\ref{sec:clocks} shows two ways in which a test becomes a \emph{clock}, its outcome fixed by
 the round index and not by the data: an uncoupled certified cycle (Theorem~\ref{thm:vary}) and reloads
@@ -82,10 +83,9 @@ S32 is not what fails: it works on the store that the previous letter leaves
 (Proposition~\ref{prop:wrapped}). Section~\ref{sec:rightend} gives the one demonstration, the
 right-end law (Theorem~\ref{thm:rightend}): a continuation passed as the last argument receives only
 terms that end in it. Together with a computation of the reuse (Proposition~\ref{prop:reuse}), the
-right-end law explains why a pair that
-races two numbers cannot be handed back to test its own leftover. Section~\ref{sec:open} asks for a
-self-rebuilding store program (Question~\ref{q:self}) and shows, from paper S34~\citep{s34}, that on
-inert atoms there is none (Theorem~\ref{thm:noself}).
+right-end law explains why a pair that races two numbers cannot be handed back to test its own leftover. Section~\ref{sec:open} asks for a
+self-rebuilding store program (Question~\ref{q:self}) and derives, from paper S34~\citep{s34}, that on
+inert atoms there is none (Corollary~\ref{thm:noself}).
 
 \section{Setting}\label{sec:setting}
 
@@ -262,10 +262,10 @@ test whether the leftover chain is empty. That is the zero test we were looking 
 Theorem~\ref{thm:vary} asks for coupling, and Proposition~\ref{prop:clock} for reload values that
 vary with the data. S45 excludes a zero branch that installs a store around its visitor.
 Theorem~\ref{thm:rightend} and, as an argument, Remark~\ref{rem:circle} exclude handing back an
-untouched pair. One design that these results leave open keeps the reload program fixed,
-$\rho_\Psi$, and lets $\Psi$ rebuild a store whose base program is $\rho_\Psi$ again, so that every
-reload finds the same program. Since $\Psi$ is written once and must work for every visitor and reader,
-it must in particular work when they are inert atoms, as with the generic arguments of S44 and
+untouched pair. One design that these results leave open keeps the reload program $\rho_\Psi$ fixed
+and lets $\Psi$ rebuild a store whose base program is $\rho_\Psi$ again, so that every reload finds the
+same program. Since $\Psi$ is written once and must work for every visitor and reader, it must work,
+in particular, when they are inert atoms, as with the generic arguments of S44 and
 S45~\citep{s44,s45}. This motivation is by hand; the question is precise.
 
 \begin{question}[self-rebuilder]\label{q:self}
@@ -278,59 +278,57 @@ the head run of $\Psi\,x_1\cdots x_j$ reaches
 for some terms $r_1,\dots,r_q$?
 \end{question}
 
-The answer is no, for every pure base term $e$ in place of $S$. The store is pure, and the theorem of
-S34 that a pure term is not reborn on opaque inputs~\citep{s34} rests on an invariant that forbids
-exactly this store.
+The answer is no, for every pure base term $e$ in place of $S$. The store is pure. The theorem of S34
+that a pure term is not reborn on opaque inputs~\citep{s34} rests on an invariant, and the invariant
+forbids this store.
 
-\begin{theorem}[no self-rebuilder]\label{thm:noself}
+\begin{corollary}[no self-rebuilder]\label{thm:noself}
 Let $\Psi$ and $e$ be pure, $j\ge0$, and $x_1,\dots,x_j$ inert atoms. For every $k\ge0$, no term that
 the head run of $\Psi\,x_1\cdots x_j$ reaches has $\mu^k\base e{\rho_\Psi}$ as a subterm
 \textup{(\lean{NoSelfRebuild.no\_self\_rebuilder})}. In particular, the answer to
 Question~\ref{q:self} is no \textup{(\lean{NoSelfRebuild.no\_self\_rebuilder\_on})}.
-\end{theorem}
+\end{corollary}
 
-\begin{proof}
-The letters $\mu$, the base $\base eC$ and the reload program $\rho_Y$ are built from $S$ and their
-arguments alone, so the store $\mu^k\base e{\rho_\Psi}$ is pure (\lean{NoSelfRebuild.pure\_mus},
-\lean{NoSelfRebuild.pure\_ba}, \lean{NoSelfRebuild.pure\_cb}). It contains $\rho_\Psi$, hence $\Psi$,
-and is larger than $\Psi$ (\lean{NoSelfRebuild.store\_big}).
+\emph{Derivation from S34 and Waldmann's theorem.} The letters $\mu$, the base $\base eC$ and the
+reload program $\rho_Y$ are built from $S$ and their arguments alone, so the store
+$\mu^k\base e{\rho_\Psi}$ is pure (\lean{NoSelfRebuild.pure\_mus}, \lean{NoSelfRebuild.pure\_ba},
+\lean{NoSelfRebuild.pure\_cb}). It contains $\rho_\Psi$, hence $\Psi$, and is larger than $\Psi$
+(\lean{NoSelfRebuild.store\_big}). Let $T$ be a pure subterm, containing $\Psi$, of a term that the run
+reaches. The start meets the two hypotheses of S34: no part that contains $K$ or $I$ is applied to a
+pure part, and every pure subterm of the start is a subterm of $\Psi$. The invariant in the proof of
+S34's main theorem (its property~(D); \lean{NoQuine.run}) then gives a subterm $s$ of $\Psi$ and a term
+$v$ such that $s$ reduces to $v$ in zero or more weak steps and $T$ is a subterm of $v$. With no steps,
+$T$ is a subterm of $s$, hence of $\Psi$, and $\Psi$ is a subterm of $T$, so $T=\Psi$. With one or more
+steps, $s$ is a subterm of $\Psi$, hence of $T$, hence of $v$; a pure term that reduces in one or more
+steps to a term containing itself contradicts Waldmann's theorem~\citep[Cor.~17]{waldmann-ic}
+(\lean{HeadRec.no\_ground\_loop}). So every such $T$ is $\Psi$ itself (\lean{NoSelfRebuild.only\_self}),
+and the store, which is larger than $\Psi$, is a subterm of no reached term.
 
-Let $T$ be a pure subterm, containing $\Psi$, of a term that the run reaches. The start satisfies the
-hypotheses of S34: no part that contains $K$ or $I$ is applied to a pure part, and every pure subterm
-of the start is a subterm of $\Psi$. The proof of S34's main theorem (its property~(D);
-\lean{NoQuine.run}) then gives a subterm $s$ of $\Psi$ and a term $v$ such that $s$ reduces to $v$ in
-zero or more weak steps and $T$ is a subterm of $v$. If there are no steps, then $T$ is a subterm of $s$,
-hence of $\Psi$, and $\Psi$ is a subterm of $T$, so $T=\Psi$. If there are steps, then $s$ is a subterm
-of $\Psi$, hence of $T$, hence of $v$, and a pure term that reduces in one or more steps to a term
-containing itself contradicts Waldmann's theorem~\citep[Cor.~17]{waldmann-ic}
-(\lean{HeadRec.no\_ground\_loop}). So every such $T$ is $\Psi$ itself
-(\lean{NoSelfRebuild.only\_self}), and the store, which is larger than $\Psi$, is not a subterm of any
-reached term.
-\end{proof}
+The derivation uses only that the store is pure and properly contains $\Psi$. It covers any opaque
+arguments in the sense of S34, not only inert atoms (\lean{NoSelfRebuild.only\_self\_on}). The same
+argument settles one case of a fixed-point base program for the reload (\lean{ReloadFix}), a $C_z$ with
+$C_z\,n\,R$ reaching $R\,(\ldots\,\mu^m\base e{C'_z}\ldots)$ for a base $C'_z$ of the same kind: in the
+case $C'_z=C_z$, where $C_z$ is pure and contains $S\,S$, and on the start $C_z\,(S\,S\,u)\,R$, where $u$
+and $R$ are inert atoms, no reached term contains $\mu^m\base e{C_z}$ (\lean{NoSelfRebuild.no\_fix}). The
+loop's own call of its base program is not of this form. On inert atoms a stronger statement holds:
+after the first step, $\Psi$ occurs nowhere in the run (\lean{NoSelfRebuild.gone}), so
+$\Psi\,x_1\cdots x_j$ never reaches $\Psi\,y_1\cdots y_q$ in one or more steps
+(\lean{NoSelfRebuild.no\_return}). The first step uses up the one occurrence of $\Psi$ in the start,
+and any later occurrence would be a new pure term containing $\Psi$.
 
-The proof uses no property of the store except that it is pure and properly contains $\Psi$, and it
-covers any opaque arguments in the sense of S34, not only inert atoms
-(\lean{NoSelfRebuild.only\_self\_on}). The same argument excludes, on generic arguments, the fixed-point
-base program $C_z$ with $C_z\,(S\,S\,u)\,R$ reaching a term that contains $\mu^m\base e{C_z}$, for pure
-$C_z$ that contain $S\,S$ and inert atoms $u$ and $R$ (\lean{NoSelfRebuild.no\_fix}). On inert atoms a
-stronger statement holds: after the first step, $\Psi$ occurs nowhere in the run
-(\lean{NoSelfRebuild.gone}), so $\Psi\,x_1\cdots x_j$ never reaches $\Psi\,y_1\cdots y_q$ in one or more
-steps (\lean{NoSelfRebuild.no\_return}). The first step uses up the one occurrence of $\Psi$ in the
-start, and any later occurrence would be a new pure term containing $\Psi$.
+Before the corollary was found, a search with the solver Z3~\citep{z3} for a finite trap model of the
+kind used in S45 showed that its encoding has no model with $4$, $5$ or $6$ elements; for $7$ to $10$
+elements the solver did not finish in the time allowed. Corollary~\ref{thm:noself} needs no such model.
 
-Before we saw the theorem, a machine search with the solver Z3~\citep{z3} for a finite trap model of
-the kind used in S45 found none: there is none with $4$, $5$ or $6$ elements in its encoding, and for
-$7$ to $10$ elements the solver did not finish in the time allowed. Theorem~\ref{thm:noself} needs no
-such model.
-
-\emph{What remains.} The theorem needs every pure part of the start to lie in $\Psi$. A pure argument
-that is not a subterm of $\Psi$ breaks this hypothesis, and without it S34's law fails: for $w=S\,S$,
-the start $S\,S\,S\,S$ has the pure subterm $S\,S\,S$, which does not lie in $w$, and one step gives
-$S\,S\,(S\,S)$, of which $w$ is an argument~\citep{s34}. A program $\Psi$ that is handed a pure
-description $D$ of itself as data is covered only in part: applied with $w=\Psi\,D$, the results above say
-that $\Psi\,D$ never returns and that no pure term properly containing $\Psi\,D$ is built, but they do not
-exclude a store built around $\Psi$ alone, or around a copy of $D$, nor a program that comes back inside
-a term that also holds data. These are designs that we have not tried, not results.
+\emph{What remains.} The corollary needs every pure subterm of the start to be a subterm of $\Psi$. A
+pure argument that is not a subterm of $\Psi$ breaks this hypothesis, and without it S34's theorem
+fails: for $w=S\,S$, the start $S\,S\,S\,S$ has the pure subterm $S\,S\,S$, which is not a subterm of
+$w$, and one step gives $S\,S\,(S\,S)$, of which $w$ is an argument~\citep{s34}. A program $\Psi$ that is
+handed a pure description $D$ of itself as data is covered only in part. With $w=\Psi\,D$, the results
+above say that the term $\Psi\,D$ never forms again and that no pure term properly containing it is
+built. They do not exclude a store built around $\Psi$ alone or around a copy of $D$, nor a term such as
+$\Psi\,(D\,x)$ that holds both and some data without containing $\Psi\,D$. These designs are untried;
+they are not results.
 
 \section{Limits}\label{sec:limits}
 
@@ -354,10 +352,10 @@ Remark~\ref{rem:circle} is an argument.
 lean-ski~\citep{leanski}, commit \lean{\leancommit} on \lean{master}, in the modules \lean{VaryTest},
 \lean{ConstClock}, \lean{LoopBody}, \lean{RFed} and \lean{RTail} of the directory \lean{Ski}, and, for
 the notation, the certificates, the race and the loop, in earlier modules (\lean{MultiCounter},
-\lean{Forget}, \lean{PushPop}, \lean{ReloadBase}, \lean{ReloadFix}, \lean{FirstReader}, \lean{Subtract}). Theorem~\ref{thm:noself}
-is in the module \lean{NoSelfRebuild}, commit \lean{\leancommitq} on the branch \lean{p3-q7}, and uses
+\lean{Forget}, \lean{PushPop}, \lean{ReloadBase}, \lean{ReloadFix}, \lean{FirstReader}, \lean{Subtract}). Corollary~\ref{thm:noself}
+is in the module \lean{NoSelfRebuild}, commit \lean{\leancommitq} on the branch \lean{p3-q7}, and builds on
 \lean{NoQuine} (S34) and \lean{HeadRec} (Waldmann's theorem). Each named
-theorem is listed in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean}, which admits no axiom
+theorem is listed in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean}; the gate admits no axiom
 beyond \lean{propext} and \lean{Quot.sound}. The reasons after Theorem~\ref{thm:vary}, the induction
 after Proposition~\ref{prop:wrapped}, Remark~\ref{rem:circle} and the motivation of
 Question~\ref{q:self} are by hand; the trap-model search is evidence.

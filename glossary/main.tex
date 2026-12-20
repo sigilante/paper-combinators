@@ -2305,15 +2305,14 @@ $\Self$ are self-dead, and so is every member of $\Zc$ (S12, Lemma~16(c)). \see{
 \end{entry}
 
 \begin{entry}{g:self-rebuilder}{self-rebuilder}{2026-12-20}
-\src{S46, Question~7, Thm.~8}
+\src{S46, Question~7, Cor.~8}
 \lean{\texttt{NoSelfRebuild.no\_self\_rebuilder}, \texttt{NoSelfRebuild.only\_self}}
 A pure term $\Psi$ whose head run on inert atoms $x_1,\dots,x_j$ ($j\ge1$) reaches
-$\mu^k\beta_S(\rho_\Psi)\,r_1\cdots r_q$ for some $k$ and items: a program that rebuilds a store whose
-base program, the reload program $\rho_\Psi$, contains the program itself, so that a fixed reload
-program would find itself at every reload. None exists (S46, Thm.~8): the store is pure and properly
-contains $\Psi$, and by the descent invariant of S34 with Waldmann's no-ground-loop theorem the only
-pure node containing $\Psi$ that a run on opaque inputs ever holds is $\Psi$ itself. Not covered: a
-program handed a pure description of itself as data. (An earlier Z3 trap-model search found no model
+$\mu^k\beta_S(\rho_\Psi)\,r_1\cdots r_q$ for some $k$ and some items $r_1,\dots,r_q$: a program that rebuilds a store whose
+base program, the reload program $\rho_\Psi$, contains the program itself, so that every reload
+would find the same program. None exists (S46, Cor.~8). The store is pure and properly contains $\Psi$.
+By the descent invariant of S34 and Waldmann's no-ground-loop theorem, the only pure node containing $\Psi$ that a run on opaque inputs ever holds is $\Psi$ itself. Not covered: a program
+handed a pure description $D$ of itself as data, building a store around $\Psi$ alone or a copy of $D$. (An earlier Z3 trap-model search found no model
 with $4$--$6$ elements and timed out at $7$--$10$.) \see{g:reload}, \see{g:installer}, \see{g:trap-model}, \see{g:zero-test}
 \end{entry}
 

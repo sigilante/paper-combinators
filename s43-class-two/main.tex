@@ -7,8 +7,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 
-%% The lean-ski commit cited in refs.bib (master, merge of pull request 148).  Change it here only.
-\newcommand{\leancommit}{516d69b}
+%% The lean-ski commit cited in refs.bib (master, merge of pull request 174).  Change it here only.
+\newcommand{\leancommit}{8f8a64d}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -135,7 +135,9 @@ layers \textup{(\lean{Conserve.conserve\_iff})}.
 \end{lemma}
 
 Part (1) has no hypothesis: coupling requires a gain $w\ge1$, which conservation forbids. Part (2)
-adds the converse from the phase test $\mathrm{rd}_j\le\mathrm{wr}_j$.
+adds the converse: for a visible certificate whose phases pass, a phase is coupled at a slot $j$ that is not
+the next driver exactly when the next block gains on $j$, so an uncoupled one gains nowhere, and the phase test
+$\mathrm{rd}_j\le\mathrm{wr}_j$ rules out a loss.
 
 \section{The monoid on \texorpdfstring{$k$}{k} slots}
 
@@ -236,6 +238,17 @@ index exactly three if and only if the step count at cycles $q,q+\ell,q+2\ell,\d
 number of periods (Corollary~\ref{cor}(1)), and affine otherwise. This reading and the assembly of (3)
 are by hand.
 
+\begin{remark}\label{rem:zero}
+Under the hypotheses of Theorem~\ref{thm:main}, a zero test of a slot is decided by the clock, not by the data. For every slot
+$j<k$ there are $P\ge1$ and $N_0$ such that $n_{r+mP}(j)=0$ if and only if $n_r(j)=0$, for every round
+$r\ge N_0$ and every $m$ (\lean{VaryTest.zero\_periodic}, \lean{VaryTest.zero\_res}): from round $N_0$ on,
+whether slot $j$ is zero depends only on $r$ mod $P$. The statement concerns the slot vectors $n_r$ of the
+certificate; if $c$ is checked for a term, \lean{MultiCounter.sound} carries them to the head run of that
+term, as the round states it passes through. So a certified run whose zero test has an outcome that depends on the data needs a coupled
+certificate. Whether the converse holds, that is, whether some coupled certificate carries a zero test whose
+outcome is not eventually periodic, is open.
+\end{remark}
+
 \begin{corollary}\label{cor}
 Under the hypotheses of Theorem~\ref{thm:main}, for $q\ge k+1$:
 \begin{enumerate}
@@ -286,7 +299,8 @@ homomorphism law like S39's, so nothing here composes two certificates.
 
 \emph{We do not prove that every checked certificate is uncoupled.} Theorem~\ref{thm:main} assumes it.
 Lemma~\ref{lem:conserve} reduces this, for visible certificates checked for some term, to layer
-conservation, and the three certificates of Example~\ref{ex:c15} conserve layers by computation.
+conservation, and the three certificates of Example~\ref{ex:c15} conserve layers by computation
+(\lean{Conserve.conserve15}, \lean{Conserve.conserve39}, \lean{Conserve.conserve21}).
 Whether every checked visible certificate conserves layers is open. A proof would make
 Theorem~\ref{thm:main} apply to every such certificate. The word ``visible'' cannot be dropped from
 that question. The \emph{phantom} $c_{15}'$, a certificate for $t_{15}$ with three slots, the third
@@ -299,8 +313,8 @@ and for a term reached from $t_{39}$. Nothing here bears on whether $S$ is unive
 
 \emph{Formalisation.} The named declarations are proved in Lean~4~\citep{lean4} in
 lean-ski~\citep{leanski}, commit \lean{\leancommit} on \lean{master}, modules \lean{Ski/ClassTwoK.lean},
-\lean{Ski/Conserve.lean} and \lean{Ski/OrbitJordan.lean}, with the certificates and the coupling
-test in \lean{Ski/MultiCounter.lean} and \lean{Ski/OrbitImage.lean}. Each is listed in an
+\lean{Ski/Conserve.lean}, \lean{Ski/OrbitJordan.lean} and \lean{Ski/VaryTest.lean}, with the certificates
+and the coupling test in \lean{Ski/MultiCounter.lean} and \lean{Ski/OrbitImage.lean}. Each is listed in an
 \lean{\#audit\_clean} block of \lean{Ski/Audit.lean} and uses no axioms beyond \lean{propext} and
 \lean{Quot.sound}. The reading of Lemma~\ref{lem:Hk}(5) as a nilpotency index, its assembly with
 Theorem~\ref{thm:main}(2) into clause (3), the non-commuting pair for $k\ge1$ and the embedding in a

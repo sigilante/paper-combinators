@@ -1,0 +1,303 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The lean-ski commit cited in refs.bib (master, merge of pull request 174).  Change it here only.
+\newcommand{\leancommit}{8f8a64d}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%% Lean names in typewriter type, breakable after a dot or an underscore.
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\run}[1]{\to^{#1}}
+\newcommand{\Cl}{\mathsf C}
+\newcommand{\base}[2]{\beta_{#1}(#2)}
+\newcommand{\rl}{\mathrm{rl}}
+\newcommand{\RL}{\mathrm{RL}}
+
+\title[What a Pure-$S$ Zero Test Needs]{What a Pure-$\bm S$ Zero Test Needs:\\ Clocks, the Right-End Law and a Self-Rebuilder}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+A machine with counters needs a zero test whose outcome follows the data and that an endless run
+uses again and again. We collect what head reduction of the combinator $S$ says about such a test.
+First, the outcome is a clock in two settings: along a certified cycle that is uncoupled, whether a
+counter slot is zero is eventually periodic in the round index; and in the loop of earlier papers with
+reloads of a constant value $m$, the $n$-th branch is a decrement exactly when $n\bmod(m+1)\ne m$.
+Second, the store is not the obstacle: a letter of paper S32 runs on the wrapped store that the
+previous letter leaves, for any number of letters, at exactly $10$ steps more than on a bare stack.
+Third, the one demonstration: a right-end law. If an inert atom $R$ is the last argument of a start
+$T\,p\,R$ and occurs in neither $T$ nor $p$, then in every term that the head run reaches, every
+subterm that contains $R$ ends in $R$. So every argument that $R$ receives ends in $R$, and the pair $p$
+is never handed back; reusing it through $S\,p\,R'$ runs the same race on the same numbers. We state
+the question left open: a pure program that, on generic arguments, rebuilds a store whose base
+program contains the program itself. The results concern head runs, with $K$ and $I$ as inert
+variables; nothing is decided about universality. Every numbered theorem and proposition rests on
+Lean~4 statements that use no axioms beyond propositional extensionality and quotient soundness.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, counters, zero test}
+\maketitle
+
+\section{Introduction}
+
+Wolfram asks whether the combinator $S$ alone is computationally universal~\citep{wolfram-cv}. A
+machine with counters needs a \emph{zero test}: a branch whose outcome depends on whether a counter
+is empty, which the run can take again with the counter that remains. Papers S30--S32 of this series
+build counters as stores of letters on a base that holds a program, a loop that takes letters off a
+store with one program written once, and a run that subtracts and compares two numbers
+\citep{s30,s31,s32}. Paper S45 puts a reload into the zero branch of that loop and proves that the
+zero branch cannot install a new store around what it is handed~\citep{s45}. Here we ask what any
+reused zero test must have, and record five results and one open question.
+
+Section~\ref{sec:clocks} shows two ways in which a test becomes a \emph{clock}, its outcome fixed by
+the round index and not by the data: an uncoupled certified cycle (Theorem~\ref{thm:vary}) and reloads
+of a constant value (Proposition~\ref{prop:clock}). Section~\ref{sec:store} shows that the letter of
+S32 is not what fails: it works on the store that the previous letter leaves
+(Proposition~\ref{prop:wrapped}). Section~\ref{sec:rightend} gives the one demonstration, the
+right-end law (Theorem~\ref{thm:rightend}): a continuation passed as the last argument receives only
+terms that end in it. With a law on reuse (Proposition~\ref{prop:reuse}) it explains why a pair that
+races two numbers cannot be handed back to test its own leftover. Section~\ref{sec:open} states what
+remains: a self-rebuilding store program (Question~\ref{q:self}).
+
+\section{Setting}\label{sec:setting}
+
+Terms are built from the atoms $S$, $K$ and $I$ by application, which associates to the left; $K$ and
+$I$ have no rule here and stand for variables. A term $t=h\,a_1\cdots a_q$ with $h$ an atom has
+\emph{head} $h$ and \emph{items} $a_1,\dots,a_q$. A \emph{head step}
+\[
+  S\,a\,b\,c\,r_1\cdots r_q\ \to\ a\,c\,(b\,c)\,r_1\cdots r_q
+\]
+applies when the head is $S$ with at least three items. We write $t\run n t'$ if $n$ head steps lead
+from $t$ to $t'$, and say that the run of $t$ \emph{reaches} $t'$ (\lean{ParityStack.Hd}). A term is
+\emph{pure} if it is built from $S$ alone. An \emph{inert atom} is $K$ or $I$. We use the stores,
+letters $\mu$, bases $\base eC$, the loop program $\Cl$ (\lean{ReusedLoop.cl}) and the class of
+stores of~\citep[Definition~5]{s30} (\lean{FirstReader.Ms}) as in S30 and S45, and the reload program
+$\rho_Y$ of S45 (\lean{ReloadBase.cb}): in the zero branch, $\rho_Y$ makes the loop count the store $Y$
+down next.
+
+\section{Two clocks}\label{sec:clocks}
+
+\emph{Certified cycles.} A certificate with $k$ slots (\lean{MultiCounter.KCert}; S43, Section~2
+\citep{s43}, after the round certificates of S38~\citep{s38}) has a cyclic list of $L\ge1$ phases.
+Round $r$ starts with slot vector $n_r\in\mathbb N^k$ (\lean{KCert.nAt}), given by the certificate's
+recurrence. If the certificate is checked for a term $t$, the head run of $t$ reaches, for every $r$,
+the round state of round $r$: the template of its phase with the values $n_r$ in the slots
+(\lean{MultiCounter.run}, \lean{MultiCounter.sound}). The certificate is \emph{uncoupled}
+(\lean{KCert.Uncoupled}) if no block adds a number of layers that depends on a counter to another
+slot; the precise condition is S43's.
+
+\begin{theorem}\label{thm:vary}
+Let a certificate with $k$ slots and $L\ge1$ phases be uncoupled, and let every phase pass
+(\lean{KCert.PhaseOk}). For every slot $j<k$ there are $P\ge1$ and $N_0$ such that
+\[
+  n_{r+P}(j)=0\iff n_r(j)=0\qquad\text{for all }r\ge N_0
+\]
+\textup{(\lean{VaryTest.zero\_periodic})}. Hence for all $r\ge N_0$ and $m\ge0$, $n_{r+mP}(j)=0$ if and
+only if $n_r(j)=0$ \textup{(\lean{VaryTest.zero\_res})}.
+\end{theorem}
+
+In Lean $P=\ell L$ and $N_0=(k+1+\ell)L$, for a period $\ell$ of the cycle map
+(\lean{KCert.period\_exists}). The reason is that past cycle $k+1$ the slots grow on each residue
+class by a fixed drift in $\mathbb N$ (\lean{KCert.nAt\_per\_res}); a value plus a drift is zero only if
+both are. So, from some round on, whether slot $j$ is zero depends only on $r\bmod P$. The theorem is
+about the certificate's slot values; whether a zero slot makes a visibly different term depends on the
+template. Read as a statement about zero tests, it says that a test whose outcome follows data that are
+not eventually periodic needs a coupled certificate, or a run with no certificate. That coupling
+suffices is not shown.
+
+\emph{Constant reloads.} In the loop of S30 with the reloads of S45, let a \emph{call on} $y$ be a term
+$\Cl$ applied to a pair of the class of S45 (\lean{ReloadBase.Lq}) whose first store is $y$, followed
+by any items (\lean{ConstClock.Call}). From a call on $\mu\,y$, with $y$ a store of the class of
+S30, the run reaches a call on $y$ (a \emph{decrement}; \lean{ConstClock.seg\_dec}); from a call on $\base e{\rho_y}$ it reaches a call on $y$ (a \emph{reload}; \lean{ConstClock.seg\_rel}). For a
+term $Y$ and $m\ge0$ let $Y_0=Y$ and $Y_{i+1}=\mu^m\base e{\rho_{Y_i}}$: $i$ nested stores, each with
+$m$ letters on the reload program of the next (\lean{ConstClock.nest}).
+
+\begin{proposition}\label{prop:clock}
+Let $D$, $e$, $Y$ be terms and $m,k\ge0$, with the loop's second side $S\,\Cl\,D$. From any call on
+$Y_k$, the head run passes through calls on stores in $k(m+1)$ segments, each from a call to a call,
+and ends the last segment at a call on $Y$. Segment $n$, counted from $0$, is a decrement if
+$n\bmod(m+1)\ne m$, and a reload otherwise \textup{(\lean{ConstClock.clock},
+\lean{ConstClock.pat\_length}, \lean{ConstClock.pat\_get})}.
+\end{proposition}
+
+The pattern depends on $m$ and $k$ only, not on $D$, $e$, $Y$ or the items; with a constant reload
+value the branches are a clock. Lean records the segments in order (\lean{ConstClock.Tr}) but does not
+prove that no other call lies between two of them. The depth $k$ is that of the stores written into the
+start, so the run is finite, as in S45. Reload values that vary with the data are not covered.
+
+\section{The store is not the obstacle}\label{sec:store}
+
+In S32 the letter $\nu(q)$ (\lean{Subtract.nu}) takes one letter off a stack $\mu^{a}\base eC$ and
+calls $q$ on what is left; but what is left is the stack under two wrappers, not the stack
+itself~\citep{s32}. The next result shows that the wrappers do not accumulate. Call a store with $n$
+letters on $\base eC$ \emph{wrapped} if it is in the class of S30 with one wrapper of each kind and the
+cost indices that S32's letter leaves; in Lean, it satisfies \lean{FirstReader.Ms} with the indices
+$n$, $46n$, $6n$, $1$, $1$.
+
+\begin{proposition}\label{prop:wrapped}
+Let $e$, $C$, $q$ be terms, $d\ge0$, and $r$ a list of items.
+\begin{enumerate}
+\item If $N$ is a wrapped store with $d+1$ letters on $\base eC$, then $\nu(q)\,N\,r$ reaches
+$q\,N'\,r'$ after exactly $186+52d$ steps, for a wrapped store $N'$ with $d$ letters on $\base eC$ and
+some list $r'$ \textup{(\lean{LoopBody.wrapped\_pop})}.
+\item On the bare stack, $\nu(q)\,\mu^{d+1}\base eC\,r$ reaches such a term $q\,N'\,r'$ after exactly
+$176+52d$ steps \textup{(\lean{LoopBody.bare\_pop})}.
+\item On the empty store, wrapped or bare, $C$ comes to the head after $65$ or $55$ steps
+\textup{(\lean{LoopBody.wrapped\_empty}, \lean{LoopBody.bare\_empty})}.
+\end{enumerate}
+\end{proposition}
+
+The output of (1) satisfies its hypothesis with one letter fewer, so by induction (by hand) any number
+of letters runs on one store, each $10$ steps dearer than on a bare stack; two letters in a row are
+\lean{LoopBody.second}. For a wrapped store Lean does not prove that $q$ is not at the head before the
+step given. No loop is built: each letter is written once and used up.
+
+\section{The right-end law}\label{sec:rightend}
+
+A test that races two numbers on a copy and keeps the original pair for later must hand that pair to
+a continuation. The law below says what a continuation passed as the last argument can receive. Let
+$\rl(t)$ be the rightmost leaf of $t$: $\rl(h)=h$ for an atom $h$ and $\rl(f\,x)=\rl(x)$
+(\lean{RTail.rl}). We say $t$ \emph{ends in} $R$ if $\rl(t)=R$; such a term contains $R$. For an atom
+$R$, let $\RL_R(t)$ hold if every subterm of $t$ that contains $R$ ends in $R$ (\lean{RTail.RL}, which
+states it for subterms $f\,x$; for an atom it is trivial).
+
+\begin{theorem}[right-end law]\label{thm:rightend}
+Let $R$ be an inert atom, and let $T$ and $p$ be terms in which $R$ does not occur. If the head run of
+$T\,p\,R$ reaches $R\,x_1\cdots x_q$ with $q\ge1$, then every $x_i$ ends in $R$
+\textup{(\lean{RTail.fed\_end})}. In particular no $x_i$ is $p$ \textup{(\lean{RTail.never\_bare})}.
+\end{theorem}
+
+\begin{proof}
+\emph{A head step keeps $\RL_R$} (\lean{RTail.rl\_step}). Let $t=S\,a\,b\,c\,r_1\cdots r_q\to
+t'=a\,c\,(b\,c)\,r_1\cdots r_q$ and suppose $\RL_R(t)$. Put $u_0=S\,a\,b\,c$, $u_i=u_{i-1}\,r_i$, and
+$u'_0=a\,c\,(b\,c)$, $u'_i=u'_{i-1}\,r_i$. A subterm of $t'$ is a subterm of $a$, $b$, $c$ or some
+$r_i$, hence of $t$, or one of the new nodes $a\,c$, $b\,c$, $u'_0,\dots,u'_q$. Pair each new node
+with an old one: $a\,c$, $b\,c$ and $u'_0$ with $u_0$, and $u'_i$ with $u_i$ for $i\ge1$. Each new
+node has only atoms of its partner, and ends as its partner does: $\rl(a\,c)=\rl(b\,c)=\rl(u'_0)=\rl(c)
+=\rl(u_0)$ and $\rl(u'_i)=\rl(r_i)=\rl(u_i)$. So if a new node contains $R$, its partner contains
+$R$, hence ends in $R$ by $\RL_R(t)$, and so does the new node.
+
+\emph{The start.} The subterms of $T\,p\,R$ that contain $R$ are $R$ and $T\,p\,R$, and both end in
+$R$ (\lean{RTail.rl\_start}). By induction on the number of steps, every term that the run reaches
+satisfies $\RL_R$ (\lean{RTail.rl\_hd}).
+
+\emph{The end.} In $R\,x_1\cdots x_q$, the subterm $R\,x_1\cdots x_i$ contains $R$, so it ends in
+$R$, that is, $\rl(x_i)=R$. Then $x_i$ contains $R$ and $p$ does not, so $x_i\ne p$.
+\end{proof}
+
+The proof uses only that $R$ is an atom absent from $T$ and $p$; that $R$ is inert makes the law
+about a continuation that waits. A weaker invariant, that every subterm $f\,x$ with $R$ in $f$ has $R$ in
+$x$, already shows that $R\,p\,x_2\cdots x_q$ is never reached (\lean{RFed.ord\_step},
+\lean{RFed.no\_tie}).
+
+\emph{Reuse.} Theorem~\ref{thm:rightend} allows $R$ to receive the pair inside a term that ends in $R$,
+such as $S\,p\,R$. The next proposition says what such a reuse computes. Let $L_c$ be the link of
+S29 and $L_c^l(Q)$ the chain of $l$ links on the foot $Q$~\citep{s29}, and let $\tau=S\,S\,(S\,S)$. The
+\emph{pair} $p=S\,\tau\,L_c^l(Q)\,L_c^a(P)$ races the two chains (\lean{Forget.Tl}). When the chain
+with foot $S\,u$ is used up first, the run \emph{exits into} $u$ with leftover $N$: it reaches
+$u\,H\,(Z\,H)\,(c\,(S\,u\,Z)\,H)\cdots$ with $Z=L_c\,N\,X$ and $H=N\,(S\,u\,Z)$ for some $X$
+(\lean{Forget.Exit}).
+
+\begin{proposition}\label{prop:reuse}
+Let $c$, $Q$, $P$, $u$, $q$, $R'$, $y$ be terms and $r$ a list of items.
+\begin{enumerate}
+\item If $2\le a\le l$ and $p=S\,\tau\,L_c^l(Q)\,L_c^a(S\,u)$, then $S\,p\,R'\,y\,r$ exits into $u$
+with leftover $L_c^{l-a}(Q)$ after $8a+7$ steps \textup{(\lean{RTail.reround\_le})}.
+\item If $1\le l<a$ and $p=S\,\tau\,L_c^l(S\,q)\,L_c^a(P)$, then $S\,p\,R'\,y\,r$ exits into $q$ with
+leftover $L_c^{a-l-1}(P)$ after $8l+11$ steps \textup{(\lean{RTail.reround\_gt})}.
+\end{enumerate}
+\end{proposition}
+
+One step gives $p\,y\,(R'\,y)\,r$, and the rest is the race of $p$ on any items
+(\lean{Forget.exit\_le}, \lean{Forget.exit\_gt}): the same exit and the same leftover as every other
+run of $p$.
+
+\begin{remark}[an argument, not a theorem]\label{rem:circle}
+By hand we read Theorem~\ref{thm:rightend} and Proposition~\ref{prop:reuse} together. A continuation
+$R$ never gets the pair back bare; reusing the untouched pair through $S\,p\,R'$ only recomputes the
+comparison already known. On a tie $a=l$ the leftover in~(1) is the bare foot $L_c^0(Q)=Q$, so to tell
+$a=l$ from $a<l$ the exit must test whether the leftover chain is empty: the zero test we were looking
+for. Wrappers other than $S\,p\,R'$, and pairs whose numbers have grown, are not covered.
+\end{remark}
+
+\section{The open core}\label{sec:open}
+
+Theorem~\ref{thm:vary} asks for coupling, and Proposition~\ref{prop:clock} for reload values that vary with the data;
+S45 excludes a zero branch that installs a store around its visitor; Theorem~\ref{thm:rightend} and, as an argument, Remark~\ref{rem:circle} exclude
+handing back an untouched pair. One design that we have not excluded keeps the reload program fixed,
+$\rho_\Psi$, and lets $\Psi$ rebuild a store whose base program is $\rho_\Psi$ again, so that every
+reload finds the same program. Since $\Psi$ is written once and must work for every visitor and reader,
+it must in particular work when they are inert atoms, as with the generic arguments of S44 and
+S45~\citep{s44,s45}. This motivation is by hand; the question is precise.
+
+\begin{question}[self-rebuilder]\label{q:self}
+Are there a pure term $\Psi$ and numbers $j\ge1$, $k\ge0$ such that for inert atoms $x_1,\dots,x_j$
+the head run of $\Psi\,x_1\cdots x_j$ reaches
+\[
+  \mu^k\base S{\rho_\Psi}\,r_1\cdots r_q
+\]
+for some terms $r_1,\dots,r_q$?
+\end{question}
+
+The run needs at least one step: with none, either the pure store would contain an atom $x_i$ or $\Psi$
+would be a proper subterm of itself. Then $q\ge1$, since by S45's end-shape lemma no run of at least one step reaches a store exactly
+(\lean{ReloadFix.mus\_unreach}). We do not know the answer, nor the answer with another pure base term
+$e$ in place of $S$. A machine search with the solver Z3~\citep{z3} for a finite trap model of the kind
+used in S45, which would exclude every $\Psi$ at once, found none: in its encoding there is none with $4$, $5$ or $6$
+elements, and for $7$ to $10$ elements the solver did not finish in the time allowed. This is evidence
+about one method only, not about the question.
+
+\section{Limits}\label{sec:limits}
+
+\emph{Head runs.} Every result concerns head runs of $S$; $K$ and $I$ are inert atoms that stand for
+variables. A value that is an application agrees with the generic run only until it comes to the head
+(by hand).
+
+\emph{Certificate level.} Theorem~\ref{thm:vary} concerns the slot values of a certificate; it reaches
+a run through \lean{MultiCounter.run}, and says nothing about runs without a certificate. The converse
+(that a coupled certificate can carry a zero test that is not eventually periodic) is open.
+
+\emph{Constant case.} Proposition~\ref{prop:clock} treats a constant reload value and stores written
+into the start; it is not a statement about reload values that vary with the data.
+
+\emph{Reuse.} Proposition~\ref{prop:reuse} treats reuse through $S\,p\,R'$ only;
+Remark~\ref{rem:circle} is an argument.
+
+\emph{Universality.} Nothing here decides whether $S$ is universal.
+
+\emph{Formalisation.} The named declarations are proved in Lean~4~\citep{lean4} in
+lean-ski~\citep{leanski}, commit \lean{\leancommit} on \lean{master}, in the modules \lean{VaryTest},
+\lean{ConstClock}, \lean{LoopBody}, \lean{RFed} and \lean{RTail} of the directory \lean{Ski}, and, for
+the notation, the certificates, the race and the loop, in earlier modules (\lean{MultiCounter},
+\lean{Forget}, \lean{ReloadBase}, \lean{ReloadFix}, \lean{FirstReader}, \lean{Subtract}). Each named
+theorem is listed in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean}, which admits no axiom
+beyond \lean{propext} and \lean{Quot.sound}. The reasons after Theorem~\ref{thm:vary}, the induction
+after Proposition~\ref{prop:wrapped}, Remark~\ref{rem:circle}, the motivation of
+Question~\ref{q:self} and its first consequence are by hand; the trap-model search is evidence.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

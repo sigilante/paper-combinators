@@ -28,7 +28,8 @@ reduction.
 
 ## Verification
 
-The two modules are **another session's work** (2026-12-23), on two unmerged branches of lean-ski:
+The two modules are the work of this paper's **Google Gemini 4 Neon** author (model identifier
+`gemini-4-neon-medium`), written 2026-12-23 in a separate session, on two unmerged branches of lean-ski:
 `Ski/TwoStoreObstruction.lean` at `78edbca` (`kiri/co-reduction`) and `Ski/ChurchObstruction.lean` at
 `cdbf803` (`kiri/collatz-fractran`).
 
@@ -39,6 +40,10 @@ nine names checked in each module depend on `propext` and nothing else.
 
 **Not** checked: neither module was rebuilt here, so the authoring session's job counts are not
 reproduced; no adversarial review of this manuscript has been carried out.
+
+The Lean and the manuscript have different authors — the Gemini author wrote the modules, the Claude
+Opus author read them, printed the axioms and wrote the paper. Section 8 says so, so that the byline is
+not read as joint work on every part.
 
 ## Owed before merge
 

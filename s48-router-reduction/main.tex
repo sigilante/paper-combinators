@@ -8,7 +8,7 @@
 \usepackage{bm}
 
 %% The lean-ski commit cited in refs.bib (branch p5-zero).  Change it here only.
-\newcommand{\leancommit}{899dbfd}
+\newcommand{\leancommit}{92576aa}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -48,21 +48,24 @@
 \begin{document}
 \begin{abstract}
 A pure-$S$ loop that counts a store down re-enters its own program on the decrement branch but not on
-the zero branch. We put the store in front of the pair instead of behind a tag, and the zero branch
-collapses to a single term. First, for every $\rho$ the term $S\,(S\,(S\,(S\,S))\,y)\,\rho$ is a pair
-of the loop whose first side is the store $y$, so the zero branch needs no tag of any kind. Second, if
-one closed $\alpha$ sends the visitor that the branch's program writes back to the loop, the loop has
-an infinite head reduction from a fixed start, and the start is pure $S$ when $\alpha$ and the two
-base terms are. Third, the demonstration: that demand on $\alpha$ reduces, in a proof of four computed
-runs, to one property of one closed term---its continuation must head its second argument. Tracing why
-no such term is known turns the demand into an equivalence. The visitor wrapper
-$\cv(z)=S\,(S\,(S\,(S\,S))\,z)$ deposits one layer $S\,(S\,S)$ in front of the released router, one $S$
-more than the routing escape term allows, so the visitor's pick lands one item short; $\alpha$ routes
-if and only if the item it leaves immediately after the visitor heads its second argument. The positive
-half of that equivalence is a machine-checked theorem; the equivalence itself is traced, not proved. An
-ordering law for head runs, proved here by a labelled calculus, shows that the required item cannot be
-the program's own closed material. Four bounded searches, all fuel-bounded, find no $\alpha$; we do not
-claim that none exists, and nothing here decides universality.
+the zero branch. We put the store at the front of the pair instead of behind a tag, and the zero branch
+collapses to a single term. First, for every $\rho$ that routes to $Z$, the term
+$S\,(S\,(S\,(S\,S))\,y)\,\rho$ is a pair of the loop over $Z$ whose first side is the store $y$, so the
+zero branch needs no tag of any kind. Second, suppose one closed $\alpha$ turns the visitor that the
+branch's program writes into a router back to the loop, at every reader that routes there. Then the loop
+has an infinite head reduction from a fixed start, and the start is pure $S$ when $\alpha$ and the two
+base terms are. Third, the demonstration: in a proof of four runs, that demand on $\alpha$ is met if one
+closed term has one property---its continuation heads its second argument, for the arguments the loop
+supplies. No such term is known, and tracing why leads to a conjectured equivalence. The visitor wrapper
+$\mathrm{cv}(z)=S\,(S\,(S\,(S\,S))\,z)$ deposits one layer $S\,(S\,S)$ in front of the released router,
+one $S$ more than the escape term allows, so the visitor's pick lands one item short. We conjecture that
+from this state the run reaches the reader exactly when the item $\alpha$ leaves immediately after the
+visitor heads its second argument. That the escape term routes is a machine-checked theorem; the
+conjectured equivalence is traced, not proved. An ordering law for head runs, proved here by a labelled
+calculus, shows---read through its labelling---that the required item cannot be one whose
+rightmost leaf descends from $\alpha$. Four
+searches, each bounded in size and in fuel, find no $\alpha$; we do not claim that none exists, and
+nothing here decides universality.
 \end{abstract}
 
 \keywords{combinatory logic, combinator $S$, head reduction, reload loop, routing}
@@ -75,57 +78,63 @@ not a basis for the combinators---every pure-$S$ term is a $\lambda I$-term, in 
 Church~\citep{church41}, and $K$ is not---so the question is whether an $S$-term can simulate a machine
 rather than define every combinator.
 
-Papers S30--S32 of this series build counters as stores of letters on a base that holds a program, a
-loop that takes the letters off one at a time with one program written once, and a run that subtracts
-and compares two numbers~\citep{s30,s31,s32}. What is missing for a two-counter machine is
+Papers S30--S32 of this series build three things: counters, as stores of letters on a base that holds a
+program; a loop that takes the letters off one at a time with one program written once; and a run that
+subtracts and compares two numbers~\citep{s30,s31,s32}. What is missing for a two-counter machine is
 \emph{re-entry}: after a counter hits zero, control must pass to the next instruction with both counters
 intact and land in the same loop shape again. The decrement branch re-enters already (S31); the zero
 branch does not. S45 shows that the zero branch cannot install a new store around the visitor it is
 handed~\citep{s45}, and S46 collects what a reused zero test needs~\citep{s46}.
 
-This paper reports the state of one attempt at the zero branch and reduces it to a single term. Every
-earlier design assembled the next pair \emph{router first}, so the store had to travel in the item
-behind the router---a tag---and every difficulty concentrated there. Putting the store in front
-instead removes the tag entirely (Section~\ref{sec:front}, Proposition~\ref{prop:front}) and leaves one
-hole: a closed $\alpha$ that turns the visitor the branch writes into a router back to the loop. With
-such an $\alpha$ the loop runs forever (Section~\ref{sec:endless}, Theorem~\ref{thm:endless}).
+This paper reports the state of one attempt at the zero branch and reduces the branch to a single term.
+Since we adopted the tag route, every design assembled the next pair \emph{router first}, so the store
+had to travel in the item behind the router---a tag---and every difficulty concentrated there. Putting
+the store at the front instead removes the tag entirely (Section~\ref{sec:front},
+Proposition~\ref{prop:front}) and leaves one hole: a closed $\alpha$ that turns the visitor the branch
+writes into a router back to the loop. With such an $\alpha$ the loop runs forever
+(Section~\ref{sec:endless}, Theorem~\ref{thm:endless}).
 
-The one demonstration of this paper is the reduction of that hole
-(Section~\ref{sec:reduction}, Theorem~\ref{thm:crux}): $\alpha=T_3A$ routes as soon as $A$'s
-continuation heads its second argument. Section~\ref{sec:cost} says what that continuation is up
-against. The visitor wrapper's own shape deposits one spine item too many in front of the released
-router, so the visitor's pick misses it by one; the escape term that would route is a machine-checked
-theorem (Proposition~\ref{prop:deposit}), and the resulting equivalence
-(Conjecture~\ref{conj:cost}) is traced but not proved. An ordering law for head runs
-(Lemma~\ref{lem:order}) shows which items the escape may not use. Section~\ref{sec:evidence} reports
-four bounded searches. Section~\ref{sec:limits} lists what is conditional, what is machine-checked
-under the audit gate, what is machine-checked only in scratch files, and what is traced by hand.
+The one demonstration of this paper is the reduction of that hole (Section~\ref{sec:reduction},
+Theorem~\ref{thm:crux}): $T_3A$ is a router for $y$ if $A$'s continuation heads its second argument, for
+the arguments the loop supplies. Section~\ref{sec:cost} says what that continuation is up against. The
+visitor wrapper's own shape deposits one spine item too many in front of the released router, so the
+visitor's pick misses it by one; that the escape term routes is a machine-checked theorem
+(Proposition~\ref{prop:deposit}), and the equivalence that the traces suggest
+(Conjecture~\ref{conj:cost}) is not proved. An ordering law for head runs (Lemma~\ref{lem:order}) shows
+which items the escape may not use. Section~\ref{sec:evidence} reports four bounded searches.
+Section~\ref{sec:limits} lists what is conditional, what is machine-checked under the audit gate, what
+is machine-checked only in scratch files, and what is argued by hand.
 
 \section{Setting}\label{sec:setting}
 
 Terms are built from the atoms $S$, $K$ and $I$ by application, which associates to the left. $K$ and
-$I$ have no rule here and stand for variables. A term $t=h\,a_1\cdots a_q$ with $h$ an atom has
-\emph{head} $h$ and \emph{items} $a_1,\dots,a_q$. A \emph{head step}
+$I$ have no rule here and stand for variables. The language has no variables of its own, so every term
+is closed and that word adds nothing; the operative condition throughout is purity. A term
+$t=h\,a_1\cdots a_q$ with $h$ an atom has \emph{head} $h$ and \emph{items} $a_1,\dots,a_q$; we count
+items from the head, so $a_1$ stands at \emph{distance} $1$. A \emph{head step}
 \[
   S\,a\,b\,c\,r_1\cdots r_q\ \to\ a\,c\,(b\,c)\,r_1\cdots r_q
 \]
 applies when the head is $S$ with at least three items. We write $t\run n t'$ if $n$ head steps lead
-from $t$ to $t'$ and every term before $t'$ has head $S$ (\lean{ParityStack.Hd}). A term is \emph{pure}
-if it is built from $S$ alone (\lean{HnfS.PureS}); an \emph{inert atom} is $K$ or $I$.
+from $t$ to $t'$ and every term before $t'$ has head $S$ (\lean{ParityStack.Hd}); that side condition
+forces every redex contracted on the way to be the head $S$. A term is \emph{pure} if it is built from
+$S$ alone (\lean{HnfS.PureS}); an \emph{inert atom} is $K$ or $I$.
 
 Almost every statement below is about a head \emph{prefix}, because the loop always carries further
 items. Write
 \[
-  a\comes n b \qquad\text{for}\qquad
+  a\comes n b \quad\text{means:}\quad
   \text{for every list $r$ of items there is $r'$ with } a\,r\run n b\,r'
 \]
 and say that \emph{$a$ comes to $b$ in $n$ steps, whatever follows} (\lean{LoopContract.Go}); write
-$a\Comes b$ if $a\comes n b$ for some $n$ (\lean{LoopContract.To}). The relation $\Comes$ is transitive
-and absorbs items on the right: $a\Comes b$ gives $a\,x\Comes b$.
+$a\Comes b$ if $a\comes n b$ for some $n$ (\lean{P5.To}, in the scratch file of
+Section~\ref{sec:limits}). The relation $\Comes$ is transitive and absorbs items on the right:
+$a\Comes b$ gives $a\,x\Comes b$.
 
 \emph{The loop.} We use S30's loop and S45's reloads~\citep{s30,s45}. Its program is
-$\Cl=S\,(S\,(S\,(S\,S\,S)\,(\cv(\mathrm{rd}))))$ (\lean{ReusedLoop.cl}), a pure term of $61$ leaves,
-written in sans serif throughout to keep it apart from a store's own program $C$. Put
+$\Cl=S\,(S\,(S\,(S\,S\,S)\,(\cv(\mathrm{rd}))))$, a pure term of $61$ leaves (\lean{ReusedLoop.cl},
+\lean{ReusedLoop.cl\_closed}), written in sans serif throughout to keep it apart from a store's own
+program $C$. Put
 \[
   T_3=S\,(S\,(S\,S)),\quad \cv(z)=S\,(T_3\,z),\quad \zv(q)=\cv(S\,q),\quad \nnn(u)=S\,S\,u,
 \]
@@ -141,7 +150,7 @@ pair $q$. A round of the loop starts from a \emph{call} $\Cl\,\zv(q)\,t$.
 \emph{Routers and pairs.} Fix a term $Z$. Say that $\rho$ \emph{routes to} $Z$ if
 \begin{equation}\label{eq:rt}
   \rho\,\cv(z)\Comes Z\,\cv(z)\quad\text{for every }z
-  \qquad\textup{(\lean{Rt})}
+  \qquad\textup{(\lean{P5.Rt})}
 \end{equation}
 ---every visitor handed to $\rho$ is passed on to $Z$ with the same parameter. Say that $q$ is a
 \emph{pair of the loop over $Z$ with first side $Y$} if, writing $\mathrm{rd}$, $\mathrm{qf}$ and
@@ -151,26 +160,27 @@ $\mathrm{vk}$ for the loop's reader, launcher wrapper and visitor builder of S30
 \begin{gathered}
   q\,(\mathrm{rd}\,o)\Comes o\,(\mathrm{vk}\,\mathrm{qf}\,o),\qquad
   q\,(\mathrm{vk}\,\mathrm{qf}\,o)\Comes Y\,(\mathrm{vk}\,\mathrm{qf}\,o),\\
-  q\ \text{routes to}\ Z\qquad\textup{(\lean{PairL})}
+  q\ \text{routes to}\ Z\qquad\textup{(\lean{P5.PairL})}
   \end{gathered}
 \end{equation}
-for every $o$: the pair gives the reader its own visitor, hands that visitor to its first side, and
-routes the loop's visitors to $Z$. These are the behavioural weakenings of S45's pair class, obtained
-by replacing its fixed step counts by $\Comes$; the literal pairs of S30 and S45 satisfy them
-(\lean{PairC}, \lean{PairL.of}).
+for every $o$: the pair hands the reader a visitor of the reader's own, passes that visitor to its
+first side, and routes the loop's visitors to $Z$. These are the behavioural weakenings of S45's pair
+class, obtained by replacing its fixed step counts by $\Comes$; the literal pairs of S30 and S45
+satisfy them (\lean{LoopContract.PairC}, \lean{P5.PairL.of}).
 
 \emph{Stores.} A \emph{letter} is $\mu$ and a \emph{base} is $\base eC$, as in S30
-(\lean{MuPair.mu}, \lean{SameCopy.ba}), so that $\mu^m\base eC$ is a stack of $m$ letters. A term $y$ is
-a \emph{store chain over $C$} if it answers every visitor with a code $\nnn(u)$ and a program, and that
-program writes, at the loop's readers, a holder whose first side is a store chain with one letter
-less; the stacks $\mu^m\base eC$ are store chains (\lean{LoopContract.Chain}, \lean{chain\_mus}). The
-base case is a store whose program is $C$: that is the zero branch.
+(\lean{StackTable.mu}, \lean{SameCopy.ba}), so that $\mu^m\base eC$ is a stack of $m$ letters
+(\lean{MuPair.mus}). A term $y$ is a \emph{store chain over $C$} if it answers every visitor with a
+code $\nnn(u)$ and a program, and that program writes, at the loop's readers, a holder whose first side
+is a store chain with one letter fewer (\lean{LoopContract.Chain}, \lean{P5c.St}). Its base case is a
+store whose program is $C$, and that case is the zero branch; the stacks $\mu^m\base eC$ are store
+chains (\lean{LoopContract.chain\_mus}).
 
 \emph{The zero branch.} In the architecture of this paper the second side of every pair is $S\,\Cl\,D$,
 so that one step gives $S\,\Cl\,D\,V\to \Cl\,V\,(D\,V)$: the visitor $V$ becomes the next call and $D$
 rides along in the trailing item (\lean{LoopContract.front}). When the first store is exhausted, its
-program $C$---an explicit pure term (\lean{C\_pure})---writes a visitor from the reader $R$ it is
-handed,
+program $C$---an explicit term, pure by inspection (\lean{C\_pure})---writes a visitor from the reader
+$R$ it is handed,
 \begin{equation}\label{eq:writes}
 \begin{gathered}
   C\,\nnn(u)\,R\comes{71}R\,\cv(w(R))\qquad\textup{(\lean{C\_writes})},\\
@@ -178,54 +188,54 @@ handed,
     \qquad\textup{(\lean{first\_call})},
   \end{gathered}
 \end{equation}
-for an explicit pure term $w(R)$ and an explicit $q_1(R,D)$, and $D$ gets its turn. So the zero branch
-is whatever $D$ does with the visitor $\cv(w(R))$.
+for an explicit term $w(R)$, pure when $R$ is, and an explicit $q_1(R,D)$; and $D$ gets its turn. So
+the zero branch is whatever $D$ does with the visitor $\cv(w(R))$.
 
 \section{The store in front}\label{sec:front}
 
-Write, for terms $y$ and $X$,
+The zero branch needs no tag, and one computation shows why. Write, for terms $y$ and $X$,
 \[
   \hla(y,X)=S\,(T_3\,y)\,X=\cv(y)\,X
 \]
----the visitor wrapper of the store, applied to $X$ (\lean{FirstReader.hl}). The whole of this section is one computation:
+---the visitor wrapper of the store, applied to $X$ (\lean{FirstReader.hl}). Then
 \begin{equation}\label{eq:hold}
   \hla(y,X)\,V\comes5 V\,(y\,V)\,(X\,V)\quad\text{for every }V
   \qquad\textup{(\lean{LoopContract.hl\_hold})}
 \end{equation}
-$\hla(y,X)$ hands every term the pair $(y\,V,X\,V)$, first side first.
+Thus $\hla(y,X)$ hands each term $V$ the pair $(y\,V,X\,V)$, first side first.
 
 \begin{proposition}\label{prop:front}
 Let $Z$ and $y$ be terms and let $\rho$ route to $Z$. Then $\hla(y,\rho)$ is a pair of the loop over
-$Z$ with first side $y$ \textup{(\lean{pairL\_hl})}. Nothing is asked of $\rho$ but that it route, and
-nothing at all of $y$.
+$Z$ with first side $y$ \textup{(\lean{pairL\_hl})}. The one hypothesis is that $\rho$ route to $Z$;
+$y$ is arbitrary.
 \end{proposition}
 
 \begin{proof}
-By \eqref{eq:hold} the three clauses of \eqref{eq:pair} are three cases of the same five-step run.
-Feeding $V=\mathrm{rd}\,o$ gives the first clause after $43$ steps, by the rule of the reader
-$\mathrm{rd}$. A visitor of the form $\mathrm{vk}\,\mathrm{qf}\,o$ picks its \emph{first} item in
-$\kappa$ steps (\lean{FirstReader.pk\_vb}), so $V\,(y\,V)\,(X\,V)$ comes to $y\,V$, which is the second
-clause in $5+\kappa$ steps. A visitor $\cv(z)$ picks its \emph{second} item,
+By \eqref{eq:hold} the three clauses of \eqref{eq:pair} are three cases of the same five-step run. At
+$V=\mathrm{rd}\,o$ the rule of the reader $\mathrm{rd}$ gives the first clause after $43$ steps. A
+visitor of the form $\mathrm{vk}\,\mathrm{qf}\,o$ picks its \emph{first} item in $\kappa=4$ steps
+(\lean{FirstReader.pk\_vb}), so $V\,(y\,V)\,(X\,V)$ comes to $y\,V$, which is the second clause in
+$5+\kappa=9$ steps. A visitor $\cv(z)$ picks its \emph{second} item,
 \begin{equation}\label{eq:cvpick}
   \cv(z)\,p\,q\comes5 q\,(z\,q)\,(p\,q)\qquad\textup{(\lean{cv\_hands})},
 \end{equation}
-so $\hla(y,\rho)\,\cv(z)$ comes to $\rho\,\cv(z)$ in $10$ steps
-(\lean{LastingPair.hl\_second}), and $\rho$ routes it to $Z\,\cv(z)$. The counts $43$, $5+\kappa$, $10$
-are those of \lean{LoopContract.PairC.hl}, from which the three clauses follow by weakening.
+so $\hla(y,\rho)\,\cv(z)$ comes to $\rho\,\cv(z)$ in $10$ steps (\lean{LastingPair.hl\_second}), and
+$\rho$ routes it to $Z\,\cv(z)$. The counts $43$, $5+\kappa$, $10$ are those of
+\lean{LoopContract.PairC.hl}, from which the three clauses follow by weakening.
 \end{proof}
 
 Proposition~\ref{prop:front} is the reason for this architecture. A pair assembled router first,
 $S\,(S\,S\,\rho)\,T$, must carry the store inside the item $T$ behind the router---a \emph{tag}---and
-then a store in that position has to be built, not supplied; every design of ours before this one broke
-there, and the difficulty was shown by review to be exactly the demand that the slot hold a store. In
+then a store in that position has to be built, not supplied; our designs on that route broke there, and
+review showed that the difficulty was exactly the demand that the position of $T$ hold a store. In
 $\hla(y,\rho)$ the store is a parameter. \emph{The zero branch needs no tag.}
 
-Accordingly let, for terms $\alpha$ and $y$,
+Accordingly, for terms $\alpha$ and $y$ let
 \[
   D_{\alpha,y}=U\,\alpha\,\bigl(U\,(S\,(T_3\,y))\,F_1\bigr),\qquad U\,A\,M=S\,(S\,M)\,A
 \]
-be the zero branch's program (\lean{Dfront}, with $U$ of \lean{RaceRound.U}). It is pure when $\alpha$ and $y$ are (\lean{dfront\_pure}), and it hands
-the launcher the pair of Proposition~\ref{prop:front}:
+be the zero branch's program (\lean{Dfront}, with $U$ of \lean{RaceRound.U}). It is pure when $\alpha$
+and $y$ are (\lean{dfront\_pure}), and it hands the launcher the pair of Proposition~\ref{prop:front}:
 \begin{equation}\label{eq:dpair}
   D_{\alpha,y}\,X\,q\comes4 F_1\,\hla(y,\alpha\,X)\quad\text{for all }X,q
   \qquad\textup{(\lean{dfront\_pair})}
@@ -233,29 +243,31 @@ the launcher the pair of Proposition~\ref{prop:front}:
 
 \section{The conditional endless run}\label{sec:endless}
 
-Write $Z_{\alpha,y}=S\,\Cl\,D_{\alpha,y}$. Combining \eqref{eq:dpair}, \eqref{eq:launch} and the second
-clause of \eqref{eq:pair} gives the launch: if $\rho$ routes to $Z_{\alpha,y}$ then
+Write $Z_{\alpha,y}=S\,\Cl\,D_{\alpha,y}$. Combining \eqref{eq:launch}, the routing clause of
+\eqref{eq:pair} and one step of $S\,\Cl\,D_{\alpha,y}$ gives the launch: if $\rho$ routes to
+$Z_{\alpha,y}$ then
 \begin{equation}\label{eq:frontlaunch}
   F_1\,\hla(y,\rho)\Comes \Cl\,\zv(Q)\,(D_{\alpha,y}\,\zv(Q)),\qquad Q=\hla(y,\rho)
 \end{equation}
----the next call of the loop, on a pair whose first side is the store (\lean{front\_launch}). The one thing not supplied is
-that $\alpha\,X$ route for the visitor $X$ that $C$ writes.
+---the next call of the loop, on a pair whose first side is the store (\lean{front\_launch}). One
+premise is still missing: that $\alpha\,X$ routes, where $X$ is the visitor that $C$ writes.
 
 \begin{definition}[the hole]\label{def:router}
 $\alpha$ \emph{is a router for} $y$ if for every $R$ that routes to $Z_{\alpha,y}$, the term
 $\alpha\,\cv(w(R))$ routes to $Z_{\alpha,y}$ as well \textup{(\lean{Router})}.
 \end{definition}
 
-The definition is self-referential: the target $Z_{\alpha,y}$ contains $\alpha$. Its reader class is not
-empty---every term routes to itself, so $R=Z_{\alpha,y}$ belongs to it---so the demand is a real one,
-and the readers that actually occur, $R=\mathrm{rr}(q,t,u)$, do route (\lean{rt\_rr}, \lean{rt\_oo}).
+The definition is self-referential: the target $Z_{\alpha,y}$ contains $\alpha$. It is not vacuous:
+every term routes to itself, so at least $R=Z_{\alpha,y}$ qualifies, and the readers that actually
+occur in a round, $R=\mathrm{rr}(q,t,u)$ for a pair $q$ of the loop, do route (\lean{rt\_rr},
+\lean{rt\_oo}).
 
 \begin{theorem}\label{thm:endless}
 Let $\alpha$ be a router for a store chain $y$ over $C$. Then:
 \begin{enumerate}
 \item from every call $\Cl\,\zv(q)\,t$ on a pair of the loop over $Z_{\alpha,y}$ whose first side is a
 store chain, the head run reaches another such call, in at least one step
-\textup{(\lean{next\_front})}; hence the run has head runs of every length
+\textup{(\lean{next\_front})}; hence from every such call there are head runs of every length
 \textup{(\lean{endless\_front})};
 \item in particular, for all $e$, $e'$, $k$, $m$, if $\alpha$ is a router for $\mu^k\base eC$, then from
 the fixed start
@@ -264,16 +276,17 @@ the fixed start
 \]
 the head run is defined at every step count and has head $S$ at every one of them: it is one infinite
 head reduction \textup{(\lean{endless\_front\_lit}, \lean{front\_diverges})};
-\item that start is pure when $\alpha$, $e$ and $e'$ are, and conversely, since each occurs in it as a
-subterm \textup{(\lean{pure\_start}, for $\alpha$ of the form $T_3A$; \lean{dfront\_pure})}.
+\item that start is pure when $\alpha$, $e$ and $e'$ are \textup{(\lean{pure\_start}, for $\alpha$ of
+the form $T_3A$; \lean{dfront\_pure})}; the converse holds because each of the three occurs in the start
+as a subterm, which is by inspection and not a theorem.
 \end{enumerate}
 \end{theorem}
 
-Both branches of the round are in (1). On the decrement branch a letter of the chain is taken off and
-writes a holder, and the pair of the next round is S45's, with one letter fewer; on the zero branch the
+Part (1) covers both branches of the round. On the decrement branch the chain loses a letter, which
+writes a holder; the pair of the next round is S45's, with one letter fewer. On the zero branch the
 store's program is $C$, which writes $\cv(w(R))$ by \eqref{eq:writes}, and then \eqref{eq:dpair},
 \eqref{eq:frontlaunch} and Proposition~\ref{prop:front} rebuild the pair with the same store $y$ in
-front. The hypothesis $\mathrm{St}\,y$ is carried for the same $y$ that sits inside $D_{\alpha,y}$, so no
+front. The store-chain hypothesis concerns the very $y$ that sits inside $D_{\alpha,y}$, so no
 degenerate store can satisfy the theorem vacuously.
 
 \begin{remark}[what Theorem~\ref{thm:endless} is not]\label{rem:clock}
@@ -293,9 +306,9 @@ The visitor's own material is already a router. For the term $w(R)$ of \eqref{eq
 \end{equation}
 and since Definition~\ref{def:router} assumes that $R$ routes, it is enough for $\alpha$ to reach the
 \emph{reader}: nothing has to be rebuilt. What stands in the way is the order in which the visitors
-pick. By \eqref{eq:cvpick} a visitor heads its second item and hands it two arguments; so the router,
-once released, survives only as the second argument of a continuation that $\alpha$ supplies, and that
-continuation must head it.
+pick. By \eqref{eq:cvpick} a visitor heads its second item and hands it two arguments; so, by an
+argument we make only by hand, the router once released survives only as the second argument of a
+continuation that $\alpha$ supplies, and that continuation must head it.
 
 \begin{definition}[the crux]\label{def:crux}
 A term $A$ \emph{is a crux for} $y$ if for every $R$ that routes to $Z_{T_3A,\,y}$ and every $v$,
@@ -308,17 +321,17 @@ actually supplies.
 \end{definition}
 
 \begin{theorem}[the reduction]\label{thm:crux}
-If $A$ is a crux for $y$, then $T_3A$ is a router for $y$
-\textup{(\lean{router\_of\_crux})}. Hence, by Theorem~\ref{thm:endless}, one closed $A$ with this one
-property gives an infinite head reduction of the loop from a fixed start, pure when $A$, $e$ and $e'$
-are \textup{(\lean{router\_of\_crux} with \lean{front\_diverges} and \lean{pure\_start}; the same
+If $A$ is a crux for $y$, then $T_3A$ is a router for $y$ \textup{(\lean{router\_of\_crux})}. Hence, by
+Theorem~\ref{thm:endless}, if $y$ is also a store chain over $C$, one closed $A$ with this one property
+gives an infinite head reduction of the loop from a fixed start, pure when $A$, $e$ and $e'$ are
+\textup{(\lean{router\_of\_crux} with \lean{front\_diverges} and \lean{pure\_start}; the same
 composition from the stronger \lean{Pick2} is \lean{endless\_of\_pick2})}.
 \end{theorem}
 
 \begin{proof}
 Let $R$ route to $Z=Z_{T_3A,\,y}$ and let $v$ be arbitrary; put $X=\cv(w(R))$ and
 $q=A\,X\,\cv(v)$. By Definition~\ref{def:router} it suffices that $T_3A\,X\,\cv(v)\Comes Z\,\cv(v)$,
-and $T_3A\,X\,\cv(v)$ is what $\alpha=T_3A$ receives. Four runs:
+where the left side is $\alpha\,X\,\cv(v)$ with $\alpha=T_3A$. Four runs give this:
 \begin{align}
   T_3\,A\,X\,\cv(v)&\comes4 X\,(A\,X)\,\cv(v)
     &&\text{(\lean{t3\_hands})}\label{eq:d1}\\
@@ -329,39 +342,41 @@ and $T_3A\,X\,\cv(v)$ is what $\alpha=T_3A$ receives. Four runs:
   q\,(v\,q)\,((w(R)\,\cv(v))\,q)&\ \Comes\ (w(R)\,\cv(v))\,q
     &&\text{(Def.~\ref{def:crux})}\label{eq:d4}
 \end{align}
-Lines \eqref{eq:d2} and \eqref{eq:d3} are \eqref{eq:cvpick} at $z=w(R)$ and at $z=v$. In
-\eqref{eq:d2} the visitor $X=\cv(w(R))$ heads its second item $\cv(v)$ and hands it
-$w(R)\,\cv(v)$---the \emph{applied router}---and $(A\,X)\,\cv(v)=q$. In \eqref{eq:d3} the loop's own
-visitor $\cv(v)$ heads \emph{its} second item, which is $q$, so the applied router moves one place
-further out, to the second argument of $q$; it is in \eqref{eq:d4} that the crux takes it. Then
-$\Comes$ absorbs the trailing $q$, so \eqref{eq:wroutes} gives $(w(R)\,\cv(v))\,q\Comes R\,\cv(v)$, and
-$R$ routes: $R\,\cv(v)\Comes Z\,\cv(v)$. Composing, $T_3A\,\cv(w(R))\,\cv(v)\Comes Z\,\cv(v)$ for every
-$v$, which is \eqref{eq:rt}.
+Lines \eqref{eq:d2} and \eqref{eq:d3} are \eqref{eq:cvpick} at $z=w(R)$ and at $z=v$. In \eqref{eq:d2}
+the visitor $X=\cv(w(R))$ heads its second item $\cv(v)$ and hands it two arguments: $w(R)\,\cv(v)$,
+the \emph{applied router}, and $(A\,X)\,\cv(v)$, which is $q$. In \eqref{eq:d3} the loop's own visitor
+$\cv(v)$ heads \emph{its} second item, which is $q$, so the applied router moves one place further out,
+to the second argument of $q$, where the crux takes it in \eqref{eq:d4}. The relation $\Comes$ absorbs
+the trailing $q$, so \eqref{eq:wroutes} gives $(w(R)\,\cv(v))\,q\Comes R\,\cv(v)$, and $R$ routes:
+$R\,\cv(v)\Comes Z\,\cv(v)$. Composing the runs gives
+$T_3A\,\cv(w(R))\,\cv(v)\Comes Z\,\cv(v)$ for every $v$, which is \eqref{eq:rt}.
 \end{proof}
 
-The route of the proof is \emph{sufficient}, not necessary, in two ways that we record because the
-searches of Section~\ref{sec:evidence} inherit them. An $\alpha$ could satisfy
-Definition~\ref{def:router} by reaching $Z\,\cv(v)$ without ever reaching $R\,\cv(v)$
-(\lean{router\_of\_route} is an implication in one direction only); and the argument above that the
-crux is forced---that the applied router can survive only in this position---is by hand. A strictly
-stronger form of Definition~\ref{def:crux}, with $R$ and both arguments arbitrary, also suffices
-(\lean{Pick2}, \lean{crux\_of\_pick2}); that it is \emph{strictly} stronger is not proved.
+The route of the proof is \emph{sufficient}, not necessary, and the searches of
+Section~\ref{sec:evidence} inherit that limit. An $\alpha$ could satisfy Definition~\ref{def:router} by
+reaching $Z\,\cv(v)$ without ever reaching $R\,\cv(v)$ (\lean{router\_of\_route} is an implication in
+one direction only). Our argument that the crux is forced---that the applied router can survive only in
+this position---is by hand. A stronger form of Definition~\ref{def:crux}, with $R$ and both arguments
+arbitrary, also suffices (\lean{Pick2}, \lean{crux\_of\_pick2}); that it is \emph{strictly} stronger is
+not proved.
 
 \section{What the crux is up against: the cost of one $S$}\label{sec:cost}
 
-A visitor picks exactly its second item, by \eqref{eq:cvpick}, so the route exists if and only if the
-applied router $w(R)\,\cv(v)\cdots$ is the second item of the loop's visitor at the moment that visitor
-comes to the head. Over $2{,}056$ closed pure $\alpha$ of at most $9$ leaves, $917$ of which bring the
-visitor to the head, we measured where the applied router stands: at distance~$1$ in $153$ states, and
-at distances $3,4,5,6,7,8,10,11,18,\dots$ in others, and \emph{never} at distance~$2$. At distance~$1$
-the visitor discards it into the third position---the chain of Theorem~\ref{thm:crux}; at distance $\ge
-3$ the pick lands in front of it.
+A visitor picks exactly its second item, by \eqref{eq:cvpick}, so the route of Theorem~\ref{thm:crux}
+exists only if the applied router $w(R)\,\cv(v)\cdots$ is the second item of the loop's visitor when
+that visitor comes to the head; and conversely, if it is that item, the visitor picks it and
+\eqref{eq:wroutes} routes it. The ``only if'' is the by-hand forcing argument of
+Section~\ref{sec:reduction}. Over $2{,}056$ pure $\alpha$ of at most $9$ leaves, $917$ of which bring
+the visitor to the head, we measured where the applied router stands: at distance $1$ in $153$ states,
+and at distances $3,4,5,6,7,8,10,11,18,\dots$ in others, and \emph{never} at distance $2$. At distance
+$1$ the visitor moves it to the third position---the chain of Theorem~\ref{thm:crux}; at distance
+$\ge 3$ the pick lands in front of it.
 
-Why distance~$2$ is missing is a fact about the wrapper, not about $\alpha$. An adjacent pair
-$[\cv(v),\,(w(R)\,\cv(v))]$ can be created only by a head step, and a head step creates the pair
-$[a_3,\,(a_2\,a_3)]$; so it needs $a_3=\cv(v)$ and $a_2$ the \emph{bare} $w(R)$, and the item in front
-must contribute no items of its own, that is, be the bare $S$. Write $\mathrm{args}(t)$ for the items of
-$t$ (\lean{argsT}, which is the repository's own spine, \lean{argsT\_spine}).
+Distance $2$ is missing because of the wrapper, not because of $\alpha$. An adjacent pair
+$[\cv(v),\,(w(R)\,\cv(v))]$ can be created only by a head step (by hand), and a head step creates the
+pair $[a_3,\,(a_2\,a_3)]$; so it needs $a_3=\cv(v)$ and $a_2$ the \emph{bare} $w(R)$, and the item in
+front must contribute no items of its own, that is, be the bare $S$. Write $\mathrm{args}(t)$ for the
+items of $t$ (\lean{argsT}, which is the repository's own spine, \lean{argsT\_spine}).
 
 \begin{proposition}\label{prop:deposit}
 For all terms $R$, $v$, $z$ and every term $\mathit{rest}$:
@@ -373,12 +388,13 @@ For all terms $R$, $v$, $z$ and every term $\mathit{rest}$:
 \end{proposition}
 
 Part (3) says that the escape state---items $[S,\,w(R),\,\cv(v),\dots]$, which is the term
-$\nnn(w(R))\,\cv(v)\,\mathit{rest}$, since $\nnn(u)=S\,S\,u$---really does route. So the obstruction is
-an equivalence, not a one-way bound. Parts (1) and (2) say that the bare $w(R)$ can be deposited into
-the item list only by unfolding $T_3\,(w(R))$, which puts $S\,(S\,S)$ immediately in front of it, and
-that the only way into $T_3\,(w(R))$ is the unfolding of $\cv(w(R))$ itself. The deposited layer
-therefore carries one $S$ more than the escape allows. Four generic traces, with the trailing items
-held opaque so that the verdict holds whatever $\alpha$ left behind, locate the boundary exactly:
+$\nnn(w(R))\,\cv(v)\,\mathit{rest}$, since $\nnn(u)=S\,S\,u$---really does route. So the obstruction has
+a positive side. Parts (1) and (2) show that unfolding $T_3\,(w(R))$ puts $S\,(S\,S)$ immediately in
+front of the bare $w(R)$, and that $\cv(w(R))$ has $T_3\,(w(R))$ as its only item. We argue by hand,
+with the case analysis below, that this unfolding is the one way to deposit the bare $w(R)$ among the
+items, and that unfolding $\cv(w(R))$ is the one way into $T_3\,(w(R))$. The deposited layer therefore
+carries one $S$ more than the escape allows. Four generic traces, with the trailing items held opaque,
+locate the boundary:
 \begin{center}
 \small
 \begin{tabular}{@{}lll@{}}
@@ -390,38 +406,43 @@ $[\,S,\ w(R),\ \cv(v),\ t_2\,]$ & the escape & yes, $45$ steps\\
 $[\,S\,(S\,S),\ w(R),\ \cv(v),\ \cv(v),\ t_3,\ t_4\,]$ & the visitor twice & yes, $52$ steps\\\hline
 \end{tabular}
 \end{center}
-The third line is Proposition~\ref{prop:deposit}(3); the others are traces, not theorems. The cost is
-exactly one $S$: the visitor's pick lands one item short, and nothing $\alpha$ does changes the layer,
-because the layer is the wrapper's own shape.
+The third line is Proposition~\ref{prop:deposit}(3); the others are traces, not theorems. In these
+traces the cost is exactly one $S$: the visitor's pick lands one item short, and nothing $\alpha$ does
+changes the layer, because the layer is the wrapper's own shape.
 
-The last line says what would pay the cost. Stepping the deposit state with $t_2$, $t_3$ opaque, the
-run heads $t_2$ after nine steps with items $[(v\,t_2),\ (w(R)\,\cv(v)\,t_2),\dots]$: the deposit hands
-its continuation---the item $\alpha$ left immediately after the visitor---the applied router as that
-item's \emph{second} argument. Call a term a \emph{second-picker} if it heads its second argument; every
-$\cv$-term is one, by \eqref{eq:cvpick}.
+The first and last lines together say what would pay the cost. If we step the deposit state with $t_2$,
+$t_3$ opaque, the run heads $t_2$ after nine steps with items
+$[(v\,t_2),\ (w(R)\,\cv(v)\,t_2),\dots]$. The deposit thus applies $t_2$---the item $\alpha$ left
+immediately after the visitor---and passes it the applied router as its \emph{second} argument. Call a
+term a \emph{second-picker} if it heads its second argument; every $\cv$-term is one, by
+\eqref{eq:cvpick}.
 
 \begin{conjecture}[the cost law; traced, not proved]\label{conj:cost}
 From the deposit state, the run reaches the reader if and only if the item $\alpha$ leaves immediately
 after the loop's visitor is a second-picker.
 \end{conjecture}
 
-Conjecture~\ref{conj:cost} is the first account that fits every measurement: the missing distance~$2$,
+Conjecture~\ref{conj:cost} is the first account that fits every measurement: the missing distance $2$,
 the one-$S$ cost, the two-visitor escape of the fourth line (a second copy of $\cv(v)$ is a
 second-picker, so it picks the router), and the failure of every bounded search in
-Section~\ref{sec:evidence}. Its positive half at $t_2=\cv(v)$ is the fourth line, a trace; the proved
-statement nearest to it is Proposition~\ref{prop:deposit}(3). What is \emph{not} proved, and is the
-whole of the law, is that no run of $\alpha\,\cv(w(R))\,\cv(v)$ reaches the escape state
-(\lean{Cost.Route}, \lean{Cost.CostLaw} state this and do not prove it). The case analysis a proof needs
-is: the bare $w(R)$ can be an item only by the unfolding of Proposition~\ref{prop:deposit}(1), which
-deposits the wrong item in front; or by being redistributed as the $a_3$ of a later step, which puts the
-head, not an item, in front of it; or inside a created item, where it is not bare. That these are all
-the cases, and that neither of the first two yields the escape, is by hand.
+Section~\ref{sec:evidence}. Neither direction is proved. Its positive half at $t_2=\cv(v)$ is the
+fourth line of the table, a trace; the nearest proved statement is Proposition~\ref{prop:deposit}(3),
+which routes from a different state, the escape. In Lean, \lean{Cost.Route} states that $\alpha$
+reaches the reader and \lean{Cost.CostLaw} that no pure $\alpha$ does; both are definitions, proved
+nowhere, and the step from them to the escape state is the conjecture itself.
+
+A proof needs a case analysis. The bare $w(R)$ can enter the items in three ways: by the unfolding of
+Proposition~\ref{prop:deposit}(1), which deposits the wrong item in front of it; by redistribution as
+the $a_3$ of a later step, which puts the head, not an item, in front of it; or inside a created item,
+where it is not bare. That these are all the cases, and that neither of the first two yields the
+escape, is by hand.
 
 \subsection*{An ordering law, and what it forbids here}
 
-The escape needs a second-picker in one named position. The next lemma says whose material may sit
-there. Give every leaf of a start $P\,a_1\cdots a_k$ an \emph{origin}: $0$ for a leaf of $P$ and $i$ for
-a leaf of $a_i$ (the letter $P$ is free here: the lemma is about any head run). Give every item of every later state the origin of its rightmost leaf.
+If Conjecture~\ref{conj:cost} holds, the escape needs a second-picker in one named position. The next
+lemma says whose material may sit there. Give every leaf of a start $P\,a_1\cdots a_k$ an
+\emph{origin}: $0$ for a leaf of $P$ and $i$ for a leaf of $a_i$ (the letter $P$ is free here; the
+lemma is about any head run). Give every item of every later state the origin of its rightmost leaf.
 
 \begin{lemma}[ordering law]\label{lem:order}
 Let $P,a_1,\dots,a_k$ be terms. At every state of the head run of $P\,a_1\cdots a_k$, the origins along
@@ -430,12 +451,13 @@ the spine---the head leaf's own origin, then the items' origins in order---are n
 \end{lemma}
 
 \begin{proof}
-Terms have no variables, so an origin cannot be read off a term; and the origin of an item of a reduct
-is a fact about the history of the run, not about the reduct. So the run is carried out twice. Let
-$\mathcal L$ be the term language over the alphabet $\{S,K,I\}\times\mathbb N$---every leaf carries a
-number---with the erasure $|\cdot|\colon\mathcal L\to\text{terms}$ that forgets the numbers, and let
-$\to_{\mathcal L}$ be the head step on $\mathcal L$, written with the same rule, the labels ignored and
-copied exactly as substitution copies leaves. Then
+The proof runs the reduction twice, the second time with labelled leaves, because an origin cannot be
+read off a term: the language has no variables, and the origin of an item of a reduct is a fact about
+the history of the run, not about the reduct. Let $\mathcal L$ be the term language over the alphabet
+$\{S,K,I\}\times\mathbb N$---every leaf carries a number---with the erasure
+$|\cdot|\colon\mathcal L\to\text{terms}$ that forgets the numbers, and let $\to_{\mathcal L}$ be the
+head step on $\mathcal L$, written with the same rules, the labels ignored and copied exactly as
+substitution copies leaves. Then
 \begin{equation}\label{eq:sim}
   |t|\ \text{steps to}\ |t'|\ \text{whenever}\ t\to_{\mathcal L}t',\ \text{and conversely}
   \qquad\textup{(\lean{erase\_stepL})}
@@ -461,90 +483,102 @@ $((S^0\,(S^5\,S^0))\,S^0)\,S^0$ shows---it holds at the top and fails after one 
 \emph{The start.} Labelling every leaf of $P$ with $0$ and every leaf of $a_i$ with $i$ gives
 $\mathrm{Ord}$, since $0\le i$ and $i\le i+1$ (\lean{Ordered\_startL}). By induction on the number of
 steps, every state of the labelled run satisfies $\mathrm{Ord}$ (\lean{Ordered\_iterL}), and by
-\eqref{eq:sim} that run is the real run with origins carried along. The origins along the spine are read
-off by \lean{origins}, whose list is indexed by the real items
-(\lean{argsL\_erase}, \lean{origins\_length}); $\mathrm{Ord}$ gives them non-decreasing
-(\lean{NonDec\_origins}).
+\eqref{eq:sim} that run is the real run with origins carried along. The origins along the spine are
+read off by \lean{origins}, whose list is indexed by the real items (\lean{argsL\_erase},
+\lean{origins\_length}); $\mathrm{Ord}$ gives them non-decreasing (\lean{NonDec\_origins}).
 \end{proof}
 
-Two honest notes on Lemma~\ref{lem:order}, both from review. First, what certifies the labels as
-origins is \emph{not} the simulation \eqref{eq:sim}: erasure forgets labels, so a step that zeroed every
-output label would satisfy \eqref{eq:sim} unchanged. What \eqref{eq:sim} excludes is a labelled step that
-stalls or permutes the rule's arguments. The labelling is certified instead by two facts---a step never
-consults a label (\lean{stepL\_relab}) and invents none (\lean{labels\_stepL},
-\lean{labels\_iterL})---together with inspection of the six lines of the labelled step for the one
-freedom they leave, a positional permutation of labels already present. The full ancestor statement,
-that each leaf's label is its ancestor's label in the start, has no formal counterpart. Second, the
-lemma is per state, not across states: the head origin can drop from one state to the next, for
-instance $[1,1,2,3,3,4]\to[0,1,3,3,3,4]$.
+Two notes on Lemma~\ref{lem:order}, both from review. First, the simulation \eqref{eq:sim} does
+\emph{not} certify that the labels are origins. Erasure forgets labels, so a step that zeroed every
+output label would still satisfy \eqref{eq:sim}; the simulation excludes only a labelled step that
+stalls or permutes the rule's arguments. Two facts certify the labelling instead: a step never consults
+a label (\lean{stepL\_relab}) and invents none (\lean{labels\_stepL}, \lean{labels\_iterL}). They leave
+one freedom, a permutation of the positions of labels already present, and we exclude it by inspecting
+the lines of the labelled step, which also covers $K$ and $I$. The full ancestor statement---that each
+leaf's label is its ancestor's label in the start---has no formal counterpart. Second, the lemma is per
+state, not across states: the head origin can drop from one state to the next, for instance
+$[1,1,2,3,3,4]\to[0,1,3,3,3,4]$.
 
-In the router setting the start is $\alpha\,\cv(w(R))\,\cv(v)$ with $\alpha$ closed, so the origins are
-$0$ for $\alpha$, $1$ for the written visitor and $2$ for the loop's visitor.
+In the router setting the start is $\alpha\,\cv(w(R))\,\cv(v)$ with $\alpha$ pure, so the labels are
+$0$ on $\alpha$, $1$ on the written visitor and $2$ on the loop's visitor.
 
 \begin{corollary}\label{cor:alphafirst}
-At every state of that run, an item whose rightmost leaf descends from $\alpha$ cannot sit behind an
-item whose rightmost leaf descends from either visitor \textup{(\lean{Necessity.zero\_not\_after},
-\lean{router\_origins}, \lean{alpha\_item\_first})}. In particular the item immediately after the loop's
-visitor is not of that kind: $\alpha$ may not simply plant a closed second-picker such as $\cv(S)$
-there. If Conjecture~\ref{conj:cost} holds, the second-picker it asks for must be visitor-derived.
+At every state of that run, no item of origin $0$ stands behind an item of origin at least $1$; more
+sharply, every item behind a given one has at least its origin \textup{(\lean{Necessity.zero\_not\_after},
+\lean{router\_origins}, \lean{alpha\_item\_first}, \lean{Necessity.le\_after})}. Read through the
+labelling, and in particular at the item immediately after the loop's visitor, this says that $\alpha$
+may not simply plant a closed second-picker such as $\cv(S)$ there: that item's rightmost leaf must
+descend from a visitor. Two links of that reading are by inspection and not theorems---which entry of
+\lean{origins} is the loop's own visitor, and the reading of origin $0$ as ``descends from $\alpha$'',
+which is the ancestor statement of the note above.
 \end{corollary}
 
 \begin{remark}[the law is silent at the crux]\label{rem:silent}
 Corollary~\ref{cor:alphafirst} is the whole of Lemma~\ref{lem:order}'s contribution here, and it bites
-at the deposit only. Instrumenting the actual router runs with this labelling shows that the origins
+at the deposit only. Instrumenting the router runs with this labelling shows that the origins
 \emph{saturate}: every item comes to end in the loop visitor's material, so from some step on---step
 nine for $\alpha=T_3(S\,S)$, within two or three steps for shorter $\alpha$---every item has origin $2$.
-The crux state of Theorem~\ref{thm:crux} lies inside the saturated region, where all three items have
-origin~$2$, and a non-decreasing condition over equal values constrains nothing. So the lemma does
-\emph{not} support an argument by counting the items that $\alpha$ must pay for; an earlier claim of
-ours that it did is withdrawn. The lemma constrains one number per item---the rightmost leaf's
-origin---and permits an item built from $\alpha$'s material whose rightmost leaf is visitor-derived to
-sit anywhere the chain allows.
+In the runs instrumented, the crux state of Theorem~\ref{thm:crux} lies inside the saturated region,
+where all three items have origin $2$, and a non-decreasing condition over equal values constrains
+nothing. So the lemma does \emph{not} support an argument by counting the items that $\alpha$ must pay
+for; we withdraw our earlier claim that it did. The lemma constrains one number per item---the
+rightmost leaf's origin---and permits an item built from $\alpha$'s material whose rightmost leaf is
+visitor-derived to sit anywhere the chain allows.
 \end{remark}
 
-Taken together, Conjecture~\ref{conj:cost} and Corollary~\ref{cor:alphafirst} say that the escape needs
-a visitor-derived second-picker, and there are two candidates: the visitor itself, which asks for two
+If Conjecture~\ref{conj:cost} holds, then by Corollary~\ref{cor:alphafirst} the escape needs a
+visitor-derived second-picker, and there are two candidates: the visitor itself, which asks for two
 adjacent bare copies of the same argument; or a term $a\,V$ built on the visitor that heads its second
 argument, which is Definition~\ref{def:crux} again, one level down. Whether a bare argument can appear
-as two adjacent items is not settled here. If it cannot, the obstruction is self-similar: each level's
-escape is the previous level's problem.
+as two adjacent items is open. At a small bound it cannot: among the $197$ pure terms of at most $7$
+leaves, no router run ever has two adjacent equal copies of either visitor, and no such term applied to
+four inert arguments ever puts two adjacent equal bare arguments anywhere along the spine. If that
+holds in general---a step deposits a bare argument followed by a created item, and a created item
+$a_2\,a_3$ is never $a_3$---the first candidate is closed and the obstruction is self-similar: each
+level's escape is the previous level's problem.
+
+\subsection*{The open question}
 
 \begin{question}\label{q:router}
-Is there a closed pure $\alpha$, and a store chain $y$ over $C$, such that $\alpha$ is a router for $y$
-in the sense of Definition~\ref{def:router}---equivalently, by Theorem~\ref{thm:crux}, a closed $A$ that
-is a crux for $y$?
+Is there a pure $\alpha$, and a store chain $y$ over $C$, such that $\alpha$ is a router for $y$ in the
+sense of Definition~\ref{def:router}? In particular---and this would suffice, by
+Theorem~\ref{thm:crux}---is there a pure $A$ that is a crux for $y$?
 \end{question}
 
 \section{Computational evidence}\label{sec:evidence}
 
-No $\alpha$ is known, and we have searched. The four searches below are all \emph{fuel-bounded}: a run
-that does not finish within its step budget is undecided, and most runs do not finish, so none of the
-clauses is a completed search. Only the runs that stop at an atom head are refutations, since an atom at
-the head blocks a head run. Candidates are closed pure terms, enumerated so that each term of $n$ leaves
-appears exactly once.
+We have searched for $\alpha$ and found none. The four searches below are all \emph{fuel-bounded}: a
+run that does not finish within its step budget is undecided, and most runs do not finish, so none of
+the clauses is a completed search. Only the runs that stop at an atom head are refutations, since an
+atom at the head blocks a head run. Candidates are pure terms, enumerated so that each term of $n$
+leaves appears exactly once. In clauses (a) and (c) the reader is a concrete \emph{firing} term, built
+for that candidate's own $D_{\alpha,y}$ from a loop state---the pair of one round with a later round's
+trailing item, which is sound because Theorem~\ref{thm:endless} quantifies over every $t$---and
+verified separately to route, $R\,\cv(v)\comes{71}Z\,\cv(v)$.
 \begin{enumerate}
-\item[(a)] \emph{The route's own demand, at a firing reader.} For each candidate the reader
-$R=\mathrm{rr}(q,t,u)$ is built from the loop state for that candidate's \emph{own} $D_{\alpha,y}$, so
-$R$ fires and carries $D$; it was checked separately to route, $R\,\cv(v)\comes{71}Z\,\cv(v)$. No
-$\alpha$ with at most $11$ leaves ($23{,}714$ terms) reaches the target within $2{,}500$ head steps;
-$961$ reach a reader-headed state. Stop reasons, measured at the $10$-leaf bound ($6{,}918$ terms):
-$4{,}437$ runs ($64.1\%$) truncated by fuel, $2{,}471$ stopping at an arbitrary visitor's head, $10$ at
-head normal form; longest terminating run $206$ steps.
+\item[(a)] \emph{The route's own demand, at a firing reader.} No $\alpha$ with at most $11$ leaves
+($23{,}714$ terms) reaches the target within $2{,}500$ head steps; $961$ candidates reach a
+reader-headed state. Stop reasons, measured at the $10$-leaf bound ($6{,}918$ terms): $4{,}437$ runs
+($64.1\%$) were cut off by fuel, $2{,}471$ stopped at an arbitrary visitor's head and $10$ reached head
+normal form; the longest terminating run was $206$ steps.
 \item[(b)] \emph{The same demand, reader inert}---a weaker test of a stronger demand. None of the
-$82{,}500$ terms with at most $12$ leaves within $700$ steps; $59{,}644$ ($72.3\%$) truncated, $19{,}992$
-stopping at the visitor, $2{,}852$ at the reader; longest terminating $281$ steps.
+$82{,}500$ terms with at most $12$ leaves reaches the target within $700$ steps; $59{,}644$ ($72.3\%$)
+were cut off by fuel, $19{,}992$ stopped at the visitor and $2{,}852$ at the reader; the longest
+terminating run was $281$ steps.
 \item[(c)] \emph{The crux of Definition~\ref{def:crux}}, with the two arguments the chain supplies and
-the firing rig. No seed $A$ with at most $10$ leaves ($6{,}918$ terms, that is $\alpha=T_3A$ with at most
-$14$ leaves) brings the router item to the head within $2{,}500$ steps; $4{,}437$ ($64\%$) truncated,
-$2{,}481$ ($36\%$) stalling at the arbitrary visitor. At the $8$-leaf bound a majority is decided: $344$
-refutations ($55\%$) against $282$ truncations ($45\%$).
+the firing reader. No seed $A$ with at most $10$ leaves ($6{,}918$ terms, that is $\alpha=T_3A$ with at
+most $14$ leaves) brings the router item to the head within $2{,}500$ steps; $4{,}437$ ($64\%$) were cut
+off by fuel and $2{,}481$ ($36\%$) stalled at the arbitrary visitor. At the $8$-leaf bound a majority is
+decided: $344$ refutations ($55\%$) against $282$ truncations ($45\%$).
 \item[(d)] \emph{The stronger form} (\lean{Pick2}), reader and both arguments inert: none of $23{,}714$
-seeds with at most $11$ leaves within $600$ steps; $15{,}815$ ($66.7\%$) truncated.
+seeds with at most $11$ leaves (that is $\alpha=T_3A$ with at most $15$ leaves) reaches it within $600$
+steps; $15{,}815$ ($66.7\%$) were cut off by fuel.
 \end{enumerate}
-Of the reader-headed states in (a) and (b), none has $\cv(v)$ in front, which is what
-\eqref{eq:rt} requires: exhaustively over all $1{,}824$ such states at the $10$-leaf bound of (a) and all
-$2{,}852$ of (b), of which $2{,}812$ carry instead a $\cv$-term built from the visitor's own $w(R)$ and
-$40$ are not $\cv$-terms at all. The $961$ states newly reached at $11$ leaves were not re-checked.
+Condition \eqref{eq:rt} requires $\cv(v)$ in front, and no reader-headed state that we checked has it.
+We checked all $1{,}824$ such states at the $10$-leaf bound of (a) and all $2{,}852$ of (b); of the
+latter, $2{,}812$ carry instead a $\cv$-term built from the visitor's own $w(R)$, and $40$ are not
+$\cv$-terms at all. We did not re-check the states of the candidates that reach the reader only at $11$
+leaves.
 
 \emph{Fuel.} Three of the four clauses were re-run at higher budgets, with null effect: (a) at the
 $8$-leaf bound with an eightfold budget gives no new terminations and no hits; (b) at a tenfold budget
@@ -553,34 +587,34 @@ $8$-leaf bound with an eightfold budget gives no new terminations and no hits; (
 accumulate about $0.45$ items per step---they grow rather than converge---which is why a larger budget
 does not decide them.
 
-\emph{Regime.} The store $y$ and the code $\nnn(u)$ are held opaque, and no run in any clause brought
-either to the head, so that costs nothing. The loop's visitor parameter $v$ is an inert atom, which is
-forced: Definition~\ref{def:router} quantifies over every visitor, and \eqref{eq:rt} pairs the visitor
-supplied with the same one in the target, so reaching the reader with any other visitor in front is
-worthless. The reader is a concrete firing term in (a) and (c) and an inert atom in (b) and (d).
-Reduction is head reduction with the $S$ rule. A match is exactly the relation $\comes n$---a head
-prefix with arbitrary trailing items---not anything stricter. The tracer was checked against the Lean
-step function and head-run predicate on $4{,}000$ random terms and on every start of the rig with at
-most $7$ leaves, with no disagreement, and the step counts quoted from Lean in
-Sections~\ref{sec:setting}--\ref{sec:reduction} ($38$, $4$, $5$, $16$ and $4$) were cross-checked against
-it. An independent audit of these bounds confirmed them with corrections, all of which are incorporated
-above, and re-ran the sweeps under a more generous set of targets---adding the pair $q$, the term
-$\mathrm{oo}(q,t)$, the visitor $\mathrm{vk}\,\mathrm{qf}\,(\mathrm{oo}(q,t))$, $D$ and $\mathrm{rd}$---still
-with no hit.
+\emph{Regime.} The store $y$ and the code $\nnn(u)$ are held opaque; in the three sweeps that the audit
+below covered, no run brought either to the head, so the opacity costs nothing there. The loop's visitor
+parameter $v$ is an inert atom, which is forced: Definition~\ref{def:router} quantifies over every
+visitor, and \eqref{eq:rt} pairs the visitor supplied with the same one in the target, so reaching the
+reader with any other visitor in front is worthless. Reduction is head reduction with the $S$ rule. A
+match is exactly the relation $\comes n$---a head prefix with arbitrary trailing items---and nothing
+stricter. The tracer was checked against the Lean step function and head-run predicate on $4{,}000$
+random terms and on every start of the test harness with at most $7$ leaves, with no disagreement, and
+the step counts quoted from Lean in Sections~\ref{sec:setting}--\ref{sec:reduction} ($38$, $4$, $5$,
+$16$ and $4$) were cross-checked against it. An independent audit of these bounds confirmed them with
+corrections, all of which are incorporated above, and re-ran the sweeps it covered---(a), (b) and the
+sweep that clause (c) later replaced---under a more generous set of targets, adding the pair $q$, the
+term $\mathrm{oo}(q,t)$, the visitor $\mathrm{vk}\,\mathrm{qf}\,(\mathrm{oo}(q,t))$, $D$ and
+$\mathrm{rd}$, still with no hit.
 
-\emph{Escapes.} The searches leave at least these ways out: a larger $\alpha$, since the bounds are
-small; a different writer $C$, that is, another visitor $\cv(\omega)$ for the branch to write, against
-which nothing has been run; an $\alpha$ meeting Definition~\ref{def:router} by reaching some other term
-that routes to $Z$ without reaching $R\,\cv(v)$, to which (b) and (c) are blind while (a) tests three
-such targets; and the $64$--$72\%$ of runs cut off by fuel.
+\emph{Ways out.} The searches leave at least these: a larger $\alpha$, since the bounds are small; a
+different writer $C$, that is, another visitor $\cv(\omega)$ for the branch to write, against which
+nothing has been run; an $\alpha$ meeting Definition~\ref{def:router} by reaching some term other than
+$R\,\cv(v)$ that routes to $Z$, to which (b) and (c) are blind, while (a) tests $Z\,\cv(v)$ and
+$\Cl\,\cv(v)\,(D\,\cv(v))$ as well and the audit added the five targets named above; and the
+$64$--$72\%$ of runs cut off by fuel.
 
-\emph{What this does not show.} We do not claim that no router exists. Each clause is a bounded,
-fuel-bounded search over one named hole of one designed part, and the constructive counterpoint is
+\emph{What this does not show.} We do not claim that no router exists. Each clause is a search bounded
+in size and in fuel over one named hole of one designed part, and the constructive counterpoint is
 sharp: the continuation the crux needs \emph{does} exist when it need not carry the visitor's own
-material, since $S\,(S\,S)\,\cv(v)\,P\,Q\comes8 Q$---a trace, parametric in $v$, $P$ and $Q$ and
-checked at seven different $v$ including a firing reader, the visitor itself picking $Q$. What the bounds
-measure is the cost of $\alpha$ having to pay for the visitor, not the absence of
-the shape.
+material, since $S\,(S\,S)\,\cv(v)\,P\,Q\comes8 Q$---a trace in which the visitor itself picks $Q$,
+parametric in $v$, $P$ and $Q$ and checked at seven different $v$, among them a firing reader. What the
+bounds measure is the cost of $\alpha$ having to pay for the visitor, not the absence of the shape.
 
 \section{Limits}\label{sec:limits}
 
@@ -591,10 +625,10 @@ forever, and nothing here proves that it cannot.
 \emph{Not a counter.} Remark~\ref{rem:clock}: the refill is the same literal store at every reload, so
 even a completed route gives a clock, not a data-dependent zero test.
 
-\emph{Not proved.} Conjecture~\ref{conj:cost} is traced, not proved; so is the claim that the crux
-position is forced, and so is the case analysis after it. Whether a bare argument can appear as two
-adjacent items is open. Lemma~\ref{lem:order} does not support an argument by item count
-(Remark~\ref{rem:silent}).
+\emph{Not proved.} Conjecture~\ref{conj:cost} is traced, not proved, in either direction. That the crux
+position is forced, and the case analysis that follows the conjecture, are argued by hand. Whether a
+bare argument can appear as two adjacent items is open beyond the $7$-leaf bound. Lemma~\ref{lem:order}
+does not support an argument by item count (Remark~\ref{rem:silent}).
 
 \emph{Head runs.} Every result concerns head runs of $S$, with $K$ and $I$ as inert atoms standing for
 variables. The searches treat the store, the code and the visitor parameter as opaque or inert, as
@@ -609,27 +643,30 @@ Lean~4~\citep{lean4} in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
 \item \emph{Under the gate}, that is, listed in an \lean{\#audit\_clean} block of \lean{Ski/Audit.lean},
 which admits no axiom beyond \lean{propext} and \lean{Quot.sound}: everything cited in
 Proposition~\ref{prop:deposit} (namespace \lean{Cost} of \lean{Ski/RouterCost.lean}),
-Lemma~\ref{lem:order} (module \lean{Ski/SpineOrder.lean}) and Corollary~\ref{cor:alphafirst}
-(namespace \lean{Necessity} of \lean{Ski/RouterCost.lean}), and the library facts used in
-Sections~\ref{sec:setting}--\ref{sec:front}: \lean{Launch.L1\_launch}, \lean{LoopContract.hl\_hold},
-\lean{LoopContract.PairC.hl}, \lean{LastingPair.hl\_second}, \lean{LoopContract.chain\_mus} and the
-loop's own rules in \lean{ReusedLoop}, \lean{FirstReader}, \lean{LastingPair}, \lean{Launch},
-\lean{SameCopy} and \lean{MuPair}. The Lean
-build was not re-run for this paper; the gate's acceptance is the one recorded for that commit.
+Lemma~\ref{lem:order} (module \lean{Ski/SpineOrder.lean}), the origin-list statement of
+Corollary~\ref{cor:alphafirst} (namespace \lean{Necessity} of \lean{Ski/RouterCost.lean}), and the
+library facts used in Sections~\ref{sec:setting}--\ref{sec:front}: \lean{Launch.L1\_launch},
+\lean{LoopContract.hl\_hold}, \lean{LoopContract.PairC.hl}, \lean{LastingPair.hl\_second},
+\lean{LoopContract.chain\_mus}, \lean{ReusedLoop.cl\_closed} and the loop's own rules in
+\lean{ReusedLoop}, \lean{FirstReader}, \lean{LastingPair}, \lean{Launch}, \lean{SameCopy},
+\lean{StackTable} and \lean{MuPair}. The Lean build was not re-run for this paper; the gate's
+acceptance is the one recorded for that commit.
 \item \emph{Machine-checked but not gated}: Proposition~\ref{prop:front}, Theorem~\ref{thm:endless} and
 Theorem~\ref{thm:crux}, with \eqref{eq:writes}, \eqref{eq:dpair}, \eqref{eq:frontlaunch},
 \eqref{eq:cvpick} and \eqref{eq:wroutes}, are proved in a scratch file
 (\lean{notes/checks/p4/zero/front2.lean}) with no \lean{sorry} and within the same two axioms, reviewed
-for soundness with its findings applied, but not placed in \lean{Ski/Audit.lean}. They are reported here
-as machine-checked, not as gated. The prefix form of \eqref{eq:cvpick}, which does not name the two
-arguments, is gated as \lean{LastingPair.cv\_picks}.
-\item \emph{Evidence}: every number in Section~\ref{sec:evidence}, the four lines of the table in
-Section~\ref{sec:cost}, the distance distribution, the saturation of
-Remark~\ref{rem:silent} and the nine-step trace of the deposit. These are machine traces, recorded with
-their bounds; they are not proofs.
+for soundness, with the review's findings applied, but not placed in \lean{Ski/Audit.lean}. They are
+reported here as machine-checked, not as gated. The prefix form of \eqref{eq:cvpick}, which does not
+name the two arguments, is gated as \lean{LastingPair.cv\_picks}.
+\item \emph{Evidence}: every number in Section~\ref{sec:evidence}, three of the four lines of the table
+in Section~\ref{sec:cost}, the distance distribution, the saturation of Remark~\ref{rem:silent}, the
+nine-step trace of the deposit and the $7$-leaf bound on two adjacent copies. These are machine traces,
+recorded with their bounds; they are not proofs.
 \item \emph{By hand}: the argument that the crux position is forced, the case analysis after
-Conjecture~\ref{conj:cost}, the self-similarity of the escape, and Remark~\ref{rem:clock}'s reading of
-the refill as a clock.
+Conjecture~\ref{conj:cost}, the self-similarity of the escape, Remark~\ref{rem:clock}'s reading of the
+refill as a clock, the converse in Theorem~\ref{thm:endless}(3), the two links named in
+Corollary~\ref{cor:alphafirst}, and the inspection that certifies the labels of Lemma~\ref{lem:order}
+as origins.
 \end{itemize}
 
 \bibliographystyle{plainnat}

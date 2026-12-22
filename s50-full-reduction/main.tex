@@ -60,9 +60,8 @@ $K\,(g\,I)$ nor $K\,I\,g$ is reachable. A kernel-checked witness shows contamina
 escape, so the hypothesis cannot be dropped. A second invariant of the same kind excludes $K\,K$, and
 excludes $K^{n}(I)$ for every $n\ge 2$; writing $c_{n}$ for the inert tower $K^{n}(I)$ --- an encoding
 defined here, not the $\lambda$-calculus numeral --- the threshold is sharp, since $c_{0}$ and $c_{1}$
-both occur. Every declaration named here is machine-checked in Lean~4; the axioms of the eighteen that state the
-results above were printed for this paper and are \lean{propext} alone, several of the supporting lemmas
-depending on no axiom at all.
+both occur. Every declaration named here is machine-checked in Lean~4; the axioms of the nineteen that state the
+results above were printed for this paper and are \lean{propext} alone.
 \end{abstract}
 \maketitle
 
@@ -95,7 +94,8 @@ again in Section~\ref{sec:notruledout}\,(a) rather than leave it to be inferred.
 
 The one demonstration is the invariant of Section~\ref{sec:taint} and its consequences. Call a term
 \emph{$\hasK$-tainted} when the atom $K$ occurs in it. The invariant says that in any reduct of
-$P\,K\,I$, for $P$ built from $S$ alone, taint never sits to the left of untainted material:
+$P\,K\,I$, for $P$ built from $S$ alone, taint never sits to the left of untainted material, except
+material built from $I$ alone:
 
 \begin{quote}
 for every application $f\,x$ occurring in the reduct, if $K$ occurs in $f$ then $K$ occurs in $x$, or
@@ -216,7 +216,7 @@ Let $\mathrm{PureS}\,P$, and let $M$ be $K$-free with $\hasS\,M = \mathrm{true}$
 of $P\,K\,I$ contains $K\,M$ as a subterm. \textup{(\lean{no\_full\_2arg\_pureS\_B}.)}
 \end{theorem}
 
-\begin{theorem}[no uncontaminated cross-store update]\label{thm:G3}
+\begin{theorem}[two cross-store update shapes]\label{thm:G3}
 Let $\mathrm{PureS}\,P$ and let $M$ be as in Theorem~\ref{thm:G2}. With two independent stores modelled
 as the pair of markers $(K,I)$, no $\ftos$ reduct of $P\,K\,I$ contains $S\,(T_{3}\,K)\,M$ or
 $S\,(S\,S\,K)\,M$, where $T_{3} = S\,(S\,(S\,S))$ is the launcher of this series. \textup{(\lean{no\_full\_cross\_store\_hl}, \lean{no\_full\_cross\_store\_ss}.)}
@@ -239,7 +239,7 @@ about whether $S$ alone defines any combinator. We return to this in
 Section~\ref{sec:notruledout}\,(e).
 \end{remark}
 
-\section{Contamination is the only escape}\label{sec:sharp}
+\section{The $K$-free hypothesis is necessary}\label{sec:sharp}
 
 The hypothesis that $M$ is $K$-free carries the weight of Section~\ref{sec:cannot}, and it cannot be
 dropped.
@@ -257,7 +257,7 @@ reading of Section~\ref{sec:intro} is precisely this.
 
 \section{Inert towers}\label{sec:towers}
 
-The same method, with a different invariant, excludes a second family of shapes. Two predicates are
+The same method, with further invariants, excludes a second family of shapes. Two predicates are
 needed: $\mathrm{NoKAppK}\,t$, that no application $f\,K$ occurs in $t$ with $\hasK\,f = \mathrm{true}$;
 and $\mathrm{NoKAppKI}\,t$, the same with $x \in \{K,\,K\,I\}$ in place of $K$. Both are hereditary under
 $\ftos$ by the argument of Theorem~\ref{thm:rightk}, using that \emph{one} contraction never produces the
@@ -326,8 +326,8 @@ the combinator $M = S\,I\,I$; see Remark~\ref{rem:names}.
 \item[(f)] \emph{Numerals.} Theorem~\ref{thm:H2} is about the towers of Definition~\ref{def:tower}. Other
 encodings of numbers in pure $S$ are not addressed.
 
-\item[(g)] \emph{Normalisation.} Nothing here decides whether normalisation of closed pure-$S$ terms is
-decidable; on the behaviour of $S$ under reduction see~\citet{waldmann-ic}.
+\item[(g)] \emph{Normalisation.} Nothing here bears on normalisation of closed pure-$S$ terms, which
+\citet{waldmann-ic} showed to be decidable.
 
 \item[(h)] \emph{Universality.} Nothing here decides whether $S$ is universal, and nothing here shows that
 pure $S$ has no two-counter machine.
@@ -339,7 +339,7 @@ pure $S$ has no two-counter machine.
 shapes reached by applying two invariants. They are not a classification of what pure $S$ can produce
 from inert markers, and we claim none.
 
-\emph{Two invariants, one method.} The demonstration proved in full is Theorem~\ref{thm:rightk}. The
+\emph{Three invariants, one method.} The demonstration proved in full is Theorem~\ref{thm:rightk}. The
 invariants of Section~\ref{sec:towers} are established by the same argument and are stated here with a
 sketch; a reader who wants them in full must take them from the module.
 
@@ -369,18 +369,19 @@ the indexing of Theorem~\ref{thm:H2} and Proposition~\ref{prop:sharptower}, whic
 modules, and not from a cached build: a file importing each module and applying \lean{\#print axioms} to
 each name was elaborated outside the package with \lean{lake env lean}, because a package build replays
 cached artefacts and so need not re-elaborate the audit file's \lean{\#guard\_msgs} directives. Every one
-of the eighteen names so checked depends on \lean{propext} and on nothing else: no \lean{Quot.sound}, no
+of the nineteen names so checked depends on \lean{propext} and on nothing else: no \lean{Quot.sound}, no
 \lean{Classical.choice}, no \lean{sorryAx}, no \lean{native\_decide}. The eighteen are, in
 \lean{TwoStoreObstruction}, \lean{rightK\_fullS}, \lean{rightK\_fullSStar}, \lean{rightK\_app\_forbids},
-\lean{no\_full\_2arg\_pureS\_B}, \lean{no\_full\_cross\_store\_hl}, \lean{no\_full\_B\_prime},
+\lean{no\_full\_2arg\_pureS\_B}, \lean{no\_full\_cross\_store\_hl}, \lean{no\_full\_cross\_store\_ss},
+\lean{no\_full\_B\_prime},
 \lean{no\_full\_R\_combinator}, \lean{rightK\_contaminated\_witness} and \lean{fullSStar\_of\_hd}; and in
 \lean{ChurchObstruction}, \lean{noKAppK\_fullSStar}, \lean{no\_full\_mockingbird},
 \lean{no\_full\_K\_app\_K\_2arg}, \lean{noKAppKI\_fullSStar}, \lean{no\_full\_church\_two},
 \lean{no\_full\_church\_ge\_two}, \lean{hd\_no\_mockingbird}, \lean{church\_zero\_witness} and
-\lean{church\_one\_witness}. The supporting lemmas named elsewhere in this paper were read but not
-separately printed; several of them depend on no axiom at all.
+\lean{church\_one\_witness}. The supporting lemmas named elsewhere in this paper were read but their
+axioms were not printed.
 
-\item \emph{What was \emph{not} checked.} This paper's authors did not rebuild either module; the job
+\item \emph{What was \emph{not} checked.} The Claude Opus author did not rebuild either module; the job
 counts reported by the authoring session were not reproduced here. No adversarial review of this
 manuscript has been carried out. The two commits are on unmerged branches, so the module paths are stable
 only relative to those commits.

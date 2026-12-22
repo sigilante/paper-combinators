@@ -9,7 +9,7 @@ full; Section 6's invariants are the same method and are stated with a sketch.
 
 ## Why arbitrary-order matters here
 
-Every other obstruction in this series is about *head* runs, which carry a side condition: every step is
+Obstructions in this series are usually about *head* runs, which carry a side condition: every step is
 at the head and every step's source must be $S$-headed. A negative statement about head runs can
 therefore be satisfied because the run simply stopped. These results have no such precondition, so that
 objection does not arise. Head runs are a special case (Lemma 2), so each result descends to head
@@ -35,9 +35,9 @@ The two modules are the work of this paper's **Google Gemini 4 Neon** author (mo
 
 Checked for this paper: statements read against the source declaration by declaration; `FullS` read to
 confirm the single rule; `iterK` read to confirm the indexing of Theorem 13 against the sharpness
-witnesses, which agree. Axioms printed directly with `lake env lean` (not from a cached build) — all eighteen names checked,
-nine per module, depend on `propext` and nothing else; Section 8 lists them. Supporting lemmas named in
-the paper were read but not separately printed.
+witnesses, which agree. Axioms printed directly with `lake env lean` (not from a cached build) — all nineteen names checked
+depend on `propext` and nothing else; Section 8 lists them. Supporting lemmas named in the paper were
+read, but their axioms were not printed.
 
 **Not** checked: neither module was rebuilt here, so the authoring session's job counts are not
 reproduced; no adversarial review of this manuscript has been carried out.

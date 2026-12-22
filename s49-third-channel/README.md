@@ -1,6 +1,6 @@
 # S49: A Store-in-Front Pair of Pure $S$ Cannot Serve Two Channels at Once
 
-`main.tex` is the paper; `make` builds `main.pdf` with latexmk. 16 pages.
+`main.tex` is the paper; `make` builds `main.pdf` with latexmk. 17 pages.
 
 Two obstructions to carrying a second counter past a branch as *passive data*. The one demonstration is
 the three-channel obstruction (Theorem 15), proved in full.
@@ -21,8 +21,8 @@ the three-channel obstruction (Theorem 15), proved in full.
   live item to $F_1$ (Thm 11); and no pure $T$ applied to three passive items and any further items
   delivers a live item as the first item of a stopped $F$ with $|F|\le1$ (Thm 12, $m\ge3$).
   **Remark 13 says these four do not compose**, and names the three gaps.
-* **Section 6, the one demonstration.** Theorem 15: for stopped $A,B,C,w$ with $B,C$ and $w,C$
-  incomparable as left-spine prefixes, and any $b$ built from $S$, $B$, $C$ alone, the runs
+* **Section 6, the one demonstration.** Theorem 15: for stopped $A,B,C,w$ with $B$ and $C$ free of $I$,
+  with $B,C$ and $w,C$ incomparable as left-spine prefixes, and any $b$ built from $S$, $B$, $C$ alone, the runs
   $\mathrm{nn}(u)\,\mathrm{hl}(A,B)\,b\to^* B\cdots$ and $\mathrm{cv}(w)\,\mathrm{hl}(A,B)\,b\to^* C\cdots$
   cannot both exist. The proof runs one abstract term carrying two placeholders ($I\,S$ and $I\,(S\,S)$)
   and reads both channels off that run by substitution (Lemma 14, `hd_subst2`).
@@ -58,8 +58,8 @@ What was checked for this paper:
 What was **not** checked for this paper:
 
 * The proofs of `no_two_ignorer_app_gen` and of Theorems 1, A and B were not read line by line. Their
-  statements were read; their bodies were not. If `no_two_ignorer_app_gen` were wrong, Theorem 11 and all of
-  Section 5 would fall with it.
+  statements were read; their bodies were not. If `no_two_ignorer_app_gen` were wrong, Theorems 10 and 11 would
+  fall with it; Theorems 8, 9 and 12 do not use it.
 * `Step2Reload.reload_o`, which the introduction cites, is **not** behind the audit macro, though its axioms
   were printed. Section 8 says so. That is a gap in the repository, not in the paper.
 * No adversarial review of this manuscript has been carried out.
@@ -130,7 +130,11 @@ Remark 13, and only as the reading that motivates the shape of Theorem 11.
   citations; four mildly underfull lines where long typewriter names fall in a narrow measure). Written
   from the Lean source read in place, not from the summary that prompted it; where the two disagree the
   source wins, and Remark 20 records the disagreement.
-- Owed, before any merge: a Wizard pass on statement fidelity; a Grammarian pass on the prose; a Witchhunter
-  pass on the scope section; glossary entries for *passive*, *blocker*, *tail freedom*, *two-placeholder
+- 2026-12-23: Wizard, Grammarian and Witchhunter passes run and applied. The Wizard found three false
+  checkable facts in Section 8 and a gap in Theorem 11's proof; the Witchhunter found that the first fix for
+  that gap printed a reason the Lean does not use, and that Theorem 15 was restated without its hypotheses in
+  the introduction and here. 17 pages.
+- Owed, before any merge: glossary entries for *passive*, *blocker*, *tail freedom*, *two-placeholder
   substitution*, *third channel* and *store-in-front pair* (the glossary is edited on its own branch and
-  this branch does not touch it); a dated status line in the Hub.
+  this branch does not touch it); a dated status line in the Hub; and either S48 merged or its citation read
+  as a branch reference, since Section 6's motivation rests on it.

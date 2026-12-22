@@ -120,9 +120,11 @@ three-channel obstruction.
 Theorem~\ref{thm:third}), proved here in full. Paper S48 shows that $\hla(y,X)=S\,(S\,(S\,(S\,S))\,y)\,X$
 is a pair of the loop with first side $y$ for every $X$ that routes, so a store can travel in front of
 the router as a parameter~\citep{s48}. The obvious next move is to make that same pair carry a third
-thing. We prove it cannot: with the pair's second side taken to be the surviving counter $B$ itself, no
-parameter $b$ built from $S$, $B$ and $C$ lets one visitor bring $B$ to the head and another bring $C$
-to the head. The proof runs a single abstract term carrying two placeholders, and reads both channels off
+thing. We prove it cannot, under the hypotheses of Theorem~\ref{thm:third}: with the pair's second side taken to
+be the surviving counter $B$ itself, with $A$, $B$, $C$ and $w$ stopped, with $B$ and $C$ free of $I$, and
+with $B$, $C$ and also $w$, $C$ incomparable as left-spine prefixes, no parameter $b$ built from $S$, $B$
+and $C$ lets $\nnn(u)$ bring $B$ to the head and $\cv(w)$ bring $C$ to the head. Section~\ref{sec:notruledout}
+records that none of those hypotheses is cosmetic. The proof runs a single abstract term carrying two placeholders, and reads both channels off
 that one run by substituting each channel's arguments for the placeholders
 (Lemma~\ref{lem:subst}). This is the technique we think is reusable; the rest of the paper is its two
 applications.
@@ -132,7 +134,8 @@ Another session of this program has formalised a pure-$S$ term $\mathrm{start}(m
 unbounded---for every $m$ and every $N$ there are $n\ge N$ and $t$ with
 $\mathrm{start}(m)\run n t$---organised as passes that re-form the same pair shape without end, each carrying a store built from $m$
 copies, with a reload costing $121+5k+2i$ steps, where $k$ and $i$ are the two step counts of the holder contract
-and not depths. We state that carefully: across
+and not depths. That cost is the one \lean{reload\_o} charges, which is reached once per decrement rather
+than once per pass; the pass-level reload is a different sum, and we do not quote it. We state that carefully: across
 passes the carried store stays $D(m)$, and the run length is quantified independently of $m$, so what is
 proved is endlessness uniform in $m$ and not that any pass reads or advances the store (\lean{Ski/Step2Reload.lean},
 \lean{Step2Reload.endless}, \lean{Step2Reload.reload\_o}). That result is not this paper's, it is bigger
@@ -377,18 +380,22 @@ are forced and computed:
   S\,S\,F_0\,u_2\,B \ \to\ S\,u_2\,(F_0\,u_2)\,B \ \to\ (u_2\,B)\,\bigl(F_0\,u_2\,B\bigr),
   \qquad u_2=X\,(S\,S)\,F_0 ,
 \]
-and the run may end at the second term only if $B'=S\,S$, which is $I$-free and so excluded. What remains is
-a run from $X\,(S\,S)\,F_0\,B\,\bigl(F_0\,u_2\,B\bigr)$ to $F_1\,B'\,r_1\cdots r_k$, which is an instance
-of Theorem~\ref{thm:C} \emph{in its generalised form} \lean{no\_two\_ignorer\_app\_gen}, which allows
-trailing items on the start term under a side condition on each of them that Theorem~\ref{thm:C} as stated
-does not carry; we use that generalised form as given and do not state it. With the roles of the two branch
-programs exchanged---$X\in\Okc_{F_1}$ is the
-program, $T_0=S\,S$ is the pure selector, $v=F_0$ is the ignored branch, and the target head is $F_1$---in
-the generalised form that allows trailing items, each of which here is of the permitted shape.
+and neither step can be the end of the run, because each of these two terms is headed by $S$ while the
+target $F_1\,B'\,r_1\cdots r_k$ is headed by $K$: $F_1$ is stopped, so $\mathrm{hdS}(F_1\,B')$ is false.
+What remains is a run from $X\,(S\,S)\,F_0\,B\,\bigl(F_0\,u_2\,B\bigr)$ to $F_1\,B'\,r_1\cdots r_k$. That
+run is an instance of Theorem~\ref{thm:C} with the roles of the two branch programs
+exchanged---$X\in\Okc_{F_1}$ is the program, $T_0=S\,S$ is the pure selector, $v=F_0$ is the ignored
+branch, and the target head is $F_1$---but not of Theorem~\ref{thm:C} as stated above, which carries no
+trailing items on its start term and so does not apply to a start with $F_0\,u_2\,B$ behind $B$. It is an
+instance of the generalised form \lean{no\_two\_ignorer\_app\_gen}, which permits trailing items under a
+side condition on each of them. We use that generalised form as given and do not state it.
 \end{proof}
 
 The second shape closed is the one with three items to work through, and it is where
-Lemma~\ref{lem:tailfree} does the work.
+Lemma~\ref{lem:tailfree} does the work. A warning on the index: in Theorem~\ref{thm:m3} the number three
+counts items on the \emph{start} term, whereas $m$ above counts items on the atom head of the state
+\emph{reached}. Theorem~\ref{thm:m3} therefore does not close the case $m\ge3$ of that classification; it
+closes a shape of start term, and places no lower bound on the reached state's items.
 
 \begin{theorem}[three passive items, $m\ge3$]\label{thm:m3}
 Let $T$ be pure, let $u_1$, $u_2$, $u_3$ be passive, let $F$ be stopped with $|F|\le1$, and let $B'$ be
@@ -733,7 +740,10 @@ read: they differ only in that the trailing \lean{\#print axioms} directives wer
 modules and into the audit file.
 \item \emph{What was checked independently, and by whom.} The build and the axioms were checked for this
 paper by a session other than the one that wrote the modules. At commit \lean{\leancommit} on
-\lean{p5-zero}, \lean{lake build} completes with 1948 jobs and no error. Because that build replays
+\lean{p5-zero}, \lean{lake build} completed with 1948 jobs and no error when it was run for this paper on
+2026-12-22. The log of that run was not retained, so a reader should treat the job count as a report and
+re-run it; what can be seen in the repository is that both modules' compiled artefacts exist and so
+elaborated. Because such a build replays
 cached artefacts, and so does not re-elaborate the audit file's \lean{\#guard\_msgs} directives, the
 axioms were also printed directly: a file importing \lean{Ski} and applying \lean{\#print axioms} to each
 of the nineteen exported names, to \lean{Step2Reload.endless} and to \lean{Step2Reload.reload\_o}, was

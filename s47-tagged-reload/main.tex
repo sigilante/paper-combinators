@@ -1,0 +1,393 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit cited in refs.bib (master, merge of pull request 184).  Change it here only.
+%% It holds the loop and its rules, NOT the theorem of this paper (see Section 6).
+\newcommand{\leancommit}{a58108b}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+%% Lean names in typewriter type, breakable after a dot or an underscore.
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+
+%% Items of lemmas and definitions are (i), (ii), ...; equations are (1), (2), ...
+\renewcommand{\theenumi}{\roman{enumi}}
+
+\newcommand{\hs}[1]{\Rightarrow^{#1}}
+\newcommand{\hd}{\Rightarrow}
+\newcommand{\T}{\mathsf T}
+\newcommand{\F}{\mathsf F}
+\newcommand{\G}{\mathsf G}
+\newcommand{\J}{\mathsf J}
+\newcommand{\U}{\mathsf U}
+\newcommand{\Cl}{\mathsf C}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\pr}[2]{[#1\mid#2]}
+\newcommand{\Ds}{D^{*}}
+
+\title[A Conditional Endless Reload Loop in Pure $S$]{A Conditional Endless Reload Loop in Pure $\bm S$}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+In a loop of pure $S$ from an earlier paper, a program written once takes the letters off a store. When
+the store is empty, the run calls a program that lies at the bottom of the store. For the loop to go on,
+this program must start it again on a new store. We give such a program, with $64$ leaves, and prove a
+conditional theorem: if a term $D$ hands a certain visitor a \emph{tag} on a store, then the loop reloads
+without end. A tag is defined by what it does and not by its shape, and the proof uses nothing else about it. We
+know no pure-$S$ term $D$ that meets the condition, so for pure $S$ the theorem may be vacuous. With the
+combinator $K$ allowed in $D$ the parts fit together: machine traces of four passes each, for stores
+of $0$, $1$, $2$ and $3$ letters, show the loop reloading three times, always with a store of the same size. Nothing here shows that $S$ is universal.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, control, loops}
+\maketitle
+
+\section{The obstacle at zero}\label{sec:intro}
+
+Wolfram asks whether the combinator $S$ alone is computationally universal~\citep{wolfram-cv}. A machine
+with counters needs a loop that counts down, notices zero, and then goes on with another number. Paper
+S30 of this series builds the first half in pure $S$~\citep{s30}. A number is a \emph{store}, a stack
+of equal letters on a base; a \emph{loop program}, written once, takes the letters off one by one; and
+when none is left, the base calls a program that it holds. We call that program the \emph{zero program}.
+
+The second half is harder. The loop runs on a term that holds a store, and at zero that store is used
+up. So the zero program must restart the loop on fresh material, and it is called with little to work on: a term of the form $S\,S\,u$, and a \emph{reader} that leads back into the loop. It can hold a new store as part of its
+own text; but then each reload uses up one level of nesting, and the number of reloads is fixed by the
+start~\citep{s45}. One would like it to build a store around the term $S\,S\,u$ instead and hand the result
+to the reader. By~\citep{s45} no $S$-term does this when $u$ and the reader are inert atoms. Answers of
+other shapes are not ruled out there.
+
+Here the new store comes from elsewhere. The loop of S30 carries a second term $D$, which stays in
+reach, unchanged, in every round. Our zero program does not build a store. It sends out a visitor that travels through
+the reader to $D$, and $D$ is to answer by handing the visitor a store. The visitor then has two jobs.
+On the way out it must let itself be carried to $D$; on the way back it must stop travelling and start the loop. It is
+one term, and it must tell the two situations apart by what it is given.
+
+The solution is to let the \emph{answer} decide. Terms that receive two arguments and call one of them come
+in two kinds, those that call the first and those that call the second. The visitor offers whatever it meets
+a choice, with the start of a round on the first side and the way to the reader on the second. The visitor itself is
+of the second kind, so on the way out it chooses the reader. If $D$ answers with a term of the first
+kind, that term chooses the start. Such an answer is a \emph{tag}. It has a second duty, to pass the loop's
+own visitors to the new store. We never ask what a tag looks like, only that it does these two things.
+
+\section{The loop}\label{sec:loop}
+
+\emph{Terms} are built from $S$ and constants by application, which associates to the left; an
+\emph{$S$-term} contains no constants. A \emph{head step} is
+\[
+  S\,a\,b\,c\,s_1\cdots s_j\ \to\ a\,c\,(b\,c)\,s_1\cdots s_j ,
+\]
+and constants have no rule. We write $t\hs n t'$ if for every list $\vec s$ of terms, $n$ head steps lead from $t\,\vec s$ to $t'\,\vec s\,'$ for some list $\vec s\,'$. So $t$ comes to $t'$ whatever follows it, and what follows may grow. We write $t\hd t'$ if
+$t\hs nt'$ for some $n$. These relations compose, and $t\hs nt'$ implies $t\,x\hs nt'$ for every $x$.
+
+We use the parts of S30, in its notation. Put $\T=S\,(S\,(S\,S))$, $\nu_u=S\,S\,u$, $\J_c=S\,(S\,S\,c)$ and
+$\U_AM=S\,(S\,M)\,A$. One checks directly that
+\begin{equation}\label{eq:T}
+  \T\,M\,a\,b\hs4 a\,(M\,a)\,b,\qquad \U_AM\,x\hs2 M\,(A\,x)\,(x\,(A\,x)),\qquad \nu_u\,a\,b\hs2 a\,b .
+\end{equation}
+So a chain $\U_{A_1}\U_{A_2}\cdots\U_{A_j}M$, bracketed to the right, makes $A_j(\cdots(A_1x))$ from $x$ and calls $M$
+on it. A \emph{holder} is a term $\pr YX=S\,(\T\,Y)\,X$, and a \emph{visitor} is a term
+$\sigma(w)=S\,(\T\,w)$. By~\eqref{eq:T},
+\begin{equation}\label{eq:sigma}
+  \pr YX\,v\hs5 v\,(Y\,v)\,(X\,v),\qquad \sigma(w)\,a\,b\hs5 b\,(w\,b)\,(a\,b),
+\end{equation}
+the second because $\sigma(w)\,a=\pr wa$. So $\T\,M$ calls the first of its two arguments and $\sigma(w)$ calls the second. We say that they are of
+the \emph{first} and of the \emph{second kind}. The remaining parts are
+\begin{align*}
+  \F&=\U_S\U_\T\,(S\,(\U_{S\,S}(S\,S))\,S), & \G&=S\,(S\,\F),\\
+  \Lambda&=\U_\T\U_{S\,S\,\G}\U_{S\,(\T\,S)}\U_S\,(S\,(\T\,S)\,\T), & \rho_o&=\T\,(S\,(S\,(\T\,S)\,(S\,S\,\G\,(\T\,o)))),\\
+  \Cl&=S\,(S\,(S\,(S\,S\,S)\,\sigma(\Lambda))), & \beta&=\U_{\J_\Z}(\J_S\,(S\,S)),\\
+  \mu\,y&=\G\,\J_{\varphi_y}, & \varphi_y&=S\,(S\,(\T\,(S\,(\T\,y)))).
+\end{align*}
+Here $\Cl$ is the loop program, and $\Z$ is the zero program, an $S$-term defined in
+Section~\ref{sec:zero}. The letter of $\mu\,y$ holds the \emph{letter program} $\varphi_y$, and $\beta$ holds $\Z$. A \emph{store} is a term $\mu^m\beta$ with $m\ge0$. The term $\rho_o$ is
+of the first kind.
+
+\begin{lemma}[from S30]\label{lem:s30}
+For all terms $o$, $x$, $w$, $u$, $M$ and $X$:
+\begin{enumerate}
+\item $\F\,x\hs{16}x\,\sigma(S\,x)$ and $\Lambda\,o\hs{38}o\,\rho_o$;
+\item $\rho_o\,\nu_u\,(M\,\nu_u\,X)\hs{12}M\,\nu_u\,X$ and $\rho_o\,\nu_u\,\sigma(w)\hs{60}o\,\sigma(w)$;
+\item $\beta\,\rho_o\hs{22}\Z\,\nu\,(\rho_o\,\nu)$ with $\nu=\nu_{\J_\Z\rho_o}$;
+\item if $y$ is a store with $m$ letters, then for some $u$, with $\nu=\nu_u$ and $q'=\T\,o\,(S\,\pr y{\nu\,(\rho_o\,\nu)})$,
+\[
+  \mu\,y\,\rho_o\hs{62+52m}\rho_o\,\nu\,(\varphi_y\,\nu\,(\rho_o\,\nu))\hs{93}q'\,\sigma(S\,q').
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+These are rules of \citep[Table~1 and Lemma~2]{s30}, some of them composed. In~(iii) the base gives
+$\rho_o\,\nu\,(\Z\,\nu\,(\rho_o\,\nu))$ after $10$ steps, and (ii) applies.
+\end{proof}
+
+Fix a term $D$ and put $\Ds=S\,\Cl\,D$. In one step
+\begin{equation}\label{eq:front}
+  \Ds\,V\to\Cl\,V\,(D\,V)\qquad\text{for every }V.
+\end{equation}
+A \emph{pair} with \emph{first side} $y$ is a term $q$ that, for all $o$ and $w$, satisfies
+\begin{equation}\label{eq:pair}
+  q\,(\Lambda\,o)\hd o\,\rho_o,\qquad q\,\rho_o\hd y\,\rho_o,\qquad q\,\sigma(w)\hd\Ds\,\sigma(w).
+\end{equation}
+S30 asks more of a pair, that $q\,x$ comes to $x\,(y\,x)$ for every $x$. The pair made at zero does not do this, and we ask only for
+the runs that the loop needs. By~\eqref{eq:sigma} and Lemma~\ref{lem:s30}(i), $\pr y{\Ds}$ is a pair with first side $y$.
+A term $R$ is a \emph{reader for $D$} if $R\,\sigma(w)\hd\Ds\,\sigma(w)$ for all $w$.
+
+\begin{lemma}\label{lem:call}
+Let $w$ and $t$ be terms, $P=\pr\Lambda{\pr wt}$ and $o=w\,P$. Then $\Cl\,\sigma(w)\,t\hs{15}o\,(\Lambda\,o)$. If $w=S\,q$ for a pair $q$
+with first side $y$, then $\Cl\,\sigma(w)\,t\hd y\,\rho_o$, and $\rho_o\,\nu_u$ is a reader for $D$ for every $u$.
+\end{lemma}
+
+\begin{proof}
+Let $x=\sigma(w)\,t=\pr wt$, so that $P=\sigma(\Lambda)\,x$. Five steps lead from $\Cl\,\sigma(w)\,t$ to $x\,P$. By~\eqref{eq:sigma}, $x\,P\hs5P\,o\hs5o\,(\Lambda\,o)$. If $w=S\,q$, then $o\,V=S\,q\,P\,V\hs1q\,V$ for every $V$. So
+\[
+  o\,(\Lambda\,o)\hd q\,(\Lambda\,o)\hd o\,\rho_o\hd q\,\rho_o\hd y\,\rho_o,
+\]
+and $\rho_o\,\nu_u\,\sigma(v)\hd o\,\sigma(v)\hd q\,\sigma(v)\hd\Ds\,\sigma(v)$ by Lemma~\ref{lem:s30}(ii).
+\end{proof}
+
+\section{The zero program}\label{sec:zero}
+
+By Lemmas~\ref{lem:call} and~\ref{lem:s30}(iii), when the store is empty $\Z$ is called on a term $\nu=\nu_u$ and a reader $R$ for $D$. Let
+\[
+  \kappa=\U_\T\,(S\,(\T\,S)\,S),\qquad \Z=S\,\bigl(\U_{S\,S}\U_S\U_\G\,(S\,(\U_{S\,S}\U_{S\,(S\,\kappa)}\,\kappa))\bigr),
+\]
+an $S$-term with $64$ leaves, and for a term $R$ let
+\[
+  h_R=\J_R\,(\G\,\J_R),\qquad w_R=S\,(S\,\kappa)\,\nu_{h_R}.
+\]
+The visitor of the introduction is $\sigma(w_R)$. The next lemma says that $\Z$ writes $w_R$, and that $w_R$ offers its argument the choice.
+
+\begin{lemma}\label{lem:zero}
+For all terms $n$, $R$, $V$ and $x$, with $s=\sigma(\nu_{h_R}V)$:
+\begin{enumerate}
+\item $\kappa\,x\hs{21}x\,\sigma(x)$, and $\Z\,n\,R\hs{33}w_R\,\sigma(w_R)$;
+\item $w_R\,V\hs{25}V\,s\,(h_R\,V\,s)$;
+\item $h_R\,V\hs3V\,(\G\,\J_R\,V)\,(R\,V\,(\G\,\J_R\,V))$;
+\item $\G\,\J_R\,V\hs{18}q\,\sigma(S\,q)$ with $q=\J_R\,V$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By~\eqref{eq:T} and~\eqref{eq:sigma}, and since $S\,(\T\,x)=\sigma(x)$,
+\[
+\begin{aligned}
+  \kappa\,x&\hs2S\,(\T\,S)\,S\,(\T\,x)\hs1\T\,S\,(\T\,x)\,\sigma(x)\hs4\T\,x\,\sigma(x)\,\sigma(x)\\
+  &\hs4\sigma(x)\,(x\,\sigma(x))\,\sigma(x)\hs5\sigma(x)\,(x\,\sigma(x))\,(x\,\sigma(x)\,\sigma(x))\hs5x\,\sigma(x).
+\end{aligned}
+\]
+After one step of $\Z\,n\,R$, three links $\U$ make $\nu_R$, $\J_R=S\,\nu_R$ and $\G\,\J_R$ from $R$, and the next step makes $h_R$. Two more links make $\nu_{h_R}$ and then $w_R$, and $\kappa$ is
+called on $w_R$. These are $1+6+1+4$ steps, and $21$ more give $w_R\,\sigma(w_R)$.
+(ii) In two steps $w_R\,V$ comes to $\kappa\,(\nu_{h_R}V)$, then by~(i) to $\nu_{h_R}V\,s$, and in two more to $V\,s\,(h_R\,V\,s)$.
+(iii) This is a case of
+\begin{equation}\label{eq:J}
+  \J_R\,a\,b\hs3b\,(a\,b)\,(R\,b\,(a\,b)).
+\end{equation}
+(iv) Two steps lead from $S\,(S\,\F)\,\J_R\,V$ to $\F\,(\J_R\,V)$, and Lemma~\ref{lem:s30}(i) applies.
+\end{proof}
+
+A term $V$ of the second kind goes to the right twice, first in~(ii) to $h_R\,V$ and then in~(iii) to $R\,V$. In particular
+\begin{equation}\label{eq:out}
+  \Z\,n\,R\hs{33}w_R\,\sigma(w_R)\hs{38}R\,\sigma(w_R).
+\end{equation}
+If instead $V$ is of the first kind, then in~(iii) it goes to the left, and (iv) starts a round on the pair $\J_R\,V$. It is
+used in this way in Lemma~\ref{lem:launch} below.
+
+If $R$ is a reader for $D$, the run goes on from~\eqref{eq:out} to $\Ds\,\sigma(w_R)$ and then to $\Cl\,\sigma(w_R)\,(D\,\sigma(w_R))$. The loop program
+now meets a visitor that is not of the form $\sigma(S\,q)$, and it lets this one through to $D$.
+
+\begin{lemma}\label{lem:first}
+Let $P=\pr\Lambda{\pr{w_R}{D\,\sigma(w_R)}}$ and $\eta_R=\sigma(\nu_{h_R}P)$. Then
+\[
+  \Cl\,\sigma(w_R)\,(D\,\sigma(w_R))\hs{60}D\,\sigma(w_R)\,\eta_R .
+\]
+\end{lemma}
+
+\begin{proof}
+Put $t=D\,\sigma(w_R)$ and $x=\pr{w_R}t$. By Lemmas~\ref{lem:call} and~\ref{lem:zero}(ii), the run comes in $15$ steps to $w_R\,P$ and in $25$ more to $P\,\eta_R$. Four
+uses of~\eqref{eq:sigma} finish:
+\[
+  P\,\eta_R\hs5\eta_R\,(\Lambda\,\eta_R)\,(x\,\eta_R)\hs5x\,\eta_R\hs5\eta_R\,(w_R\,\eta_R)\,(t\,\eta_R)\hs5t\,\eta_R.\qedhere
+\]
+\end{proof}
+
+\section{Tags and the theorem}\label{sec:main}
+
+So $D$ is called on the visitor $\sigma(w_R)$, followed by the term $\eta_R$, which depends on $R$ and $D$ only. We now say what $D$ should do.
+
+\begin{definition}\label{def:tag}
+A term $\tau$ \emph{acts as a tag} on $y$ if
+\begin{enumerate}
+\item for all $v$ and $x$ there are $a$ and $b$ with $\tau\,v\,x\hd v\,a\,b$ and $b\hd x$;
+\item $\tau\,\rho_o\,a\hd y\,\rho_o$ for all $o$ and $a$.
+\end{enumerate}
+The term $D$ \emph{hands over tags} if for every reader $R$ for $D$ and every list $\vec s$ there are a term $a$, a list $\vec s\,'$, a store $y$
+and a term $\tau$ that acts as a tag on $y$, such that the head run of $D\,\sigma(w_R)\,\eta_R\,\vec s$ reaches $\sigma(w_R)\,a\,\tau\,\vec s\,'$.
+\end{definition}
+
+Clause~(i) says that $\tau$ is of the first kind and does not lose its second argument; clause~(ii) says that it shows a loop visitor the store. For every $y$ and $H$ the
+term $\T\,(S\,y\,H)$ acts as a tag on $y$. By~\eqref{eq:T}, $\T\,(S\,y\,H)\,v\,x\hs4v\,(S\,y\,H\,v)\,x$, which is clause~(i). For $v=\rho_o$, which is of the
+first kind, $4$ more steps lead to $S\,y\,H\,\rho_o$ and one more to $y\,\rho_o$. This is the literal tag. The definition also admits
+terms that turn into it, or only imitate it, when they are called.
+
+\begin{lemma}\label{lem:launch}
+Let $\tau$ act as a tag on $y$, let $R$ and $a$ be terms, and put $q=\J_R\,\tau$. Then
+$\sigma(w_R)\,a\,\tau\hd q\,\sigma(S\,q)$. If $R$ is a reader for $D$, then $q$ is a pair with first side $y$.
+\end{lemma}
+
+\begin{proof}
+Let $s=\sigma(\nu_{h_R}\tau)$. By~\eqref{eq:sigma}, clause~(i) and Lemma~\ref{lem:zero}(ii),
+\[
+  \sigma(w_R)\,a\,\tau\hd\tau\,(w_R\,\tau)\,(a\,\tau)\hd w_R\,\tau\hd\tau\,s\,(h_R\,\tau\,s)\hd s\,a'\,b'\hd b'
+\]
+for some $a'$ and $b'$ with $b'\hd h_R\,\tau\,s$; the last step holds because $s$ is of the second kind. By Lemma~\ref{lem:zero}(iii), clause~(i) again and
+Lemma~\ref{lem:zero}(iv),
+\[
+  h_R\,\tau\hd\tau\,(\G\,\J_R\,\tau)\,(R\,\tau\,(\G\,\J_R\,\tau))\hd\G\,\J_R\,\tau\hd q\,\sigma(S\,q).
+\]
+For the second claim, \eqref{eq:J} gives $q\,X\hs3X\,(\tau\,X)\,(R\,X\,(\tau\,X))$ for every $X$, and we check~\eqref{eq:pair}. If $X=\Lambda\,o$, then $X\hd o\,\rho_o$ by
+Lemma~\ref{lem:s30}(i). If $X=\rho_o$, then by~\eqref{eq:T} the run comes to $\tau\,\rho_o$ with at least one argument behind it, and
+clause~(ii) gives $y\,\rho_o$. If $X=\sigma(v)$, it comes to $R\,\sigma(v)$, and then to $\Ds\,\sigma(v)$.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Let $D$ be a term that hands over tags. Then for every $m\ge0$ the head run of
+\[
+  \Cl\,\sigma(S\,q_0)\,S,\qquad q_0=\pr{\mu^m\beta}{S\,\Cl\,D},
+\]
+never ends. If $D$ is an $S$-term, then so is the start.
+\end{theorem}
+
+\emph{Limits.} We know no $S$-term $D$ that hands over tags. If there is none, the theorem says nothing about pure $S$. The condition is
+sufficient; we do not claim that an endless loop of this kind needs it. It is also more than the proof uses: Definition~\ref{def:tag} asks for
+the tag at every reader for $D$, among them $\Ds$ itself, which no run of the loop reaches, while the proof uses it only at the readers
+$\rho_o\,\nu_u$. A term $D$ that fails the definition at the other readers may still give an endless run. The theorem does not show that $S$ is
+universal. The only $D$ with which we have seen the parts work contains $K$ (Section~\ref{sec:K}), and the Lean proof is outside the library's
+axiom audit (Section~\ref{sec:lean}).
+
+\begin{proof}
+Let $q$ be a pair whose first side is a store $Y$, and let $t$ be a term and $\vec s$ a list. We show that the run of
+$\Cl\,\sigma(S\,q)\,t\,\vec s$ reaches, after at least one step, a term $\Cl\,\sigma(S\,q')\,t'\,\vec s\,'$ where $q'$ is again a
+pair whose first side is a store. Since $q_0$ is such a pair, the theorem follows by repeating this. It is enough to reach $q'\,\sigma(S\,q')$ with some list behind it, because
+$q'\,\sigma(S\,q')\hd\Ds\,\sigma(S\,q')$ by~\eqref{eq:pair}, and~\eqref{eq:front} applies.
+
+By Lemma~\ref{lem:call} the run comes to $Y\,\rho_o$ for some $o$ such that every term $\rho_o\,\nu_u$ is a reader for $D$.
+
+\emph{A letter.} Let $Y=\mu\,y$ with a store $y$. By Lemma~\ref{lem:s30}(iv) the run reaches $q'\,\sigma(S\,q')$ with $q'=\T\,o\,(S\,H)$,
+$H=\pr y{\nu\,R}$ and $R=\rho_o\,\nu$, for some $\nu=\nu_u$. We check that $q'$ is a pair with first side $y$. For every $X$,
+\[
+  q'\,X\hs4S\,H\,(o\,(S\,H))\,X\hs1H\,X\hs5X\,(y\,X)\,(\nu\,R\,X).
+\]
+If $X=\Lambda\,o'$, then $X\hd o'\,\rho_{o'}$. If $X=\rho_{o'}$, it calls $y\,\rho_{o'}$. If $X=\sigma(v)$, it calls
+$\nu\,R\,\sigma(v)\hs2R\,\sigma(v)\hd\Ds\,\sigma(v)$.
+
+\emph{Zero.} Let $Y=\beta$. By Lemma~\ref{lem:s30}(iii), \eqref{eq:out}, \eqref{eq:front} and Lemma~\ref{lem:first}, with
+$R=\rho_o\,\nu$, a reader for $D$,
+\[
+  \beta\,\rho_o\hd\Z\,\nu\,R\hd R\,\sigma(w_R)\hd\Ds\,\sigma(w_R)\hd D\,\sigma(w_R)\,\eta_R .
+\]
+Since $D$ hands over tags, the run reaches $\sigma(w_R)\,a\,\tau$, with some list behind it, where $\tau$ acts as a tag on a store $y$. By
+Lemma~\ref{lem:launch} it reaches $q'\,\sigma(S\,q')$, where $q'=\J_R\,\tau$ is a pair with first side $y$.
+\end{proof}
+
+The proof also shows the order of events: on a store with $m$ letters the run passes the case of a letter $m$ times and then the case of zero. The store that $D$ hands over may differ from one
+reload to the next, since $y$ may depend on $R$ and on~$\vec s$.
+
+\section{An instance with \texorpdfstring{$K$}{K}}\label{sec:K}
+
+The parts can be seen at work if $D$ may contain $K$, with the rule $K\,a\,b\to a$ at the head. This leaves pure $S$, and what follows is a machine
+trace, not a theorem. Let $y=\mu^m\beta$, $\tau=\T\,(S\,y\,S)$ and
+\[
+  D=S\,(K\,K)\,\bigl(S\,(S\,(S\,K\,K)\,(K\,S))\,(K\,\tau)\bigr).
+\]
+With the rule for $K$, seven head steps lead from $D\,x\,z$ to $x\,(K\,S\,x)\,(K\,\tau\,x)$.
+What $D$ hands over is not $\tau$ but $K\,\tau\,x$, a term that turns into $\tau$ when it is called.
+
+We traced the head run of $\Cl\,\sigma(S\,q_0)\,S$ for this $D$ and $m=0,1,2,3$, and stopped at the fourth call of $\Z$, so that three reloads are
+complete in each run. In the trace an inert atom stands for
+the subscript of $\J_S$ in $\beta$; it does not come to the head. Each of the four \emph{passes} consists of $m$ calls of letter programs
+$\varphi$, for the stores with $m-1,\dots,0$ letters in this order, and then one call of $\Z$. So every reload in these runs
+has the same size $m$, that of the store written into~$D$. The calls of $\Z$ come after the following numbers of steps.
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$m$ & 1st & 2nd & 3rd & 4th\\
+\midrule
+$0$ & $91$ & $549$ & $1145$ & $1879$\\
+$1$ & $414$ & $1498$ & $3023$ & $4989$\\
+$2$ & $867$ & $2863$ & $5759$ & $9555$\\
+$3$ & $1450$ & $4644$ & $9353$ & $15577$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $m=0$ the first two numbers agree with the steps counted in the proof: these add up to $91$ before the first call, and
+to $458=549-91$ from there to the second, with $7$ steps for $D$ and one step of $K$ at each of the four calls of $K\,\tau\,x$.
+
+\section{The Lean statements}\label{sec:lean}
+
+The theorem is stated and proved in Lean~4~\citep{lean4}, over the definitions and rules of the library lean-ski~\citep{leanski}.
+The proof compiles, and no theorem of the file uses an axiom beyond \lean{propext} and \lean{Quot.sound}. But it is a separate file.
+It is not part of the library or covered by its axiom audit. It has had one review, whose verdict was sound with gaps: it found no false
+theorem, traced every step of the composition, and checked the axioms of every theorem and not only of those the file prints. That review
+also supplied the hypotheses
+of purity, which were stated nowhere: the Lean type of terms has constructors for $K$ and $I$, so that being closed is free and being an
+$S$-term is not. The second sentence of Theorem~\ref{thm:main} is \lean{pure\_start\_lit}; the first does not mention purity.
+\todo{availability of the file}
+
+Table~\ref{tab:lean} gives the names. The Lean form is a little more general. It allows any term in place of the subscript of $\J_S$
+in $\beta$. Also \lean{Hands} takes the class of stores as a parameter: Theorem~\ref{thm:main} is the case of the literal stores
+$\mu^m\beta$, and it is derived from the case of a wider class, in which a store too is described only by its runs
+(\lean{endless\_of\_hands}), where the demand on $D$ is accordingly weaker. The theorem states
+that for every $n$ there is a head run of at least $n$ steps, which is what ``never ends'' means here, as a term has at most one head step.
+The head steps of these Lean statements are steps of $S$ only, so nothing in Section~\ref{sec:K} is proved there.
+
+\begin{table}[ht]
+\footnotesize
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+Here & Lean & Here & Lean\\
+\midrule
+$\Cl$, $\Lambda$, $\G$ & \lean{cl}, \lean{rd}, \lean{qf} & \eqref{eq:out} & \lean{C\_writes}\\
+$\sigma(w)$, $\pr YX$, $\rho_o$ & \lean{cv w}, \lean{hl Y X}, \lean{vk qf o} & Lemma~\ref{lem:first} & \lean{first\_call}\\
+$\J_R$, $h_R$, $w_R$, $\eta_R$ & \lean{z R}, \lean{h R}, \lean{w R}, \lean{q1 R D} & acts as a tag; literal tag & \lean{Tg}; \lean{tg\_lit}\\
+$\kappa$, $\Z$ & \lean{k0}, \lean{C} & Lemma~\ref{lem:launch} & \lean{launchT}, \lean{pairT}\\
+pair; reader for $D$ & \lean{PairL}; \lean{Rt} & hands over tags & \lean{Hands}\\
+& & Theorem~\ref{thm:main} & \lean{endless\_lit}\\
+\bottomrule
+\end{tabular}
+\caption{Names in Lean.}\label{tab:lean}
+\end{table}
+
+\section{What is open}\label{sec:open}
+
+\emph{Is there an $S$-term $D$ that hands over tags?} An $S$-term can write the literal tag, since by~\eqref{eq:T}
+$\U_{S\,y}\U_\T M\,H\hs4M\,(\T\,(S\,y\,H))$. What we do not know is how to bring $\sigma(w_R)$ to the head with a
+tag as its second argument. The instance with $K$ suggests a weaker aim, a term $f\,\sigma(w_R)$ that begins to act as a tag only when it is
+called. And if such a $D$ exists, a machine needs more: the store handed over must depend on what the run has computed, while one
+fixed store in $D$ gives reloads of one size, a clock and not a counter. Definition~\ref{def:tag} leaves the store free to vary; what fixes it in
+Section~\ref{sec:K} is the one $D$ there.
+
+{\footnotesize
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+\end{document}

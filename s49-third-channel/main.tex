@@ -123,8 +123,9 @@ the router as a parameter~\citep{s48}. The obvious next move is to make that sam
 thing. We prove it cannot, under the hypotheses of Theorem~\ref{thm:third}: with the pair's second side taken to
 be the surviving counter $B$ itself, with $A$, $B$, $C$ and $w$ stopped, with $B$ and $C$ free of $I$, and
 with $B$, $C$ and also $w$, $C$ incomparable as left-spine prefixes, no parameter $b$ built from $S$, $B$
-and $C$ lets $\nnn(u)$ bring $B$ to the head and $\cv(w)$ bring $C$ to the head. Section~\ref{sec:notruledout}
-records that none of those hypotheses is cosmetic. The proof runs a single abstract term carrying two placeholders, and reads both channels off
+and $C$ lets $\nnn(u)$ bring $B$ to the head and $\cv(w)$ bring $C$ to the head. Section~\ref{sec:passive} says why both halves of
+passivity are needed here, and Section~\ref{sec:notruledout}\,(d)--(f) records that the pair's second side,
+the parameter class and incomparability are not cosmetic. The proof runs a single abstract term carrying two placeholders, and reads both channels off
 that one run by substituting each channel's arguments for the placeholders
 (Lemma~\ref{lem:subst}). This is the technique we think is reusable; the rest of the paper is its two
 applications.
@@ -352,7 +353,7 @@ and $q:=y$ serves.
 
 Theorem~\ref{thm:m2} is a strong constraint: the second item of a two-item state is the first item with
 something in front of it. We examined the two-branch designs one shape at a time and close two shapes
-below, one at $m=2$ and one at $m\ge3$. Before the first, we need the obstruction it reduces to, which is
+below: one at $m=2$, and one with three passive items in front. Before the first, we need the obstruction it reduces to, which is
 proved in the same module and which we use as given.
 
 \begin{theorem}[no two-ignorer, used as given]\label{thm:C}
@@ -380,9 +381,11 @@ are forced and computed:
   S\,S\,F_0\,u_2\,B \ \to\ S\,u_2\,(F_0\,u_2)\,B \ \to\ (u_2\,B)\,\bigl(F_0\,u_2\,B\bigr),
   \qquad u_2=X\,(S\,S)\,F_0 ,
 \]
-and neither step can be the end of the run, because each of these two terms is headed by $S$ while the
-target $F_1\,B'\,r_1\cdots r_k$ is headed by $K$: $F_1$ is stopped, so $\mathrm{hdS}(F_1\,B')$ is false.
-What remains is a run from $X\,(S\,S)\,F_0\,B\,\bigl(F_0\,u_2\,B\bigr)$ to $F_1\,B'\,r_1\cdots r_k$. That
+The run can end neither at the start term nor at the middle term $S\,u_2\,(F_0\,u_2)\,B$: both are headed
+by $S$, while the target $F_1\,B'\,r_1\cdots r_k$ is headed by $K$ because $F_1$ is stopped, so
+$\mathrm{hdS}(F_1\,B')$ is false. No such argument covers the third term, whose head is the head of $X$ and
+may itself be $K$, since $X=F_1$ satisfies $X\in\Okc_{F_1}$; that case is closed by the generalised form
+below, which admits a run of zero steps. What remains is a run from $X\,(S\,S)\,F_0\,B\,\bigl(F_0\,u_2\,B\bigr)$ to $F_1\,B'\,r_1\cdots r_k$. That
 run is an instance of Theorem~\ref{thm:C} with the roles of the two branch programs
 exchanged---$X\in\Okc_{F_1}$ is the program, $T_0=S\,S$ is the pure selector, $v=F_0$ is the ignored
 branch, and the target head is $F_1$---but not of Theorem~\ref{thm:C} as stated above, which carries no
@@ -742,8 +745,8 @@ modules and into the audit file.
 paper by a session other than the one that wrote the modules. At commit \lean{\leancommit} on
 \lean{p5-zero}, \lean{lake build} completed with 1948 jobs and no error when it was run for this paper on
 2026-12-22. The log of that run was not retained, so a reader should treat the job count as a report and
-re-run it; what can be seen in the repository is that both modules' compiled artefacts exist and so
-elaborated. Because such a build replays
+re-run it; what can be seen instead, in a local build tree and not in the repository, is that both modules'
+compiled artefacts exist and so elaborated. Because such a build replays
 cached artefacts, and so does not re-elaborate the audit file's \lean{\#guard\_msgs} directives, the
 axioms were also printed directly: a file importing \lean{Ski} and applying \lean{\#print axioms} to each
 of the nineteen exported names, to \lean{Step2Reload.endless} and to \lean{Step2Reload.reload\_o}, was

@@ -19,7 +19,8 @@ the three-channel obstruction (Theorem 15), proved in full.
   atom (Thm 8, $m=0$) or an atom with one item ($m=1$); a run reaching $a\,u_1\,u_2$ forces $u_2=q\,u_1$
   (Thm 9, $m=2$); the shape with selector $S\,S$ and second argument $X\,(S\,S)\,F_0$ cannot deliver a
   live item to $F_1$ (Thm 11); and no pure $T$ applied to three passive items and any further items
-  delivers a live item as the first item of a stopped $F$ with $|F|\le1$ (Thm 12, $m\ge3$).
+  delivers a live item as the first item of a stopped $F$ with $|F|\le1$ (Thm 12; three passive items on
+  the start term and at least one further item, which is not the same as $m\ge3$).
   **Remark 13 says these four do not compose**, and names the three gaps.
 * **Section 6, the one demonstration.** Theorem 15: for stopped $A,B,C,w$ with $B$ and $C$ free of $I$,
   with $B,C$ and $w,C$ incomparable as left-spine prefixes, and any $b$ built from $S$, $B$, $C$ alone, the runs
@@ -62,7 +63,8 @@ What was **not** checked for this paper:
   fall with it; Theorems 8, 9 and 12 do not use it.
 * `Step2Reload.reload_o`, which the introduction cites, is **not** behind the audit macro, though its axioms
   were printed. Section 8 says so. That is a gap in the repository, not in the paper.
-* No adversarial review of this manuscript has been carried out.
+* The Witchhunter pass of 2026-12-23 was run against the manuscript as it then stood; its findings are
+  applied, but it has not re-reviewed every subsequent edit.
 
 ## Names in Lean
 
@@ -136,5 +138,5 @@ Remark 13, and only as the reading that motivates the shape of Theorem 11.
   the introduction and here. 17 pages.
 - Owed, before any merge: glossary entries for *passive*, *blocker*, *tail freedom*, *two-placeholder
   substitution*, *third channel* and *store-in-front pair* (the glossary is edited on its own branch and
-  this branch does not touch it); a dated status line in the Hub; and either S48 merged or its citation read
-  as a branch reference, since Section 6's motivation rests on it.
+  this branch does not touch it); a dated status line in the Hub; and S48 merged, since Section 6's motivation rests on it
+  and `refs.bib` now cites it as an unmerged branch.

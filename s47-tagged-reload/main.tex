@@ -54,8 +54,9 @@ the store is empty, the run calls a program that lies at the bottom of the store
 this program must start it again on a new store. We give such a program, with $64$ leaves, and prove a
 conditional theorem: if a term $D$ hands a certain visitor a \emph{tag} on a store, then the loop reloads
 without end. We define a tag by what it does, not by its shape, and the proof uses nothing else about it. We
-know no pure-$S$ term $D$ that meets the condition, so for pure $S$ the theorem may be vacuous. If $D$ may
-contain the combinator $K$, the parts fit together: machine traces of four passes each, for stores
+know no term $D$ that meets the condition, in pure $S$ or with constants, so the theorem may be vacuous; the
+instance below does not meet it, since it needs a rule for $K$ that the calculus here does not have. If $D$ may
+contain the combinator $K$ and that rule, the parts fit together: machine traces of four passes each, for stores
 of $0$, $1$, $2$ and $3$ letters, show the loop reloading three times, always with a store of the same size. Nothing here shows that $S$ is universal.
 \end{abstract}
 
@@ -277,7 +278,10 @@ Let $D$ be a term that hands over tags. Then for every $m\ge0$ the head run of
 never ends. If $D$ is an $S$-term, then so is the start.
 \end{theorem}
 
-\emph{Limits.} We know no $S$-term $D$ that hands over tags. If there is none, the theorem says nothing about pure $S$. The condition is
+\emph{Limits.} We know no $S$-term $D$ that hands over tags, and none at all in the calculus of
+Section~\ref{sec:setting}: the term of Section~\ref{sec:K} needs the rule $K\,a\,b\to a$, which that calculus
+does not have, so it does not meet Definition~\ref{def:tag} here. If there is none, the theorem says nothing
+about pure $S$. The condition is
 sufficient; we do not claim that an endless loop of this kind needs it. The condition is also more than the
 proof uses. Definition~\ref{def:tag} asks for a tag at every reader for $D$, among them $\Ds$ itself, which
 no run of the loop reaches; the proof asks for one only at the readers $\rho_o\,\nu_u$. A term $D$ that fails the definition at the other readers may still give an endless run. The theorem does not show that $S$ is
@@ -345,10 +349,11 @@ first call and to $458=549-91$ from there to the second, with $7$ steps for $D$ 
 
 The theorem is stated and proved in Lean~4~\citep{lean4}, over the definitions and rules of the library lean-ski~\citep{leanski}.
 The proof compiles, and no theorem of the file uses an axiom beyond \lean{propext} and \lean{Quot.sound}. But the proof lives in a separate file, outside the library and outside its axiom audit. It has had one
-review, with the verdict \emph{sound with gaps}. That review found no false theorem, traced every step of the composition, and checked the axioms of every theorem and not only of those the file prints. It also supplied
-the hypotheses of purity, which the Lean file stated nowhere: the Lean type of terms has constructors for $K$ and $I$, so that being closed is free and being an
+review, with the verdict \emph{sound with gaps}. That review found no false theorem, traced every step of the composition, and checked the axioms of every theorem and not only of those the file prints. The hypotheses of purity, which the Lean file stated
+nowhere, were added after that review and at its prompting: the Lean type of terms has constructors for $K$ and $I$, so that being closed is free and being an
 $S$-term is not. The second sentence of Theorem~\ref{thm:main} is \lean{pure\_start\_lit}; the first does not mention purity.
-\todo{availability of the file}
+The file is not public: Section~\ref{sec:lean} rests on it and on the one review of it, and the reader cannot
+check either. The commit cited for \emph{lean-ski} holds the loop and its rules, not the theorem of this paper.
 
 Table~\ref{tab:lean} gives the names. The Lean form is a little more general. It allows any term in place of the subscript of $\J_S$
 in $\beta$. The predicate \lean{Hands} also takes the class of stores as a parameter.

@@ -55,8 +55,11 @@ takes no step of its own and holds nothing live, handed along until the branch i
 obstructions to that plan. Formalise ``passive'' by
 two predicates of the library: the item's head is the inert atom $K$, so no number of further items
 makes it step, and the item contains no occurrence of $I$, the marker this family reserves for the live
-datum. The counter that rides is the passive one; the counter the branch reads is the live datum, and it
-is the live datum that the obstructions below forbid a program to deliver. A lemma on tail freedom drives
+datum. The two designs use those halves differently, and the difference matters for reading what follows.
+In the two-branch designs the surviving counter is stopped but $I$-headed, so it is the \emph{live datum}
+and not passive in the full sense, and the obstructions forbid a program to deliver it to a branch. In the
+three-channel design the carried item is passive in both halves, and what the obstruction denies is its
+arrival. A lemma on tail freedom drives
 the second obstruction and one statement of the first: when a term built from $S$ and $K$-headed terms is
 applied to three items that are blockers, a class wider than the passive items, no head run consumes
 anything after the third---the same run happens with the tail removed and re-appended. The two
@@ -717,7 +720,7 @@ motivates a shape.
 lean-ski~\citep{leanski}, in \lean{Ski/PureSObstructions.lean} (the obstructions, namespace
 \lean{PureSObstructions}, importing \lean{Ski.LazyHolder}) and \lean{Ski/Step2Reload.lean} (the positive
 counterpart of Section~\ref{sec:intro}). Neither contains \lean{sorry}, \lean{axiom} or
-\lean{native\_decide}. Neither is this paper's work, so we state what was checked here.
+\lean{native\_decide}. Neither is this paper's work, so we state what was checked here, and last what rests on no proof at all.
 \begin{itemize}
 \item \emph{Authorship.} Another session of this research program wrote both modules on 2026-12-22 and
 placed them on the branch \lean{p5-zero} of lean-ski, at commit \lean{\leancommit}. The commit is on
@@ -758,13 +761,6 @@ reading of Definitions~\ref{def:twobranch} and~\ref{def:third} as statements of 
 each statement in Section~\ref{sec:notruledout} that a case is untouched. The last is a claim about the
 absence of a proof, not a proof of possibility.
 \end{itemize}
-
-\emph{By hand.} The reading of Theorem~\ref{thm:m2}'s forcing as the start term of
-Theorem~\ref{thm:m2SS} (Remark~\ref{rem:notone}); the claim in Section~\ref{sec:passive} that these two
-predicates are the right formalisation of ``passive''; the reading of Definitions~\ref{def:twobranch}
-and~\ref{def:third} as statements of the designs' intent; and every sentence of
-Section~\ref{sec:notruledout} that says a case is untouched, which is a claim about the absence of a
-proof, not a proof of possibility.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

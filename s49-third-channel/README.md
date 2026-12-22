@@ -37,8 +37,8 @@ the three-channel obstruction (Theorem 15), proved in full.
 
 The results are proved in Lean 4 against lean-ski, in two modules written by **another session** of this
 program on 2026-12-22: `Ski/PureSObstructions.lean` (namespace `PureSObstructions`, importing
-`Ski.LazyHolder`; 2,523 lines as read, 19 exported names) and `Ski/Step2Reload.lean` (the positive
-counterpart mentioned in the introduction, 16 exported names). Neither module is this paper's work.
+`Ski.LazyHolder`; 2,523 lines as read, 19 `#print axioms` directives) and `Ski/Step2Reload.lean` (the positive
+counterpart mentioned in the introduction, 13 such directives). Neither module is this paper's work.
 
 **The commit is a placeholder.** `\leancommit` in `main.tex` reads `[COMMIT-SHA-PENDING]` and must be
 replaced with a verified commit before this branch goes anywhere.

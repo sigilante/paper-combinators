@@ -1,4 +1,4 @@
-# S49: A Store-in-Front Pair of Pure $S$ Cannot Serve a Third Channel
+# S49: A Store-in-Front Pair of Pure $S$ Cannot Serve Two Channels at Once
 
 `main.tex` is the paper; `make` builds `main.pdf` with latexmk. 16 pages.
 

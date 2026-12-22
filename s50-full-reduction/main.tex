@@ -1,0 +1,352 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The two lean-ski commits this paper rests on.  They are on different
+%% branches because the two modules were written separately; see Section 8.
+\newcommand{\leancommit}{78edbca}
+\newcommand{\leancommitG}{78edbca}
+\newcommand{\leancommitH}{cdbf803}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\run}[1]{\to^{#1}}
+\newcommand{\fto}{\to_{\!S}}
+\newcommand{\ftos}{\twoheadrightarrow_{\!S}}
+\newcommand{\hasK}{\mathrm{hasK}}
+\newcommand{\hasS}{\mathrm{hasS}}
+\newcommand{\pureI}{\mathrm{pureI}}
+
+\title[Hereditary Invariants for Arbitrary-Order Pure $S$]{Hereditary Invariants for Arbitrary-Order Pure-$\bm S$ Reduction\\ One-Way Taint, Cross-Store Pairs, and Inert Towers}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+We prove obstructions for the combinator $S$ that hold under \emph{arbitrary-order} reduction: the
+contraction $S\,x\,y\,z \to x\,z\,(y\,z)$ may be applied at any subterm position, in any order, and the
+forbidden shape is excluded at every position of every reduct. Throughout, $K$ and $I$ are \emph{inert
+atoms}: they stand for opaque arguments and carry no rules of their own, so nothing here speaks about
+designs that use the rules of $K$ or $I$. The engine is a hereditary syntactic invariant, and the
+demonstration is one such invariant, \emph{one-way taint}: in a term reachable from $P\,K\,I$ with $P$
+built from $S$ alone, every application $f\,x$ with $K$ occurring in $f$ has $K$ occurring in $x$ as
+well, unless $x$ is built from $I$ alone. Information crosses an application from left to right only;
+it crosses from right to left only when the right side is already contaminated. We derive that no such
+term contains $K\,M$ for any $K$-free $M$ in which $S$ occurs, and hence that two independent stores
+modelled as $(K,I)$ admit no uncontaminated pair update, and that neither the reverse composition
+$K\,(g\,I)$ nor $K\,I\,g$ is reachable. A kernel-checked witness shows contamination is the only
+escape, so the hypothesis cannot be dropped. A second invariant of the same kind excludes $K\,K$, and
+excludes $K^{n}(I)$ for every $n\ge 2$; writing $c_{n}$ for the inert tower $K^{n}(I)$ --- an encoding
+defined here, not the $\lambda$-calculus numeral --- the threshold is sharp, since $c_{0}$ and $c_{1}$
+both occur. All named declarations are machine-checked in Lean~4 and depend on \lean{propext} alone.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Whether the single combinator $S$ is universal is open~\citep{wolfram-cv}; that $S$ alone is not a basis
+for the full combinatory calculus is classical~\citep{church1941}. Between those two statements lies the
+question this series asks: what can a term built from $S$ alone \emph{do} to arguments it is handed but
+cannot read.
+
+Results of that kind are usually proved about \emph{head} reduction, and in this series they have been.
+There is a price. A head run carries a side condition --- every step is taken at the head, and the
+source of every step must be headed by $S$ --- and so a negative statement about head runs can be
+satisfied for a reason that has nothing to do with the property in question: the run may simply stop,
+because something that is not $S$ has reached the head. A reader is then entitled to ask whether the
+obstruction is a fact about $S$ or an artefact of the reduction strategy.
+
+This paper proves obstructions that are not open to that question. Reduction here is
+\emph{arbitrary-order}: the contraction may fire at any subterm position, in any order, and no step has
+a precondition on the shape of the head. The conclusions exclude the forbidden shape at \emph{every}
+position of \emph{every} reduct. Head runs are a special case (Lemma~\ref{lem:bridge}), so each result
+descends to head reduction, but none of them depends on it.
+
+What the paper does not widen is the alphabet. $K$ and $I$ appear throughout as \emph{inert atoms}:
+markers for arguments the term is given and cannot evaluate. They carry no reduction rules here. A
+design that uses the rule of $K$ or of $I$ is outside the scope of every statement below, and we say so
+again in Section~\ref{sec:notruledout}\,(a) rather than leave it to be inferred.
+
+\subsection*{The demonstration}
+
+The one demonstration is the invariant of Section~\ref{sec:taint} and its consequences. Call a term
+\emph{$\hasK$-tainted} when the atom $K$ occurs in it. The invariant says that in any reduct of
+$P\,K\,I$, for $P$ built from $S$ alone, taint never sits to the left of untainted material:
+
+\begin{quote}
+for every application $f\,x$ occurring in the reduct, if $K$ occurs in $f$ then $K$ occurs in $x$, or
+else $x$ is built from $I$ alone.
+\end{quote}
+
+Read operationally, this is a one-way rule. The contraction $S\,x\,y\,z \to x\,z\,(y\,z)$ copies $z$ and
+places it to the right of both $x$ and $y$; it never places material to the \emph{left} of something it
+has not already touched. So taint propagates rightward and down, and the only way a tainted function can
+come to stand before an untainted argument is for the argument to have been contaminated first. The
+witness of Section~\ref{sec:sharp} shows that this is not a vacuous escape: contamination does occur, in
+four steps, and the hypothesis that the argument is $K$-free is therefore necessary.
+
+\section{Setting}\label{sec:setting}
+
+Terms are $S$, $K$, $I$ and application, written by juxtaposition and associating to the left. $\mathrm{PureS}\,P$
+says that $P$ is built from $S$ and application alone. $\hasK\,t$ and $\hasS\,t$ say that the atom $K$,
+respectively $S$, occurs in $t$; $\pureI\,t$ says that $t$ is built from $I$ and application alone, so
+in particular no $S$ and no $K$ occurs in it. $\mathrm{Subterm}\,s\,t$ is the reflexive subterm relation.
+
+\begin{definition}[arbitrary-order reduction]\label{def:fulls}
+$t \fto t'$ is generated by the single rule
+\[
+  S\,x\,y\,z \;\fto\; x\,z\,(y\,z)
+\]
+closed under both halves of application: if $f \fto f'$ then $f\,x \fto f'\,x$, and if $x \fto x'$ then
+$f\,x \fto f\,x'$. We write $\ftos$ for its reflexive--transitive closure. In Lean these are
+\lean{FullS} and \lean{FullSStar}.
+\end{definition}
+
+There is exactly one rule. $K$ and $I$ never reduce, at any position; they are atoms that the calculus
+can move, duplicate and discard but not consume. This is the whole of the scope restriction, and the
+reader should keep it in view: every theorem below is a theorem about what $S$ can do to markers, not
+about what $S$ can do to combinators.
+
+\begin{lemma}[head runs are arbitrary-order runs]\label{lem:bridge}
+Every head run is a $\ftos$ run: if $\mathrm{Hd}\,n\,t\,u$ then $t \ftos u$.
+\textup{(\lean{fullS\_of\_step?}, \lean{fullSStar\_of\_hd}.)}
+\end{lemma}
+
+Lemma~\ref{lem:bridge} is why the results below are strictly stronger than their head-reduction
+counterparts rather than incomparable with them: each has a head-reduction corollary, obtained by
+composing with the lemma, and we record those corollaries where they are used.
+
+\section{One-way taint}\label{sec:taint}
+
+\begin{definition}[the invariant]\label{def:rightk}
+$\mathrm{RightK}\,t$ holds when, for every application $f\,x$ occurring in $t$ (including $t$ itself, if
+$t$ is an application),
+\[
+  \hasK\,f = \mathrm{true} \;\Longrightarrow\; \hasK\,x = \mathrm{true} \ \text{ or } \ \pureI\,x = \mathrm{true}.
+\]
+\end{definition}
+
+Two facts about $\hasK$ drive everything. The first is that a contraction neither creates nor destroys
+the atom $K$: it only moves and copies it, so $\hasK$ is determined on the reduct by its values on the
+pieces of the redex. The second is that a $\pureI$ term takes no step, since it contains no $S$.
+
+\begin{theorem}[the invariant is hereditary]\label{thm:rightk}
+$\mathrm{RightK}$ holds of $P\,K\,I$ and of $P\,g\,K\,I$ for $\mathrm{PureS}\,P$ and $\mathrm{PureS}\,g$;
+it is preserved by $\fto$ and hence by $\ftos$; and it is inherited by every subterm.
+\textup{(\lean{rightK\_P\_K\_I}, \lean{hasK\_fullS}, \lean{rightK\_fullS}, \lean{rightK\_fullSStar},
+\lean{rightK\_subterm}.)}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For the redex $S\,x\,y\,z \fto x\,z\,(y\,z)$, assume $\mathrm{RightK}$ of the source. The reduct's new
+applications are $x\,z$, $y\,z$ and $(x\,z)\,(y\,z)$. For the first two, the source gives the needed
+implication for $z$ directly, since $z$ stood to the right of $S\,x\,y$ and $\hasK\,(S\,x\,y)$ dominates
+$\hasK\,x$ and $\hasK\,y$. For the third, $\hasK\,(x\,z)$ implies $\hasK\,x$ or $\hasK\,z$, and in either
+case the source's clause for $z$ supplies $\hasK\,z$ or $\pureI\,z$, whence $\hasK\,(y\,z)$ or
+$\pureI\,(y\,z)$ as required. The congruence cases are immediate from the induction hypothesis, and the
+subterm clause holds because $\mathrm{RightK}$ is by construction a statement about all applications
+occurring in the term. The full proof is \lean{rightK\_fullS}.
+\end{proof}
+
+\begin{theorem}[the forbidden node]\label{thm:G1}
+No application $f\,x$ occurring in a $\mathrm{RightK}$ term has $\hasK\,f = \mathrm{true}$,
+$\hasK\,x = \mathrm{false}$ and $\hasS\,x = \mathrm{true}$.
+\textup{(\lean{rightK\_app\_forbids}.)}
+\end{theorem}
+
+Theorem~\ref{thm:G1} is Definition~\ref{def:rightk} with the second disjunct eliminated: a term in which
+$S$ occurs is not $\pureI$.
+
+\section{What cannot be built}\label{sec:cannot}
+
+\begin{theorem}[no two-argument composition]\label{thm:G2}
+Let $\mathrm{PureS}\,P$, and let $M$ be $K$-free with $\hasS\,M = \mathrm{true}$. Then no $\ftos$ reduct
+of $P\,K\,I$ contains $K\,M$ as a subterm. \textup{(\lean{no\_full\_2arg\_pureS\_B}.)}
+\end{theorem}
+
+\begin{theorem}[no uncontaminated cross-store update]\label{thm:G3}
+With two independent stores modelled as the pair of markers $(K,I)$, and $M$ as in
+Theorem~\ref{thm:G2}, no $\ftos$ reduct of $P\,K\,I$ contains $S\,(T_{3}\,K)\,M$ or
+$S\,(S\,S\,K)\,M$. \textup{(\lean{no\_full\_cross\_store\_hl}, \lean{no\_full\_cross\_store\_ss}.)}
+\end{theorem}
+
+\begin{theorem}[no reverse composition, no Robin]\label{thm:G4}
+For $\mathrm{PureS}\,P$ and $\mathrm{PureS}\,g$, no $\ftos$ reduct of $P\,g\,K\,I$ contains
+$K\,(g\,I)$ or $K\,I\,g$. \textup{(\lean{no\_full\_B\_prime}, \lean{no\_full\_R\_combinator}.)}
+\end{theorem}
+
+Each is Theorem~\ref{thm:G1} applied to a shape: in every case the shape puts a term in which $K$ occurs
+immediately to the left of a $K$-free term in which $S$ occurs. Composing with Lemma~\ref{lem:bridge}
+gives the head-reduction corollaries \lean{hd\_no\_2arg\_pureS\_B} and \lean{hd\_no\_cross\_store\_hl}.
+
+\begin{remark}\label{rem:names}
+The names in Theorem~\ref{thm:G4} are the names of the shapes, not claims about definability. $K\,(g\,I)$
+and $K\,I\,g$ are the two arrangements a reverse composition and a Robin would have to produce
+\emph{from these markers}; that they are unreachable says that this route is closed, and says nothing
+about whether $S$ alone defines any combinator. We return to this in
+Section~\ref{sec:notruledout}\,(e).
+\end{remark}
+
+\section{Contamination is the only escape}\label{sec:sharp}
+
+The hypothesis that $M$ is $K$-free carries the weight of Section~\ref{sec:cannot}, and it cannot be
+dropped.
+
+\begin{proposition}[sharpness]\label{prop:sharp}
+$S\,(S\,S)\,S\,K\,I \run{4} K\,(K\,(S\,K)\,I)\,\bigl(I\,(K\,(S\,K)\,I)\bigr)$, a head run of four steps.
+\textup{(\lean{rightK\_contaminated\_witness}.)}
+\end{proposition}
+
+The reduct contains $K\,M$ with $M = K\,(S\,K)\,I$, in which $S$ occurs. It is not a counterexample to
+Theorem~\ref{thm:G2}, because $M$ is not $K$-free: the contraction has carried a copy of the left store
+into the right argument. So the invariant is exact at this point. A tainted function may stand before an
+argument in which $S$ occurs, but only once that argument has itself been tainted, and the one-way
+reading of Section~\ref{sec:intro} is precisely this.
+
+\section{Inert towers}\label{sec:towers}
+
+The same method, with a different invariant, excludes a second family of shapes. Two predicates are
+needed: $\mathrm{NoKAppK}\,t$, that no application $f\,K$ occurs in $t$ with $\hasK\,f = \mathrm{true}$;
+and $\mathrm{NoKAppKI}\,t$, the same with $x \in \{K,\,K\,I\}$ in place of $K$. Both are hereditary under
+$\ftos$ by the argument of Theorem~\ref{thm:rightk}, using that no reduct of a term over these markers
+is the bare atom $K$, the bare atom $I$, or $K\,I$
+(\lean{no\_fullS\_to\_K}, \lean{no\_fullS\_to\_I}, \lean{no\_fullS\_to\_KI}).
+
+\begin{theorem}[no self-application of the marker]\label{thm:H1}
+For $\mathrm{PureS}\,P$, no $\ftos$ reduct of $P\,K$, and none of $P\,K\,I$, contains $K\,K$.
+\textup{(\lean{noKAppK\_fullSStar}, \lean{no\_full\_mockingbird}, \lean{no\_full\_K\_app\_K\_2arg}.)}
+\end{theorem}
+
+\begin{definition}[inert towers]\label{def:tower}
+Put $K^{0}(x) = x$ and $K^{n+1}(x) = K\,K^{n}(x)$, and write $c_{n}$ for the term $K^{n}(I)$
+\textup{(\lean{iterK})}.
+\end{definition}
+
+$c_{n}$ is an \emph{encoding chosen here}: a tower of $n$ inert $K$'s over the inert $I$. It is not the
+$\lambda$-calculus numeral $\lambda f\,x.\,f^{n}x$, and Theorem~\ref{thm:H2} is a statement about
+producing this representation and no other. We labour the point because the shorter phrasing would be
+read as a claim about numerals, which it is not.
+
+\begin{theorem}[no tower of height two or more]\label{thm:H2}
+For $\mathrm{PureS}\,P$ and every $n \ge 2$, no $\ftos$ reduct of $P\,K\,I$ contains $c_{n}$.
+\textup{(\lean{no\_full\_church\_two}, \lean{no\_full\_church\_ge\_two}.)}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+$c_{2} = K\,(K\,I)$ is an application $f\,x$ with $f = K$, so $\hasK\,f = \mathrm{true}$, and
+$x = K\,I$; this is the node $\mathrm{NoKAppKI}$ forbids. Every $c_{n}$ with $n \ge 2$ contains $c_{2}$
+as a subterm (\lean{subterm\_c2\_iterK}), and the invariant is inherited by subterms, so the statement for
+$c_{2}$ gives it for all of them.
+\end{proof}
+
+\begin{proposition}[the threshold is sharp]\label{prop:sharptower}
+$c_{0}$ and $c_{1}$ both occur: $S\,(S\,(S\,(S\,S))\,S)\,K\,I \run{5} I\,r_{1}\,r_{2}\,r_{3}$ for some
+$r_{1},r_{2},r_{3}$, and $S\,S\,S\,K\,I \run{2} K\,I\,(S\,K\,I)$.
+\textup{(\lean{church\_zero\_witness}, \lean{church\_one\_witness}.)}
+\end{proposition}
+
+The first reduct is headed by $c_{0} = I$; the second contains $c_{1} = K\,I$. So the bound $n \ge 2$ in
+Theorem~\ref{thm:H2} is attained, and the obstruction begins exactly where the witnesses stop.
+
+\section{What this does not rule out}\label{sec:notruledout}
+
+\begin{enumerate}
+\item[(a)] \emph{The rules of $K$ and of $I$.} Definition~\ref{def:fulls} has one rule. $K$ and $I$ are
+inert at every position of every statement above. A design that reduces $K\,x\,y$ to $x$ or $I\,x$ to
+$x$ is outside the scope of this paper entirely, and nothing here bears on it.
+
+\item[(b)] \emph{Data that acts.} Every result takes the arguments to be markers that take no step. Designs
+in which the arguments reduce, and in which two structures reduce each other, are untouched. That is the
+escape these obstructions leave open, and it is the natural next question.
+
+\item[(c)] \emph{Contaminated pairs.} Proposition~\ref{prop:sharp} is not a defect but a boundary: once the
+right-hand side carries a copy of the left, Section~\ref{sec:cannot} says nothing. Whether a usable
+machine can be built inside the contaminated regime is open.
+
+\item[(d)] \emph{Occurrence, not behaviour.} Theorems~\ref{thm:G2}--\ref{thm:H2} forbid a \emph{subterm}
+from appearing. A design that achieves the same effect without ever writing that subterm is not
+excluded.
+
+\item[(e)] \emph{Definability.} Neither Theorem~\ref{thm:H1} nor Theorem~\ref{thm:G4} says that $S$ alone
+fails to define a self-applicator or a compositor. $K\,K$ is the self-application of an inert marker, not
+the combinator $M = S\,I\,I$; see Remark~\ref{rem:names}.
+
+\item[(f)] \emph{Numerals.} Theorem~\ref{thm:H2} is about the towers of Definition~\ref{def:tower}. Other
+encodings of numbers in pure $S$ are not addressed.
+
+\item[(g)] \emph{Normalisation.} Nothing here decides whether normalisation of closed pure-$S$ terms is
+decidable; on the behaviour of $S$ under reduction see~\citet{waldmann-ic}.
+
+\item[(h)] \emph{Universality.} Nothing here decides whether $S$ is universal, and nothing here shows that
+pure $S$ has no two-counter machine.
+\end{enumerate}
+
+\section{Limits}\label{sec:limits}
+
+\emph{Shape by shape.} Sections~\ref{sec:cannot} and~\ref{sec:towers} are statements about particular
+shapes reached by applying two invariants. They are not a classification of what pure $S$ can produce
+from inert markers, and we claim none.
+
+\emph{Two invariants, one method.} The demonstration proved in full is Theorem~\ref{thm:rightk}. The
+invariants of Section~\ref{sec:towers} are established by the same argument and are stated here with a
+sketch; a reader who wants them in full must take them from the module.
+
+\emph{Formalisation, and what has \emph{not} been verified for this paper.} The named declarations are
+proved in Lean~4~\citep{lean4} against lean-ski~\citep{leanski}, in two modules:
+\lean{Ski/TwoStoreObstruction.lean} (Sections~\ref{sec:taint}--\ref{sec:sharp}, namespace
+\lean{TwoStoreObstruction}, importing \lean{Ski.SteeredLoop}) at commit \lean{\leancommitG} of the branch
+\lean{kiri/co-reduction}, and \lean{Ski/ChurchObstruction.lean} (Section~\ref{sec:towers}, namespace
+\lean{ChurchObstruction}, same import) at commit \lean{\leancommitH} of the branch
+\lean{kiri/collatz-fractran}. The two live on different branches because they were written separately.
+The following is stated in full because the modules are another session's work.
+\begin{itemize}
+\item \emph{Authorship.} Neither module is the work of this paper's authors. Both were written by another
+session of this research program on 2026-12-23 and placed on the branches named above by that session,
+which also reports a Wizard audit of each.
+
+\item \emph{What was checked for this paper, and how.} The theorem statements quoted above were read
+against the module source, declaration by declaration, and the hypotheses in this paper are those of the
+Lean statements. Definition~\ref{def:fulls} was read against \lean{FullS} to confirm that it has the one
+rule and that $K$ and $I$ carry none; that reading is the basis of
+Section~\ref{sec:notruledout}\,(a). Definition~\ref{def:tower} was read against \lean{iterK} to confirm
+the indexing of Theorem~\ref{thm:H2} and Proposition~\ref{prop:sharptower}, which agree.
+
+\item \emph{Axioms.} The axioms were printed for this paper by a session other than the one that wrote the
+modules, and not from a cached build: a file importing each module and applying \lean{\#print axioms} to
+each name was elaborated outside the package with \lean{lake env lean}, because a package build replays
+cached artefacts and so need not re-elaborate the audit file's \lean{\#guard\_msgs} directives. Every one
+of the nine names checked in \lean{TwoStoreObstruction} and the nine in \lean{ChurchObstruction} depends
+on \lean{propext} and on nothing else: no \lean{Quot.sound}, no \lean{Classical.choice}, no
+\lean{sorryAx}, no \lean{native\_decide}.
+
+\item \emph{What was \emph{not} checked.} This paper's authors did not rebuild either module; the job
+counts reported by the authoring session were not reproduced here. No adversarial review of this
+manuscript has been carried out. The two commits are on unmerged branches, so the module paths are stable
+only relative to those commits.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

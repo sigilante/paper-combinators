@@ -37,8 +37,10 @@ the three-channel obstruction (Theorem 15), proved in full.
 
 The results are proved in Lean 4 against lean-ski, in two modules written by **another session** of this
 program on 2026-12-22: `Ski/PureSObstructions.lean` (namespace `PureSObstructions`, importing
-`Ski.LazyHolder`; 2,523 lines as read, 19 `#print axioms` directives) and `Ski/Step2Reload.lean` (the positive
-counterpart mentioned in the introduction, 13 such directives). Neither module is this paper's work.
+`Ski.LazyHolder`; 2,503 lines as committed) and `Ski/Step2Reload.lean` (the positive counterpart mentioned
+in the introduction). Neither module is this paper's work. Neither carries `#print axioms` directives: those
+were moved into the audit file when the modules were committed. The gate holds 19 names of the first module
+and 16 of the second.
 
 **The commit is in and checked.** `\leancommit` in `main.tex` reads `eef5d2a`, on `origin/p5-zero`. At that
 commit `lake build` completes (1948 jobs, no error), and because that build replays cached artefacts, the axioms
@@ -55,13 +57,12 @@ What was checked for this paper:
 
 What was **not** checked for this paper:
 
-* `lake build` was not run and the printed axioms were not reproduced by this paper's authors. The paper
-  therefore does **not** report these results as gated, audited, axiom-clean or machine-verified in the
-  repository, and Section 8 says so in a marked paragraph. The other session reports a clean build and
-  reports that every exported name depends on no axiom beyond `propext` and `Quot.sound`; the paper
-  carries that as a peer's report, not as a verified fact.
-* The series' usual sentence -- "every numbered result rests on Lean statements using no axioms beyond
-  propositional extensionality and quotient soundness" -- is **not** asserted of this paper.
+* The proofs of `no_two_ignorer_app_gen` and of Theorems 1, A and B were not read line by line. Their
+  statements were read; their bodies were not. If `no_two_ignorer_app_gen` were wrong, Theorem 11 and all of
+  Section 5 would fall with it.
+* `Step2Reload.reload_o`, which the introduction cites, is **not** behind the audit macro, though its axioms
+  were printed. Section 8 says so. That is a gap in the repository, not in the paper.
+* No adversarial review of this manuscript has been carried out.
 
 ## Names in Lean
 
@@ -120,7 +121,6 @@ Remark 13, and only as the reading that motivates the shape of Theorem 11.
 
 * That the inert-data family is ruled out. Nine clauses of Section 7 name directions in which it is not.
 * That further search in that family is dead-end work. Remark 20 withdraws that sentence explicitly.
-* That the results are gated, audited, axiom-clean or machine-verified in the repository.
 * That any two-branch delivery must take one of the shapes treated.
 * That anything here decides whether $S$ is universal.
 

@@ -63,7 +63,7 @@ $S$ when $\alpha$ and the two base terms are. The one demonstration is the reduc
 proof of four runs, the demand on $\alpha$ is met if one closed term $A$ has one property---its
 continuation heads its second argument, for the arguments the loop supplies. That property, like the
 hole it closes, is asked at every reader routing to a target that contains $A$ itself, so it is
-self-referential too. No term with it is known, and the only end-to-end demonstration either route
+self-referential too. No term with it is known, and the only end-to-end exhibit either route
 has---four traced runs that reload three times---hands over a tag built with the combinator $K$, whose
 erasure does work that pure $S$ cannot. Tracing why no $\alpha$ is known leads to a conjectured
 equivalence. The visitor wrapper $\mathrm{cv}(z)=S\,(S\,(S\,(S\,S))\,z)$ deposits the layer
@@ -326,7 +326,7 @@ $3$ & $1450$ & $4644$ & $9353$ & $15577$\\
 \end{tabular}
 \end{center}
 These sixteen figures are the tracer's, recorded with the run; they are not derived from the step
-counts quoted elsewhere in this paper. This is the only end-to-end demonstration either route has, and
+counts quoted elsewhere in this paper. This is the only end-to-end exhibit either route has, and
 it is a trace in $S$ with $K$.
 
 \emph{Where this route stops.} The store has to reach the item $\tau$, and nothing supplies it there:
@@ -537,13 +537,19 @@ For all terms $R$, $v$, $z$ and every term $\mathit{rest}$:
 
 Part (3) says that the escape state---items $[S,\,w(R),\,\cv(v),\dots]$, which is the term
 $\nnn(w(R))\,\cv(v)\,\mathit{rest}$, since $\nnn(u)=S\,S\,u$---really does route. So the obstruction has
-a positive side. It also ties the two routes together: one head step takes Section~\ref{sec:tag}'s
-router-first pair, applied to the loop's visitor, to exactly this state,
+a positive side. It also ties the two routes together, as a claim about the \emph{shape}. A term of the
+shape of Section~\ref{sec:tag}'s router-first pair, carrying the released router $w(R)$ in the router
+slot where that route carries the reader, stands one head step from the escape state,
 \[
-  \jj(w(R))\,x\,\cv(v)\ \run1\ \nnn(w(R))\,\cv(v)\,(x\,\cv(v)),
+  \jj(w(R))\,x\,\cv(v)\ \run1\ \nnn(w(R))\,\cv(v)\,(x\,\cv(v))\quad\text{for every }x,
 \]
-with the visitor's own $w(R)$ in the router position. What $\alpha$ must reach is the shape the tag
-route assembles by hand.
+and hence $46$ steps from the reader, by part~(3) at $\mathit{rest}=x\,\cv(v)$. Only the shape is
+shared. The term $\jj(w(R))\,x$ is not a pair of the tag route, since $x$ need not act as a tag; and
+that route's own pair puts the reader $R$ in the slot, not $w(R)$, so that applied to the loop's visitor
+it reaches $\nnn(R)\,\cv(v)$ in one step and $R\,\cv(v)$ in eight, as Section~\ref{sec:tag} records. The
+escape state is not a state of that eight-step run, which is by inspection of its steps. So the shape
+$\alpha$ must reach is the one Section~\ref{sec:tag} assembles by hand, read with the released router in
+place of the reader.
 
 Parts (1) and (2) show that unfolding $T_3\,(w(R))$ puts $S\,(S\,S)$ immediately in front of the bare
 $w(R)$, and that $\cv(w(R))$ has $T_3\,(w(R))$ as its only item. We argue by hand, with the case
@@ -709,7 +715,8 @@ verified separately to route, $R\,\cv(v)\comes{71}Z\,\cv(v)$.
 ($23{,}714$ terms) reaches the target within $2{,}500$ head steps; $961$ candidates reach a
 reader-headed state. Stop reasons, measured at the $10$-leaf bound ($6{,}918$ terms): $4{,}437$ runs
 ($64.1\%$) were cut off by fuel, $2{,}471$ stopped at an arbitrary visitor's head and $10$ reached head
-normal form; the longest terminating run was $206$ steps.
+normal form; the longest terminating run was $206$ steps. These stop reasons and that longest run are
+recorded, at this rig and this bound, in \lean{notes/checks/p4/zero/trace/t41.out}.
 \item[(b)] \emph{The same demand, reader inert}---a weaker test of a stronger demand. None of the
 $82{,}500$ terms with at most $12$ leaves reaches the target within $700$ steps; $2{,}852$ reach a
 reader-headed state. This sweep was not run with stop-reason tracking, and the breakdown an earlier
@@ -724,7 +731,8 @@ seeds with at most $11$ leaves (that is $\alpha=T_3A$ with at most $15$ leaves) 
 steps. This sweep was not run with stop-reason tracking either.
 \end{enumerate}
 Condition \eqref{eq:rt} requires $\cv(v)$ in front, and no reader-headed state that we checked has it.
-We checked all $1{,}824$ such states at the $10$-leaf bound of (a) and all $2{,}852$ of (b); of the
+We checked all $1{,}824$ such states at the $10$-leaf bound of (a)---recorded, over the $309$ candidates
+that produce them, in \lean{notes/checks/p4/zero/trace/t41.out}---and all $2{,}852$ of (b); of the
 latter, $2{,}812$ carry instead a $\cv$-term built from the visitor's own $w(R)$, and $40$ are not
 $\cv$-terms at all. We did not re-check the states of the candidates that reach the reader only at $11$
 leaves.
@@ -733,7 +741,9 @@ leaves.
 $8$-leaf bound with an eightfold budget gives no new terminations and no hits; (b) at a tenfold budget
 ($7{,}000$) over all $82{,}500$ terms gives no routers and the \emph{identical} $2{,}852$ near misses;
 (d) at a tenfold budget ($6{,}000$) over all $23{,}714$ seeds gives no hits. The truncated runs
-accumulate items rather than converging, which is why a larger budget does not decide them. Where the
+accumulate items rather than converging, which is why a larger budget does not decide them: all
+$4{,}437$ runs that (a) cut off at the $10$-leaf bound gain items along the spine, about $0.47$ per step
+on the average and none of them shrinking \textup{(\lean{notes/checks/p4/zero/trace/t41.out})}. Where the
 stop reasons were recorded---clauses (a) and (c)---about $64\%$ of the runs were cut off by fuel.
 
 \emph{Regime.} The store $y$ and the code $\nnn(u)$ are held opaque; in the three sweeps that the audit
@@ -742,10 +752,15 @@ parameter $v$ is an inert atom, which is forced: Definition~\ref{def:router} qua
 visitor, and \eqref{eq:rt} pairs the visitor supplied with the same one in the target, so reaching the
 reader with any other visitor in front is worthless. Reduction is head reduction with the $S$ rule. A
 match is exactly the relation $\comes n$---a head prefix with arbitrary trailing items---and nothing
-stricter. The tracer was checked against the Lean step function and head-run predicate on $4{,}000$
-random terms and on every start of the test harness with at most $7$ leaves, with no disagreement, and
-the step counts quoted from Lean in Sections~\ref{sec:setting}--\ref{sec:reduction} ($38$, $4$, $5$,
-$16$ and $4$) were cross-checked against it. An independent audit of these bounds confirmed them with
+stricter. The tracer is the canonical mirror of the Lean definitions,
+\lean{notes/checks/lib/ski.py}, whose self-test reproduces seven fixed step counts---six of them proved
+in Lean, among them \eqref{eq:cvpick}, \eqref{eq:wroutes} and \eqref{eq:launch}, and the seventh the
+eight-step trace quoted at the end of this section---and a review of the sweeps agreed with the tracer
+on every start of the test harness with at most $7$ leaves. A differential test of the tracer against
+the Lean's own step function is owed and does not exist, so the mirror's validation is those seven
+cases and that agreement, and no more. The step counts quoted from Lean in
+Sections~\ref{sec:setting}--\ref{sec:reduction} ($38$, $4$, $5$, $16$ and $4$) were cross-checked
+against the mirror. An independent audit of these bounds confirmed them with
 corrections, all of which are incorporated above, and re-ran the sweeps it covered---(a), (b) and the
 sweep that clause (c) later replaced---under a more generous set of targets, adding the pair $q$, the
 term $\mathrm{oo}(q,t)$, the visitor $\mathrm{vk}\,\mathrm{qf}\,(\mathrm{oo}(q,t))$, $D$ and
@@ -810,8 +825,10 @@ statement of Corollary~\ref{cor:alphafirst} (namespace \lean{Necessity} of \lean
 and the library facts used in Sections~\ref{sec:setting}--\ref{sec:front}: \lean{Launch.L1\_launch},
 \lean{LoopContract.hl\_hold}, \lean{LoopContract.PairC.hl}, \lean{LastingPair.hl\_second},
 \lean{LoopContract.chain\_mus}, \lean{ReusedLoop.cl\_closed} and the loop's own rules in
-\lean{ReusedLoop}, \lean{FirstReader}, \lean{LastingPair}, \lean{Launch}, \lean{SameCopy},
-\lean{StackTable} and \lean{MuPair}. The Lean build was not re-run for this paper; the gate's
+\lean{ReusedLoop}, \lean{FirstReader}, \lean{LastingPair}, \lean{Launch}, \lean{LoopContract},
+\lean{SameCopy}, \lean{StackTable} and \lean{MuPair}---so the relation $\comes n$ itself
+(\lean{LoopContract.Go}), the one step of the second side (\lean{LoopContract.front}) and the store
+chains (\lean{LoopContract.Chain}) are gated. The Lean build was not re-run for this paper; the gate's
 acceptance is the one recorded for that commit.
 \item \emph{Machine-checked but not gated}: the statements of Section~\ref{sec:tag} and of
 Sections~\ref{sec:front}--\ref{sec:reduction} are proved in scratch files of the research notes, with no
@@ -835,8 +852,14 @@ does not name the two arguments, is gated as \lean{LastingPair.cv\_picks}.
 in Section~\ref{sec:cost}, the distance distribution, the location of the two router-carrying items at
 the deposit, the saturation of Remark~\ref{rem:silent}, the nine-step trace of the deposit, the
 $7$-leaf bound on two adjacent copies, and the sixteen step counts of Section~\ref{sec:tagK}. These are
-machine traces, recorded with their bounds; they are not proofs.
-\item \emph{By hand}: the argument that the crux position is forced, the case analysis after
+machine traces, recorded with their bounds; they are not proofs. Clause (a)'s stop reasons, its longest
+terminating run, its $1{,}824$ reader-headed states and the item accumulation of its truncated runs are
+recorded in \lean{notes/checks/p4/zero/trace/t41.out}, and the one head step of
+Section~\ref{sec:cost}'s shape claim, with the $46$ steps it gives to the reader, in
+\lean{notes/checks/p4/zero/trace/t40.out}. Like the Lean scratch files, these records are not public.
+\item \emph{By hand}: the argument that the crux position is forced, the inspection that shows the
+escape state to be no state of the tag route's eight-step run (Section~\ref{sec:cost}), the case
+analysis after
 Conjecture~\ref{conj:cost}, the self-similarity of the escape, Remark~\ref{rem:clock}'s reading of the
 refill as a clock, the converse in Theorem~\ref{thm:endless}(3), the two links named in
 Corollary~\ref{cor:alphafirst}, the inspection that certifies the labels of Lemma~\ref{lem:order} as

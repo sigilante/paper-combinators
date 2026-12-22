@@ -14,7 +14,7 @@ Two routes for the zero branch of the S30 loop, and one reduction.
   router first, as `j(R) tau`, so the store must travel behind the router in an item called a *tag*.
   The tag is defined behaviourally (Definition 1); if a term `D` hands the branch's visitor a tag, the
   loop reloads without end (Theorem 4), and the start is pure S when `D` is. **No `D` that hands over
-  tags is known**, pure or otherwise. Section 3.1 is the one end-to-end demonstration either route has:
+  tags is known**, pure or otherwise. Section 3.1 is the one end-to-end exhibit either route has:
   four traced runs, for `m = 0,1,2,3`, each completing three reloads, with a `D` that contains `K` --
   and `K`'s erasure is what makes the tag arrive, which pure S cannot do. It is a trace, not a theorem.
 * **Sections 4--5, the store in front.** `hl(y, rho)` is a pair of the loop for *any* `rho` that routes
@@ -98,12 +98,12 @@ Numbers are those of the built PDF (one shared counter).
 | Remark 8 (both routes give a clock, not a counter) | By hand, from S46 Proposition 2 (constant reloads) |
 | Theorem 10 (the reduction) -- **the one demonstration**, given in full | Scratch Lean `P5g.router_of_crux`, with `t3_hands`, `cv_hands`, `w_routes`, `front_diverges`, `pure_start`. Sufficiency only: `router_of_route` is one-directional, and "the crux is forced" is by hand -- and is too narrow, since two items at the deposit carry the router |
 | Proposition 11 (the deposited layer, and the escape term routes) | **Gated**: `Cost.t3_deposits`, `Cost.cv_spine` (both `rfl`), `Cost.escape_routes` (45 steps) |
-| The escape state is one step from the tag route's own pair | One head step, shown in Section 7; stated there rather than cited |
+| The escape state is one head step from a term of the tag route's *shape* carrying the released router `w R` | One head step, shown in Section 7 and recorded in `trace/t40.out` (1 step to the escape, 46 to the reader). A claim about the shape only: `j(w R) x` is **not** a pair of the tag route (`x` need not act as a tag), and that route's own pair carries the reader `R` there, reaching `nn R (cv v)` in one step and `R (cv v)` in eight, with the escape state in none of those eight steps (by inspection of them) |
 | Conjecture 12 (the cost law: the deposit routes iff the item after the visitor heads **one of its router-carrying arguments**) | **Traced, not proved, in either direction.** Corrected from an earlier draft, which said "is a second-picker": at step 9 **two** items carry the router (items 2 and 4) and both reach the reader in 38 steps, by `w_routes`, which absorbs trailing items; located in `trace/t38.out`. The nearest proved statement is Proposition 11(3), which routes from the *escape* state, not the deposit. `Cost.Route` and `Cost.CostLaw` are definitions, proved nowhere |
 | Lemma 13 (ordering law), **statement only** | **Gated**: `SpineOrder.ordering_law_hd`, `ordering_law_state`, `Ordered_stepL`, `erase_stepL`, `stepL_relab`, `labels_stepL`. The paper no longer carries the proof: Remark 15 says the law constrains nothing at the crux, so only Corollary 14 is used. The labels are certified as origins by `stepL_relab` + `labels_stepL` **plus inspection**, not by the erasure simulation; the full ancestor statement has no formal counterpart |
 | Corollary 14 (no origin-0 item behind an origin-≥1 item) | **Gated in its origin-list form**: `Necessity.zero_not_after`, `router_origins`, `alpha_item_first`, `le_after`. The reading in terms of descent needs two further links -- which entry of `origins` is the loop's visitor, and origin 0 = "descends from `alpha`" -- and both are by inspection. The paper says so in the Corollary and in Section 9 |
 | Remark 15 (the ordering law is silent at the crux: origins saturate) | Measured (`trace/t27.py`), **on four `alpha` only** (`T3`, `T3 (S S)`, `S (S S)`, `S S`), which the remark now states. The paper withdraws the earlier claim that the law supports an item-counting argument |
-| Section 8, clauses (a)--(d) and the fuel figures | Evidence only. Gnome-audited (CONFIRMED-WITH-CORRECTIONS); recorded as `L-Lean.RouterEnum.1` in `~/Code/ski/notes/LAWS.md`. Clause (a)'s stop reasons re-run and reproduced exactly (`trace/t38.out`); clauses (b) and (d) **had no stop-reason run and their breakdowns are withdrawn** |
+| Section 8, clauses (a)--(d) and the fuel figures | Evidence only. Gnome-audited (CONFIRMED-WITH-CORRECTIONS); recorded as `L-Lean.RouterEnum.1` in `~/Code/ski/notes/LAWS.md`. Clause (a)'s stop reasons re-run and reproduced exactly (`trace/t38.out`); its stop reasons, longest terminating run (206 steps), 1,824 reader-headed states over 309 candidates and item accumulation (about 0.47 per step, none shrinking) are recorded at the law's own rig and bound in `trace/t41.out`; clauses (b) and (d) **had no stop-reason run and their breakdowns are withdrawn** |
 | Question 16 (does a router exist? does any `D` hand over tags?) | Open |
 
 ## What the paper deliberately does not claim
@@ -118,6 +118,22 @@ Numbers are those of the built PDF (one shared counter).
 
 ## Status
 
+- 2026-12-22: the four conditions of the second Witchhunter pass are applied, and the paper still
+  builds to 18 pages (latexmk, no errors, no undefined references). (1) **The bridge sentence of
+  Section 7 is rewritten as a claim about the shape**: the escape state is one head step from a term of
+  the tag route's shape carrying the *released* router `w R`, and 46 steps from the reader by
+  Proposition 11(3); `j(w R) x` is not a pair of that route, and the route's own pair carries the
+  reader. The old sentence said one head step took "Section 3's router-first pair, applied to the
+  loop's visitor, to exactly this state", which is false of that pair: it reaches `nn R (cv v)` in one
+  step and `R (cv v)` in eight. (2) Clause (a)'s **three previously unrecorded figures are recorded**,
+  at the law's own rig and bound, in `trace/t41.out`, and Sections 8 and 9 cite it. (3) The
+  **tracer-validation sentence is weakened to what the tree supports**: the canonical mirror
+  `notes/checks/lib/ski.py` and its seven-case self-test, plus a review's agreement at 7 leaves; the
+  claim of 4,000 random terms is gone and the owed differential test against the Lean's step function
+  is stated as owed. (4) **`LoopContract` is added to Section 9's gated-namespace list**, with
+  `Go`, `front` and `Chain` named. Also, per the same ruling, the second sense of "demonstration" (the
+  `K` instance) is renamed to "exhibit", so that the series' term of art keeps one meaning. Declined,
+  on the user's ruling: the reviewer's finding 6 (Lemma 13's free `D`, `np_second`'s 8 steps).
 - 2026-12-22: merged draft, 18 pages. **s48 absorbs s47** (the user's decision): the tag route is
   Section 3, "the route this replaces", keeping the tag's behavioural definition, that route's
   conditional theorem and the `K` instance, and dropping the absorbed draft's duplicated setting and

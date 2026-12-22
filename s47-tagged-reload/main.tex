@@ -53,9 +53,9 @@ In a loop of pure $S$ from an earlier paper, a program written once takes the le
 the store is empty, the run calls a program that lies at the bottom of the store. For the loop to go on,
 this program must start it again on a new store. We give such a program, with $64$ leaves, and prove a
 conditional theorem: if a term $D$ hands a certain visitor a \emph{tag} on a store, then the loop reloads
-without end. A tag is defined by what it does and not by its shape, and the proof uses nothing else about it. We
-know no pure-$S$ term $D$ that meets the condition, so for pure $S$ the theorem may be vacuous. With the
-combinator $K$ allowed in $D$ the parts fit together: machine traces of four passes each, for stores
+without end. We define a tag by what it does, not by its shape, and the proof uses nothing else about it. We
+know no pure-$S$ term $D$ that meets the condition, so for pure $S$ the theorem may be vacuous. If $D$ may
+contain the combinator $K$, the parts fit together: machine traces of four passes each, for stores
 of $0$, $1$, $2$ and $3$ letters, show the loop reloading three times, always with a store of the same size. Nothing here shows that $S$ is universal.
 \end{abstract}
 
@@ -71,11 +71,11 @@ of equal letters on a base; a \emph{loop program}, written once, takes the lette
 when none is left, the base calls a program that it holds. We call that program the \emph{zero program}.
 
 The second half is harder. The loop runs on a term that holds a store, and at zero that store is used
-up. So the zero program must restart the loop on fresh material, and it is called with little to work on: a term of the form $S\,S\,u$, and a \emph{reader} that leads back into the loop. It can hold a new store as part of its
-own text; but then each reload uses up one level of nesting, and the number of reloads is fixed by the
-start~\citep{s45}. One would like it to build a store around the term $S\,S\,u$ instead and hand the result
-to the reader. By~\citep{s45} no $S$-term does this when $u$ and the reader are inert atoms. Answers of
-other shapes are not ruled out there.
+up. So the zero program must restart the loop on fresh material, and it receives little to work on: a term of the form $S\,S\,u$, and a \emph{reader} that leads back into the loop. It can hold a new store as part of its
+own text; but then each reload uses up one level of nesting, and the start fixes the number of
+reloads~\citep{s45}. One would like it to build a store around the term $S\,S\,u$ instead and hand the result
+to the reader. No $S$-term does this when $u$ and the reader are inert atoms~\citep{s45}. That result leaves
+answers of other shapes open.
 
 Here the new store comes from elsewhere. The loop of S30 carries a second term $D$, which stays in
 reach, unchanged, in every round. Our zero program does not build a store. It sends out a visitor that travels through
@@ -149,8 +149,8 @@ A \emph{pair} with \emph{first side} $y$ is a term $q$ that, for all $o$ and $w$
 \begin{equation}\label{eq:pair}
   q\,(\Lambda\,o)\hd o\,\rho_o,\qquad q\,\rho_o\hd y\,\rho_o,\qquad q\,\sigma(w)\hd\Ds\,\sigma(w).
 \end{equation}
-S30 asks more of a pair, that $q\,x$ comes to $x\,(y\,x)$ for every $x$. The pair made at zero does not do this, and we ask only for
-the runs that the loop needs. By~\eqref{eq:sigma} and Lemma~\ref{lem:s30}(i), $\pr y{\Ds}$ is a pair with first side $y$.
+S30 asks more of a pair, that $q\,x$ comes to $x\,(y\,x)$ for every $x$. The pair made at zero does not, so
+we ask only for the runs that the loop needs. By~\eqref{eq:sigma} and Lemma~\ref{lem:s30}(i), $\pr y{\Ds}$ is a pair with first side $y$.
 A term $R$ is a \emph{reader for $D$} if $R\,\sigma(w)\hd\Ds\,\sigma(w)$ for all $w$.
 
 \begin{lemma}\label{lem:call}
@@ -210,8 +210,7 @@ A term $V$ of the second kind goes to the right twice, first in~(ii) to $h_R\,V$
 \begin{equation}\label{eq:out}
   \Z\,n\,R\hs{33}w_R\,\sigma(w_R)\hs{38}R\,\sigma(w_R).
 \end{equation}
-If instead $V$ is of the first kind, then in~(iii) it goes to the left, and (iv) starts a round on the pair $\J_R\,V$. It is
-used in this way in Lemma~\ref{lem:launch} below.
+If instead $V$ is of the first kind, then in~(iii) it goes to the left, and (iv) starts a round on the pair $\J_R\,V$. Lemma~\ref{lem:launch} below uses this case.
 
 If $R$ is a reader for $D$, the run goes on from~\eqref{eq:out} to $\Ds\,\sigma(w_R)$ and then to $\Cl\,\sigma(w_R)\,(D\,\sigma(w_R))$. The loop program
 now meets a visitor that is not of the form $\sigma(S\,q)$, and it lets this one through to $D$.
@@ -233,7 +232,7 @@ uses of~\eqref{eq:sigma} finish:
 
 \section{Tags and the theorem}\label{sec:main}
 
-So $D$ is called on the visitor $\sigma(w_R)$, followed by the term $\eta_R$, which depends on $R$ and $D$ only. We now say what $D$ should do.
+So $D$ is called on the visitor $\sigma(w_R)$, followed by the term $\eta_R$, which depends only on $R$ and $D$. We now say what $D$ should do.
 
 \begin{definition}\label{def:tag}
 A term $\tau$ \emph{acts as a tag} on $y$ if
@@ -245,10 +244,10 @@ The term $D$ \emph{hands over tags} if for every reader $R$ for $D$ and every li
 and a term $\tau$ that acts as a tag on $y$, such that the head run of $D\,\sigma(w_R)\,\eta_R\,\vec s$ reaches $\sigma(w_R)\,a\,\tau\,\vec s\,'$.
 \end{definition}
 
-Clause~(i) says that $\tau$ is of the first kind and does not lose its second argument; clause~(ii) says that it shows a loop visitor the store. For every $y$ and $H$ the
-term $\T\,(S\,y\,H)$ acts as a tag on $y$. By~\eqref{eq:T}, $\T\,(S\,y\,H)\,v\,x\hs4v\,(S\,y\,H\,v)\,x$, which is clause~(i). For $v=\rho_o$, which is of the
-first kind, $4$ more steps lead to $S\,y\,H\,\rho_o$ and one more to $y\,\rho_o$. This is the literal tag. The definition also admits
-terms that turn into it, or only imitate it, when they are called.
+Clause~(i) says that $\tau$ is of the first kind and does not lose its second argument; clause~(ii) says that it shows a loop visitor the store. For every $y$ and $H$ the \emph{literal tag} $\T\,(S\,y\,H)$ acts as a
+tag on $y$. By~\eqref{eq:T}, $\T\,(S\,y\,H)\,v\,x\hs4v\,(S\,y\,H\,v)\,x$, which is clause~(i). For $v=\rho_o$, which is of the
+first kind, $4$ more steps lead to $S\,y\,H\,\rho_o$ and one more to $y\,\rho_o$. The definition also admits
+terms that turn into the literal tag, or only imitate it, when they are called.
 
 \begin{lemma}\label{lem:launch}
 Let $\tau$ act as a tag on $y$, let $R$ and $a$ be terms, and put $q=\J_R\,\tau$. Then
@@ -279,9 +278,9 @@ never ends. If $D$ is an $S$-term, then so is the start.
 \end{theorem}
 
 \emph{Limits.} We know no $S$-term $D$ that hands over tags. If there is none, the theorem says nothing about pure $S$. The condition is
-sufficient; we do not claim that an endless loop of this kind needs it. It is also more than the proof uses: Definition~\ref{def:tag} asks for
-the tag at every reader for $D$, among them $\Ds$ itself, which no run of the loop reaches, while the proof uses it only at the readers
-$\rho_o\,\nu_u$. A term $D$ that fails the definition at the other readers may still give an endless run. The theorem does not show that $S$ is
+sufficient; we do not claim that an endless loop of this kind needs it. The condition is also more than the
+proof uses. Definition~\ref{def:tag} asks for a tag at every reader for $D$, among them $\Ds$ itself, which
+no run of the loop reaches; the proof asks for one only at the readers $\rho_o\,\nu_u$. A term $D$ that fails the definition at the other readers may still give an endless run. The theorem does not show that $S$ is
 universal. The only $D$ with which we have seen the parts work contains $K$ (Section~\ref{sec:K}), and the Lean proof is outside the library's
 axiom audit (Section~\ref{sec:lean}).
 
@@ -315,7 +314,7 @@ reload to the next, since $y$ may depend on $R$ and on~$\vec s$.
 
 \section{An instance with \texorpdfstring{$K$}{K}}\label{sec:K}
 
-The parts can be seen at work if $D$ may contain $K$, with the rule $K\,a\,b\to a$ at the head. This leaves pure $S$, and what follows is a machine
+We can see the parts at work if $D$ may contain $K$, with the rule $K\,a\,b\to a$ at the head. This leaves pure $S$, and what follows is a machine
 trace, not a theorem. Let $y=\mu^m\beta$, $\tau=\T\,(S\,y\,S)$ and
 \[
   D=S\,(K\,K)\,\bigl(S\,(S\,(S\,K\,K)\,(K\,S))\,(K\,\tau)\bigr).
@@ -323,8 +322,7 @@ trace, not a theorem. Let $y=\mu^m\beta$, $\tau=\T\,(S\,y\,S)$ and
 With the rule for $K$, seven head steps lead from $D\,x\,z$ to $x\,(K\,S\,x)\,(K\,\tau\,x)$.
 What $D$ hands over is not $\tau$ but $K\,\tau\,x$, a term that turns into $\tau$ when it is called.
 
-We traced the head run of $\Cl\,\sigma(S\,q_0)\,S$ for this $D$ and $m=0,1,2,3$, and stopped at the fourth call of $\Z$, so that three reloads are
-complete in each run. In the trace an inert atom stands for
+We traced the head run of $\Cl\,\sigma(S\,q_0)\,S$ for this $D$ and $m=0,1,2,3$, stopping at the fourth call of $\Z$, so each run completes three reloads. In the trace an inert atom stands for
 the subscript of $\J_S$ in $\beta$; it does not come to the head. Each of the four \emph{passes} consists of $m$ calls of letter programs
 $\varphi$, for the stores with $m-1,\dots,0$ letters in this order, and then one call of $\Z$. So every reload in these runs
 has the same size $m$, that of the store written into~$D$. The calls of $\Z$ come after the following numbers of steps.
@@ -340,25 +338,24 @@ $3$ & $1450$ & $4644$ & $9353$ & $15577$\\
 \bottomrule
 \end{tabular}
 \end{center}
-For $m=0$ the first two numbers agree with the steps counted in the proof: these add up to $91$ before the first call, and
-to $458=549-91$ from there to the second, with $7$ steps for $D$ and one step of $K$ at each of the four calls of $K\,\tau\,x$.
+For $m=0$ the first two numbers agree with the steps counted in the proof, which add up to $91$ before the
+first call and to $458=549-91$ from there to the second, with $7$ steps for $D$ and one step of $K$ at each of the four calls of $K\,\tau\,x$.
 
 \section{The Lean statements}\label{sec:lean}
 
 The theorem is stated and proved in Lean~4~\citep{lean4}, over the definitions and rules of the library lean-ski~\citep{leanski}.
-The proof compiles, and no theorem of the file uses an axiom beyond \lean{propext} and \lean{Quot.sound}. But it is a separate file.
-It is not part of the library or covered by its axiom audit. It has had one review, whose verdict was sound with gaps: it found no false
-theorem, traced every step of the composition, and checked the axioms of every theorem and not only of those the file prints. That review
-also supplied the hypotheses
-of purity, which were stated nowhere: the Lean type of terms has constructors for $K$ and $I$, so that being closed is free and being an
+The proof compiles, and no theorem of the file uses an axiom beyond \lean{propext} and \lean{Quot.sound}. But the proof lives in a separate file, outside the library and outside its axiom audit. It has had one
+review, with the verdict \emph{sound with gaps}. That review found no false theorem, traced every step of the composition, and checked the axioms of every theorem and not only of those the file prints. It also supplied
+the hypotheses of purity, which the Lean file stated nowhere: the Lean type of terms has constructors for $K$ and $I$, so that being closed is free and being an
 $S$-term is not. The second sentence of Theorem~\ref{thm:main} is \lean{pure\_start\_lit}; the first does not mention purity.
 \todo{availability of the file}
 
 Table~\ref{tab:lean} gives the names. The Lean form is a little more general. It allows any term in place of the subscript of $\J_S$
-in $\beta$. Also \lean{Hands} takes the class of stores as a parameter: Theorem~\ref{thm:main} is the case of the literal stores
-$\mu^m\beta$, and it is derived from the case of a wider class, in which a store too is described only by its runs
-(\lean{endless\_of\_hands}), where the demand on $D$ is accordingly weaker. The theorem states
-that for every $n$ there is a head run of at least $n$ steps, which is what ``never ends'' means here, as a term has at most one head step.
+in $\beta$. The predicate \lean{Hands} also takes the class of stores as a parameter.
+Theorem~\ref{thm:main} is the case of the literal stores $\mu^m\beta$, and we derive it from the case of a
+wider class (\lean{endless\_of\_hands}), in which a store too is described only by its runs, so that the
+demand on $D$ is weaker. The theorem states that for every $n$ there is a head run of at least $n$ steps.
+That is what ``never ends'' means here, since a term has at most one head step.
 The head steps of these Lean statements are steps of $S$ only, so nothing in Section~\ref{sec:K} is proved there.
 
 \begin{table}[ht]
@@ -381,11 +378,11 @@ pair; reader for $D$ & \lean{PairL}; \lean{Rt} & hands over tags & \lean{Hands}\
 \section{What is open}\label{sec:open}
 
 \emph{Is there an $S$-term $D$ that hands over tags?} An $S$-term can write the literal tag, since by~\eqref{eq:T}
-$\U_{S\,y}\U_\T M\,H\hs4M\,(\T\,(S\,y\,H))$. What we do not know is how to bring $\sigma(w_R)$ to the head with a
-tag as its second argument. The instance with $K$ suggests a weaker aim, a term $f\,\sigma(w_R)$ that begins to act as a tag only when it is
-called. And if such a $D$ exists, a machine needs more: the store handed over must depend on what the run has computed, while one
-fixed store in $D$ gives reloads of one size, a clock and not a counter. Definition~\ref{def:tag} leaves the store free to vary; what fixes it in
-Section~\ref{sec:K} is the one $D$ there.
+$\U_{S\,y}\U_\T M\,H\hs4M\,(\T\,(S\,y\,H))$. We do not know how to bring $\sigma(w_R)$ to the head with a tag
+as its second argument. The instance with $K$ suggests a weaker aim, a term $f\,\sigma(w_R)$ that begins to act as a tag only when it is
+called. And if such a $D$ exists, a machine needs more. The store handed over
+must depend on what the run has computed; one fixed store in $D$ gives reloads of one size, a clock and not a
+counter. Definition~\ref{def:tag} leaves the store free to vary; the one $D$ of Section~\ref{sec:K} fixes it.
 
 {\footnotesize
 \bibliographystyle{plainnat}

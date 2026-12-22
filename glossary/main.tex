@@ -986,12 +986,13 @@ possibly inside one); head steps are f-steps. By S7, Thm.~5 (\texttt{HeadRec.the
 $t\red_f u$ and $t\red C[u]$, then $C=[\,]$.
 \end{entry}
 
-\begin{entry}{g:family}{family, class, type, $\sigma$}{2026-11-26}
+\begin{entry}{g:family}{family, class, type, $\sigma$}{2026-12-22}
 \src{S8, \S3}
 \lean{\texttt{Ncfp.cor\_X1}, \texttt{Ncfp.ncfp\_X1}}
 A collection of classes $Z_i$, each with a type $[Y]$ or $[Y_1,Y_2]$ of classes or $\sigma$ (at least
 one a class) that its members' hnf items follow, where $\sigma$ is the set of normalizing terms of
-size at most a fixed $M$. S8, Lemma~11 builds a family from $p\conv E[p]$.
+size at most a fixed $M$. S8, Lemma~11 builds a family from $p\conv E[p]$. The visitor $\sigma(w)$ of S47 (provisional) is a
+different $\sigma$ (\see{g:visitor}).
 \end{entry}
 
 \begin{entry}{g:fin}{$\mathrm{Fin}(t)$}{2026-11-26}

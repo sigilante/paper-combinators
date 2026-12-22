@@ -288,7 +288,7 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\mathrm{hl}(y,X)$}{store-in-front pair}{S48 (provisional), \S3}{g:store-in-front}
 \sym{$\alpha$, $A$}{a router; a crux}{S48 (provisional), Defs.~2, 5}{g:router}
 \sym{$D_{\alpha,y}$, $Z_{\alpha,y}$}{program of the zero branch; its target}{S48 (provisional), \S3, \S4}{g:router}
-\sym{$\mathrm{ro}(t)$}{origin of the rightmost leaf}{S48 (provisional), Lemma~9}{g:ordering-law}
+\sym{$\mathrm{ro}(t)$}{label of the rightmost leaf}{S48 (provisional), Lemma~9}{g:ordering-law}
 \hline
 \multicolumn{4}{@{}l}{\emph{Working labels (Part II)}}\\
 \sym{$\approx$}{equal infinitary normal forms; also $\conv$}{LOCK1-structure \S0}{g:wl-bad-pair}
@@ -727,8 +727,9 @@ Conjecture. From the deposit state the head run reaches the reader if and only i
 $\alpha$ leaves immediately after the loop's visitor is a second-picker. Neither direction is proved:
 the positive half at that item $=\mathrm{cv}(v)$ is a trace, and the nearest proved statement, that the
 escape state routes (S48, Prop.~7(3)), starts from a different state. It is the first account that
-fits every measurement of S48: the distance $2$ that no candidate attains, the cost of one $S$, the
-escape when the visitor appears twice, and the failure of the four bounded searches.
+fits every measurement of S48: the distance $2$ that no candidate attains in the sweep over the
+$2{,}056$ pure $\alpha$ of at most $9$ leaves, the cost of one $S$, the escape when the visitor appears
+twice, and the failure of the four bounded searches.
 \see{g:deposit}, \see{g:second-picker}, \see{g:router}
 \end{entry}
 
@@ -777,11 +778,12 @@ is the existence of a common reduct, and normal forms are unique. \see{g:normali
 A term $A$ such that for every $R$ that routes to $Z_{T_3A,y}$ and every $v$ the continuation
 $q=A\,\mathrm{cv}(w(R))\,\mathrm{cv}(v)$ heads its second argument on the two arguments the loop
 supplies: $q\,(v\,q)\,((w(R)\,\mathrm{cv}(v))\,q)$ comes to $(w(R)\,\mathrm{cv}(v))\,q$, whatever
-follows. Theorem (S48, Thm.~6): if $A$ is a crux for $y$ then $T_3\,A$ is a router for $y$, so one
-closed term with this one property gives the endless run of S48, Thm.~3; machine-checked in a scratch
-file, not under the axiom gate. The route is sufficient and not necessary, the argument that the
-position is forced is by hand, and a search over the $6{,}918$ pure $A$ of at most $10$ leaves found
-none, $64\%$ of its runs cut off by fuel. \see{g:router},
+follows. Theorem (S48, Thm.~6): if $A$ is a crux for $y$ then $T_3\,A$ is a router for $y$, so, when $y$
+is also a store chain over $C$, one closed term with this one property gives the endless run of S48,
+Thm.~3; machine-checked in a scratch file, not under the axiom gate. The route is sufficient and not
+necessary, the argument that the position is forced is by hand, and a search over the $6{,}918$ pure
+$A$ of at most $10$ leaves, at one firing reader and on the arguments the chain supplies, found none,
+$64\%$ of its runs cut off by fuel. \see{g:router},
 \see{g:second-picker}, \see{g:cost-law}
 \end{entry}
 
@@ -1831,7 +1833,8 @@ it lies in $a_i$, and give each item of a later state the origin of its rightmos
 state of the head run the origins along the spine---the head leaf's own, then the items' in
 order---are non-decreasing. The proof runs the reduction a second time over labelled leaves, since an
 origin is a fact about the history of the run and not about the reduct; the hereditary form of the
-invariant is what a step preserves. The lemma holds per state and not across states: the head origin
+invariant is what a step preserves, and that each label is its leaf's ancestor's label in the start has
+no formal counterpart. The lemma holds per state and not across states: the head origin
 can drop at the next step. It constrains one number per item, and in the router runs instrumented the
 origins \emph{saturate}: every item comes to end in the loop visitor's material, so from some step on
 every item has that visitor's origin. The crux state lies inside the saturated region, where all three
@@ -2380,8 +2383,8 @@ window by $\args(x)\app[z,\,y\,z]$. A step fires iff its seat is $F$. \see{g:fir
 
 \begin{entry}{g:second-picker}{second-picker}{2026-12-22}
 \src{S48 (provisional), \S6}
-A term that heads its second argument. Every visitor is one, since $\mathrm{cv}(z)\,p\,q$ comes to
-$q\,(z\,q)\,(p\,q)$ in five steps, $\mathrm{cv}(S)$ among them. The cost law asks for a second-picker
+A term that heads its second argument. Every visitor is one, since $\mathrm{cv}(z)\,p\,q$ comes to $q$
+in five steps (\see{g:visitor}), $\mathrm{cv}(S)$ among them. The cost law asks for a second-picker
 in the item immediately behind the loop's visitor; if it holds, the reading of the ordering law puts
 that item's rightmost leaf in a visitor's descent, leaving two candidates, the visitor itself and the
 term the crux asks for.
@@ -2589,7 +2592,9 @@ The term $\mathrm{hl}(y,X)=S\,(T_3\,y)\,X=\mathrm{cv}(y)\,X$, the visitor wrappe
 a second side: in five steps it hands every $V$ the pair $(y\,V,X\,V)$, first side first.
 Proposition (S48, Prop.~1): if $\rho$ routes to $Z$ then $\mathrm{hl}(y,\rho)$ is a pair of the loop
 over $Z$ with first side $y$---it hands the reader a visitor of the reader's own, passes that visitor
-to $y$, and routes the loop's visitors to $Z$---and $y$ is arbitrary. A pair assembled router first
+to $y$, and routes the loop's visitors to $Z$---and $y$ is arbitrary. Gated are the components, among
+them the five-step hand and the step counts $43$, $5+4$, $10$ of the literal pair class; the
+proposition itself is machine-checked in a scratch file. A pair assembled router first
 must instead carry the store in the item behind the router, a tag; with the store in front the store
 is a parameter, and the zero branch needs no tag of any kind. \see{g:tag}, \see{g:router},
 \see{g:visitor}, \see{g:zero-branch}
@@ -2649,8 +2654,8 @@ A term $\tau$ \emph{acts as a tag} on $y$ if (i) for all $v$ and $x$ there are $
 $\tau\,v\,x$ coming to $v\,a\,b$ and $b$ coming to $x$, so that $\tau$ is of the first kind and does
 not lose its second argument, and (ii) $\tau\,\rho_o\,a$ comes to $y\,\rho_o$ for all $o$ and $a$---with
 $\rho_o$ the round's own term of the first kind, from S30---so that it shows a loop visitor the term $y$. The definition is behavioural: it asks nothing of the shape
-of $\tau$, and the \emph{literal tag} $\mathsf T\,(S\,y\,H)$, which acts as a tag on $y$ for every $y$
-and $H$, is one instance among terms that only turn into it or imitate it when called. A term $D$
+of $\tau$. The \emph{literal tag} $\mathsf T\,(S\,y\,H)$ acts as a tag on $y$ for every $y$ and $H$, and
+the definition admits besides it terms that turn into it, or only imitate it, when they are called. A term $D$
 \emph{hands over tags} if for every reader $R$ for $D$ and every list $\vec s$ of trailing items the
 head run of $D\,\sigma(w_R)\,\eta_R\,\vec s$ reaches $\sigma(w_R)\,a\,\tau\,\vec s\,'$ for some $a$ and
 $\vec s\,'$, \emph{a store} $y$, and a $\tau$ that acts as a tag on $y$; here $\sigma(w_R)$ is the
@@ -2658,8 +2663,8 @@ visitor that the zero program sends out and $\eta_R$ the term behind it, which d
 and $D$. The endless run of S47,
 Thm.~7 rests on that last clause: clauses (i) and (ii) put no demand on $y$, so with $y$ left free the
 next pair's first side need not be a store, and the theorem's induction, which asks for a store there
-at every reload, does not go through. No $S$-term is known to hand
-over tags, and for pure $S$ the theorem may therefore be vacuous. \see{g:visitor},
+at every reload, does not go through. No term is known to hand over
+tags, in pure $S$ or with constants, so the theorem may be vacuous. \see{g:visitor},
 \see{g:zero-program}, \see{g:store-in-front}
 \end{entry}
 
@@ -2857,7 +2862,8 @@ $SKI$ term $t$.
 (lean-ski branch \texttt{p5-zero})}
 A term $\sigma(w)=S\,(\mathsf T\,w)$ with $\mathsf T=S\,(S\,(S\,S))$, which S48 writes
 $\mathrm{cv}(z)=S\,(T_3\,z)$: handed two arguments it heads the second and gives it two of its own,
-$\mathrm{cv}(z)\,p\,q$ coming to $q\,(z\,q)\,(p\,q)$ in five steps. A term that receives two arguments
+$\mathrm{cv}(z)\,p\,q$ coming to $q\,(z\,q)\,(p\,q)$ in five steps. Gated is the prefix form, which
+does not name the two arguments; the form above is machine-checked in a scratch file. A term that receives two arguments
 and calls the first is of the \emph{first kind}, one that calls the second of the \emph{second kind};
 $\mathsf T\,M$ is of the first kind and every visitor of the second. The loop's own visitor is
 $\mathrm{zv}(q)=\mathrm{cv}(S\,q)$, which carries the current pair $q$, and a round starts from a call
@@ -3000,8 +3006,8 @@ The program that the base of a store holds and that it calls when no letter is l
 loop does at zero is what this program does. To keep the loop going it must start it again on fresh
 material, and it is given little: a term $S\,S\,u$ and a reader that leads back into the loop. The
 $\mathsf Z$ of S47 builds no store. It is a pure term with $64$ leaves which, called on a term $n$ and
-a reader $R$, writes $w_R$ and comes to $w_R\,\sigma(w_R)$ in $33$ steps and to $R\,\sigma(w_R)$ in
-$38$ more (S47, Lemma~3): it sends the visitor $\sigma(w_R)$ through the reader to the term $D$ that
+a reader $R$, writes $w_R$ and comes to $w_R\,\sigma(w_R)$ in $33$ steps (S47, Lemma~3) and to
+$R\,\sigma(w_R)$ in $38$ more (S47, eq.~(6)): it sends the visitor $\sigma(w_R)$ through the reader to the term $D$ that
 the loop carries, and asks $D$ for a tag. \see{g:zero-branch}, \see{g:visitor}, \see{g:tag},
 \see{g:reload}, \see{g:installer}
 \end{entry}

@@ -40,8 +40,10 @@ program on 2026-12-22: `Ski/PureSObstructions.lean` (namespace `PureSObstruction
 `Ski.LazyHolder`; 2,523 lines as read, 19 `#print axioms` directives) and `Ski/Step2Reload.lean` (the positive
 counterpart mentioned in the introduction, 13 such directives). Neither module is this paper's work.
 
-**The commit is a placeholder.** `\leancommit` in `main.tex` reads `[COMMIT-SHA-PENDING]` and must be
-replaced with a verified commit before this branch goes anywhere.
+**The commit is in and checked.** `\leancommit` in `main.tex` reads `eef5d2a`, on `origin/p5-zero`. At that
+commit `lake build` completes (1948 jobs, no error), and because that build replays cached artefacts, the axioms
+were printed directly as well: `lake env lean` on a file importing `Ski`, over all 19 exported names plus
+`Step2Reload.endless` and `reload_o`. All of them: `propext`, or `propext` and `Quot.sound`. No `Classical.choice`.
 
 What was checked for this paper:
 
@@ -128,8 +130,7 @@ Remark 13, and only as the reading that motivates the shape of Theorem 11.
   citations; four mildly underfull lines where long typewriter names fall in a narrow measure). Written
   from the Lean source read in place, not from the summary that prompted it; where the two disagree the
   source wins, and Remark 20 records the disagreement.
-- Owed, before any merge: the verified commit in place of `[COMMIT-SHA-PENDING]`, with a build log and
-  the printed axioms; a Wizard pass on statement fidelity; a Grammarian pass on the prose; a Witchhunter
+- Owed, before any merge: a Wizard pass on statement fidelity; a Grammarian pass on the prose; a Witchhunter
   pass on the scope section; glossary entries for *passive*, *blocker*, *tail freedom*, *two-placeholder
   substitution*, *third channel* and *store-in-front pair* (the glossary is edited on its own branch and
   this branch does not touch it); a dated status line in the Hub.

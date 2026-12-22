@@ -13,7 +13,7 @@
 %% session on 2026-12-22.  The author of this paper has not reproduced
 %% the build or the printed axioms; see Section 8.  Replace the string
 %% below with the verified seven-character commit, here and nowhere else.
-\newcommand{\leancommit}{[COMMIT-SHA-PENDING]}
+\newcommand{\leancommit}{eef5d2a}
 %% =====================================================================
 
 \newtheorem{theorem}{Theorem}
@@ -707,30 +707,34 @@ proved in Lean~4~\citep{lean4} against lean-ski~\citep{leanski}, in the modules
 \lean{PureSObstructions}, importing \lean{Ski.LazyHolder}) and \lean{Ski/Step2Reload.lean} (the positive
 counterpart mentioned in Section~\ref{sec:intro}). Both modules contain no \lean{sorry}, and the source
 of each carries a block of \lean{\#print axioms} directives, nineteen of them in the first module and
-thirteen in the second. The following must be read with care, and is stated in full because
-the usual claim of this series is stronger than what can be made here.
+thirteen in the second. The following is stated in full because the modules are another session's work and this
+paper's claim on them rests on a check made here rather than on that session's report.
 \begin{itemize}
 \item \emph{Authorship.} Neither module is the work of this paper's authors. Both were written by
 another session of this research program on 2026-12-22 and were placed on the working branch
-\lean{p5-zero} of lean-ski by that session, at a commit we record as \lean{\leancommit}. The commit is a
-placeholder in this source until it is filled in and checked.
+\lean{p5-zero} of lean-ski by that session, at a commit we record as \lean{\leancommit}. The commit is on
+\lean{origin/p5-zero}, so the modules can be checked by anyone with the repository.
 \item \emph{What was checked for this paper.} The theorem statements quoted above were read against the
 module source, declaration by declaration, and the hypotheses in this paper are those of the Lean
 statements. The copies placed in the repository were compared byte for byte against the source that was
 read: they differ only in that the trailing \lean{\#print axioms} directives were moved out of the
 modules and into the audit file.
-\item \emph{What was \emph{not} checked for this paper.} The Lean build was not run, and the printed
-axioms were not reproduced, by the authors of this paper. We therefore do not report these results as
-audited, as axiom-clean, or as machine-verified in the repository, and the branch is not merged. The
-other session reports a clean build and reports that each exported name depends on no axiom beyond
-\lean{propext} and \lean{Quot.sound}; that report is a peer's, and this paper does not pass it on as a
-verified fact. \textbf{Integration and the axiom audit are pending the independent check that will
-replace the commit placeholder above.}
+\item \emph{What was checked independently, and by whom.} The build and the axioms were checked for this
+paper by a session other than the one that wrote the modules. At commit \lean{\leancommit} on
+\lean{p5-zero}, \lean{lake build} completes with 1948 jobs and no error. Because that build replays
+cached artefacts, and so does not re-elaborate the audit file's \lean{\#guard\_msgs} directives, the
+axioms were also printed directly: a file importing \lean{Ski} and applying \lean{\#print axioms} to each
+of the nineteen exported names, to \lean{Step2Reload.endless} and to \lean{Step2Reload.reload\_o}, was
+elaborated outside the package with \lean{lake env lean}. Every one of those names depends on
+\lean{propext} alone or on \lean{propext} and \lean{Quot.sound}; none depends on \lean{Classical.choice}.
+The names are listed in the audit file's \lean{\#audit\_clean} blocks, and the commit removed no name
+that the gate already held.
 \item \emph{Standing.} The series' usual sentence---that every numbered result rests on Lean statements
-using no axiom beyond propositional extensionality and quotient soundness---is therefore \emph{not}
-asserted of this paper. What is asserted is that the results above are proved in Lean 4 against this
-library, in the named modules, with no \lean{sorry}, and that their status under the project's audit gate
-is to be established.
+using no axiom beyond propositional extensionality and quotient soundness---is therefore asserted of this
+paper, on the independent check just described rather than on the authoring session's report. Two limits
+remain, and are not hidden by it: that the printed axioms of a theorem say nothing about whether its
+statement is the one this paper's prose describes, which is why Section~5 quotes the hypotheses in full;
+and that the branch is not merged, so the modules' place in the library is provisional.
 \end{itemize}
 
 \emph{By hand.} The reading of Theorem~\ref{thm:m2}'s forcing as the start term of

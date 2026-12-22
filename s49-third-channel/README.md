@@ -12,7 +12,7 @@ the three-channel obstruction (Theorem 15), proved in full.
   contains nothing of the live datum, which in these designs is $I$-headed). The section argues why
   neither predicate alone would do. A third class, the *blockers*, is the slightly wider class the
   induction of Section 4 needs.
-* **Section 4, tail freedom (Lemma 6)** -- the engine of both results. A term built from $S$ and
+* **Section 4, tail freedom (Lemma 6)** -- drives Theorem 12 and Theorem 15. A term built from $S$ and
   $K$-headed terms, applied to three blockers and then a tail, never consumes the tail: the same run of
   the same length happens with the tail removed and re-appended.
 * **Section 5, the two-branch route.** Four statements, not one theorem: no run of $\ge1$ step reaches an
@@ -36,35 +36,33 @@ the three-channel obstruction (Theorem 15), proved in full.
 
 ## Lean
 
-The results are proved in Lean 4 against lean-ski, in two modules written by **another session** of this
-program on 2026-12-22: `Ski/PureSObstructions.lean` (namespace `PureSObstructions`, importing
-`Ski.LazyHolder`; 2,503 lines as committed) and `Ski/Step2Reload.lean` (the positive counterpart mentioned
-in the introduction). Neither module is this paper's work. Neither carries `#print axioms` directives: those
-were moved into the audit file when the modules were committed. The gate holds 19 names of the first module
-and 16 of the second.
+The results are proved in Lean 4 against lean-ski, in two modules that **another session** of this program
+wrote on 2026-12-22: `Ski/PureSObstructions.lean` (namespace `PureSObstructions`, importing
+`Ski.LazyHolder`; 2,503 lines as committed) and `Ski/Step2Reload.lean` (the positive counterpart). The
+commit is `eef5d2a`, on `origin/p5-zero`.
 
-**The commit is in and checked.** `\leancommit` in `main.tex` reads `eef5d2a`, on `origin/p5-zero`. At that
-commit `lake build` completes (1948 jobs, no error), and because that build replays cached artefacts, the axioms
-were printed directly as well: `lake env lean` on a file importing `Ski`, over all 19 exported names plus
-`Step2Reload.endless` and `reload_o`. All of them: `propext`, or `propext` and `Quot.sound`. No `Classical.choice`.
+Checked for this paper:
 
-What was checked for this paper:
+* every theorem statement quoted in the paper, against the module source, declaration by declaration;
+* the committed copies, byte for byte against the source that was read: they differ **only** in that the
+  trailing `#print axioms` directives moved into `Ski/Audit.lean`;
+* `lake build` at that commit (1948 jobs, no error). The log was not kept, so treat the count as a report;
+* axioms, printed directly because the build replays cached artefacts (`lake env lean` on a file importing
+  `Ski`): the 19 exported names, `Step2Reload.endless` and `reload_o` use `propext`, or `propext` and
+  `Quot.sound`; none uses `Classical.choice`.
 
-* every theorem statement quoted in the paper was read against the module source, declaration by
-  declaration, and the hypotheses in the paper are the hypotheses of the Lean statements;
-* the copies placed in the repository on branch `p5-zero` were compared byte for byte against the scratch
-  source that was read: they differ **only** in that the trailing `#print axioms` directives were moved
-  out of the two modules and into `Ski/Audit.lean`.
+**Not** checked:
 
-What was **not** checked for this paper:
+* The proof bodies of `no_two_ignorer_app_gen` and of the declarations the module labels Theorem 1,
+  Theorem A and Theorem B -- those are the module's labels, not paper numbers -- were not read line by
+  line; their statements were. If `no_two_ignorer_app_gen` were wrong, Theorems 10 and 11 would fall;
+  Theorems 8, 9 and 12 do not use it.
+* The Witchhunter pass of 2026-12-23 ran against the manuscript as it then stood. Its findings are
+  applied; it has not reviewed every later edit.
 
-* The proofs of `no_two_ignorer_app_gen` and of Theorems 1, A and B were not read line by line. Their
-  statements were read; their bodies were not. If `no_two_ignorer_app_gen` were wrong, Theorems 10 and 11 would
-  fall with it; Theorems 8, 9 and 12 do not use it.
-* `Step2Reload.reload_o`, which the introduction cites, is **not** behind the audit macro, though its axioms
-  were printed. Section 8 says so. That is a gap in the repository, not in the paper.
-* The Witchhunter pass of 2026-12-23 was run against the manuscript as it then stood; its findings are
-  applied, but it has not re-reviewed every subsequent edit.
+Gate: 19 names of the first module, 16 of the second. `Step2Reload.reload_o`, which the introduction
+cites, is **not** behind the audit macro, though its axioms were printed. Section 8 says so. That is a gap
+in the repository, not in the paper.
 
 ## Names in Lean
 
@@ -85,7 +83,7 @@ What was **not** checked for this paper:
 | $m=2$ forcing (Thm 9) | `hd_succ_two_arg_atom` |
 | no two-ignorer, used as given (Thm 10) | `no_two_ignorer_app` (and `no_two_ignorer_app_gen`) |
 | the $S\,S$ selector at $m=2$ (Thm 11) | `no_two_branch_m2_SS` |
-| three passive items, $m\ge3$ (Thm 12) | `no_two_branch_m3` |
+| three passive items in front (Thm 12) | `no_two_branch_m3` |
 | two-placeholder substitution (Lemma 14) | `subst2`, `step?_subst2`, `hd_subst2`, `subst2_of_hasI_false` |
 | channel step rules (5, 7, 5) | `hl_o_step`, `nn_o_hl_step`, `cv_o_hl_step` |
 | run utilities | `hd_trans`, `hd_det_K`, `hd_drop_prefix`, `hd_run_until`, `hd_on_list` |
@@ -107,9 +105,9 @@ Remark 13, and only as the reading that motivates the shape of Theorem 11.
 |---|---|
 | Lemma 6 (tail freedom) | `three_any_tail_free`, proof given in the paper (five-way split on $\mathcal O$) |
 | Theorem 8 ($m=0,1$), Theorem 9 ($m=2$ forcing) | `hd_succ_not_atom`, `hd_succ_not_one_arg_atom`, `hd_succ_two_arg_atom`; proofs given, one spine-length count each |
-| Theorem 10 (no two-ignorer) | `no_two_ignorer_app`. **Stated, not proved here**; Theorem 11 reduces to it |
-| Theorem 11 ($S\,S$ selector at $m=2$) | `no_two_branch_m2_SS`; proof given, two forced steps and a reduction to Theorem 10 |
-| Theorem 12 (three passive items, $m\ge3$) | `no_two_branch_m3`; proof given in full |
+| Theorem 10 (no two-ignorer) | `no_two_ignorer_app`. **Stated, not proved here**; Theorem 11 uses its generalised form |
+| Theorem 11 ($S\,S$ selector at $m=2$) | `no_two_branch_m2_SS`; proof given, two forced steps and a reduction to `no_two_ignorer_app_gen` |
+| Theorem 12 (three passive items in front) | `no_two_branch_m3`; proof given in full |
 | Lemma 14 (two-placeholder substitution) | `hd_subst2`; statement given, proof cited |
 | Theorem 15 (three channels) -- **the one demonstration** | `three_channel_hl_obstruction`; **proof given in full** |
 | That the four statements of Section 5 compose into one obstruction for the two-branch route | **Not proved, and not claimed** (Remark 13, Section 7(g)). There is no `no_two_branch` in the module, and the selector $S$ at $m=2$ has no theorem |

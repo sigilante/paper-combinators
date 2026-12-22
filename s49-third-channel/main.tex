@@ -52,25 +52,27 @@
 A two-counter machine built from the combinator $S$ must carry one counter past a branch that reads the
 other. The cheapest way to try is to let the second counter ride as \emph{passive data}: an item that
 takes no step of its own and holds nothing live, handed along until the branch is over. We prove two
-obstructions to that plan, and we state them only as wide as their hypotheses. Formalise ``passive'' by
+obstructions to that plan. Formalise ``passive'' by
 two predicates of the library: the item's head is the inert atom $K$, so no number of further items
 makes it step, and the item contains no occurrence of $I$, the marker this family reserves for the live
-datum. The engine of both results is a lemma on tail freedom: when a term built from $S$ and $K$-headed
-terms is applied to three items that are passive in a slightly wider sense, no head run consumes
-anything after the third---the same run happens with the tail removed and re-appended. From it,
-two obstructions. First, for the two-branch route, four separate statements: no head run of at least one
+datum. The counter that rides is the passive one; the counter the branch reads is the live datum, and it
+is the live datum that the obstructions below forbid a program to deliver. A lemma on tail freedom drives
+the second obstruction and one statement of the first: when a term built from $S$ and $K$-headed terms is
+applied to three items that are blockers, a class wider than the passive items, no head run consumes
+anything after the third---the same run happens with the tail removed and re-appended. The two
+obstructions are these. First, for the two-branch route, four separate statements: no head run of at least one
 step reaches an atom or an atom applied to one item; a run reaching an atom applied to two items
-$a\,u_1\,u_2$ forces $u_2=q\,u_1$; and in two of the shapes that forcing leaves, the live datum is never
+$a\,u_1\,u_2$ forces $u_2=q\,u_1$; and in two shapes of start term, the live datum is never
 delivered as the first item of a branch program---for the selector $S\,S$ with a prescribed second
 argument, and for any pure program applied to three passive items and at least one further item, provided
 the receiving program is $K$-headed with at most one item of its own. These four do not compose into one
-theorem, and we say so. Second, the one demonstration, proved here in full: the store-in-front pair
+theorem. Second, the one demonstration, proved here in full: the store-in-front pair
 $\hla(A,B)=S\,(S\,(S\,(S\,S))\,A)\,B$ cannot serve two channels at once. For $K$-headed $A$, $B$, $C$, $w$ with $B$ and $C$ free of $I$,
 with $B$, $C$ and also $w$, $C$ incomparable as left-spine prefixes, and for every parameter $b$ built
 from $S$, $B$ and $C$ alone, the two head runs $\nnn(u)\,\hla(A,B)\,b\run{} B\cdots$ and
 $\cv(w)\,\hla(A,B)\,b\run{} C\cdots$ cannot both exist. The proof runs one abstract term with two
-placeholders and substitutes the two channels' arguments into the same run. We state at length what
-these results do not rule out: receiving programs with longer spines, delivered items that contain no
+placeholders and substitutes the two channels' arguments into the same run. They do not rule out
+receiving programs with longer spines, delivered items that contain no
 $I$, channel shapes other than the three fixed here, parameters that mention anything else, and data
 that is not passive. Nothing here decides whether $S$ is universal.
 \end{abstract}
@@ -117,18 +119,18 @@ fails once the program has three such items to work through, and it is also one 
 three-channel obstruction.
 
 \emph{The one demonstration} is the three-channel obstruction (Section~\ref{sec:third},
-Theorem~\ref{thm:third}), proved here in full. Paper S48 shows that $\hla(y,X)=S\,(S\,(S\,(S\,S))\,y)\,X$
-is a pair of the loop with first side $y$ for every $X$ that routes, so a store can travel in front of
-the router as a parameter~\citep{s48}. The obvious next move is to make that same pair carry a third
-thing. We prove it cannot, under the hypotheses of Theorem~\ref{thm:third}: with the pair's second side taken to
-be the surviving counter $B$ itself, with $A$, $B$, $C$ and $w$ stopped, with $B$ and $C$ free of $I$, and
-with $B$, $C$ and also $w$, $C$ incomparable as left-spine prefixes, no parameter $b$ built from $S$, $B$
-and $C$ lets $\nnn(u)$ bring $B$ to the head and $\cv(w)$ bring $C$ to the head. Section~\ref{sec:passive} says why both halves of
-passivity are needed here, and Section~\ref{sec:notruledout}\,(d)--(f) records that the pair's second side,
-the parameter class and incomparability are not cosmetic. The proof runs a single abstract term carrying two placeholders, and reads both channels off
-that one run by substituting each channel's arguments for the placeholders
-(Lemma~\ref{lem:subst}). This is the technique we think is reusable; the rest of the paper is its two
-applications.
+Theorem~\ref{thm:third}), proved here in full. Paper S48 shows that
+$\hla(A,X)=S\,(S\,(S\,(S\,S))\,A)\,X$ is a pair of the loop with first side $A$ for every $X$ that
+routes, so a store can travel in front of the router as a parameter~\citep{s48}. The obvious next move is
+to make the pair $\hla(A,B)$, whose second side $B$ is the surviving counter, serve a further target $C$:
+a parameter $b$ would let $\nnn(u)$ bring $B$ to the head and let $\cv(w)$ bring $C$. We prove that no
+$b$ built from $S$, $B$ and $C$ does both when $A$, $B$, $C$, $w$ are stopped, $B$ and $C$ are $I$-free,
+and $B$, $C$ and also $w$, $C$ are incomparable as left-spine prefixes.
+Section~\ref{sec:passive} says why both halves of passivity are needed here, and
+Section~\ref{sec:notruledout}\,(d)--(f) lists what the theorem does not reach: another second side,
+another parameter class, comparable targets. The proof runs a single abstract term carrying two
+placeholders and reads both channels off that run by substitution (Lemma~\ref{lem:subst}). We think this
+technique is reusable.
 
 \emph{The positive counterpart.} The obstructions would be idle if nothing in pure $S$ reloaded at all.
 Another session of this program has formalised a pure-$S$ term $\mathrm{start}(m)$ whose head run is
@@ -224,9 +226,9 @@ scaffolding the design writes down---the pure program, the branch programs, the 
 without $I$. Purity gives
 $I$-freedom (\lean{hasI\_of\_pure}), and $I$-freedom is preserved by every head step
 (\lean{hasI\_step}), hence along every run (\lean{hasI\_hd}). So ``$I$ occurs in $t$'' is a sound and
-stable way to say ``$t$ contains the live datum'', and the obstructions below all have the form: a term
-containing no $I$ cannot deliver a term containing $I$ to a stated position. The conclusions are
-therefore about the \emph{delivery of live data}, not about reaching a shape. A design that delivers an
+stable way to say ``$t$ contains the live datum''. Theorems~\ref{thm:C}--\ref{thm:m3} all have the form:
+a term containing no $I$ cannot deliver a term containing $I$ to a stated position. Those conclusions are
+about the \emph{delivery of live data}, not about reaching a shape. A design that delivers an
 $I$-free term to the same position is not refuted by anything here; see
 Section~\ref{sec:notruledout}\,(b). In the three-channel design of Section~\ref{sec:third} the marker
 plays no such role: there the carried item is itself passive, and what the design demands is that it
@@ -352,9 +354,11 @@ and $q:=y$ serves.
 \end{proof}
 
 Theorem~\ref{thm:m2} is a strong constraint: the second item of a two-item state is the first item with
-something in front of it. We examined the two-branch designs one shape at a time and close two shapes
-below: one at $m=2$, and one with three passive items in front. Before the first, we need the obstruction it reduces to, which is
-proved in the same module and which we use as given.
+something in front of it. We examined the two-branch designs one shape of start term at a time, and we
+close two: the selector $S\,S$, read off that constraint by hand (Theorem~\ref{thm:m2SS},
+Remark~\ref{rem:notone}), and three passive items in front (Theorem~\ref{thm:m3}).
+Theorem~\ref{thm:m2SS} rests on a generalised form of the following statement; we give the plain form to
+show its shape.
 
 \begin{theorem}[no two-ignorer, used as given]\label{thm:C}
 Let $F_0$, $v$ be stopped and $I$-free and incomparable, let $B$ be $I$-headed, let $X\in\Okc_{F_0}$, let
@@ -375,32 +379,31 @@ $X\in\Okc_{F_1}$, and let $B'$ be live. Then for no $n$ and no items $r_1,\dots,
 \end{theorem}
 
 \begin{proof}
-A run of zero steps is impossible, since the start has head $S$ and the target has head $K$. Two steps
-are forced and computed:
+A run of zero steps is impossible: the start has head $S$, and the target has head $K$ because $F_1$ is
+stopped. The first two steps are forced:
 \[
   S\,S\,F_0\,u_2\,B \ \to\ S\,u_2\,(F_0\,u_2)\,B \ \to\ (u_2\,B)\,\bigl(F_0\,u_2\,B\bigr),
-  \qquad u_2=X\,(S\,S)\,F_0 ,
+  \qquad u_2=X\,(S\,S)\,F_0 .
 \]
-The run can end neither at the start term nor at the middle term $S\,u_2\,(F_0\,u_2)\,B$: both are headed
-by $S$, while the target $F_1\,B'\,r_1\cdots r_k$ is headed by $K$ because $F_1$ is stopped, so
-$\mathrm{hdS}(F_1\,B')$ is false. No such argument covers the third term, whose head is the head of $X$ and
-may itself be $K$, since $X=F_1$ satisfies $X\in\Okc_{F_1}$; that case is closed by the generalised form
-below, which admits a run of zero steps. What remains is a run from $X\,(S\,S)\,F_0\,B\,\bigl(F_0\,u_2\,B\bigr)$ to $F_1\,B'\,r_1\cdots r_k$. That
-run is an instance of Theorem~\ref{thm:C} with the roles of the two branch programs
-exchanged---$X\in\Okc_{F_1}$ is the program, $T_0=S\,S$ is the pure selector, $v=F_0$ is the ignored
-branch, and the target head is $F_1$---but not of Theorem~\ref{thm:C} as stated above, which carries no
-trailing items on its start term and so does not apply to a start with $F_0\,u_2\,B$ behind $B$. It is an
-instance of the generalised form \lean{no\_two\_ignorer\_app\_gen}, which permits trailing items under a
-side condition on each of them. We use that generalised form as given and do not state it.
+The middle term also has head $S$, so no run ends there. It remains to show that no run from the third
+term, $X\,(S\,S)\,F_0\,B\,\bigl(F_0\,u_2\,B\bigr)$, of zero steps or more, reaches
+$F_1\,B'\,r_1\cdots r_k$. The head does not settle the run of zero steps here: the head of this term is
+the head of $X$, which may be $K$, since $X=F_1$ lies in $\Okc_{F_1}$.
+
+The generalised form \lean{no\_two\_ignorer\_app\_gen} excludes all of those runs, the run of zero steps
+included. It extends Theorem~\ref{thm:C} by allowing trailing items on the start term, under a side
+condition on each. Apply it with the two branch programs exchanged: $X\in\Okc_{F_1}$ is the program,
+$T_0=S\,S$ the pure selector, $v=F_0$ the ignored branch, $F_1$ the target head, and $F_0\,u_2\,B$ the one
+trailing item, for which the Lean proof discharges the side condition. Theorem~\ref{thm:C} itself does not
+apply, because its start term has nothing behind $B$. We use the generalised form as given and do not
+state it.
 \end{proof}
 
-The second shape closed is the one with three items to work through, and it is where
-Lemma~\ref{lem:tailfree} does the work. A warning on the index: in Theorem~\ref{thm:m3} the number three
-counts items on the \emph{start} term, whereas $m$ above counts items on the atom head of the state
-\emph{reached}. Theorem~\ref{thm:m3} therefore does not close the case $m\ge3$ of that classification; it
-closes a shape of start term, and places no lower bound on the reached state's items.
+The second shape uses Lemma~\ref{lem:tailfree}. Its ``three'' counts items on the \emph{start} term,
+whereas $m$ counts items on the atom head of the state \emph{reached}. So Theorem~\ref{thm:m3} does not
+close the case $m\ge3$; it closes one shape of start term and assumes no lower bound on $m$.
 
-\begin{theorem}[three passive items, $m\ge3$]\label{thm:m3}
+\begin{theorem}[three passive items in front]\label{thm:m3}
 Let $T$ be pure, let $u_1$, $u_2$, $u_3$ be passive, let $F$ be stopped with $|F|\le1$, and let $B'$ be
 live. Then for no $n$, no nonempty list $r_1,\dots,r_j$ of items, and no items $r'_1,\dots,r'_k$ is
 \[
@@ -627,15 +630,14 @@ theorem says nothing about a pair whose second side is something else.
 
 \section{What this does not rule out}\label{sec:notruledout}
 
-The results above are statements with hypotheses, and each hypothesis marks a design that survives. We
-list the boundaries, because the obstruction is only as wide as these.
+The results above are statements with hypotheses, and each hypothesis marks a case they do not reach.
 
 \begin{enumerate}
 \item[(a)] \emph{Receiving programs with longer spines.} Theorem~\ref{thm:m3} requires $|F|\le1$: the
 branch program that receives the live item is stopped with at most one item of its own. Nothing here
-treats $F=K\,S\,(S\,S)$ or any other stopped term with two or more items, and we have no proof that the
-hypothesis may be dropped. The proof uses it twice, and both uses are essential to the argument as
-written: a longer spine on $F$ defeats both the length comparison and the case $s_0=F$.
+treats $F=K\,S\,(S\,S)$ or any other stopped term with two or more items, and we do not know whether the
+hypothesis may be dropped. The proof uses it twice, and a longer spine on $F$ defeats both the length
+comparison and the case $s_0=F$.
 \item[(b)] \emph{Delivered items that are not live.} Theorems~\ref{thm:C}, \ref{thm:m2SS}
 and~\ref{thm:m3} require the delivered item $B'$ to contain $I$; Theorems~\ref{thm:m01}
 and~\ref{thm:m2} have no such hypothesis. A design that delivers an
@@ -666,8 +668,8 @@ Theorem~\ref{thm:m2SS} is a reading, not a proof.
 \item[(h)] \emph{Runs that are not head runs of $S$.} Every statement is about $\run n{}$, with $K$ and
 $I$ inert. A design that uses the rules of $K$ or $I$ is not in the scope of any of this; S41 is the
 control experiment on which laws survive those rules~\citep{s41}.
-\item[(i)] \emph{Universality.} Nothing here decides whether $S$ is universal, and nothing here shows that
-no two-counter machine of pure $S$ exists.
+\item[(i)] \emph{Universality.} Nothing here builds anything. Nothing here decides whether $S$ is
+universal, and nothing here shows that no two-counter machine of pure $S$ exists.
 \end{enumerate}
 
 \begin{question}\label{q:spine}
@@ -697,71 +699,64 @@ to spend effort should read that list, not the summary.
 
 \section{Limits}\label{sec:limits}
 
-\emph{Shape by shape.} The two-branch results are four statements about particular shapes, not a theorem
-about the route; see Remark~\ref{rem:notone} and Section~\ref{sec:notruledout}\,(g). We claim no
-classification.
+Section~\ref{sec:notruledout} gives the mathematical boundaries; this section says what the paper takes
+on trust.
 
-\emph{Used as given.} Theorem~\ref{thm:C} is stated, not proved here. It is proved in the same module,
-and Theorem~\ref{thm:m2SS} reduces not to it but to its generalised form
-\lean{no\_two\_ignorer\_app\_gen}, which permits trailing items under a side condition on each; a reader
-who wants Theorem~\ref{thm:m2SS} in full must take that generalised form from the module, and this paper
-does not state it. The module also proves three further obstructions of the same
-family which this paper does not use---that no pass preserves a bare inert datum
-(\lean{sat\_B\_preserved} and its two corollaries), the uniqueness of $S$ and $S\,S$ as selectors
-(\lean{tag\_first\_unique}), and an exact classification of inert $S$-pairs with the corollary that
-$S\,(F_0\,B)\,(F_1\,B)$ is unreachable (\lean{inert\_pair\_classification},
-\lean{no\_distinct\_inert\_pair}). Only \lean{tag\_first\_unique} is referred to above, in
-Remark~\ref{rem:notone}, and only as the reading that motivates a shape.
+\emph{Used as given.} Theorem~\ref{thm:C} is stated here and not proved. Theorem~\ref{thm:m2SS} rests on
+its generalised form \lean{no\_two\_ignorer\_app\_gen}, which permits trailing items under a side
+condition on each. This paper does not state that form; a reader who wants Theorem~\ref{thm:m2SS} in full
+must take it from the module. The module also proves four further results of the same family that this
+paper does not use: that no pass preserves a bare inert datum (the four \lean{sat\_B} results); that $S$
+and $S\,S$ are the only selectors routing the live datum to a named branch (\lean{tag\_first\_unique});
+and an exact classification of inert $S$-pairs, with the corollary that $S\,(F_0\,B)\,(F_1\,B)$ is
+unreachable (\lean{inert\_pair\_classification}, \lean{no\_distinct\_inert\_pair}). Only
+\lean{tag\_first\_unique} is referred to above, in Remark~\ref{rem:notone}, and only as the reading that
+motivates a shape.
 
-\emph{Head runs, inert atoms.} Every result concerns head runs with the rule of $S$ only, $K$ and $I$
-inert, and the predicates of Definition~\ref{def:passive} are about the atom $K$ at the head and the
-occurrence of the atom $I$. ``Live'' means ``contains $I$''; that is a marker discipline, not a theorem
-about data.
-
-\emph{Not a counter, and not universality.} Nothing here builds anything. Nothing here decides whether $S$
-is universal, and nothing here shows that pure $S$ has no two-counter machine.
-
-\emph{Formalisation, and what has \emph{not} been verified for this paper.} The named declarations are
-proved in Lean~4~\citep{lean4} against lean-ski~\citep{leanski}, in the modules
-\lean{Ski/PureSObstructions.lean} (the obstructions above, in the namespace
+\emph{Formalisation.} The named declarations are proved in Lean~4~\citep{lean4} against
+lean-ski~\citep{leanski}, in \lean{Ski/PureSObstructions.lean} (the obstructions, namespace
 \lean{PureSObstructions}, importing \lean{Ski.LazyHolder}) and \lean{Ski/Step2Reload.lean} (the positive
-counterpart mentioned in Section~\ref{sec:intro}). Both modules contain no \lean{sorry}, no \lean{axiom} and no \lean{native\_decide}, and the audit file
-gates nineteen names of the first module and sixteen of the second. Neither module itself carries
-\lean{\#print axioms} directives: they were moved into the audit file when the modules were committed, and
-an earlier version of this sentence, which said the modules carried them, was false against the
-repository. The following is stated in full because the modules are another session's work and this
-paper's claim on them rests on a check made here rather than on that session's report.
+counterpart of Section~\ref{sec:intro}). Neither contains \lean{sorry}, \lean{axiom} or
+\lean{native\_decide}. Neither is this paper's work, so we state what was checked here.
 \begin{itemize}
-\item \emph{Authorship.} Neither module is the work of this paper's authors. Both were written by
-another session of this research program on 2026-12-22 and were placed on the working branch
-\lean{p5-zero} of lean-ski by that session, at a commit we record as \lean{\leancommit}. The commit is on
-\lean{origin/p5-zero}, so the modules can be checked by anyone with the repository.
-\item \emph{What was checked for this paper.} The theorem statements quoted above were read against the
-module source, declaration by declaration, and the hypotheses in this paper are those of the Lean
-statements. The copies placed in the repository were compared byte for byte against the source that was
-read: they differ only in that the trailing \lean{\#print axioms} directives were moved out of the
-modules and into the audit file.
-\item \emph{What was checked independently, and by whom.} The build and the axioms were checked for this
-paper by a session other than the one that wrote the modules. At commit \lean{\leancommit} on
-\lean{p5-zero}, \lean{lake build} completed with 1948 jobs and no error when it was run for this paper on
-2026-12-22. The log of that run was not retained, so a reader should treat the job count as a report and
-re-run it; what can be seen instead, in a local build tree and not in the repository, is that both modules'
-compiled artefacts exist and so elaborated. Because such a build replays
-cached artefacts, and so does not re-elaborate the audit file's \lean{\#guard\_msgs} directives, the
-axioms were also printed directly: a file importing \lean{Ski} and applying \lean{\#print axioms} to each
-of the nineteen exported names, to \lean{Step2Reload.endless} and to \lean{Step2Reload.reload\_o}, was
-elaborated outside the package with \lean{lake env lean}. Every one of those names depends on
-\lean{propext} alone or on \lean{propext} and \lean{Quot.sound}; none depends on \lean{Classical.choice}.
-All but one are listed in the audit file's \lean{\#audit\_clean} blocks, and the commit removed no name
-that the gate already held. The exception is \lean{Step2Reload.reload\_o}, which this paper cites in
-Section~\ref{sec:intro} and which is \emph{not} in the gate: its axioms were printed here, but it does not
-sit behind the project's audit macro, contrary to that project's own rule.
-\item \emph{Standing.} The series' usual sentence---that every numbered result rests on Lean statements
-using no axiom beyond propositional extensionality and quotient soundness---is therefore asserted of this
-paper, on the independent check just described rather than on the authoring session's report. Two limits
-remain, and are not hidden by it: that the printed axioms of a theorem say nothing about whether its
-statement is the one this paper's prose describes, which is why Section~5 quotes the hypotheses in full;
-and that the branch is not merged, so the modules' place in the library is provisional.
+\item \emph{Authorship.} Another session of this research program wrote both modules on 2026-12-22 and
+placed them on the branch \lean{p5-zero} of lean-ski, at commit \lean{\leancommit}. The commit is on
+\lean{origin/p5-zero}, so anyone with the repository can check the modules.
+
+\item \emph{Statements.} We read the theorem statements quoted here against the module source,
+declaration by declaration; the hypotheses in this paper are those of the Lean statements. We compared the
+committed copies byte for byte with the source we read. They differ only in that the trailing
+\lean{\#print axioms} directives moved into the audit file.
+
+\item \emph{Build.} At commit \lean{\leancommit}, \lean{lake build} completed with 1948 jobs and no error
+on 2026-12-22. We did not keep the log, so treat the job count as a report and re-run the build. The
+compiled artefacts of both modules exist in a local build tree, not in the repository, so both elaborated.
+
+\item \emph{Axioms.} Such a build replays cached artefacts and so does not re-elaborate the audit file's
+\lean{\#guard\_msgs} directives. We therefore printed the axioms directly, elaborating outside the package
+with \lean{lake env lean} a file that imports \lean{Ski} and applies \lean{\#print axioms} to twenty-one
+names: the nineteen exported names, \lean{Step2Reload.endless} and \lean{Step2Reload.reload\_o}. Each
+depends on \lean{propext} alone or on \lean{propext} and \lean{Quot.sound}; none depends on
+\lean{Classical.choice}.
+
+\item \emph{Gate.} The audit file gates nineteen names of the first module and sixteen of the second. Of
+the twenty-one names printed, all but \lean{Step2Reload.reload\_o} are in its \lean{\#audit\_clean}
+blocks. Section~\ref{sec:intro} cites that theorem, and it does \emph{not} sit behind the project's audit
+macro, contrary to the project's own rule. The commit removed no name that the gate already held.
+
+\item \emph{Standing.} We therefore assert the series' usual sentence of this paper: every numbered result
+rests on Lean statements using no axiom beyond propositional extensionality and quotient soundness. The
+assertion rests on the check above, not on the authoring session's report. Two limits remain. Printed
+axioms say nothing about whether a statement is the one our prose describes; for that,
+Sections~\ref{sec:twobranch} and~\ref{sec:third} quote the hypotheses in full. And the branch is not
+merged, so the modules' place in the library is provisional.
+
+\item \emph{By hand.} Four things rest on no Lean proof: the reading of Theorem~\ref{thm:m2}'s forcing as
+the start term of Theorem~\ref{thm:m2SS} (Remark~\ref{rem:notone}); the claim in
+Section~\ref{sec:passive} that these two predicates are the right formalisation of ``passive''; the
+reading of Definitions~\ref{def:twobranch} and~\ref{def:third} as statements of the designs' intent; and
+each statement in Section~\ref{sec:notruledout} that a case is untouched. The last is a claim about the
+absence of a proof, not a proof of possibility.
 \end{itemize}
 
 \emph{By hand.} The reading of Theorem~\ref{thm:m2}'s forcing as the start term of

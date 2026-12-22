@@ -130,8 +130,10 @@ applications.
 \emph{The positive counterpart.} The obstructions would be idle if nothing in pure $S$ reloaded at all.
 Another session of this program has formalised a pure-$S$ term $\mathrm{start}(m)$ whose head run is
 unbounded---for every $m$ and every $N$ there are $n\ge N$ and $t$ with
-$\mathrm{start}(m)\run n t$---organised as passes that each count $m$ letters off a store and reload it,
-with a reload costing $121+5k+2i$ steps on a holder of the stated shape (\lean{Ski/Step2Reload.lean},
+$\mathrm{start}(m)\run n t$---organised as passes that re-form the same pair shape without end, each carrying a store built from $m$
+copies, with a reload costing $121+5k+2i$ steps on a holder of depth $k$. We state that carefully: across
+passes the carried store stays $D(m)$, and the run length is quantified independently of $m$, so what is
+proved is endlessness uniform in $m$ and not that any pass reads or advances the store (\lean{Ski/Step2Reload.lean},
 \lean{Step2Reload.endless}, \lean{Step2Reload.reload\_o}). That result is not this paper's, it is bigger
 than this paper's, and it has the same formalisation status as the obstructions here
 (Section~\ref{sec:limits}): its author should report it. We mention it because it is what gives an

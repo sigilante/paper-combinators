@@ -14,6 +14,10 @@
 %%                     (finite check sStvB).  Frame lemmas: Ncfp.hnf2_conv, Ncfp.hnf1_conv,
 %%                     Ncfp.lemma_TD, Ncfp.lemma_P3, PointwiseFixedPoint.xq_SS_is_1
 %%                     (finite check xqSSB).
+%%   NB Ncfp.ncfp_gcomb = Corollary 7 (cor:hnf) of s8-combs, PROVED there and mechanized; s8-combs'
+%%      header TODO calling it "pending in the mixed form" is STALE (that meant the Lean, which now
+%%      has it via Ncfp.mixed_combs = Theorem G).  [s8] in this paper is s8-PLAIN-CONTEXTS: its
+%%      thm:main is ncfp_depth2 and its lem:frames (c) is lemma_P3.  Two different S8 papers.
 %%   thm:comb ........ A6Close.no_S_t_v_restricts_v (from fold_of_S_t_v, nonlit_of_S_t_v, col31B,
 %%                     Ncfp.no_S_p_Sp, no_S_t_Snt).  NB no_S_t_v_of_not_col31 is DERIVED from it.
 %%   thm:diag ........ A6Frontier.no_self_app_of_hnf, which is Ncfp.thm_NC_hnf with L = [p];
@@ -200,12 +204,14 @@ the thirteen-block list.
 Three results proved elsewhere carry more of this paper than Section~\ref{sec:main} does, and we name
 them rather than leave them inside a citation. \lean{Ncfp.ncfp\_S} and \lean{Ncfp.no\_SSS\_p} are
 small and settle blocks $0$ and $3$. \lean{Ncfp.ncfp\_depth2} is the main theorem of~\citep{s8}.
-\lean{Ncfp.ncfp\_gcomb} is the load-bearing one: it is Corollary~G1 for mixed comb contexts, it is
-what makes Theorem~\ref{thm:norm} and the block-$17$ half of Theorem~\ref{thm:chain} work, and
-\emph{its manuscript treatment is still pending} --- the companion paper~\citep{s8} marks the mixed
-form as unproved there. We therefore cite it to the mechanization~\citep{leanski} and not to a
-published statement, and a reader who wants Theorem~\ref{thm:norm} on paper should treat that
-corollary as the one link still resting on Lean alone.
+\lean{Ncfp.ncfp\_gcomb} is the load-bearing one: it is Corollary~G1 for mixed comb contexts, and it
+is what makes Theorem~\ref{thm:norm} and the block-$17$ half of Theorem~\ref{thm:chain} work. It is
+stated and proved as Corollary~7 of~\citep{s8combs}, for contexts built from the hole by
+$E\mapsto S\,E$, $E\mapsto S\,n\,E$ and $E\mapsto S\,E\,n$ with each $n$ normalizing, and it is
+mechanized in the form just cited, resting in turn on Theorem~G of that paper
+\textup{(\lean{Ncfp.mixed\_combs})}. Both are under the repository's audit gate. The residual caveat
+is one of publication and not of proof: \citep{s8combs} is in preparation, so a reader who wants
+Theorem~\ref{thm:norm} entirely on published paper does not yet have it.
 \end{remark}
 
 Thirty-five of thirty-eight blocks of $t$ are therefore excluded, and the exclusion is unconditional:

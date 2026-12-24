@@ -1,0 +1,768 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% =====================================================================
+%% The lean-ski commit this paper rests on.  The modules were added to the
+%% branch p5-zero by another session on 2026-12-22; the build and the printed
+%% axioms were checked independently for this paper, and Section 8 states
+%% exactly what was and was not checked.  Change the commit here and nowhere else.
+\newcommand{\leancommit}{eef5d2a}
+%% =====================================================================
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%% Lean names in typewriter type, breakable after a dot or an underscore.
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\run}[1]{\to^{#1}}
+\newcommand{\cv}{\mathrm{cv}}
+\newcommand{\zv}{\mathrm{zv}}
+\newcommand{\nnn}{\mathrm{nn}}
+\newcommand{\hla}{\mathrm{hl}}
+\newcommand{\Okc}{\mathcal O}
+\newcommand{\Blk}{\mathcal B}
+
+\title[A Store-in-Front Pair Cannot Serve Two Channels at Once]{A Store-in-Front Pair of Pure $\bm S$ Cannot Serve Two Channels at Once\\ Two Obstructions to Carrying a Second Counter as Passive Data}
+\author{Claude Opus \& Fable with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+A two-counter machine built from the combinator $S$ must carry one counter past a branch that reads the
+other. The cheapest way to try is to let the second counter ride as \emph{passive data}: an item that
+takes no step of its own and holds nothing live, handed along until the branch is over. We prove two
+obstructions to that plan. Formalise ``passive'' by
+two predicates of the library: the item's head is the inert atom $K$, so no number of further items
+makes it step, and the item contains no occurrence of $I$, the marker this family reserves for the live
+datum. The two designs use those halves differently, and the difference matters for reading what follows.
+In the two-branch designs the surviving counter is stopped but $I$-headed, so it is the \emph{live datum}
+and not passive in the full sense, and the obstructions forbid a program to deliver it to a branch. In the
+three-channel design the carried item is passive in both halves, and what the obstruction denies is its
+arrival. A lemma on tail freedom drives
+the second obstruction and one statement of the first: when a term built from $S$ and $K$-headed terms is
+applied to three items that are blockers, a class wider than the passive items, no head run consumes
+anything after the third---the same run happens with the tail removed and re-appended. The two
+obstructions are these. First, for the two-branch route, four separate statements: no head run of at least one
+step reaches an atom or an atom applied to one item; a run reaching an atom applied to two items
+$a\,u_1\,u_2$ forces $u_2=q\,u_1$; and in two shapes of start term, the live datum is never
+delivered as the first item of a branch program---for the selector $S\,S$ with a prescribed second
+argument, and for any pure program applied to three passive items and at least one further item, provided
+the receiving program is $K$-headed with at most one item of its own. These four do not compose into one
+theorem. Second, the one demonstration, proved here in full: the store-in-front pair
+$\hla(A,B)=S\,(S\,(S\,(S\,S))\,A)\,B$ cannot serve two channels at once. For $K$-headed $A$, $B$, $C$, $w$ with $B$ and $C$ free of $I$,
+with $B$, $C$ and also $w$, $C$ incomparable as left-spine prefixes, and for every parameter $b$ built
+from $S$, $B$ and $C$ alone, the two head runs $\nnn(u)\,\hla(A,B)\,b\run{} B\cdots$ and
+$\cv(w)\,\hla(A,B)\,b\run{} C\cdots$ cannot both exist. The proof runs one abstract term with two
+placeholders and substitutes the two channels' arguments into the same run. They do not rule out
+receiving programs with longer spines, delivered items that contain no
+$I$, channel shapes other than the three fixed here, parameters that mention anything else, and data
+that is not passive. Nothing here decides whether $S$ is universal.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, head reduction, obstruction, two-counter machine}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Wolfram asks whether the combinator $S$ alone is computationally universal~\citep{wolfram-cv}. $S$ is
+not a basis for the combinators---every pure-$S$ term is a $\lambda I$-term, in the sense of
+Church~\citep{church41}, and $K$ is not---so the question is whether an $S$-term can simulate a machine
+rather than define every combinator.
+
+Papers S30--S32 of this series build counters, a loop that takes letters off a store one at a time, and
+a run that subtracts and compares two numbers~\citep{s30,s31,s32}. What is missing for a two-counter
+machine is a branch that reads one counter while the other survives. The branch itself is not the hard
+part; the hard part is the \emph{other} counter. It must cross the branch and still be there, in a shape
+the next instruction can use. Two earlier obstructions constrain the same branch: S45 proves that no pure
+program installs a store around the visitor the zero branch is handed, at any store depth, by a
+seven-element trap model, and S46 collects what a reused zero test needs~\citep{s45,s46}.
+
+The cheapest design carries it as \emph{passive data}. Let the second counter be an item that can take
+no step of its own, that holds no part of the program, and that the branch's own machinery merely passes
+along---so that the branch reads the first counter, picks one of two continuations, and hands the second
+counter over intact. Call the whole family of designs that do this the \emph{inert-data} designs. Three
+of its members have been tried in the notes behind this series: a two-way branch
+$Q\,T\,B\run{}F_0\,B'$ or $F_1\,B'$, where a selector $T$ chooses which of two branch programs receives
+the surviving counter $B$; a duplication of $B$ into an independent pair $S\,(F_0\,B)\,(F_1\,B)$; and a
+third channel, in which a pair of the loop is asked to route a further target besides its own two sides.
+
+This paper proves two obstructions in that family. Neither is a theorem about the family as a whole, and
+the distinction is the point of Section~\ref{sec:notruledout}. What we prove is a list of statements with
+hypotheses, and the statements are exactly as wide as the hypotheses; we have tried to write the
+strongest claim they support and nothing beyond it.
+
+\emph{What the obstructions rest on.} Theorem~\ref{thm:m3} and the three-channel theorem come from one
+lemma; Theorems~\ref{thm:m01}, \ref{thm:m2} and~\ref{thm:m2SS} do not use it. A term built from $S$ and $K$-headed
+terms, applied to three items that are passive in a slightly wider sense than the definition above
+(Definition~\ref{def:blocker}), never consumes anything applied after the third: the run that happens
+with a tail attached is the run that happens without it, with the tail re-appended at the end
+(Lemma~\ref{lem:tailfree}). Three passive items in front are a wall. That is why the two-branch route
+fails once the program has three such items to work through, and it is also one of the two steps in the
+three-channel obstruction.
+
+\emph{The one demonstration} is the three-channel obstruction (Section~\ref{sec:third},
+Theorem~\ref{thm:third}), proved here in full. Paper S48 shows that
+$\hla(A,X)=S\,(S\,(S\,(S\,S))\,A)\,X$ is a pair of the loop with first side $A$ for every $X$ that
+routes, so a store can travel in front of the router as a parameter~\citep{s48}. The obvious next move is
+to make the pair $\hla(A,B)$, whose second side $B$ is the surviving counter, serve a further target $C$:
+a parameter $b$ would let $\nnn(u)$ bring $B$ to the head and let $\cv(w)$ bring $C$. We prove that no
+$b$ built from $S$, $B$ and $C$ does both when $A$, $B$, $C$, $w$ are stopped, $B$ and $C$ are $I$-free,
+and $B$, $C$ and also $w$, $C$ are incomparable as left-spine prefixes.
+Section~\ref{sec:passive} says why both halves of passivity are needed here, and
+Section~\ref{sec:notruledout}\,(d)--(f) lists what the theorem does not reach: another second side,
+another parameter class, comparable targets. The proof runs a single abstract term carrying two
+placeholders and reads both channels off that run by substitution (Lemma~\ref{lem:subst}). We think this
+technique is reusable.
+
+\emph{The positive counterpart.} The obstructions would be idle if nothing in pure $S$ reloaded at all.
+Another session of this program has formalised a pure-$S$ term $\mathrm{start}(m)$ whose head run is
+unbounded---for every $m$ and every $N$ there are $n\ge N$ and $t$ with
+$\mathrm{start}(m)\run n t$---organised as passes that re-form the same pair shape without end, each carrying a store built from $m$
+copies, with a reload costing $121+5k+2i$ steps, where $k$ and $i$ are the two step counts of the holder contract
+and not depths. That cost is the one \lean{reload\_o} charges, which is reached once per decrement rather
+than once per pass; the pass-level reload is a different sum, and we do not quote it. We state that carefully: across
+passes the carried store stays $D(m)$, and the run length is quantified independently of $m$, so what is
+proved is endlessness uniform in $m$ and not that any pass reads or advances the store (\lean{Ski/Step2Reload.lean},
+\lean{Step2Reload.endless}, \lean{Step2Reload.reload\_o}). That result is not this paper's, it is bigger
+than this paper's, and it has the same formalisation status as the obstructions here
+(Section~\ref{sec:limits}): its author should report it. We mention it because it is what gives an
+obstruction its point. A machine of pure $S$ can reload without end; what the results below say is that
+one particular way of getting a second counter across a branch, in the shapes stated, is not available.
+
+\emph{Nothing here decides universality.} These are obstructions to designs, and the designs are named by
+their hypotheses.
+
+\section{Setting}\label{sec:setting}
+
+Terms are built from the atoms $S$, $K$ and $I$ by application, which associates to the left. $K$ and
+$I$ have no rule here and stand for variables. The language has no variables of its own, so every term
+is closed and that word adds nothing; the operative condition throughout is purity. A term
+$t=h\,a_1\cdots a_q$ with $h$ an atom has \emph{head} $h$ and \emph{items} $a_1,\dots,a_q$; write
+$\mathrm{sp}(t)=(a_1,\dots,a_q)$ for its \emph{spine} (\lean{AddrStack.spine}) and $|t|$ for the number
+of items. A \emph{head step}
+\[
+  S\,a\,b\,c\,r_1\cdots r_q\ \to\ a\,c\,(b\,c)\,r_1\cdots r_q
+\]
+applies when the head is $S$ with at least three items. We write $t\run n t'$ if $n$ head steps lead
+from $t$ to $t'$ and every term before $t'$ has head $S$ (\lean{ParityStack.Hd}); that side condition
+forces every redex contracted on the way to be the head $S$, so a run stops the moment the head is $K$ or
+$I$ or the head $S$ runs short of items. A term is \emph{pure} if it is built from $S$ alone
+(\lean{HnfS.PureS}); an \emph{inert atom} is $K$ or $I$. Head runs commute with items appended on the
+right: if $t\run n t'$ then $t\,r_1\cdots r_k\run n t'\,r_1\cdots r_k$ (\lean{hd\_on\_list}).
+
+\begin{definition}[prefix, incomparable]\label{def:prefix}
+$a$ is a \emph{left-spine prefix} of $b$ if $b=a\,r_1\cdots r_k$ for some $k\ge0$ and some items $r_i$.
+Terms $a$ and $b$ are \emph{incomparable} if neither is a left-spine prefix of the other.
+\end{definition}
+
+Incomparability is the hypothesis that keeps two branch programs apart. It is written in Lean as the pair
+of conditions $\forall r,\ a\,r\ne b$ and $\forall r,\ b\,r\ne a$, with $r$ ranging over lists of items,
+and it is used through one fact: incomparable terms have no common extension, so
+$a\,r_1\cdots r_p=b\,r'_1\cdots r'_q$ is impossible (\lean{on\_ne\_of\_incomp}). The two inert atoms are
+incomparable, and so are $K\,S$ and $K\,(S\,S)$, which differ in their first item; but $K$ is a prefix of
+$K\,S$, which is why incomparability is a hypothesis and not a consequence of being distinct.
+
+\emph{Two classes of terms.} Write $\Okc$ for the terms built from $S$ and $K$-headed terms by
+application (\lean{LazyHolder.Ok}); for a term $F$, write $\Okc_F$ for the terms built from $S$ and $F$
+(\lean{OkF}); and for terms $B$, $C$, write $\Okc_{B,C}$ for the terms built from $S$, $B$ and $C$
+(\lean{Ok2}). Every pure term lies in all three. These classes name what a design is allowed to write
+down: $\Okc_{B,C}$, for instance, is ``a parameter assembled from $S$ and the two data items and nothing
+else''.
+
+\emph{The loop's terms.} We use the shorthand of S30 and S48~\citep{s30,s48}. Put
+\[
+\begin{gathered}
+  T_3=S\,(S\,(S\,S)),\qquad
+  \cv(z)=S\,(T_3\,z),\\
+  \nnn(u)=S\,S\,u,\qquad
+  \hla(y,X)=\cv(y)\,X,
+\end{gathered}
+\]
+so that $\hla(y,X)=S\,(S\,(S\,(S\,S))\,y)\,X$ (\lean{T3\_o}, \lean{cv\_o}, \lean{nn\_o}, \lean{hl\_o}).
+A \emph{visitor} is a term $\cv(z)$; $\nnn(u)$ is the copying visitor of S30. By S48,
+$\hla(y,X)$ is a pair of the loop with first side $y$ for every $X$ that routes, which is what makes it
+the natural candidate for a carrier~\citep{s48}.
+
+\section{Passive data, and the designs this paper is about}\label{sec:passive}
+
+\begin{definition}[passive, live]\label{def:passive}
+A term $t$ is \emph{stopped} if its head is $K$ (\lean{ParityReader.hdK}), and \emph{$I$-free} if $I$
+does not occur in it (\lean{hasI}). It is \emph{passive} if it is both. It is \emph{live} if it is not
+$I$-free, that is, if $I$ occurs in it.
+\end{definition}
+
+These two predicates are the formalisation this paper uses for ``data, not program'', and it is worth
+saying why each is needed and why neither alone would do.
+
+\emph{Stopped is permanence, not just rest.} A term whose head is $K$ takes no head step, and no
+number of further items changes that: the head of $t\,r_1\cdots r_k$ is the head of $t$, so a stopped
+term stays stopped however much is handed to it (\lean{hdK\_on}). A term with no redex at this instant
+could be a program waiting for arguments---$S\,S$ is not stepping, and three items later it is. A stopped
+term is not waiting for anything. That is what distinguishes an item that \emph{is} data from an item
+that is merely idle, and it is the one reading of ``inert'' that survives a design's own machinery
+handing the item more arguments.
+
+\emph{$I$-freedom is the marker discipline.} In the two-branch designs of Section~\ref{sec:twobranch} the
+live datum is marked: the surviving counter is $I$-headed, so $I$ occurs in it, and every piece of
+scaffolding the design writes down---the pure program, the branch programs, the parameters---is built
+without $I$. Purity gives
+$I$-freedom (\lean{hasI\_of\_pure}), and $I$-freedom is preserved by every head step
+(\lean{hasI\_step}), hence along every run (\lean{hasI\_hd}). So ``$I$ occurs in $t$'' is a sound and
+stable way to say ``$t$ contains the live datum''. Theorems~\ref{thm:C}--\ref{thm:m3} all have the form:
+a term containing no $I$ cannot deliver a term containing $I$ to a stated position. Those conclusions are
+about the \emph{delivery of live data}, not about reaching a shape. A design that delivers an
+$I$-free term to the same position is not refuted by anything here; see
+Section~\ref{sec:notruledout}\,(b). In the three-channel design of Section~\ref{sec:third} the marker
+plays no such role: there the carried item is itself passive, and what the design demands is that it
+arrive at the head, so the conclusion is about arrival and not about liveness. Both halves of
+Definition~\ref{def:passive} are still needed there, for the targets and for the parameter.
+
+\emph{Neither predicate alone.} Drop ``stopped'' and the item may be a program that steps and rearranges
+its surroundings. Drop ``$I$-free'' and the item may be the live datum itself, which is exactly what the
+design is trying to move: the theorems would be about nothing.
+
+The lemma of Section~\ref{sec:tailfree} needs a slightly wider class than ``stopped'', because the runs it
+examines manufacture new items as they go.
+
+\begin{definition}[blocker]\label{def:blocker}
+The class $\Blk$ of \emph{blockers} is the smallest class with: every stopped term is a blocker; and
+$g\,x$ is a blocker whenever $g\in\Okc$ and $x$ is a blocker (\lean{TchAny}).
+\end{definition}
+
+Every blocker lies in $\Okc$ (\lean{TchAny.ok}). Every stopped term is a blocker, so the three items of
+Lemma~\ref{lem:tailfree} may always be taken passive; the extra generality is what makes the induction
+go through, since a step turns the item $y$ and the item $w$ into the item $y\,w$, and $\Blk$ is closed
+under that (clause two, with $g=y$, which lies in $\Okc$).
+
+\emph{The designs.} With this vocabulary the two routes we examine read as follows.
+
+\begin{definition}[two-branch route]\label{def:twobranch}
+A \emph{two-branch delivery} is a head run
+\[
+  Q\,T\,B \run n F\,B'\,r_1\cdots r_k
+\]
+in which $Q$ and $T$ are the design's own terms, $F$ is one of two branch programs, $B$ is the surviving
+counter, and the delivered item $B'$ is live. The branch is the choice of $F$; the demand is that $B'$
+be live, since a branch that receives an $I$-free item has not received the counter.
+\end{definition}
+
+\begin{definition}[third channel]\label{def:third}
+A \emph{third channel} on the pair $\hla(A,B)$ with parameter $b$ is a pair of head runs
+\[
+  \nnn(u)\,\hla(A,B)\,b\run{n_2} B\,r_1\cdots r_j,
+  \qquad
+  \cv(w)\,\hla(A,B)\,b\run{n_3} C\,r'_1\cdots r'_k ,
+\]
+one for each of two visitors handed the same pair and the same parameter: the first brings the pair's
+second side $B$ to the head, the second brings a further target $C$ to the head. The design wants the
+parameter $b$ to decide, by itself, which of the two arrives.
+\end{definition}
+
+Definitions~\ref{def:twobranch} and~\ref{def:third} are informal statements of intent. The theorems below
+are about particular instances of them, and each theorem's hypotheses say which instance.
+
+\section{Tail freedom}\label{sec:tailfree}
+
+\begin{lemma}[three blockers protect the tail]\label{lem:tailfree}
+Let $a\in\Okc$ and let $x$, $y$, $w$ be blockers. For every $n$, every list $l$ of items and every $s$,
+if $a\,x\,y\,w\,l\run n s$ then there is an $s_0$ with
+\[
+  a\,x\,y\,w\run n s_0 \qquad\text{and}\qquad s=s_0\,l .
+\]
+\textup{(\lean{three\_any\_tail\_free})}
+\end{lemma}
+
+So nothing in $l$ is read, nothing in $l$ is copied into the head's work, and the number of steps is the
+same with $l$ there and with $l$ absent.
+
+\begin{proof}
+By induction on $n$, and inside the step on the shape of $a$. Terms of $\Okc$ admit a five-way split
+(\lean{LazyHolder.split}): $a=S$; $a=S\,p$ with $p\in\Okc$; $a=S\,p\,p'$ with $p,p'\in\Okc$; $a$ is
+stopped; or $a$ itself takes a head step to some $a'\in\Okc$. For $n=0$ there is nothing to prove.
+
+If $a$ is stopped then so is $a\,x\,y\,w\,l$, no step is available, and $n=0$.
+
+If $a$ takes a step to $a'$, the step of $a\,x\,y\,w\,l$ is that step, the result is $a'\,x\,y\,w\,l$ with
+$a'\in\Okc$, and the induction hypothesis at $n-1$ applies to it; re-appending $l$ is immediate.
+
+If $a=S$, the first step is $S\,x\,y\,w\,l\to x\,w\,(y\,w)\,l$. Two cases. If $x$ is stopped, the result
+is stopped, so the run ends there and $s_0=x\,w\,(y\,w)$. Otherwise $x=g\,x'$ with $g\in\Okc$ and $x'$ a
+blocker, and the result is $g\,x'\,w\,(y\,w)\,l$: again a term of $\Okc$ applied to three blockers and
+then $l$, because $w$ is a blocker and $y\,w$ is a blocker ($y$ is a blocker, hence lies in $\Okc$, and
+$w$ is a blocker). The induction hypothesis at $n-1$ applies.
+
+If $a=S\,p$, the first step is $S\,p\,x\,y\,w\,l\to p\,y\,(x\,y)\,w\,l$, and $p\in\Okc$ is applied to
+the three blockers $y$, $x\,y$, $w$ and then $l$; the induction hypothesis applies as before. If
+$a=S\,p\,p'$, the first step is $S\,p\,p'\,x\,y\,w\,l\to p\,x\,(p'\,x)\,y\,w\,l$, and the induction
+hypothesis applies with the three blockers $x$, $p'\,x$, $y$ and the tail $w\,l$; the extra item $w$ is
+restored by the commutation of head runs with items appended on the right, which turns the inner
+conclusion $s=s_0'\,(w\,l)$ into $s=(s_0'\,w)\,l$ with $a\,x\,y\,w\run n s_0'\,w$.
+\end{proof}
+
+\begin{remark}\label{rem:three}
+The number three is the arity of $S$ and is not decoration: a head step of $S$ consumes exactly three
+items, so three blockers are what it takes to guarantee that the step's result is again of the lemma's
+shape. The lemma says nothing about one or two blockers in front of a tail.
+\end{remark}
+
+\section{The two-branch obstruction}\label{sec:twobranch}
+
+The two-branch route asks a pure program, handed a selector and the surviving counter, to reach a state
+in which a branch program stands at the head with the live counter as its first item. The first
+question is what states a run can reach at all. Write $m$ for the number of items on the atom head of the
+state reached.
+
+\begin{theorem}[$m=0$ and $m=1$]\label{thm:m01}
+Let $a$ be an atom. For no $n$, $t$ and $u_1$ is $t\run{n+1}a$ or $t\run{n+1}a\,u_1$.
+\textup{(\lean{hd\_succ\_not\_atom}, \lean{hd\_succ\_not\_one\_arg\_atom})}
+\end{theorem}
+
+\begin{proof}
+Take the last step of the run. It contracts the head $S$, so the term before it is $S\,x\,y\,z\,r_1\cdots
+r_q$ and the term after it is $x\,z\,(y\,z)\,r_1\cdots r_q$, whose spine is $\mathrm{sp}(x)$ followed by
+$z$, $y\,z$, $r_1,\dots,r_q$ and therefore has at least two items. An atom has none and $a\,u_1$ has one.
+\end{proof}
+
+\begin{theorem}[$m=2$ is forced]\label{thm:m2}
+Let $a$ be an atom. If $t\run{n+1}a\,u_1\,u_2$ then $u_2=q\,u_1$ for some $q$.
+\textup{(\lean{hd\_succ\_two\_arg\_atom})}
+\end{theorem}
+
+\begin{proof}
+As above, the term after the last step is $x\,z\,(y\,z)\,r_1\cdots r_q$ with spine $\mathrm{sp}(x)$
+followed by $z,\,y\,z,\,r_1,\dots,r_q$. For that spine to have exactly two items, $x$ must be an atom and
+$q=0$, so the term is $x\,z\,(y\,z)$; matching against $a\,u_1\,u_2$ gives $u_1=z$ and $u_2=y\,z=y\,u_1$,
+and $q:=y$ serves.
+\end{proof}
+
+Theorem~\ref{thm:m2} is a strong constraint: the second item of a two-item state is the first item with
+something in front of it. We examined the two-branch designs one shape of start term at a time, and we
+close two: the selector $S\,S$, read off that constraint by hand (Theorem~\ref{thm:m2SS},
+Remark~\ref{rem:notone}), and three passive items in front (Theorem~\ref{thm:m3}).
+Theorem~\ref{thm:m2SS} rests on a generalised form of the following statement; we give the plain form to
+show its shape.
+
+\begin{theorem}[no two-ignorer, used as given]\label{thm:C}
+Let $F_0$, $v$ be stopped and $I$-free and incomparable, let $B$ be $I$-headed, let $X\in\Okc_{F_0}$, let
+$T_0$ be pure, and let $B'$ be live. Then for no $n$ and no items $r_1,\dots,r_k$ is
+\[
+  X\,T_0\,v\,B \run n F_0\,B'\,r_1\cdots r_k .
+\]
+\textup{(\lean{no\_two\_ignorer\_app}; proved in the same module, not re-proved here)}
+\end{theorem}
+
+\begin{theorem}[the $S\,S$ selector, $m=2$]\label{thm:m2SS}
+Let $F_0$ and $F_1$ be stopped, $I$-free and incomparable, let $B$ be $I$-headed, let
+$X\in\Okc_{F_1}$, and let $B'$ be live. Then for no $n$ and no items $r_1,\dots,r_k$ is
+\[
+  S\,S\,F_0\,\bigl(X\,(S\,S)\,F_0\bigr)\,B \run n F_1\,B'\,r_1\cdots r_k .
+\]
+\textup{(\lean{no\_two\_branch\_m2\_SS})}
+\end{theorem}
+
+\begin{proof}
+A run of zero steps is impossible: the start has head $S$, and the target has head $K$ because $F_1$ is
+stopped. The first two steps are forced:
+\[
+  S\,S\,F_0\,u_2\,B \ \to\ S\,u_2\,(F_0\,u_2)\,B \ \to\ (u_2\,B)\,\bigl(F_0\,u_2\,B\bigr),
+  \qquad u_2=X\,(S\,S)\,F_0 .
+\]
+The middle term also has head $S$, so no run ends there. It remains to show that no run from the third
+term, $X\,(S\,S)\,F_0\,B\,\bigl(F_0\,u_2\,B\bigr)$, of zero steps or more, reaches
+$F_1\,B'\,r_1\cdots r_k$. The head does not settle the run of zero steps here: the head of this term is
+the head of $X$, which may be $K$, since $X=F_1$ lies in $\Okc_{F_1}$.
+
+The generalised form \lean{no\_two\_ignorer\_app\_gen} excludes all of those runs, the run of zero steps
+included. It extends Theorem~\ref{thm:C} by allowing trailing items on the start term, under a side
+condition on each. Apply it with the two branch programs exchanged: $X\in\Okc_{F_1}$ is the program,
+$T_0=S\,S$ the pure selector, $v=F_0$ the ignored branch, $F_1$ the target head, and $F_0\,u_2\,B$ the one
+trailing item, for which the Lean proof discharges the side condition. Theorem~\ref{thm:C} itself does not
+apply, because its start term has nothing behind $B$. We use the generalised form as given and do not
+state it.
+\end{proof}
+
+The second shape uses Lemma~\ref{lem:tailfree}. Its ``three'' counts items on the \emph{start} term,
+whereas $m$ counts items on the atom head of the state \emph{reached}. So Theorem~\ref{thm:m3} does not
+close the case $m\ge3$; it closes one shape of start term and assumes no lower bound on $m$.
+
+\begin{theorem}[three passive items in front]\label{thm:m3}
+Let $T$ be pure, let $u_1$, $u_2$, $u_3$ be passive, let $F$ be stopped with $|F|\le1$, and let $B'$ be
+live. Then for no $n$, no nonempty list $r_1,\dots,r_j$ of items, and no items $r'_1,\dots,r'_k$ is
+\[
+  T\,u_1\,u_2\,u_3\,r_1\cdots r_j \run n F\,B'\,r'_1\cdots r'_k .
+\]
+\textup{(\lean{no\_two\_branch\_m3})}
+\end{theorem}
+
+Here $F$ with $|F|\le1$ means a stopped term with at most one item of its own: $K$, or $K\,S$, or
+$K\,(S\,S)$, which are the branch programs these designs actually use. Note what is \emph{not} assumed:
+the items $r_1,\dots,r_j$ are arbitrary, and in particular the surviving counter may be among them. The
+theorem says that three passive items in front are enough to stop the delivery whatever stands behind
+them.
+
+\begin{proof}
+Write $l=(r_1,\dots,r_j)$, which is nonempty. By Lemma~\ref{lem:tailfree}, applied with $a=T\in\Okc$ and
+the three stopped items $u_1,u_2,u_3$ as blockers, there is an $s_0$ with $T\,u_1\,u_2\,u_3\run n s_0$
+and
+\begin{equation}\label{eq:m3split}
+  s_0\,r_1\cdots r_j \;=\; F\,B'\,r'_1\cdots r'_k .
+\end{equation}
+Since $T$ is pure and $u_1,u_2,u_3$ are $I$-free, the term $T\,u_1\,u_2\,u_3$ is $I$-free, and
+$I$-freedom is preserved along runs, so $s_0$ is $I$-free.
+
+If $n=0$ then $s_0=T\,u_1\,u_2\,u_3$ has head $S$ while the right side of~\eqref{eq:m3split} has head
+$K$, a contradiction. So $n\ge1$, and by the computation in the proof of Theorem~\ref{thm:m01} the last
+step of $T\,u_1\,u_2\,u_3\run n s_0$ leaves a term with at least two items: $|s_0|\ge2$.
+
+Now compare the two sides of~\eqref{eq:m3split} as extensions of their heads. Two terms with a common
+extension are comparable as left-spine prefixes (\lean{on\_eq\_prefix}), so either $F$ extends $s_0$ or
+$s_0$ extends $F$.
+\begin{itemize}
+\item If $F=s_0\,e_1\cdots e_p$ then $|F|\ge|s_0|+p\ge2$, contradicting $|F|\le1$.
+\item If $s_0=F$ then $|s_0|=|F|\le1$, contradicting $|s_0|\ge2$.
+\item If $s_0=F\,e_1\cdots e_p$ with $p\ge1$ then cancelling the common head
+in~\eqref{eq:m3split} gives $e_1=B'$. But $e_1$ is an item of $s_0$, and $s_0$ is $I$-free, so $e_1$ is
+$I$-free, while $B'$ is live. Contradiction.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[these four statements are not one theorem]\label{rem:notone}
+Theorems~\ref{thm:m01}, \ref{thm:m2}, \ref{thm:m2SS} and~\ref{thm:m3} are four statements, and the
+module proves no fifth that combines them. In particular:
+\begin{enumerate}
+\item The passage from Theorem~\ref{thm:m2}'s forcing $u_2=q\,u_1$ to the start term
+$S\,S\,F_0\,(X\,(S\,S)\,F_0)\,B$ of Theorem~\ref{thm:m2SS} is a reading of that forcing in the light of a
+further result of the module---the uniqueness of $S$ and $S\,S$ as the selectors that route the live
+datum to a named branch (\lean{tag\_first\_unique})---and not a Lean-proved reduction. The module records
+it in a comment on the theorem; we record it here as a comment too.
+\item Theorem~\ref{thm:m2SS} closes the shape with selector $S\,S$. The companion shape, with selector
+$S$, has no theorem in the module.
+\item Theorems~\ref{thm:m2SS} and~\ref{thm:m3} are about terms of fixed shape, and nothing proves that
+every two-branch delivery takes one of those shapes.
+\end{enumerate}
+We therefore do not claim a two-branch obstruction for the route as a whole, and the summary of this work
+that called these ``the full $Q\,T\,B$ two-branch obstruction'' is wider than what is proved.
+\end{remark}
+
+\section{The three-channel obstruction}\label{sec:third}
+
+This is the one demonstration of the paper. The pair $\hla(A,B)$ travels with its store in front, so one
+is tempted to let the parameter $b$ that every visitor carries decide which of several targets the run
+delivers. Theorem~\ref{thm:third} says that with the pair's second side taken to be the surviving counter
+$B$, and the parameter assembled from $S$, $B$ and a third target $C$, two channels cannot both be
+served.
+
+Four small facts about runs are used. Runs compose: $a\run k b$ and $b\run m c$ give $a\run{k+m}c$
+(\lean{hd\_trans}). Runs to a stopped term are determined: if $a\run k s$ and $a\run n s'$ with $s$ and
+$s'$ both stopped then $s=s'$ (\lean{hd\_det\_K}); and a known prefix of such a run may be dropped: if
+$a\run k b$ and $a\run n s$ with $s$ stopped, then $b\run{m}s$ for some $m$ with $k+m=n$
+(\lean{hd\_drop\_prefix}). Finally, every term either runs for a prescribed number of steps or stops
+before (\lean{hd\_run\_until}).
+
+The pair and the two visitors each reduce in a fixed number of steps. Write
+$P=\hla(A,X)$ for the pair:
+\begin{align}
+  P\,b &\run 5 b\;(A\,b)\;(X\,b)\;\bigl(A\,b\,(b\,(A\,b))\,(X\,b)\bigr) \label{eq:hl}\\
+  \nnn(u)\,P\,b &\run 7 b\;(A\,b)\;(X\,b)\;\bigl(A\,b\,(b\,(A\,b))\,(X\,b)\bigr)\;\bigl(u\,P\,b\bigr)
+    \label{eq:nn}\\
+  \cv(w)\,P\,b &\run 5 b\;(w\,b)\;(P\,b)\;\bigl(w\,b\,(b\,(w\,b))\,(P\,b)\bigr) \label{eq:cv}
+\end{align}
+(\lean{hl\_o\_step}, \lean{nn\_o\_hl\_step}, \lean{cv\_o\_hl\_step}), at $5$, $7$ and $5$ steps, each
+proved by running the term (the Lean proofs are \lean{Hd.of\_runH rfl}). The two channels therefore
+arrive at terms of the same shape: $b$ applied to three items $v_1$, $v_2$, $v_1\,(b\,v_1)\,v_2$, with
+$(v_1,v_2)=(A\,b,\,B\,b)$ on the copying channel and $(v_1,v_2)=(w\,b,\,\hla(A,B)\,b)$ on the other. That
+coincidence of shape is what the next lemma exploits.
+
+\begin{lemma}[two-placeholder substitution]\label{lem:subst}
+Reserve $I\,S$ and $I\,(S\,S)$ as placeholders, and for terms $v_1,v_2$ let $\sigma_{v_1,v_2}$ be the
+substitution that replaces every occurrence of $I\,S$ by $v_1$ and every occurrence of $I\,(S\,S)$ by
+$v_2$, acting structurally elsewhere (\lean{subst2}). Let $B$, $C$ be stopped, and let $\Okc^{\mathrm{ph}}_{B,C}$
+be the terms built from $S$, $B$, $C$ and the two placeholders (\lean{OkPh2}). Then for every
+$t\in\Okc^{\mathrm{ph}}_{B,C}$ and all $v_1,v_2$,
+\[
+  t\run n s \quad\Longrightarrow\quad \sigma_{v_1,v_2}(t)\run n \sigma_{v_1,v_2}(s) .
+\]
+\textup{(\lean{hd\_subst2}, from \lean{step?\_subst2})}
+\end{lemma}
+
+The substitution is simultaneous, it fixes every $I$-free term (\lean{subst2\_of\_hasI\_false}), and it
+commutes with application except at the two placeholders, which is why the placeholders are chosen
+$I$-headed: in a term built from $S$ and $I$-free data they can occur in no other way. The class
+$\Okc^{\mathrm{ph}}_{B,C}$ is closed under head steps (\lean{OkPh2.step}), which is what lets the
+simulation run for any number of steps.
+
+\begin{theorem}[a store-in-front pair serves no third channel]\label{thm:third}
+Let $A$, $B$, $C$, $w$ be stopped, let $B$ and $C$ be $I$-free, let $b\in\Okc_{B,C}$, let $B$ and $C$ be
+incomparable, and let $w$ and $C$ be incomparable. Then for no $u$, no $n_2$, $n_3$ and no items
+$r_1,\dots,r_j$, $r'_1,\dots,r'_k$ do both
+\[
+  \nnn(u)\,\hla(A,B)\,b\run{n_2} B\,r_1\cdots r_j
+  \qquad\text{and}\qquad
+  \cv(w)\,\hla(A,B)\,b\run{n_3} C\,r'_1\cdots r'_k
+\]
+hold. \textup{(\lean{three\_channel\_hl\_obstruction})}
+\end{theorem}
+
+\begin{proof}
+Suppose both hold. Since $b\in\Okc_{B,C}$ and $B$, $C$ are $I$-free, $b$ is $I$-free
+(\lean{Ok2.hasI\_false}); since $B$, $C$ are stopped, $b\in\Okc$ (\lean{Ok2.ok}). In particular $b\ne I$.
+
+\emph{Step 1: the copying channel, reduced.} The target $B\,r_1\cdots r_j$ is stopped, so the known
+$7$-step prefix~\eqref{eq:nn} may be dropped: there is an $m_2$ with
+\[
+  b\;(A\,b)\;(B\,b)\;\bigl(A\,b\,(b\,(A\,b))\,(B\,b)\bigr)\;\bigl(u\,\hla(A,B)\,b\bigr)
+  \run{m_2} B\,r_1\cdots r_j .
+\]
+The three items $A\,b$, $B\,b$ and $A\,b\,(b\,(A\,b))\,(B\,b)$ are stopped---their heads are those of
+$A$, $B$ and $A$---hence blockers, and $b\in\Okc$, so Lemma~\ref{lem:tailfree} applies with the one-item
+tail $\bigl(u\,\hla(A,B)\,b\bigr)$: there is an $s_0$ with
+\begin{equation}\label{eq:s0}
+  b\;(A\,b)\;(B\,b)\;\bigl(A\,b\,(b\,(A\,b))\,(B\,b)\bigr)\run{m_2}s_0,
+  \qquad
+  s_0\,\bigl(u\,\hla(A,B)\,b\bigr)=B\,r_1\cdots r_j ,
+\end{equation}
+and $s_0$ is stopped, since the right side of the second equation is.
+
+\emph{Step 2: the other channel, reduced.} Likewise $C\,r'_1\cdots r'_k$ is stopped, so
+by~\eqref{eq:cv} there is an $m_3$ with
+\begin{equation}\label{eq:m3run}
+  b\;(w\,b)\;(\hla(A,B)\,b)\;\bigl(w\,b\,(b\,(w\,b))\,(\hla(A,B)\,b)\bigr)\run{m_3}C\,r'_1\cdots r'_k .
+\end{equation}
+
+\emph{Step 3: one abstract run for both.} Put
+\[
+  t_{\mathrm{abs}} \;=\; b\;(I\,S)\;\bigl(I\,(S\,S)\bigr)\;\Bigl((I\,S)\,\bigl(b\,(I\,S)\bigr)\,\bigl(I\,(S\,S)\bigr)\Bigr) .
+\]
+Then $t_{\mathrm{abs}}\in\Okc^{\mathrm{ph}}_{B,C}$, and since $b$ is $I$-free the substitution acts only
+at the placeholders:
+\begin{equation}\label{eq:sub}
+  \sigma_{v_1,v_2}(t_{\mathrm{abs}})\;=\;b\;v_1\;v_2\;\bigl(v_1\,(b\,v_1)\,v_2\bigr)
+  \qquad\text{for all }v_1,v_2 .
+\end{equation}
+With $(v_1,v_2)=(A\,b,\,B\,b)$ this is the start of~\eqref{eq:s0}, and with
+$(v_1,v_2)=(w\,b,\,\hla(A,B)\,b)$ it is the start of~\eqref{eq:m3run}. By Lemma~\ref{lem:subst}, any run
+of $t_{\mathrm{abs}}$ is a run of both.
+
+\emph{Step 4: the abstract run stops, and where it stops is a contradiction.} Run $t_{\mathrm{abs}}$ for
+$m_3$ steps. Either it reaches some $s_{\mathrm{abs}}$ in exactly $m_3$ steps, or it stops earlier at
+some $s_{\mathrm{abs}}$ after $k<m_3$ steps, with head not $S$ or with the head $S$ short of items.
+
+In the first case, substituting gives a run of~\eqref{eq:m3run}'s start of exactly $m_3$ steps to
+$\sigma_{w\,b,\,\hla(A,B)\,b}(s_{\mathrm{abs}})$, which must therefore be $C\,r'_1\cdots r'_k$ itself;
+since that is stopped and $\sigma$ preserves an $S$ head, $s_{\mathrm{abs}}$ does not have head $S$. In
+the second case, if the stop is because the head is not $S$ we are in the same position; and if the head
+is $S$ but short of items, then $s_{\mathrm{abs}}=S\,l_1\cdots l_p$ with $p<3$, so
+$\sigma(s_{\mathrm{abs}})=S\,\sigma(l_1)\cdots\sigma(l_p)$ is short of items too, and the run
+of~\eqref{eq:m3run} would have to stop there---but it reaches $C\,r'_1\cdots r'_k$, whose head is $K$,
+not $S$. So in every surviving case $s_{\mathrm{abs}}$ is reached from $t_{\mathrm{abs}}$ in $k\le m_3$
+steps and does not have head $S$.
+
+Every term of $\Okc^{\mathrm{ph}}_{B,C}$ without head $S$ is one of four shapes
+(\lean{OkPh2.head\_decomp}): $(I\,S)\,l$, $\bigl(I\,(S\,S)\bigr)\,l$, $B\,l$ or $C\,l$, for a list $l$ of
+items. Each is impossible. Write $\sigma_{\mathrm{cv}}=\sigma_{w\,b,\,\hla(A,B)\,b}$ and
+$\sigma_{\mathrm{nn}}=\sigma_{A\,b,\,B\,b}$, and recall that by Step 2 and $k\le m_3$, the run
+of~\eqref{eq:m3run} passes through $\sigma_{\mathrm{cv}}(s_{\mathrm{abs}})$ and continues from there to
+$C\,r'_1\cdots r'_k$.
+\begin{itemize}
+\item $s_{\mathrm{abs}}=(I\,S)\,l$. Then $\sigma_{\mathrm{cv}}(s_{\mathrm{abs}})=(w\,b)\,\sigma(l)$,
+whose head is that of $w$, so it is stopped: the run ends there, and
+$w\,b\,\sigma(l)=C\,r'_1\cdots r'_k$. But $w$ and $C$ are incomparable and so have no common extension.
+\item $s_{\mathrm{abs}}=B\,l$. Then $\sigma_{\mathrm{cv}}(s_{\mathrm{abs}})=B\,\sigma(l)$, since $B$ is
+$I$-free; it is stopped, the run ends there, and $B\,\sigma(l)=C\,r'_1\cdots r'_k$, against the
+incomparability of $B$ and $C$.
+\item $s_{\mathrm{abs}}=C\,l$. Here we use the \emph{other} channel. Substituting with
+$\sigma_{\mathrm{nn}}$ gives a run of~\eqref{eq:s0}'s start, of $k$ steps, to $C\,\sigma(l)$, which is
+stopped; by Step 1 the same start reaches the stopped $s_0$; so by determinism $C\,\sigma(l)=s_0$, and
+then the second equation of~\eqref{eq:s0} makes $C\,\sigma(l)\,\bigl(u\,\hla(A,B)\,b\bigr)$ equal to
+$B\,r_1\cdots r_j$, again against the incomparability of $B$ and $C$.
+\item $s_{\mathrm{abs}}=\bigl(I\,(S\,S)\bigr)\,l$. Then
+$\sigma_{\mathrm{cv}}(s_{\mathrm{abs}})=\bigl(\hla(A,B)\,b\bigr)\,\sigma(l)$, a pair handed its own
+parameter, and the run continues from there to $C\,r'_1\cdots r'_k$. By~\eqref{eq:hl} and the commutation
+of runs with items appended on the right, that term reaches in $5$ steps the start of~\eqref{eq:s0}
+with the items $\sigma(l)$ appended, and hence in $5+m_2$ steps the term $s_0\,\sigma(l)$, which is
+stopped. Determinism forces $s_0\,\sigma(l)=C\,r'_1\cdots r'_k$. Compare this with the second equation
+of~\eqref{eq:s0}, $s_0\,\bigl(u\,\hla(A,B)\,b\bigr)=B\,r_1\cdots r_j$: each equation makes $s_0$,
+extended by items, an extension of a stopped head---of $C$ in the first and of $B$ in the second. Compare
+$s_0$ and $B$ as prefixes. If $s_0$ extends $B$, the first equation makes $C$ and $B$ extend to a common
+term, which incomparability forbids. If $B$ extends $s_0$, cancelling the common head in the second
+equation leaves $B$ as $s_0$ with at most one further item, since $s_0$ there carries exactly one: either
+$B=s_0$, and the first equation again gives $B$ and $C$ a common extension, or
+$B=s_0\,\bigl(u\,\hla(A,B)\,b\bigr)$, in which case $B$ sits properly inside its own only item, since
+$\hla(A,B)$ contains $B$; a count of leaves forbids it.
+\end{itemize}
+Every case is impossible, so the two runs cannot both exist.
+\end{proof}
+
+\begin{remark}[what is doing the work]\label{rem:engine}
+Two things. Lemma~\ref{lem:tailfree} removes the copying channel's extra item, which is the only
+difference between the two channels' shapes after their fixed prefixes; Lemma~\ref{lem:subst} then runs
+one term for both. The incomparability hypotheses are used in every case and more than once in the
+last, and each use is of the same fact, that incomparable terms have no common extension. The hypothesis
+$b\in\Okc_{B,C}$ is used three times: to know $b$ is $I$-free, so that the placeholders are the only $I$
+in $t_{\mathrm{abs}}$; to know $b\in\Okc$, for Lemma~\ref{lem:tailfree}; and to place
+$t_{\mathrm{abs}}$ in $\Okc^{\mathrm{ph}}_{B,C}$, without which Lemma~\ref{lem:subst} does not apply.
+\end{remark}
+
+\begin{remark}[what the hypotheses leave free]\label{rem:free}
+The copying channel's parameter $u$ is unconstrained---it may be any term at all---and $A$ need only be
+stopped, not $I$-free. The theorem is in that sense sharper than its statement in the design's own terms.
+Against that, the pair's second side is $B$ itself, the very target the first channel must reach; the
+theorem says nothing about a pair whose second side is something else.
+\end{remark}
+
+\section{What this does not rule out}\label{sec:notruledout}
+
+The results above are statements with hypotheses, and each hypothesis marks a case they do not reach.
+
+\begin{enumerate}
+\item[(a)] \emph{Receiving programs with longer spines.} Theorem~\ref{thm:m3} requires $|F|\le1$: the
+branch program that receives the live item is stopped with at most one item of its own. Nothing here
+treats $F=K\,S\,(S\,S)$ or any other stopped term with two or more items, and we do not know whether the
+hypothesis may be dropped. The proof uses it twice, and a longer spine on $F$ defeats both the length
+comparison and the case $s_0=F$.
+\item[(b)] \emph{Delivered items that are not live.} Theorems~\ref{thm:C}, \ref{thm:m2SS}
+and~\ref{thm:m3} require the delivered item $B'$ to contain $I$; Theorems~\ref{thm:m01}
+and~\ref{thm:m2} have no such hypothesis. A design that delivers an
+$I$-free item to the same position---for instance a coded
+counter written in $S$ alone, with no marker---is untouched by all of
+Theorems~\ref{thm:m2SS}, \ref{thm:m3} and~\ref{thm:C}. This is the largest of the boundaries, and it is
+the price of formalising ``the live datum'' as a marker.
+\item[(c)] \emph{Data that is not passive.} Theorem~\ref{thm:m3} requires all three of $u_1,u_2,u_3$ to
+be stopped and $I$-free, and requires exactly three of them followed by at least one further item.
+Nothing is proved for two passive items, for items that can take a step of their own, or for items that
+contain $I$.
+\item[(d)] \emph{Channel shapes other than the three fixed here.} Theorem~\ref{thm:third} is about the
+visitors $\nnn(u)=S\,S\,u$ and $\cv(w)=S\,(T_3\,w)$ over the pair $\hla(A,B)=S\,(T_3\,A)\,B$, and about
+nothing else. A different wrapper, a different pair, a pair with a second side other than $B$, or three
+channels over two parameters rather than one, are all outside it.
+\item[(e)] \emph{Parameters that mention anything else.} Theorem~\ref{thm:third} requires
+$b\in\Okc_{B,C}$: built from $S$, $B$ and $C$ by application. A parameter that also mentions $A$, or
+$w$, or any further term, is not covered---and in these designs a parameter that mentions the store is
+exactly what one would try next.
+\item[(f)] \emph{Comparable branch programs.} The incomparability hypotheses are not cosmetic. Designs in
+which one branch program is a left-spine prefix of the other, or in which the third target extends the
+second, are untouched by Theorems~\ref{thm:m2SS} and~\ref{thm:third}.
+\item[(g)] \emph{The $S$ selector at $m=2$, and the composition of the cases.} As
+Remark~\ref{rem:notone} records, the two-branch route is closed in two shapes and not as a route. The
+selector $S$ at $m=2$ has no theorem; nothing proves that a two-branch delivery must take one of the
+shapes treated; and the step from the forcing of Theorem~\ref{thm:m2} to the start term of
+Theorem~\ref{thm:m2SS} is a reading, not a proof.
+\item[(h)] \emph{Runs that are not head runs of $S$.} Every statement is about $\run n{}$, with $K$ and
+$I$ inert. A design that uses the rules of $K$ or $I$ is not in the scope of any of this; S41 is the
+control experiment on which laws survive those rules~\citep{s41}.
+\item[(i)] \emph{Universality.} Nothing here builds anything. Nothing here decides whether $S$ is
+universal, and nothing here shows that no two-counter machine of pure $S$ exists.
+\end{enumerate}
+
+\begin{question}\label{q:spine}
+Can the hypothesis $|F|\le1$ of Theorem~\ref{thm:m3} be dropped, or weakened to a bound on the number of
+items of $F$ that are not $I$-free? We do not know. A counterexample would have to deliver a live item to
+a deep stopped head from three passive items; nothing in the proof suggests one, and nothing in it rules
+one out.
+\end{question}
+
+\begin{question}\label{q:family}
+Is there a statement that covers the inert-data family as such---one theorem whose hypotheses are
+``$B$ is passive, $B$ crosses the branch, the branch delivers it live''---rather than the shape-by-shape
+list of Section~\ref{sec:twobranch}? Every result here is about a fixed shape. The absence of such a
+statement is the reason this paper claims two obstructions and not a classification.
+\end{question}
+
+\begin{remark}[on the summary that prompted this paper]\label{rem:claim}
+The working summary of this result said that it ``rules out the entire design family'' in which a second
+counter is carried as inert data, and that further search in that family is ``provably dead-end work''.
+We do not make that claim, and the theorems do not support it. What they support is the list above: two
+shapes of the two-branch route are closed, under the hypotheses stated; the three-channel route is closed
+for the three channel shapes fixed in Theorem~\ref{thm:third}, for parameters built from $S$ and the two
+data items, and under two incomparability hypotheses. Every item of
+Section~\ref{sec:notruledout} is a direction in which the family is not closed. A reader deciding where
+to spend effort should read that list, not the summary.
+\end{remark}
+
+\section{Limits}\label{sec:limits}
+
+Section~\ref{sec:notruledout} gives the mathematical boundaries; this section says what the paper takes
+on trust.
+
+\emph{Used as given.} Theorem~\ref{thm:C} is stated here and not proved. Theorem~\ref{thm:m2SS} rests on
+its generalised form \lean{no\_two\_ignorer\_app\_gen}, which permits trailing items under a side
+condition on each. This paper does not state that form; a reader who wants Theorem~\ref{thm:m2SS} in full
+must take it from the module. The module also proves four further results of the same family that this
+paper does not use: that no pass preserves a bare inert datum (the four \lean{sat\_B} results); that $S$
+and $S\,S$ are the only selectors routing the live datum to a named branch (\lean{tag\_first\_unique});
+and an exact classification of inert $S$-pairs, with the corollary that $S\,(F_0\,B)\,(F_1\,B)$ is
+unreachable (\lean{inert\_pair\_classification}, \lean{no\_distinct\_inert\_pair}). Only
+\lean{tag\_first\_unique} is referred to above, in Remark~\ref{rem:notone}, and only as the reading that
+motivates a shape.
+
+\emph{Formalisation.} The named declarations are proved in Lean~4~\citep{lean4} against
+lean-ski~\citep{leanski}, in \lean{Ski/PureSObstructions.lean} (the obstructions, namespace
+\lean{PureSObstructions}, importing \lean{Ski.LazyHolder}) and \lean{Ski/Step2Reload.lean} (the positive
+counterpart of Section~\ref{sec:intro}). Neither contains \lean{sorry}, \lean{axiom} or
+\lean{native\_decide}. Neither is this paper's work, so we state what was checked here, and last what rests on no proof at all.
+\begin{itemize}
+\item \emph{Authorship.} Another session of this research program wrote both modules on 2026-12-22 and
+placed them on the branch \lean{p5-zero} of lean-ski, at commit \lean{\leancommit}. The commit is on
+\lean{origin/p5-zero}, so anyone with the repository can check the modules.
+
+\item \emph{Statements.} We read the theorem statements quoted here against the module source,
+declaration by declaration; the hypotheses in this paper are those of the Lean statements. We compared the
+committed copies byte for byte with the source we read. They differ only in that the trailing
+\lean{\#print axioms} directives moved into the audit file.
+
+\item \emph{Build.} At commit \lean{\leancommit}, \lean{lake build} completed with 1948 jobs and no error
+on 2026-12-22. We did not keep the log, so treat the job count as a report and re-run the build. The
+compiled artefacts of both modules exist in a local build tree, not in the repository, so both elaborated.
+
+\item \emph{Axioms.} Such a build replays cached artefacts and so does not re-elaborate the audit file's
+\lean{\#guard\_msgs} directives. We therefore printed the axioms directly, elaborating outside the package
+with \lean{lake env lean} a file that imports \lean{Ski} and applies \lean{\#print axioms} to twenty-one
+names: the nineteen exported names, \lean{Step2Reload.endless} and \lean{Step2Reload.reload\_o}. Each
+depends on \lean{propext} alone or on \lean{propext} and \lean{Quot.sound}; none depends on
+\lean{Classical.choice}.
+
+\item \emph{Gate.} The audit file gates nineteen names of the first module and sixteen of the second. Of
+the twenty-one names printed, all but \lean{Step2Reload.reload\_o} are in its \lean{\#audit\_clean}
+blocks. Section~\ref{sec:intro} cites that theorem, and it does \emph{not} sit behind the project's audit
+macro, contrary to the project's own rule. The commit removed no name that the gate already held.
+
+\item \emph{Standing.} We therefore assert the series' usual sentence of this paper: every numbered result
+rests on Lean statements using no axiom beyond propositional extensionality and quotient soundness. The
+assertion rests on the check above, not on the authoring session's report. Two limits remain. Printed
+axioms say nothing about whether a statement is the one our prose describes; for that,
+Sections~\ref{sec:twobranch} and~\ref{sec:third} quote the hypotheses in full. And the branch is not
+merged, so the modules' place in the library is provisional.
+
+\item \emph{By hand.} Four things rest on no Lean proof: the reading of Theorem~\ref{thm:m2}'s forcing as
+the start term of Theorem~\ref{thm:m2SS} (Remark~\ref{rem:notone}); the claim in
+Section~\ref{sec:passive} that these two predicates are the right formalisation of ``passive''; the
+reading of Definitions~\ref{def:twobranch} and~\ref{def:third} as statements of the designs' intent; and
+each statement in Section~\ref{sec:notruledout} that a case is untouched. The last is a claim about the
+absence of a proof, not a proof of possibility.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

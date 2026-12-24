@@ -6,22 +6,31 @@
 %%   lem:distinct ..... Ncfp.Desc.irrefl, Ncfp.desc_finite (from HeadRec.no_ground_loop)
 %%   lem:frames (a) ... Ncfp.lemma_L, Ncfp.lemma_L', Ncfp.hnf1_literal
 %%   lem:frames (b) ... Ncfp.last_item_step, Ncfp.link
-%%   lem:frames (c) ... pending (Lemma P of the note)
-%%   thm:comb, hnf combs ... pending in the mixed form (Theorem G of the note).  Special cases exist:
+%%   lem:frames (c) ... Ncfp.lemma_P  [DONE 2026-12-25: was "pending"; gated, #print axioms in NcfpAudit]
+%%   thm:comb, hnf combs ... Ncfp.mixed_combs, mixed_combs_seq, mixed_combs_conv (Theorem G)
+%%                      [DONE 2026-12-25: was "pending in the mixed form"; gated].  Special cases:
 %%                      Ncfp.right_combs, right_combs_seq (teeth a_n only), Ncfp.first_combs,
 %%                      first_combs_seq (teeth b_n only); SS-chains: Ncfp.ss_bound
 %%   thm:comb, left combs .. Ncfp.teeth_unbounded, teeth_unbounded_seq; the moves: Ncfp.bmove, Ncfp.lemma_A
 %%   lem:invariant .... S6's lemma (Conv); term level Ncfp.lemma_T, Ncfp.right_combs_conv, first_combs_conv
-%%   cor:hnf .......... pending in the mixed form (Cor. G1 of the note).  Special cases exist:
+%%   cor:hnf .......... Ncfp.ncfp_gcomb (Cor. G1) [DONE 2026-12-25: was "pending in the mixed form";
+%%                      gated, #print axioms in NcfpAudit; Ski/Audit.lean:2350 names it Corollary G1].
+%%                      Special cases also exist:
 %%                      Ncfp.ncfp_comb (S E, S n E), Ncfp.ncfp_fcomb (S E, S E n)
 %%   cor:fpc .......... Ncfp.ncfp_S, Ncfp.no_fixed_point_combinator, Ncfp.no_fpc
 %%   cor:left ......... the case without hnf: Ncfp.cor_B1, cor_B1'; normalizing case: Ncfp.prop0;
 %%                      the cases S, S a (Prop. A of the note) and the rotation: pending
 %% TODO before release (the Data availability section is written as if all of this were done):
-%%   1. Ski/Ncfp.lean and Ski/NcfpAudit.lean are untracked files on branch ncfp: build them
-%%      (lake build, read the log), commit, and merge after a Wizard pass.
-%%   2. Mechanize the pending items above: lem:frames (c), the mixed hnf comb (thm:comb), cor:hnf in
-%%      the mixed form, and the cases S, S a and the rotation of cor:left.  Put all in #audit_clean.
+%%   1. [DONE] Ski/Ncfp.lean and Ski/NcfpAudit.lean are tracked on master.
+%%   2. [MOSTLY DONE 2026-12-25] lem:frames (c) = Ncfp.lemma_P, the mixed hnf comb (thm:comb) =
+%%      Ncfp.mixed_combs, and cor:hnf in the mixed form = Ncfp.ncfp_gcomb are all mechanized and in
+%%      #audit_clean, each with a #print axioms line in Ski/NcfpAudit.lean.  STILL OPEN: cor:left's
+%%      cases S, S a (Prop. A of the note) and the rotation -- checked on 2026-12-25 and NO matching
+%%      declaration found; left marked pending above.
+%%      READ THIS BEFORE EDITING THE MAP: "pending" in the map meant THE LEAN was missing, never that
+%%      this paper leaves a result unproved.  cor:hnf is Corollary 7, stated and proved in the body.
+%%      Reading it the other way led S51 to print, on 2026-12-24, that Corollary G1's "manuscript
+%%      treatment is still pending".  It is not.  Do not reintroduce that reading.
 %%   3. If the Lean statement of thm:comb stays split (right_combs, first_combs, teeth_unbounded),
 %%      either add the unified statement or reword Data availability.
 %%   4. Release lean-ski with module Ncfp; update the version and URL in refs.bib (leanski), and

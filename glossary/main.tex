@@ -134,14 +134,17 @@ have changed since.
 \subsection*{Labels}
 ``S6, Def.~3'' names a numbered environment of that paper; all theorem-like environments of a paper
 share one counter. ``S11, \S2'' names a section. ``Lean'' names a declaration of
-\texttt{lean-ski}~\citep{leanski}, written in Lean~4~\citep{lean4}.
+\texttt{lean-ski}~\citep{leanski}, written in Lean~4~\citep{lean4}. A label marked
+``(provisional)'', as in ``S47 (provisional), Def.~5'', names a paper whose number and title are not
+settled; when the paper is numbered, the one change needed is to replace that label wherever it
+occurs.
 
 \subsection*{The papers}
 S1~\citep{s1} head normal forms; S2~\citep{s2} productive terms; S3~\citep{s3} infinitary normal
 forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two prefixes;
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
-runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; S39~\citep{s39} sequencing of certified one-counter cycles maps to multiplication in the Heisenberg group; S40~\citep{s40} a closed loop body over $S$ cannot take an $S$-coded letter off and return; S41~\citep{s41} a control experiment: which laws of head reduction over $S$ survive the rules of $K$ and $I$; S42~\citep{s42} the cut times of a certified cycle of pure $S$ are quadratic progressions; S43~\citep{s43} one uncoupled certified orbit with $k$ slots acts as one element of a Heisenberg monoid; S44~\citep{s44} six layouts in which pure $S$ cannot read a stored tape; S45~\citep{s45} a seven-element trap model shows that no pure program installs a store at the zero exit; S46~\citep{s46} what a reused zero test needs: clocks, the right-end law, and no self-rebuilder on inert atoms; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; S39~\citep{s39} sequencing of certified one-counter cycles maps to multiplication in the Heisenberg group; S40~\citep{s40} a closed loop body over $S$ cannot take an $S$-coded letter off and return; S41~\citep{s41} a control experiment: which laws of head reduction over $S$ survive the rules of $K$ and $I$; S42~\citep{s42} the cut times of a certified cycle of pure $S$ are quadratic progressions; S43~\citep{s43} one uncoupled certified orbit with $k$ slots acts as one element of a Heisenberg monoid; S44~\citep{s44} six layouts in which pure $S$ cannot read a stored tape; S45~\citep{s45} a seven-element trap model shows that no pure program installs a store at the zero exit; S46~\citep{s46} what a reused zero test needs: clocks, the right-end law, and no self-rebuilder on inert atoms; S47 (provisional)~\citep{s47} a conditional endless reload loop, whose zero program sends out a visitor and asks another term for a tag on a store; S48 (provisional)~\citep{s48} the same branch with the store in front of the pair, a form that needs no tag and leaves one routing term; S49 (provisional)~\citep{s49} that such a pair cannot serve two channels at once, with passivity formalised as a $K$-head and $I$-freedom; S50 (provisional)~\citep{s50} hereditary invariants that hold under arbitrary-order reduction, among them one-way taint; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -279,6 +282,15 @@ Symbol & Meaning & Source & Page\\ \hline\endhead
 \sym{$\rho_Y$}{reload program for $Y$}{S45, \S2}{g:reload}
 \sym{$[\![t]\!]$, $H$}{value in a trap model; step relation}{S45, Def.~6}{g:trap-model}
 \sym{$\mathrm{rl}(t)$}{rightmost leaf of $t$}{S46, \S5}{g:right-end-law}
+\sym{$\mathsf T$, $T_3$}{$S\,(S\,(S\,S))$, the visitor's core}{S47 (provisional), \S2; S48 (provisional), \S2}{g:visitor}
+\sym{$\sigma(w)$, $\mathrm{cv}(z)$, $\mathrm{zv}(q)$}{visitor; the loop's own visitor}{S47 (provisional), \S2; S48 (provisional), \S2}{g:visitor}
+\sym{$\mathsf Z$}{zero program}{S47 (provisional), \S3}{g:zero-program}
+\sym{$\tau$}{a tag}{S47 (provisional), Def.~5}{g:tag}
+\sym{$\mathrm{hl}(y,X)$}{store-in-front pair}{S48 (provisional), \S3}{g:store-in-front}
+\sym{$\alpha$, $A$}{a router; a crux}{S48 (provisional), Defs.~2, 5}{g:router}
+\sym{$D_{\alpha,y}$, $Z_{\alpha,y}$}{program of the zero branch; its target}{S48 (provisional), \S3, \S4}{g:router}
+\sym{$\mathsf C$}{the loop's program}{S48 (provisional), Def.~2}{g:router}
+\sym{$\mathrm{ro}(t)$}{label of the rightmost leaf}{S48 (provisional), Lemma~9}{g:ordering-law}
 \hline
 \multicolumn{4}{@{}l}{\emph{Working labels (Part II)}}\\
 \sym{$\approx$}{equal infinitary normal forms; also $\conv$}{LOCK1-structure \S0}{g:wl-bad-pair}
@@ -327,12 +339,13 @@ $t\in\Ter$. So the fold determines the depth-two prefix, and the terms with a gi
 form a regular tree language. The 38-element block model is a homomorphic image of $D$.
 \end{entry}
 
-\begin{entry}{g:sym-A}{$A$}{2026-11-26}
+\begin{entry}{g:sym-A}{$A$}{2026-12-22}
 Overloaded.
 \sense{S2, \S1} $A=S\,S\,S$ (also S3, Fig.~1); $A\,A\,A$ has no hnf and is not productive.
 \sense{S2, Prop.~10} (A), the minimal-pairs hypothesis (\see{g:minimal-pair}).
 \sense{S4, \S4} A set $\{S\}$ or $\{S,\,S\,S\}$ in ``$A$-clean'' (\see{g:a-clean}).
 \sense{S12, \S2} The stack of a normal pair $(A,W)$ (\see{g:normal-pair}).
+\sense{S48 (provisional), Def.~5} A crux for $y$ (\see{g:crux}).
 \end{entry}
 
 \begin{entry}{g:a-clean}{$A$-clean}{2026-11-26}
@@ -371,6 +384,17 @@ Lemma. At any time of any head run of $S$, an item at slot $j\ge2$ with no chain
 from then on, if it is an application or an atom that occurs in no term of its front. So an item is used
 only while a chain stands in its front. It is the last-argument law applied at every term reached.
 \see{g:last-argument-law}, \see{g:live-slot}, \see{g:chain}
+\end{entry}
+
+\begin{entry}{g:arbitrary-order}{arbitrary-order reduction}{2026-12-23}
+\src{S50 (provisional), Def.~1}
+\lean{\texttt{TwoStoreObstruction.FullS}, \texttt{TwoStoreObstruction.FullSStar} (lean-ski branch
+\texttt{kiri/co-reduction})}
+The relation generated by the single rule $S\,x\,y\,z \to x\,z\,(y\,z)$ closed under both halves of
+application, so the contraction may fire at any subterm position in any order, with $K$ and $I$ inert.
+A head run is the special case in which every step is at the head; so a statement about arbitrary-order
+runs descends to head runs, and unlike a head run it carries no condition on the head's shape.
+\see{g:one-way-taint}
 \end{entry}
 
 \begin{entry}{g:atom-model}{atom model, real model}{2026-12-15}
@@ -435,6 +459,14 @@ A table $\beta$ on the blocks $\{0,\dots,37\}$ that satisfies the $S$-law, with 
 block $36=\bot$ for ``no head normal form''; a term has an hnf iff its block is not $\bot$ (S1,
 Thm.~9 with Prop.~4). S6 writes it $\mathbf B$, S9 $B$ (with facts (M1)--(M3), S9, \S4), and S12
 $\mathbb M$ (\see{g:m2}). S5 shows that it is a homomorphic image of the 373-element model.
+\end{entry}
+
+\begin{entry}{g:blocker}{blocker}{2026-12-23}
+\src{S49 (provisional), Def.~3}
+\lean{\texttt{PureSObstructions.TchAny} (lean-ski branch \texttt{p5-zero})}
+An item past which a term built from $S$ and $K$-headed terms consumes nothing. The class is wider than
+the passive items, since a blocker need not be $I$-free. Three blockers in front make every later item
+untouchable. \see{g:tail-freedom} \see{g:passive}
 \end{entry}
 
 \begin{entry}{g:bohm-tree}{B\"ohm tree $\mathrm{BT}(t)$}{2026-11-26}
@@ -668,6 +700,16 @@ not $S$-headed, the run stops right after the contact. \see{g:fresh-datum} The f
 is about another event (\see{g:first-contact-law}).
 \end{entry}
 
+\begin{entry}{g:contamination}{contamination}{2026-12-23}
+\src{S50 (provisional), \S5}
+\lean{\texttt{TwoStoreObstruction.rightK\_contaminated\_witness} (lean-ski branch
+\texttt{kiri/co-reduction})}
+The event in which reduction carries a copy of the left store into the right argument of an application,
+so that the right side ceases to be $K$-free. It is what the $K$-free hypothesis of S50's obstructions
+excludes, and it occurs: $S\,(S\,S)\,S\,K\,I$ reaches
+$K\,(K\,(S\,K)\,I)\,\bigl(I\,(K\,(S\,K)\,I)\bigr)$ in four head steps. \see{g:one-way-taint}
+\end{entry}
+
 \begin{entry}{g:context}{context}{2026-11-26}
 \sense{S7, \S4} A term with one hole $[\,]$; $C[u]$ fills it with $u$.
 \sense{S8, \S1} A term with any number of holes; $E[p]$ fills every hole with $p$, and $E$ is closed if
@@ -711,6 +753,18 @@ A presentation of a term as $S^k\,v$ with $v=S$ or $v$ having at least two items
 S6, Lemma~5).
 \end{entry}
 
+\begin{entry}{g:cost-law}{cost law}{2026-12-22}
+\src{S48 (provisional), Conj.~8}
+Conjecture. From the deposit state the head run reaches the reader if and only if the item that
+$\alpha$ leaves immediately after the loop's visitor is a second-picker. Neither direction is proved:
+the positive half at that item $=\mathrm{cv}(v)$ is a trace, and the nearest proved statement, that the
+escape state routes (S48, Prop.~7(3)), starts from a different state. It is the first account that
+fits every measurement of S48: the distance $2$ that no candidate attains in the sweep over the
+$2{,}056$ pure $\alpha$ of at most $9$ leaves, the cost of one $S$, the escape when the visitor appears
+twice, and the failure of the four bounded searches.
+\see{g:deposit}, \see{g:second-picker}, \see{g:router}
+\end{entry}
+
 \begin{entry}{g:counter-grammar}{counter grammar $\Gc$; $\Hc$, $\Ic$, $\Zc$}{2026-11-26}
 \src{S12, Def.~1}
 A grammar of normal pairs: $\Hc$ and $\Ic$ are the least sets of normal terms with (H0) $X,U\in\Hc$;
@@ -749,6 +803,20 @@ encodes the number $\sum_r2^{j_r}$, and one revolution of the run of $[\tw8,\tw8
 \lean{\texttt{church\_rosser}}
 Theorem~\citep{terese}. If $t\red u$ and $t\red v$, then $u$ and $v$ have a common reduct. So $\conv$
 is the existence of a common reduct, and normal forms are unique. \see{g:normalizes}
+\end{entry}
+
+\begin{entry}{g:crux}{crux (for $y$)}{2026-12-22}
+\src{S48 (provisional), Def.~5, Thm.~6}
+A term $A$ such that for every $R$ that routes to $Z_{T_3\,A,\,y}$ and every $v$ the continuation
+$q=A\,\mathrm{cv}(w(R))\,\mathrm{cv}(v)$ heads its second argument on the two arguments the loop
+supplies: $q\,(v\,q)\,((w(R)\,\mathrm{cv}(v))\,q)$ comes to $(w(R)\,\mathrm{cv}(v))\,q$, whatever
+follows. Theorem (S48, Thm.~6): if $A$ is a crux for $y$ then $T_3\,A$ is a router for $y$, so, when $y$
+is also a store chain over $C$, one closed term with this one property gives the endless run of S48,
+Thm.~3; machine-checked in a scratch file, not under the axiom gate. The route is sufficient and not
+necessary, and the argument that the position is forced is by hand. A search over the $6{,}918$ pure
+$A$ of at most $10$ leaves, at one firing reader and on the arguments the chain supplies, found none;
+fuel cut off $64\%$ of its runs. \see{g:router},
+\see{g:second-picker}, \see{g:cost-law}
 \end{entry}
 
 \begin{entry}{g:ct}{CT (converse of the tooth lemma), $\mathrm{CT}(R)$, $\mathrm{CT}_X(p)$}{2026-11-28}
@@ -827,6 +895,20 @@ $J\,\beta_1\cdots\beta_K$, where $\beta_1\,\beta_2\cdots$ repeats a list $\beta$
 $S$, has no hnf for some $K\le8|\beta|$; and
 $J\,S^N\,e\,c\,c'$ has no hnf for $J\in\mathcal L$, $N\ge4$, $e\ne S$, $c,c'\in\{S,e\}$ (exactly three
 cells after $J\,S^N$). \see{g:fold}, \see{g:conveyor}
+\end{entry}
+
+\begin{entry}{g:deposit}{deposit, deposit state; escape state}{2026-12-22}
+\src{S48 (provisional), \S6, Prop.~7}
+\lean{\texttt{Cost.t3\_deposits}, \texttt{Cost.cv\_spine}, \texttt{Cost.escape\_routes} (lean-ski branch \texttt{p5-zero})}
+The state $[S\,(S\,S),\,w(R),\,\mathrm{cv}(v),\dots]$ that unfolding the visitor $\mathrm{cv}(z)$
+leaves at $z=w(R)$: since $T_3\,z$ is the only item of $\mathrm{cv}(z)$ and
+$\mathrm{args}(T_3\,z)=[S\,(S\,S),z]$, unfolding \emph{deposits} the layer $S\,(S\,S)$ immediately in
+front of $z$. The \emph{escape state} $[S,\,w(R),\,\mathrm{cv}(v),\dots]$ does route: it comes to
+$R\,\mathrm{cv}(v)$ in $45$ steps. So the deposited layer carries one $S$ more than the escape allows,
+the visitor's pick lands one item short, and the cost comes from the shape of $\mathrm{cv}$ and $T_3$,
+not from anything $\alpha$ does. The claim that only this unfolding puts the bare $w(R)$ among the
+items is argued by hand, not proved. \see{g:cost-law}, \see{g:router},
+\see{g:ordering-law}
 \end{entry}
 
 \begin{entry}{g:depth-prefix}{depth-$d$ prefix}{2026-11-26}
@@ -933,12 +1015,13 @@ possibly inside one); head steps are f-steps. By S7, Thm.~5 (\texttt{HeadRec.the
 $t\red_f u$ and $t\red C[u]$, then $C=[\,]$.
 \end{entry}
 
-\begin{entry}{g:family}{family, class, type, $\sigma$}{2026-11-26}
+\begin{entry}{g:family}{family, class, type, $\sigma$}{2026-12-22}
 \src{S8, \S3}
 \lean{\texttt{Ncfp.cor\_X1}, \texttt{Ncfp.ncfp\_X1}}
 A collection of classes $Z_i$, each with a type $[Y]$ or $[Y_1,Y_2]$ of classes or $\sigma$ (at least
 one a class) that its members' hnf items follow, where $\sigma$ is the set of normalizing terms of
-size at most a fixed $M$. S8, Lemma~11 builds a family from $p\conv E[p]$.
+size at most a fixed $M$. S8, Lemma~11 builds a family from $p\conv E[p]$. The visitor $\sigma(w)$ of S47 (provisional) is a
+different $\sigma$ (\see{g:visitor}).
 \end{entry}
 
 \begin{entry}{g:fin}{$\mathrm{Fin}(t)$}{2026-11-26}
@@ -1309,6 +1392,15 @@ $t\,\Omega_1\cdots\Omega_n$ no redex has its $S$ leaf inside a copy of some $\Om
 outside it; with each copy replaced by $x_i$, steps inside copies vanish and the others are steps of
 $t\,x_1\cdots x_n$. So such data never act on their surroundings: no redex crosses their boundary, though their internal steps contract their own $S$ leaves. They behave as variables. Called GEN in the notes.
 \see{g:prefix-theorem}
+\end{entry}
+
+\begin{entry}{g:inert-tower}{inert tower $c_n$}{2026-12-23}
+\src{S50 (provisional), Def.~12}
+\lean{\texttt{ChurchObstruction.iterK} (lean-ski branch \texttt{kiri/collatz-fractran})}
+The term $K^{n}(I)$, a stack of $n$ inert $K$ markers over the inert $I$. It is an encoding defined in
+S50, not the $\lambda$-calculus numeral $\lambda f\,x.\,f^{n}x$, and S50's theorem is about producing
+that representation and no other. No arbitrary-order reduct of $P\,K\,I$ for closed pure-$S$ $P$
+contains $c_n$ for $n\ge2$, while $c_0$ and $c_1$ both occur.
 \end{entry}
 
 \begin{entry}{g:installer}{installer (of depth $m$ for $e$); start, target}{2026-12-20}
@@ -1711,6 +1803,16 @@ the hnf $S\,u_1\cdots u_m$, and $O(t)=(\bot,\bar f,\bar w)$ if it first reaches 
 $f\,w$. \see{g:lemma-conv}
 \end{entry}
 
+\begin{entry}{g:one-way-taint}{one-way taint}{2026-12-23}
+\src{S50 (provisional), Def.~3, Thm.~4}
+\lean{\texttt{TwoStoreObstruction.RightK}, \texttt{TwoStoreObstruction.rightK\_fullS} (lean-ski branch
+\texttt{kiri/co-reduction})}
+The hereditary invariant that in every arbitrary-order reduct of $P\,K\,I$, with $P$ pure $S$, each
+application $f\,x$ with $K$ occurring in $f$ has $K$ occurring in $x$, unless $x$ is built from $I$
+alone. Read operationally: information crosses an application from left to right, and from right to left
+only once the right side is contaminated. \see{g:contamination} \see{g:arbitrary-order}
+\end{entry}
+
 \begin{entry}{g:opaque-lemma}{Opaque Lemma}{2026-12-01}
 \src{S22, Thm.~3, Cor.~6}
 \lean{\texttt{Opaque.opaque\_lemma}, \texttt{Opaque.fire\_frame}, \texttt{Opaque.nerode} (lean-ski 1.30.0)}
@@ -1773,6 +1875,30 @@ the basis $\{S,B,I\}$ (S19, App.~A).
 Lemma. If in every subterm $f\,g$ of a term with $g$ $Z$-only (containing $Z$ and no passenger atom) the part $f$ contains no passenger atom, a head step keeps this; it holds for $t\,Z\,e$ with $t$ closed. So no $Z$-only item ever follows an item that carries the passenger. The law survives the rules of $K$ and $I$ (S41, Thm.~3, \texttt{KControl.order\_law\_K}). \see{g:ord}
 \end{entry}
 
+\begin{entry}{g:ordering-law}{ordering law; origin of a leaf, of an item}{2026-12-22}
+\src{S48 (provisional), Lemma~9, Cor.~10, Rem.~11}
+\lean{\texttt{SpineOrder.ordering\_law\_hd}, \texttt{SpineOrder.ordering\_law\_state},
+\texttt{Necessity.le\_after}, \texttt{Necessity.zero\_not\_after} (lean-ski branch \texttt{p5-zero})}
+Lemma. Give each leaf of a start $P\,a_1\cdots a_k$ the \emph{origin} $0$ if it lies in $P$ and $i$ if
+it lies in $a_i$, and give each item of a later state the origin of its rightmost leaf. Then at every
+state of the head run the origins along the spine---the head leaf's own, then the items' in
+order---are non-decreasing. The lemma has three limits. It holds per state and not across states: the
+head origin can drop at the next step. It constrains one number per item. The origins also
+\emph{saturate} in the instrumented router runs: every item comes to end in the loop visitor's
+material, so from some step on every item has that visitor's origin. The crux state lies inside the
+saturated region, where all three items share one origin and a non-decreasing condition over equal
+values constrains nothing. So the law says nothing at the crux and supports no argument that counts
+the items $\alpha$ must pay for (S48, Rem.~11). In the router run, where $\alpha$ has origin $0$ and
+the two visitors $1$ and $2$, no item of origin $0$ stands behind an item of origin at least $1$ (S48,
+Cor.~10). Read through the labelling, that corollary says that the item after the loop's visitor has a
+visitor-derived rightmost leaf, so $\alpha$ may not simply plant a closed second-picker there; it
+bites only at the deposit, and two links of that reading are by inspection and not theorems. The
+proof runs the reduction a second time over labelled leaves, since an origin is a fact about the
+history of the run and not about the reduct. A step preserves the hereditary form of the invariant;
+the claim that each label is its leaf's ancestor's label in the start has no formal counterpart.
+\see{g:ord}, \see{g:order-law}, \see{g:right-end-law}, \see{g:deposit}, \see{g:crux}
+\end{entry}
+
 \begin{entry}{g:out-of-order}{out-of-order firing}{2026-12-01}
 \src{S21, \S4}
 A datum $D_j$ fires while some $D_i$, $i<j$, has not. In a head run, just before the first such event,
@@ -1825,6 +1951,15 @@ A round certificate $c$ passes for a closed term $t$ if it has at least one phas
 block and frame tests, and the head run of $t$ reaches the round state of phase $0$ at value $n_0$ in
 $\tau$ steps. Then the head run of $t$ is endless and follows the round law (S38, Lemma~3).
 \see{g:round-certificate}
+\end{entry}
+
+\begin{entry}{g:passive}{passive}{2026-12-23}
+\src{S49 (provisional), Def.~2}
+\lean{\texttt{ParityReader.hdK}, \texttt{PureSObstructions.hasI} (lean-ski branch \texttt{p5-zero})}
+Of an item: its head is the inert atom $K$, so no number of further items makes it step, and $I$ does
+not occur in it. The two halves do different work. In S49's two-branch designs the surviving counter is
+stopped but $I$-headed, so it is the live datum and not passive; in the three-channel design the carried
+item is passive in both halves and the marker plays no role. \see{g:blocker}
 \end{entry}
 
 \begin{entry}{g:path}{path of a probe, arrival, pointer}{2026-12-08}
@@ -2230,6 +2365,22 @@ value $n$ with rotating entry $Z$. A passing certificate puts the head run of it
 of phase $r$ and value $\mathrm{nAt}_c(r)$ after $\mathrm{steps}_c(r)$ steps (S38, Lemma~3).
 \end{entry}
 
+\begin{entry}{g:router}{router (for $y$); routes to $Z$}{2026-12-22}
+\src{S48 (provisional), \S2 and Def.~2}
+A term $\rho$ \emph{routes to} $Z$ if $\rho\,\mathrm{cv}(z)$ comes to $Z\,\mathrm{cv}(z)$ for every
+$z$, whatever follows: $\rho$ passes every visitor handed to it on to $Z$ with the same parameter.
+S47 calls a term with this property a \emph{reader for} $D$. A term $\alpha$ is a \emph{router for} $y$
+if $\alpha\,\mathrm{cv}(w(R))$ routes to $Z_{\alpha,y}=S\,\mathsf C\,D_{\alpha,y}$ for every $R$ that
+routes there, where $\mathsf C$ is the loop's program, $D_{\alpha,y}$ the zero branch's program, and
+$w(R)$ the visitor parameter that the branch's writer $C$ produces from the reader $R$. The definition
+is self-referential, since the target holds $\alpha$. It is not vacuous, since every term routes to
+itself and the readers that occur in a round do route. It is the one hole of S48: given a router for a
+store chain the loop runs for ever (S48, Thm.~3), no pure $\alpha$ is known to be one (S48,
+Question~12), and four searches bounded in size and in fuel found none. \see{g:crux},
+\see{g:store-in-front}, \see{g:visitor},
+\see{g:zero-branch}
+\end{entry}
+
 \begin{entry}{g:routing-spec}{routing specification $\mathrm{Spec}(b,\sigma,s,\nu)$, routing question}{2026-12-15}
 \src{S41, \S5, Props.~11 and~12}
 \lean{\texttt{UnitProtocol.Spec}, \texttt{UnitProtocol.round\_of\_spec}, \texttt{SpecBound.needs\_copy}, \texttt{SpecBound.no\_SSLAB}}
@@ -2289,6 +2440,16 @@ application), and applies its own. Encodings of distinct terms have no common re
 \src{S10, \S2}
 The first entry $x$ of a frame $[x,y,z]\app r$ with at least three entries; the step replaces the
 window by $\args(x)\app[z,\,y\,z]$. A step fires iff its seat is $F$. \see{g:firing}
+\end{entry}
+
+\begin{entry}{g:second-picker}{second-picker}{2026-12-22}
+\src{S48 (provisional), \S6}
+A term that heads its second argument. Every visitor is one, $\mathrm{cv}(S)$ among them, since
+$\mathrm{cv}(z)\,p\,q$ comes to $q$ in five steps (\see{g:visitor}). The cost law asks for a
+second-picker in the item immediately after the loop's visitor; if the cost law holds, the reading of
+the ordering law puts that item's rightmost leaf in a visitor's descent, leaving two candidates, the
+visitor itself and the term the crux asks for.
+\see{g:visitor}, \see{g:cost-law}, \see{g:crux}, \see{g:ordering-law}
 \end{entry}
 
 \begin{entry}{g:selector}{selectors $S$ and $S\,S$}{2026-12-08}
@@ -2484,6 +2645,22 @@ weak head normal form and \texttt{just} of the contracted term on a head redex. 
 under weak reduction, not under head reduction.
 \end{entry}
 
+\begin{entry}{g:store-in-front}{store-in-front pair $\mathrm{hl}(y,X)$}{2026-12-22}
+\src{S48 (provisional), \S3, Prop.~1}
+\lean{\texttt{FirstReader.hl}, \texttt{LoopContract.hl\_hold}, \texttt{LoopContract.PairC.hl},
+\texttt{LastingPair.hl\_second} (lean-ski branch \texttt{p5-zero})}
+The term $\mathrm{hl}(y,X)=S\,(T_3\,y)\,X=\mathrm{cv}(y)\,X$, the visitor wrapper of a store applied
+to a second side: in five steps it hands every $V$ the pair $(y\,V,X\,V)$, first side first.
+Proposition (S48, Prop.~1): if $\rho$ routes to $Z$ then $\mathrm{hl}(y,\rho)$ is a pair of the loop
+over $Z$ with first side $y$, for every $y$: it hands the reader a visitor of the reader's own, passes
+that visitor to $y$, and routes the loop's visitors to $Z$. The components are gated, among them the
+five-step hand and the step counts $43$, $5+4$, $10$ of the literal pair class; the proposition itself
+is machine-checked in a scratch file. A pair assembled router-first must instead carry the store in
+the item behind the router, a tag; with the store in front the store is a parameter, and the zero
+branch needs no tag. \see{g:tag}, \see{g:router},
+\see{g:visitor}, \see{g:zero-branch}
+\end{entry}
+
 \begin{entry}{g:store-load}{store, wait, load; mixed program}{2026-12-08}
 \src{Unpublished notes}
 \lean{\texttt{ParityLoad.mixed\_keep\_hr}}
@@ -2532,12 +2709,41 @@ $\Theta_2\subseteq\Self$; all are checked by kernel evaluation. The labels come 
 (\see{g:wl-table-facts}).
 \end{entry}
 
-\begin{entry}{g:sym-tau}{$\tau(t)$, $\#_S(t)$}{2026-11-26}
+\begin{entry}{g:tag}{tag (acts as a tag on $y$); hands over tags, literal tag}{2026-12-22}
+\src{S47 (provisional), Def.~5}
+A term $\tau$ \emph{acts as a tag} on $y$ if (i) for all $v$ and $x$ there are $a$ and $b$ with
+$\tau\,v\,x$ coming to $v\,a\,b$ and $b$ coming to $x$, so that $\tau$ is of the first kind and keeps
+its second argument, and (ii) $\tau\,\rho_o\,a$ comes to $y\,\rho_o$ for all $o$ and $a$, where
+$\rho_o$ is the round's own term of the first kind (S30), so that $\tau$ shows a loop visitor the term
+$y$. The definition is behavioural: it asks nothing of the shape of $\tau$. The \emph{literal tag}
+$\mathsf T\,(S\,y\,H)$ acts as a tag on $y$ for every $y$ and $H$, and the definition admits more than
+the literal tag: terms that turn into it, and terms that only imitate it when they are called. A term
+$D$ \emph{hands over tags} if for every reader $R$ for $D$ and every list $\vec s$ of trailing items
+the head run of $D\,\sigma(w_R)\,\eta_R\,\vec s$ reaches $\sigma(w_R)\,a\,\tau\,\vec s\,'$ for some
+$a$, $\vec s\,'$ and $\tau$, where $\tau$ acts as a tag on a $y$ \emph{that is a store}; here
+$\sigma(w_R)$ is the visitor that the zero program sends out and $\eta_R$ the term behind it, which
+depends only on $R$ and $D$. The endless run of S47 (Thm.~7) rests on that last clause. Clauses (i)
+and (ii) put no demand on $y$, so with $y$ left free the next pair's first side need not be a store,
+and the induction of the theorem, which asks for a store there at every reload, does not go through.
+No term is known to hand over tags, in pure $S$ or with constants, so the theorem may be vacuous.
+\see{g:visitor},
+\see{g:zero-program}, \see{g:store-in-front}
+\end{entry}
+
+\begin{entry}{g:sym-tau}{$\tau(t)$, $\#_S(t)$}{2026-12-22}
 \src{S1, Thm.~9}
 \lean{\texttt{HnfSound.hd}, \texttt{HnfSound.nS}}
 The tie-breakers of the weight: $\tau(t)$ is the number of leading $S$ applications of the first item
 ($\tau(S\,v)=1+\tau(v)$), and $\#_S(t)$ the number of items equal to $S$. Neither is the tooth $\tau_n$
-of S11 and S12 (\see{g:tooth}).
+of S11 and S12 (\see{g:tooth}). Nor is the tag $\tau$ of S47 (provisional), Def.~5 (\see{g:tag}).
+\end{entry}
+
+\begin{entry}{g:tail-freedom}{tail freedom}{2026-12-23}
+\src{S49 (provisional), Lem.~6}
+\lean{\texttt{PureSObstructions.three\_any\_tail\_free} (lean-ski branch \texttt{p5-zero})}
+Lemma. A term built from $S$ and $K$-headed terms, applied to three blockers, consumes nothing applied
+after the third: the run with a tail attached is the run without it, with the tail re-appended.
+\see{g:blocker}
 \end{entry}
 
 \begin{entry}{g:template-laws}{template laws: bare call, bare counter, flip, re-entry; call}{2026-12-15}
@@ -2571,6 +2777,15 @@ $\mathrm{NF}_d(t)$. \see{g:wl-ff-block}
 \texttt{Lock1Tables.IB}}
 The block sets $\Theta_1=\{18,20,27\}$, $\Theta_2=\{16,31,33,34\}$, $CB=\{0,1,2,4,8,17\}$ and
 $IB=\{12,22,30\}$: the blocks of the one-item members of $\Hc$, of $\Zc$, of the combs and of $\Ic$.
+\end{entry}
+
+\begin{entry}{g:third-channel}{third channel}{2026-12-23}
+\src{S49 (provisional), \S6, Thm.~15}
+\lean{\texttt{PureSObstructions.three\_channel\_hl\_obstruction} (lean-ski branch \texttt{p5-zero})}
+A further target $C$ that a store-in-front pair $\mathrm{hl}(A,B)$ would serve beside its second side
+$B$, through one parameter $b$ built from $S$, $B$ and $C$. S49 proves that no such $b$ serves both
+channels at once, for stopped $A$, $B$, $C$, $w$ with $B$, $C$ free of $I$ and with $B,C$ and $w,C$
+incomparable as left-spine prefixes. \see{g:store-in-front} \see{g:two-placeholder}
 \end{entry}
 
 \begin{entry}{g:tooth}{tooth, teeth}{2026-11-26}
@@ -2672,6 +2887,15 @@ head run of a term without an hnf has at most $77$ non-free steps before its fir
 Prefix regularity rests on them. \see{g:productive-runs}, \see{g:psi-skeleton}
 \end{entry}
 
+\begin{entry}{g:two-placeholder}{two-placeholder substitution}{2026-12-23}
+\src{S49 (provisional), Lem.~14}
+\lean{\texttt{PureSObstructions.hd\_subst2}, \texttt{PureSObstructions.subst2} (lean-ski branch
+\texttt{p5-zero})}
+The technique of running one abstract term that carries two placeholders and reading several channels
+off that single run, by substituting each channel's arguments for the placeholders. S49 uses it to run
+both of its channels through one computation. \see{g:third-channel}
+\end{entry}
+
 \begin{entry}{g:type-table}{type table $\mathrm T_\Theta$, stopping set}{2026-12-08}
 \src{S29, \emph{No Finite Automaton Decides Whether Head Reduction of $S$ with One Constant Stops}, \S4}
 \lean{\texttt{HeadTypes.table}, \texttt{HeadTypes.stops\_union}, \texttt{HeadTypes.stops\_bounded}, \texttt{HeadTypes.no\_bound}}
@@ -2718,6 +2942,26 @@ certificate conserves layers is open. Under uncoupled, whether a slot is zero is
 \lean{\texttt{SelfInterp.UQ}, \texttt{SelfInterp.UQ\_unquote}}
 The 43-atom closed $SKI$ term of~\citep{davis-si} with $\texttt{UQ}\,\langle t\rangle\red t$ for every
 $SKI$ term $t$.
+\end{entry}
+
+\begin{entry}{g:visitor}{visitor $\sigma(w)$, $\mathrm{cv}(z)$; first and second kind}{2026-12-22}
+\src{S47 (provisional), \S2; S48 (provisional), \S2}
+\lean{\texttt{LastingPair.cv}, \texttt{LastingPair.cv\_picks}, \texttt{ReusedLoop.zv}
+(lean-ski branch \texttt{p5-zero})}
+A term $\sigma(w)=S\,(\mathsf T\,w)$ with $\mathsf T=S\,(S\,(S\,S))$, which S48 writes
+$\mathrm{cv}(z)=S\,(T_3\,z)$: handed two arguments, it heads the second and gives it two of its own,
+$\mathrm{cv}(z)\,p\,q$ coming to $q\,(z\,q)\,(p\,q)$ in five steps. The prefix form is gated, and it
+does not name the two arguments; the form above is machine-checked in a scratch file. A term that
+receives two arguments and calls the first is of the \emph{first kind}, one that calls the second of
+the \emph{second kind}; $\mathsf T\,M$ is of the first kind and every visitor of the second. The
+loop's own visitor is $\mathrm{zv}(q)=\mathrm{cv}(S\,q)$, which carries the current pair $q$; a round
+starts from a call $\mathsf C\,\mathrm{zv}(q)\,t$. The zero program sends out the visitor
+$\sigma(w_R)$, which offers a choice to whatever it meets: the start of a round, or the way to the
+reader. A term of the second kind takes the way to the reader, and the visitor is itself of the second
+kind; a term of the first kind, a tag, takes the start of a round (\see{g:tag}). S45 gives the name
+\emph{visitor} to the term $\mathsf N_{\mathsf J_C\,G}$ of the zero branch (\see{g:zero-branch}).
+\see{g:tag}, \see{g:second-picker}, \see{g:router},
+\see{g:zero-program}
 \end{entry}
 
 \begin{entry}{g:theorem-w}{W, Theorem; NOB}{2026-12-01}
@@ -2842,6 +3086,19 @@ $Z\,t$ has no hnf for $t\in\Hc\cup\Ic$ (S12, Lemma~16). \see{g:counter-grammar}
 The call made in the loop of S30 when the first store is the bare base $\beta_e(C)$: applied to the
 term $G$ that the round hands it, the base calls its program as $C\,v\,R$ in $22$ steps, with the
 visitor $v=\mathsf N_{\mathsf J_C\,G}$, which holds a copy of $C$, and the reader $R=G\,v$.
+\see{g:reload}, \see{g:installer}
+\end{entry}
+
+\begin{entry}{g:zero-program}{zero program $\mathsf Z$}{2026-12-22}
+\src{S47 (provisional), \S1 and \S3}
+The program that the base of a store holds and calls when no letter is left, so this program decides
+what the loop does at zero. To keep the loop going the program must start the loop again on fresh
+material, and it is given little: a term $S\,S\,u$ and a reader that leads back into the loop. The
+$\mathsf Z$ of S47 builds no store. It is a pure term with $64$ leaves that, called on a term $n$ and
+a reader $R$, writes $w_R$ and comes to $w_R\,\sigma(w_R)$ in $33$ steps (S47, Lemma~3) and to
+$R\,\sigma(w_R)$ in $38$ more (S47, eq.~(6)). So it sends the visitor $\sigma(w_R)$ through the reader
+to the term $D$ that the loop carries, and asks $D$ for a tag. \see{g:zero-branch}, \see{g:visitor},
+\see{g:tag},
 \see{g:reload}, \see{g:installer}
 \end{entry}
 

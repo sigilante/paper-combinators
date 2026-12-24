@@ -71,20 +71,20 @@ Thirty-Five of Thirty-Eight Blocks Excluded, and a Diagonal Without Head Normal 
 \begin{document}
 \begin{abstract}
 Does any closed term built from the combinator $S$ alone have a \emph{pointwise fixed point} --- a
-closed $t$ with $f\,t\conv t$? We do not answer this, and we are explicit about not answering it.
-What we prove is a restriction. Using the $38$-element conversion-invariant model of~\citep{s1}, any
-such pair has $\fold t\in\{25,31,36\}$: thirty-five of the thirty-eight blocks of $t$ are excluded
-outright, and if $f$ is normalizing only $\{31,36\}$ survive. Fourteen blocks of $f$ admit no
+closed $t$ with $f\,t\conv t$? We do not answer it, and we say plainly where we stop.
+What we prove is a restriction. The $38$-element conversion-invariant model of~\citep{s1} forces
+$\fold t\in\{25,31,36\}$ for every such pair: thirty-five of the thirty-eight blocks of $t$ fall
+outright, and if $f$ is normalizing, only $\{31,36\}$ survive. Fourteen blocks of $f$ admit no
 pointwise fixed point at all. One infinite family is excluded with no hypothesis on the second
 argument whatever: for every $k$ and all closed $t,v$ --- normalizing or not, with or without a head
 normal form --- $t$ is not convertible to $S\,(S^{k+1}t)\,v$. That is the demonstration of the paper,
 and its engine is a descent in size: the shape forces a copy of $t$ to reappear inside a strictly
-smaller term convertible to it. We give the descent in full and say exactly where it stops, namely at
-one branch which closes instead by a block contradiction or, for $k\ge1$, by a shape contradiction. For the diagonal $p\,p\conv p$ we record that the case where $p$ has a head
+smaller term convertible to it. We give the descent in full and say exactly which leaves are not
+descents: two that close by shape and one that closes by a block contradiction. For the diagonal $p\,p\conv p$ we record that the case where $p$ has a head
 normal form is~\citep{s9} at $k=1$, so any self-reproducing $p$ must lie in block $36$, the block of
 terms with no head normal form; a minimum-size representative must then reach a three-item frame by
-at least one head step, and both branches of that frame are again convertible to $p$ and no smaller. Twenty named
-results are machine-checked in Lean~4 and each is guarded in the repository at exactly
+at least one head step, and both branches of that frame are again convertible to $p$ and no smaller.
+Lean~4 machine-checks twenty-three named results, and the repository guards each at exactly
 \lean{[propext, Quot.sound]}.
 \end{abstract}
 
@@ -95,35 +95,34 @@ results are machine-checked in Lean~4 and each is guarded in the repository at e
 
 $\Ter$ is the set of closed terms built from $S$ by application, with $S\,x\,y\,z\to x\,z\,(y\,z)$ at
 any position; $\red$ is the reflexive--transitive closure of $\to$, and $\conv$ is convertibility,
-which by Church--Rosser~\citep{terese} is the existence of a common reduct. The \emph{size} $\sz t$ is
+which by Church--Rosser~\citep{terese} amounts to having a common reduct. The \emph{size} $\sz t$ is
 the number of occurrences of $S$ in $t$; a step never lowers it, since the duplicated argument $z$
 contains an $S$. A term is \emph{normalizing} if it reduces to a normal form.
-
-Every $t\in\Ter$ is $S\,u_1\cdots u_m$ for a unique $m\ge0$, with \emph{items} $u_i$; it is a
-\emph{head normal form} (hnf) iff $m\le2$. If $m\ge3$ the \emph{head step} is
-$t\to u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$, and iterating gives the \emph{head run}, whose terms are
-the \emph{frames} of $t$; $\hred$ is their reflexive--transitive closure.
 
 \begin{question}[A6]\label{q:a6}
 Is there a pair $f,t\in\Ter$ with $f\,t\conv t$?
 \end{question}
 
-A \emph{combinatory} fixed point combinator --- a $Y$ with $Y\,f\conv f\,(Y\,f)$ for all $f$ --- is a
-stronger demand, and the literature on them in the full $\lambda$-calculus is
+Demanding a \emph{combinatory} fixed point combinator --- a $Y$ with $Y\,f\conv f\,(Y\,f)$ for all
+$f$ --- asks for more, and the literature on such $Y$ in the full $\lambda$-calculus is
 substantial~\citep{intrigila,polonsky,barendregt}. Question~\ref{q:a6} is the weaker, pointwise
 demand, asked of a calculus with no $K$ and no $I$. It matters because a negative answer would give a
-non-normalizing calculus with no fixed points of either kind, and because it is what stands between
+non-normalizing calculus with no fixed points of either kind, and because it stands between
 the $S$-only results of this series and a clean statement about self-reproduction.
 
 The honest summary of this paper is that Question~\ref{q:a6} remains open and the search space is now
 small. Section~\ref{sec:restrict} cuts it down, Section~\ref{sec:main} proves one family closed, with the
 descent given in full, Sections~\ref{sec:comb} and~\ref{sec:diag} treat the two shapes that survive
 furthest, and
-Section~\ref{sec:open} states precisely what is left. Nothing here should be read as evidence that
-the answer is negative; a restriction is not a proof, and Section~\ref{sec:open} is the paper's real
+Section~\ref{sec:open} states precisely what is left. Nothing here is evidence that the answer is negative; a restriction is not a proof, and Section~\ref{sec:open} is the paper's real
 contribution to anyone who wants to settle the question.
 
 \section{Terms, conversion, and the thirty-eight blocks}\label{sec:blocks}
+
+Every $t\in\Ter$ is $S\,u_1\cdots u_m$ for a unique $m\ge0$, with \emph{items} $u_i$; it is a
+\emph{head normal form} (hnf) iff $m\le2$. If $m\ge3$ the \emph{head step} is
+$t\to u_1\,u_3\,(u_2\,u_3)\,u_4\cdots u_m$, and iterating gives the \emph{head run}, whose terms are
+the \emph{frames} of $t$; $\hred$ is their reflexive--transitive closure.
 
 The engine throughout is the finite model of~\citep{s1}.
 
@@ -139,14 +138,14 @@ We call $\fold t$ the \emph{block} of $t$.
 \textup{(\lean{Ncfp.fold\_conv}, \lean{Conv.stable\_iff}; (M3) is \lean{HnfS.fold}'s own \lean{app} clause.)}
 \end{definition}
 
-(M1) is what makes the model useful against a conversion: a hypothesis $f\,t\conv t$ becomes the
+(M1) makes the model useful against a conversion: a hypothesis $f\,t\conv t$ becomes the
 equation $\beta\,(\fold f)\,(\fold t)=\fold t$ in a $38\times38$ table, which a finite check settles
-for all $1444$ pairs at once. (M2) is what makes block $36$ special, and it is worth stating plainly
+for all $1444$ pairs at once. (M2) makes block $36$ special, and it is worth stating plainly
 because the rest of the paper turns on it: \emph{block $36$ is not a residue of the encoding but
 exactly the class of terms with no head normal form.}
 
-Right multiplication by a fixed block, $b\mapsto\beta\,a\,b$, is a finite graph on $38$ nodes, and it
-is not all cycles.
+Right multiplication by a fixed block, $b\mapsto\beta\,a\,b$, defines a finite graph on $38$ nodes, and that graph is
+not all cycles.
 
 \begin{definition}[rank]\label{def:rank}
 $\rrank\colon\{0,\dots,37\}\to\mathbb N$ is the table
@@ -183,12 +182,30 @@ alternative is then removed by that theorem.
 \end{proof}
 
 \begin{remark}\label{rem:dependency}
-Theorem~\ref{thm:restrict} is therefore not a pure table argument, and it is worth being exact about
-what carries it, because the paper's headline count depends on the answer. Theorem~\ref{thm:deadf} is
-the deep ingredient, and it in turn rests on the obstructions of Section~\ref{sec:main}: its block
-$7$ case is Theorem~\ref{thm:main} at $k=0$, and its block $13$ case is Theorem~\ref{thm:ss}. The
-finite model supplies the bookkeeping that reduces thirty-eight blocks to a handful; the descent of
-Section~\ref{sec:main} is what kills the handful.
+Theorem~\ref{thm:restrict} is therefore not a pure table argument. Because the paper's headline count
+rests on what carries it, we give the dependency exactly, and it is not the one a reader would guess
+from the emphasis of this section. The thirteen dead blocks fall as follows: block $0$ to
+\lean{Ncfp.ncfp\_S}; blocks $1,2,4,5,8,11,17,19,20$ to \lean{no\_fp\_of\_dead\_hnf1}, and so to the
+rank descent of Section~\ref{sec:blocks} together with the tower obstruction
+\lean{Ncfp.ncfp\_gcomb}; block $3$ to \lean{Ncfp.no\_SSS\_p}; block $6$ to
+\lean{Ncfp.ncfp\_depth2}, the main theorem of~\citep{s8}; and block $7$ --- alone among the thirteen
+--- to Theorem~\ref{thm:main} at $k=0$. So the finite model supplies the bookkeeping, the \emph{rank}
+descent of Section~\ref{sec:blocks} and three imported obstructions do most of the killing, and the
+descent of Section~\ref{sec:main} supplies one block of thirteen. Theorem~\ref{thm:ss} supplies block
+$13$, which enters Theorem~\ref{thm:deadf} but not Theorem~\ref{thm:restrict}, whose finite check uses
+the thirteen-block list.
+\end{remark}
+
+\begin{remark}[imported obstructions]\label{rem:imports}
+Three results proved elsewhere carry more of this paper than Section~\ref{sec:main} does, and we name
+them rather than leave them inside a citation. \lean{Ncfp.ncfp\_S} and \lean{Ncfp.no\_SSS\_p} are
+small and settle blocks $0$ and $3$. \lean{Ncfp.ncfp\_depth2} is the main theorem of~\citep{s8}.
+\lean{Ncfp.ncfp\_gcomb} is the load-bearing one: it is Corollary~G1 for mixed comb contexts, it is
+what makes Theorem~\ref{thm:norm} and the block-$17$ half of Theorem~\ref{thm:chain} work, and
+\emph{its manuscript treatment is still pending} --- the companion paper~\citep{s8} marks the mixed
+form as unproved there. We therefore cite it to the mechanization~\citep{leanski} and not to a
+published statement, and a reader who wants Theorem~\ref{thm:norm} on paper should treat that
+corollary as the one link still resting on Lean alone.
 \end{remark}
 
 Thirty-five of thirty-eight blocks of $t$ are therefore excluded, and the exclusion is unconditional:
@@ -209,7 +226,8 @@ Theorem~\ref{thm:norm} leaves $31$ and $36$, and $36$ is the hnf-less block by (
 \end{proof}
 
 Blocks of $f$ are killed outright by a different route: each dead block is reduced to a shape and
-dispatched by an obstruction of its own, several of them from Section~\ref{sec:main}.
+dispatched by an obstruction of its own.  Two of the fourteen come from Section~\ref{sec:main};
+Remark~\ref{rem:dependency} gives the full attribution.
 
 \begin{theorem}[dead blocks of $f$]\label{thm:deadf}
 If $\fold f\in\{0,1,2,3,4,5,6,7,8,11,13,17,19,20\}$ then $f$ has no pointwise fixed point: no
@@ -271,9 +289,10 @@ Both clauses of Lemma~\ref{lem:frames} are about the \emph{head} run $\hred$, no
 arbitrary positions, and the distinction is not cosmetic. Clause~(2) is false for $\red$: take
 $u=S\,(S\,S\,S\,S)\,S$, whose inner redex contracts to give $u\to S\,(S\,S\,(S\,S))\,S=S\,a\,b$ with
 $a=S\,S\,(S\,S)$. Then $u$ is not $u_m\cdot a$, and $u$ reaches no three-item frame at all, since
-every reduct of $u$ has exactly two items. In the mechanization the head relation is \lean{Steps}
-(whose only clauses are the root contraction and \lean{left}) and the arbitrary-position relation is
-\lean{WSteps}; the lemmas of this section are stated with \lean{Steps}.
+every reduct of $u$ has exactly two items. In the mechanization the head relation is \lean{Steps}, the
+reflexive--transitive closure of a one-step relation \lean{Step} whose contraction clauses are
+propagated only by \lean{left}; the arbitrary-position relation is \lean{WSteps}, whose one-step
+\lean{WStep} adds a \lean{right} clause. The lemmas of this section are stated with \lean{Steps}.
 \end{remark}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
@@ -295,9 +314,11 @@ unfoldings in all,
 \[
 a=\underbrace{S\,(S\,(\cdots(S}_{k+1}\,u')\cdots))
 \qquad\text{with}\qquad
-u'\conv t ,\quad \fold{u'}=31,\quad u'\ne S .
+u'\conv t \quad\text{and}\quad u'\ne S .
 \]
-In particular $u'$ is a proper subterm of $a$.
+In particular $u'$ is a proper subterm of $a$. For $k=0$ we have in addition $\fold{u'}=31$, by (M1)
+and the block of $t$; for $k\ge1$ we do not claim it, and the argument below does not use it except
+in the case flagged there.
 It remains to see that $\sz{u'}<\sz u$, for then the induction hypothesis applied to $u'$ closes the
 argument.
 
@@ -313,24 +334,29 @@ $u$ is that term --- whereupon $u'$ is a proper subterm and $\sz{u'}<\sz u$ --- 
 non-trivial, and the last step into it is analysed by the three-item frame lemma
 of~\citep{s8} \textup{(\lean{Ncfp.lemma\_P3})}.
 
-That last branch is where the descent stops, and we state plainly what closes it instead of a size
-comparison, because the two cases of the theorem close it differently. \lean{lemma\_P3} returns a
-shape decomposition of the predecessor frame and carries no size statement. For $k\ge1$ both of its
-alternatives are contradictory outright: the first gives $S^{k}u'=S$, impossible since $u'\ne S$ and
-$S^{j+1}u'$ is an application, and the second gives $S=b'\cdot(S\,S)$. For $k=0$ the branch is the
-long one: a second appeal to Lemma~\ref{lem:frames}(2), a second finite check, and the size law for
-$S\,S$-chains \textup{(\lean{Ncfp.lemma\_SS\_sz})} reduce it to a term whose block is forced to $12$,
-contradicting $\fold{u'}=31$. We do not reproduce that case analysis here; it is
-\lean{PointwiseFixedPoint.no\_S\_St\_v} and runs some fifty further lines of Lean.
+\lean{lemma\_P3} returns a shape decomposition of the predecessor frame and carries no size statement,
+so this is where the bare descent runs out. Its second alternative gives $S=b'\cdot(S\,S)$ and is
+contradictory at once, for every $k$. Its first alternative gives an iterated-$S$ tower over $u'$
+equal to $S$; for $k\ge1$ that too is contradictory at once, since $u'\ne S$ and a tower of positive
+height is an application.
+
+For $k=0$ the first alternative opens the long case, and we describe it rather than reproduce it,
+because it is not a single argument. It branches further: three of its leaves are again size
+descents, reached through a second appeal to Lemma~\ref{lem:frames}(2), the last-step analysis
+\textup{(\lean{Ncfp.last\_root})} and the size law for $S\,S$-chains
+\textup{(\lean{Ncfp.lemma\_SS\_sz})}; two close by shape; and one closes by forcing the block of a
+subterm to $12$ against $\fold{u'}=31$. It is \lean{PointwiseFixedPoint.no\_S\_St\_v} and runs some
+fifty further lines of Lean. So the descent is the engine throughout, and the only leaves that are not
+descents are two shape contradictions and one block contradiction.
 \end{proof}
 
 \begin{remark}\label{rem:engine}
 The whole force of Theorem~\ref{thm:main} is in one observation: the target's first item is
 $S^{k+1}t$, whose own innermost item is $t$ again. Any $u$ convertible to $t$ must expose that item,
 and exposing it costs at least one application, so $t$ reappears strictly smaller. Three of the four
-ways $u$ can reach the frame yield that descent immediately. The fourth does not, and is closed by a
-block contradiction when $k=0$ and by a shape contradiction when $k\ge1$, as the proof says; the
-descent is the engine of the theorem but it is not the whole of it.
+ways $u$ can reach the frame yield that descent immediately, and the fourth yields three more of it
+further down. What the descent never reaches is three leaves: two closed by shape, one by a block
+contradiction. The descent is the engine of the theorem, but not quite the whole of it.
 \end{remark}
 
 A companion result closes a neighbouring shape. It is \emph{not} a corollary of
@@ -404,10 +430,11 @@ and $\sz u\le\sz{a\,c}$, $\sz u\le\sz{b\,c}$.
 \end{theorem}
 
 So a self-reproducing $p$, if one exists, has no head normal form --- by Theorem~\ref{thm:diag}
-and (M2) --- and a smallest representative of its conversion class cannot already be a three-item
-frame: it must take at least one step to reach one, and then \emph{both} branches of that frame are
-convertible to $p$ again and neither is smaller than $u$. Any construction must satisfy all of this
-simultaneously. We emphasise that Theorem~\ref{thm:wall} is a necessary condition and not a
+and (M2) --- and a smallest representative $u$ of its conversion class reaches a three-item frame
+$S\,a\,b\,c$ by at least one step, is not equal to \emph{that} frame, and has \emph{both} branches of
+it convertible to $p$ again with neither smaller than $u$. (Theorem~\ref{thm:wall} says $u$ differs
+from the frame it reaches; it does not say $u$ is no three-item frame at all.) Any construction must
+satisfy all of this at once. Theorem~\ref{thm:wall} states a necessary condition, not a
 contradiction: it does not close the diagonal.
 
 \section{What this does not settle}\label{sec:open}
@@ -425,13 +452,16 @@ in block $25$ \textup{(\lean{A6Frontier.no\_norm\_fp\_block25})}, so what remain
 non-normalizing $f$ and a non-normalizing $c$.
 
 \item[(c)] \emph{Block $31$ survives for eleven blocks of $f$}, namely
-$\fold f\in\{9,12,14,15,18,21,22,27,28,29,30\}$, of which $9,18,27,28$ require $f$ non-normalizing.
+$\fold f\in\{9,12,14,15,18,21,22,27,28,29,30\}$. Of these, $9,18,27,28$ require $f$ non-normalizing;
+that is not a declaration of the three modules either, but the observation that those four are the
+survivors lying in the image of $\beta\,0\,\cdot$, so that a normalizing $f$ falls to
+\lean{A6Frontier.no\_fp\_hnf1\_norm}.
 
 \item[(d)] \emph{First-item combs are not closed.} Theorem~\ref{thm:comb} leaves
-$\fold v\in\{25,31,34,36\}$. The four survivors are stated in the mechanization to require
-non-normalizing $v$; that reading follows from the comb obstruction of~\citep{s9}
-\textup{(\lean{Ncfp.ncfp\_gcomb})} rather than from any declaration of the three modules, and we
-record it here as such.
+$\fold v\in\{25,31,34,36\}$. The modules' own commentary says the four survivors require
+non-normalizing $v$. That follows from the mixed-comb obstruction \lean{Ncfp.ncfp\_gcomb}, which is
+Corollary~G1 of Remark~\ref{rem:imports} and so rests on the mechanization alone; no declaration of
+the three modules states it, and we record it here as commentary rather than as a result.
 
 \item[(e)] \emph{The diagonal is not closed.} Theorem~\ref{thm:wall} confines a self-reproducing $p$
 to block $36$ and imposes the root-step condition, and there the argument stops.
@@ -464,14 +494,19 @@ report and cannot be corroborated from the repository.
 
 \item \emph{What was checked for this paper, and how.} Every numbered statement was read against the
 declaration it cites. No Lean hypothesis is omitted from the corresponding statement in this paper,
-and no conclusion here is stronger than the Lean's. An independent audit of this manuscript on
-2026-12-24 confirmed that for every numbered statement, and found no such divergence; the defects it
-did find were in two proof sketches, in one imported lemma whose reduction arrow was wrong, and in
-four citations, and they are corrected above. In particular Remark~\ref{rem:arrows} records the
-head-run distinction that an earlier draft of Lemma~\ref{lem:frames} got wrong, and
-Remark~\ref{rem:dependency} corrects an earlier draft's claim that Theorem~\ref{thm:restrict} is a
-finite-table argument. The counts were recomputed rather than copied: $\fold$ takes values in
-$\{0,\dots,37\}$ \textup{(\lean{HnfS.fold\_lt})}, which is what "thirty-eight blocks" refers to
+and no conclusion here is stronger than the Lean's. Two independent audits of this manuscript on
+2026-12-24 --- one for statement fidelity, one adversarial --- confirmed that for every numbered
+statement, and recomputed every count in this paper from the block table without finding an error.
+Both found defects, and all of them lay outside the numbered statements: in the proof sketches, in the
+description of this paper's own dependency graph, and in citations. In particular
+Remark~\ref{rem:arrows} records a head-run distinction that an earlier draft of
+Lemma~\ref{lem:frames} got wrong, where the lemma as first written was false;
+Remark~\ref{rem:dependency} replaces an earlier draft's claim that Theorem~\ref{thm:restrict} is a
+finite-table argument, and then a second, also wrong, that Section~\ref{sec:main} carries it;
+Remark~\ref{rem:imports} exists because the second audit found three load-bearing imports going
+unnamed and one of them miscited. We do not claim the citation layer is now free of error; we claim it
+has been checked twice and corrected twice. The counts were recomputed rather than copied: $\fold$ takes values in
+$\{0,\dots,37\}$ \textup{(\lean{HnfS.fold\_lt})}, which is what ``thirty-eight blocks'' refers to
 throughout --- we do not claim all $38$ are attained; \lean{rRankTable} has $38$
 entries of which exactly $20$ are non-zero, which is the count of acyclic blocks, and blocks $25$,
 $31$ and $36$ all read $0$; \lean{deadFBlocks} has $13$ entries and \lean{deadFBlocks14} adjoins
@@ -482,18 +517,24 @@ of $38$, hence thirty-four excluded. Definition~\ref{def:fold}(M2) was read agai
 \lean{Conv.stable\_iff}, which states the equivalence of $\fold t=36$ with the absence of an hnf in
 both directions.
 
-\item \emph{Axioms.} The twenty named results cited in this paper carry a \lean{\#guard\_msgs in \#print
+\item \emph{Axioms.} Twenty-three named results of these modules carry a \lean{\#guard\_msgs in \#print
 axioms} directive in \lean{Ski/Audit.lean} on \lean{master}, which fails the package build if the
-printed axiom set changes. Each of the twenty prints exactly \lean{[propext, Quot.sound]}: no
+printed axiom set changes. All twenty-three print exactly \lean{[propext, Quot.sound]}: no
 \lean{Classical.choice}, no \lean{sorryAx}, no \lean{native\_decide}. That is also the full set
-admitted by the repository's \lean{\#audit\_clean} gate, under which all three modules sit. The
-twenty are (the modules carry three further such guards, on results this paper does not cite) \lean{pointwise\_fp\_restricts\_t}, \lean{norm\_fp\_restricts\_t},
+admitted by the repository's \lean{\#audit\_clean} gate, under which every one of the $107$ top-level
+declarations of the three modules sits, the supporting lemmas named in this paper included. The
+twenty that bear on the statements above are \lean{pointwise\_fp\_restricts\_t}, \lean{norm\_fp\_restricts\_t},
 \lean{no\_fp\_of\_dead\_f\_block}, \lean{no\_fp\_of\_dead\_f\_block14}, \lean{no\_left\_chain\_fp},
 \lean{no\_S\_St\_v}, \lean{no\_S\_iterS\_t\_v}, \lean{no\_S\_SSt\_v}, \lean{no\_fp\_block13},
 \lean{no\_S\_t\_v\_restricts\_v}, \lean{no\_self\_app\_of\_hnf}, \lean{self\_app\_minimal\_root},
 \lean{block25\_exact}, \lean{no\_norm\_fp\_block25}, \lean{no\_fp\_S\_acyclic},
 \lean{no\_fp\_hnf1\_norm}, \lean{no\_fp\_SS\_dead\_y\_blocks}, \lean{no\_fp\_SS\_hnf1\_norm},
-\lean{firstStable\_root\_step} and \lean{no\_fp\_S\_blk12\_acyclic}. The supporting lemmas named
+\lean{firstStable\_root\_step} and \lean{no\_fp\_S\_blk12\_acyclic}; the other three, which this paper
+does not cite, are \lean{no\_hnf\_fp\_of\_bot\_block}, \lean{no\_hnfless\_fp\_of\_nonbot\_block} and
+\lean{no\_S\_t\_v\_of\_not\_col31}. Four of the twenty --- \lean{no\_fp\_of\_dead\_f\_block},
+\lean{no\_fp\_S\_acyclic}, \lean{no\_fp\_hnf1\_norm} and \lean{no\_fp\_S\_blk12\_acyclic} --- are not
+cited by name above but stand behind Theorems~\ref{thm:restrict}, \ref{thm:norm}
+and~\ref{thm:deadf}, as Remark~\ref{rem:dependency} describes. The supporting \lean{Ncfp} lemmas named
 elsewhere in this paper were read but their axioms were not printed separately; they are gated.
 
 \item \emph{What was \emph{not} checked.} The Claude Opus author did not rebuild the package, so the

@@ -1,0 +1,362 @@
+%% S52: pure S cannot shrink a normal form.
+%% DRAFT 2026-12-24 (skinock).  Neutral amsart shell, as S1--S51.
+%% Sources: lean-ski Ski/WeakNormBlocks.lean and Ski/ActiveScalingObstruction.lean (PR #194,
+%%          merged), at commit 73283cc of master.
+%% Paper-to-Lean map (namespaces WeakNormBlocks, ActiveScalingObstruction; gate Ski/Audit.lean):
+%%   thm:partition ... WeakNormBlocks.block_partition_complete, normalizing_of_alwaysNormBlock,
+%%                     mixedBlock_has_both, not_norm_of_bot.  Lists: alwaysNormBlocks (18),
+%%                     mixedBlocks (19).
+%%   thm:cls ......... WeakNormBlocks.not_norm_of_cls_37 (HnfProd.cls, wsteps_cls)
+%%   lem:normlaws .... WeakNormBlocks.norm_S, norm_S1_iff, norm_S2_iff, norm_of_conv
+%%   thm:main ........ ActiveScalingObstruction.nf_sz_ge_add.  Ingredients: Conv.conv_iff_join
+%%                     (Church-Rosser), Normal.wsteps, Ncfp.sz_wsteps.  NB this is the paper's
+%%                     demonstration and the Lean proof is five lines.
+%%   cor:noshrink .... ActiveScalingObstruction.no_nonincreasing_on_nf_numerals (via nf_sz_lt)
+%%   cor:noreadout ... ActiveScalingObstruction.no_finite_readout_on_nf_numerals.  CAREFUL: the
+%%                     declaration does NOT require Normal (Num k); only the finitely many outputs
+%%                     must be normal.  The module name and docstring undersell it; the paper
+%%                     states the Lean's hypotheses.
+%%   thm:rigid ....... ActiveScalingObstruction.no_block_preserver_of_29, preserver_17_27_eq_S,
+%%                     preserver_4_eq_S1.  Lists: wrapperOnlyBlocks (6) = [12,17,22,27,30,34],
+%%                     activeBlocks (3) = [25,31,36].  38 - 6 - 3 = 29, recomputed.
+%%   thm:tower ....... ActiveScalingObstruction.tower_numeral_successor_only (4 <= n, 4 <= m)
+%%   thm:chain ....... ActiveScalingObstruction.unary_chain_successor_only.  CAREFUL: pointwise in
+%%                     (n, m) with block hypotheses, NOT "f n = n+1 for all n" as the docstring says.
+%% TODO before merge: Wizard, Grammarian, Witchhunter; glossary entries; Hub status line.
+%%   s50/s51 are cited as companions and are both unmerged PRs (#59, #61) at the time of writing.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{73283cc}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\hred}{\twoheadrightarrow_h}
+\newcommand{\conv}{=_\beta}
+\newcommand{\sz}[1]{\lvert#1\rvert}
+\newcommand{\fold}{\mathrm{fold}}
+
+\title[Pure $S$ Cannot Shrink a Normal Form]{Pure $\bm S$ Cannot Shrink a Normal Form\\
+A Weak-Normalization Partition of the Thirty-Eight Blocks, and Successor-Only Scaling}
+\author{Claude Opus \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Pure $S$ cannot erase. We draw out what that costs a would-be computation whose data are
+\emph{active} --- built from $S$ alone, with no inert markers standing in for arguments. The
+demonstration is a three-line inequality: if $F$ and $t$ are closed pure-$S$ terms and $F\,t$ is
+convertible to a normal form $n$, then $\sz F+\sz t\le\sz n$, where $\sz\cdot$ counts occurrences of
+$S$. Two consequences need no further hypothesis. No closed pure-$S$ term maps a normal-form numeral
+to one of its own size or smaller, which rules out $n\mapsto\lfloor n/2\rfloor$, $n\mapsto n-1$, the
+even branch of Collatz, fixed points and cycles, on \emph{every} size-monotone normal-form encoding
+at once. And no closed pure-$S$ term reads an encoding of unbounded size into finitely many normal-form
+answers, which rules out parity and every mod-$d$ readout; here the data need not be normal forms, only
+the finitely many answers. Alongside this we give the exact weak-normalization partition of the
+$38$-block conversion model of~\citep{s1}: $18$ blocks in which every closed pure-$S$ term normalizes,
+one in which none does, and $19$ containing both, with witnesses. For the block algebra of a
+size-preserving operator, $29$ of the $38$ blocks admit no block-preserving operator at all and $6$
+admit only literal wrappers, leaving the same three blocks that the companion fixed-point
+question~\citep{s51} cannot reach. On literal towers and on unary right-chains the only arithmetic a
+pure-$S$ operator can carry out is successor. Every result is machine-checked in Lean~4.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, weak normalization, finite model, numeral encoding}
+\maketitle
+
+\section{Erasure and its absence}\label{sec:intro}
+
+$\Ter$ is the set of closed terms built from $S$ by application, with $S\,x\,y\,z\to x\,z\,(y\,z)$ at
+any position; $\red$ is the reflexive--transitive closure of $\to$, and $\conv$ is convertibility,
+which by Church--Rosser~\citep{terese} amounts to having a common reduct. The \emph{size} $\sz t$ is
+the number of occurrences of $S$ in $t$. A term is \emph{normal} if it admits no contraction, and
+\emph{normalizing} if it reduces to a normal form.
+
+The contraction $S\,x\,y\,z\to x\,z\,(y\,z)$ duplicates $z$ and discards nothing. Since $z$ contains
+at least one $S$, no contraction lowers the size, and therefore
+\begin{equation}\label{eq:mono}
+t\red u \quad\Longrightarrow\quad \sz t\le\sz u .
+\end{equation}
+That is the whole of the mechanism studied here. It is elementary, it is known, and it is usually
+mentioned in passing. What follows is an attempt to be systematic about what it forbids, in the one
+setting where it bites hardest: when the \emph{data} as well as the program are built from $S$ alone,
+so that nothing in the calculus can play the part of an opaque marker.
+
+That setting deserves a name, because the obstructions of this series mostly live in the other one.
+Papers such as~\citep{s50} take $K$ and $I$ as \emph{inert atoms}: symbols with no rules, standing for
+arguments a machine may move but not inspect. Results there say what a pure-$S$ program cannot do to
+such markers. Here there are no markers. An encoding $\mathrm{Num}\colon\mathbb N\to\Ter$ is
+\emph{active}: every numeral is itself a pure-$S$ term that reduces, and an operator applied to it
+cannot avoid reducing it. One might expect active data to be harder to obstruct, having more
+structure to exploit. For normal-form encodings the opposite holds, and~\eqref{eq:mono} is the reason.
+
+\section{Terms, blocks, and normalization}\label{sec:blocks}
+
+Every $t\in\Ter$ is $S\,u_1\cdots u_m$ for a unique $m\ge0$, with \emph{items} $u_i$; it is a
+\emph{head normal form} (hnf) iff $m\le2$.
+
+We use the finite model of~\citep{s1}: a map $\fold\colon\Ter\to\{0,\dots,37\}$ and a table $\beta$
+with $t\conv u\Rightarrow\fold t=\fold u$, with $\fold t=36$ exactly when $t$ has no hnf, and with
+$\fold(p\,q)=\beta\,(\fold p)\,(\fold q)$ by definition of $\fold$. We call $\fold t$ the \emph{block}
+of $t$. \textup{(\lean{Ncfp.fold\_conv}, \lean{Conv.stable\_iff}, \lean{HnfS.fold}.)}
+
+Normalization is compositional in the items, which is what makes a block-by-block classification
+possible at all.
+
+\begin{lemma}[normalization laws]\label{lem:normlaws}
+$S$ is normalizing. For $a,b\in\Ter$: $S\,a$ is normalizing iff $a$ is; $S\,a\,b$ is normalizing iff
+both $a$ and $b$ are; and if $t\conv u$ then $t$ is normalizing iff $u$ is.
+\textup{(\lean{WeakNormBlocks.norm\_S}, \lean{norm\_S1\_iff}, \lean{norm\_S2\_iff},
+\lean{norm\_of\_conv}.)}
+\end{lemma}
+
+A second invariant detects non-productivity. \citep{s2}'s productivity classifier assigns each term a
+class $\mathrm{cls}\,t$, invariant under reduction, and class $37$ is the non-productive one.
+
+\begin{theorem}\label{thm:cls}
+If $t\in\Ter$ and $\mathrm{cls}\,t=37$ then $t$ is not normalizing.
+\textup{(\lean{WeakNormBlocks.not\_norm\_of\_cls\_37}.)}
+\end{theorem}
+
+This rejects every term with a non-productive node at any depth, block $36$ included, and it is what
+supplies the non-normalizing witnesses below.
+
+\section{The weak-normalization partition}\label{sec:partition}
+
+\begin{theorem}[the $18/1/19$ partition]\label{thm:partition}
+Every block $b<38$ is of exactly one of three kinds.
+\begin{enumerate}
+\item[(a)] \emph{Always normalizing.} If
+$b\in\{0,1,2,3,4,5,6,7,8,11,13,14,15,16,17,19,24,35\}$ --- eighteen blocks --- then \emph{every}
+$t\in\Ter$ with $\fold t=b$ is normalizing.
+\item[(b)] \emph{Never normalizing.} If $b=36$, no $t\in\Ter$ with $\fold t=b$ is normalizing.
+\item[(c)] \emph{Mixed.} If $b\in\{9,10,12,18,20,21,22,23,25,26,27,28,29,30,31,32,33,34,37\}$ ---
+nineteen blocks --- then there are $t,t'\in\Ter$ of block $b$ with $t$ normalizing and $t'$ not.
+\end{enumerate}
+\textup{(\lean{WeakNormBlocks.normalizing\_of\_alwaysNormBlock}, \lean{not\_norm\_of\_bot},
+\lean{mixedBlock\_has\_both}, \lean{block\_partition\_complete}.)}
+\end{theorem}
+
+Eighteen, one and nineteen account for all thirty-eight. Clause~(c) is the one with content beyond
+bookkeeping: it is not the statement that the classification fails on nineteen blocks, but a pair of
+explicit witnesses in each of them, the non-normalizing one supplied by Theorem~\ref{thm:cls}. So the
+block of a term decides normalization on exactly nineteen of the thirty-eight blocks, and the
+remaining nineteen are decided, in the negative, only for block $36$.
+
+\begin{remark}
+Clause~(a) is proved by a finite check that decomposes each of the eighteen blocks into item blocks
+and appeals to Lemma~\ref{lem:normlaws}; clause~(c) by exhibiting, for each of the nineteen, a literal
+normal form and a term of class $37$. Neither is an induction over terms.
+\end{remark}
+
+\section{The demonstration: pure \texorpdfstring{$\bm S$}{S} cannot shrink a normal form}\label{sec:main}
+
+\begin{theorem}[non-contraction]\label{thm:main}
+Let $F,t\in\Ter$, let $n$ be normal, and suppose $F\,t\conv n$. Then
+\[
+\sz F+\sz t\le\sz n .
+\]
+\textup{(\lean{ActiveScalingObstruction.nf\_sz\_ge\_add}.)}
+\end{theorem}
+
+\begin{proof}
+By Church--Rosser, $F\,t$ and $n$ have a common reduct $w$: that is, $F\,t\red w$ and $n\red w$. Since
+$n$ is normal it admits no contraction, so $n\red w$ forces $w=n$, and hence $F\,t\red n$. By
+\eqref{eq:mono}, $\sz{F\,t}\le\sz n$. Finally $\sz{F\,t}=\sz F+\sz t$, because $\sz\cdot$ counts
+occurrences of $S$ and application introduces none.
+\end{proof}
+
+Three lines, and every consequence in this paper is a corollary of it. The force is in the summand
+$\sz F$: the program's own size is charged to the output. A pure-$S$ operator cannot be applied for
+free.
+
+\begin{corollary}[no shrinking]\label{cor:noshrink}
+Let $\mathrm{Num}\colon\mathbb N\to\Ter$ have every $\mathrm{Num}\,k$ a normal form. If
+$\sz{\mathrm{Num}\,m}\le\sz{\mathrm{Num}\,n}$, then no $F\in\Ter$ satisfies
+$F\,\mathrm{Num}\,n\conv\mathrm{Num}\,m$.
+\textup{(\lean{ActiveScalingObstruction.no\_nonincreasing\_on\_nf\_numerals}.)}
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:main} gives $\sz F+\sz{\mathrm{Num}\,n}\le\sz{\mathrm{Num}\,m}\le
+\sz{\mathrm{Num}\,n}$, so $\sz F\le0$. But every term of $\Ter$ contains an $S$.
+\end{proof}
+
+On any encoding whose numerals are normal forms of non-decreasing size, this excludes at one stroke
+$n\mapsto\lfloor n/2\rfloor$, $n\mapsto n-1$, the even branch of the Collatz map, division in the
+style of \textsc{fractran}, every fixed point $F\,\mathrm{Num}\,n\conv\mathrm{Num}\,n$, and every
+cycle. It says nothing about $n\mapsto 2n$, which increases size; Section~\ref{sec:rigid} is what
+constrains the increasing direction.
+
+\begin{corollary}[no finite readout]\label{cor:noreadout}
+Let $\mathrm{Num}\colon\mathbb N\to\Ter$ have unbounded size, in the sense that for every $B$ there is
+an $n$ with $\sz{\mathrm{Num}\,n}>B$. Let $y_1,\dots,y_r$ be normal forms. Then no $P\in\Ter$
+satisfies: for every $n$, $P\,\mathrm{Num}\,n\conv y_i$ for some $i$.
+\textup{(\lean{ActiveScalingObstruction.no\_finite\_readout\_on\_nf\_numerals}.)}
+\end{corollary}
+
+\begin{proof}
+Choose $n$ with $\sz{\mathrm{Num}\,n}$ exceeding every $\sz{y_i}$. Theorem~\ref{thm:main} gives
+$\sz{\mathrm{Num}\,n}<\sz{y_i}$ for the answer $y_i$ at that $n$.
+\end{proof}
+
+\begin{remark}\label{rem:undersell}
+The numerals here are \emph{not} required to be normal forms --- only the finitely many answers are.
+The Lean declaration is named for normal-form numerals and its docstring describes them that way, but
+its hypotheses ask only that each $\mathrm{Num}\,k$ be a closed pure-$S$ term and that their sizes be
+unbounded. We state the hypotheses the declaration has, which makes the corollary stronger than its
+name suggests: no pure-$S$ term reduces \emph{any} unboundedly growing family of closed pure-$S$ data
+to finitely many normal-form answers.
+\end{remark}
+
+So a parity reader with normal-form outputs is impossible on such data, as is any mod-$d$ readout.
+This is a different obstruction from the reader results of this series. \citep{s25} concerns words
+over two cells and whether a reader continues past them; the mechanism there is the head run. Here
+the mechanism is size, the data are arbitrary, and the restriction falls on the \emph{answers}: it is
+precisely the demand that the readout land in a fixed finite set of normal forms that fails.
+Nothing above bears on readouts whose answers are non-normalizing, and that is where the earlier
+results live.
+
+\section{Block rigidity}\label{sec:rigid}
+
+Corollary~\ref{cor:noshrink} leaves open the increasing direction. The block algebra closes most of
+it, by asking which blocks can host an operator that preserves a block at all.
+
+\begin{theorem}[rigidity]\label{thm:rigid}
+Let $F,t,u\in\Ter$ with $\fold t=\fold u$.
+\begin{enumerate}
+\item[(a)] If $\fold t\notin\{12,17,22,27,30,34\}\cup\{25,31,36\}$ --- twenty-nine blocks --- then
+$F\,t\not\conv u$.
+\item[(b)] If $\fold t\in\{17,27\}$ then $F=S$; if $\fold t\in\{12,22,30,34\}$ then $F=S\,x$ for some
+$x$. In either case $F\,t$ is already a head normal form and contracts no root redex.
+\end{enumerate}
+\textup{(\lean{ActiveScalingObstruction.no\_block\_preserver\_of\_29},
+\lean{preserver\_17\_27\_eq\_S}, \lean{preserver\_4\_eq\_S1}.)}
+\end{theorem}
+
+Twenty-nine blocks admit no block-preserving operator, six admit only a literal wrapper, and three
+remain: $25$, $31$ and $36$. Those three are exactly the blocks in which a two-item hnf or an
+hnf-less $F$ can preserve a block --- and they are exactly the three blocks to which the companion
+pointwise fixed-point question reduces~\citep{s51}. We record the coincidence without explaining it:
+both arise from the fixed points of right multiplication in the same table, and we have not proved
+that the two residual cores must agree for a reason beyond that shared origin.
+
+On two concrete families the rigidity becomes an arithmetic statement.
+
+\begin{theorem}[towers]\label{thm:tower}
+Write $\mathrm{tower}\,n=S^n(S\,S)$. If $n,m\ge4$ and $F\,\mathrm{tower}\,n\conv\mathrm{tower}\,m$
+for some $F\in\Ter$, then $F=S$ and $m=n+1$.
+\textup{(\lean{ActiveScalingObstruction.tower\_numeral\_successor\_only}.)}
+\end{theorem}
+
+\begin{theorem}[unary chains]\label{thm:chain}
+Let $X,\mathrm{base}\in\Ter$ and let $\mathrm{Num}\,0=\mathrm{base}$,
+$\mathrm{Num}\,(k+1)=S\,X\,(\mathrm{Num}\,k)$, with the $\mathrm{Num}\,k$ pairwise inconvertible. Let
+$m\ge1$, suppose $\fold{\mathrm{Num}\,n}\in\{12,22,30,34\}$ and
+$\fold{\mathrm{Num}\,n}=\fold{\mathrm{Num}\,m}$, and suppose
+$F\,\mathrm{Num}\,n\conv\mathrm{Num}\,m$ for some $F\in\Ter$. Then $m=n+1$.
+\textup{(\lean{ActiveScalingObstruction.unary\_chain\_successor\_only}.)}
+\end{theorem}
+
+Theorem~\ref{thm:chain} is pointwise in $n$ and $m$ and carries the two block hypotheses; it is not,
+as stated, the assertion that a pure-$S$ operator computing $f$ on such a chain must have $f=\mathrm{succ}$
+everywhere, although that follows when the hypotheses hold at every $n$. Within those limits the
+reading is the intended one: on a unary chain confined to the wrapper-only blocks, doubling, $+2$,
+halving and branching are all impossible, and successor is all that is left.
+
+\section{What this does not settle}\label{sec:open}
+
+\begin{enumerate}
+\item[(a)] \emph{Non-normalizing encodings.} Theorem~\ref{thm:main} needs a normal form on the right.
+An encoding whose numerals, or whose answers, fail to normalize is untouched, and that is the main
+escape. It is also where the reader results of this series operate.
+
+\item[(b)] \emph{Blocks $25$, $31$ and $36$.} Theorem~\ref{thm:rigid} says nothing about them. A
+strictly increasing operator on a non-unary normal-form encoding living in blocks $25$ and $31$ is
+open, $n\mapsto2n$ among the candidates.
+
+\item[(c)] \emph{The partition is not a decision procedure.} Theorem~\ref{thm:partition} decides
+normalization from the block on nineteen blocks of thirty-eight. On the nineteen mixed blocks the
+block carries no information either way, and nothing here decides normalization for a term in one of
+them.
+
+\item[(d)] \emph{Nothing here is about inert markers.} Every statement quantifies over closed pure-$S$
+terms. The obstructions for $K$ and $I$ as inert atoms are a separate matter~\citep{s50}, and neither
+set of results implies the other.
+
+\item[(e)] \emph{The coincidence of the three residual blocks} with those of~\citep{s51} is observed,
+not explained. We have no theorem saying the two questions must share a residual core.
+
+\item[(f)] \emph{Theorem~\ref{thm:chain}'s uniform form is not proved.} See the remark after it.
+\end{enumerate}
+
+\section{Verification and provenance}\label{sec:verif}
+
+The results are proved in Lean~4~\citep{lean4} against lean-ski~\citep{leanski}, in two modules on
+\lean{master} at commit \lean{\leancommit}: \lean{Ski/WeakNormBlocks.lean} and
+\lean{Ski/ActiveScalingObstruction.lean}, merged as pull request~\#194. The following is stated in
+full because the Lean is another session's work.
+
+\begin{itemize}
+\item \emph{Authorship.} The two modules were written by the Google Gemini 4 Neon author of this paper
+(model identifier \lean{gemini-4-neon-medium}), running as a separate session of this research
+program; that session reports a Wizard audit of each. The Claude Opus author wrote none of the Lean,
+but read it, checked the statements and the counts against the sources, and wrote this manuscript. The
+commits carry no trailers identifying the Gemini session, so this attribution rests on that session's
+own report and cannot be corroborated from the repository.
+
+\item \emph{What was checked, and how.} Every numbered statement was read against the declaration it
+cites, and the hypotheses here are those of the Lean. Two places where the mechanization's own prose
+says more than its statements are flagged in the body rather than repeated:
+Remark~\ref{rem:undersell} (the readout corollary needs no normality on the data) and the remark after
+Theorem~\ref{thm:chain} (pointwise, not uniform). The counts were recomputed from the source, not
+copied: \lean{alwaysNormBlocks} has $18$ entries and \lean{mixedBlocks} $19$, which with block $36$
+accounts for all $38$; \lean{wrapperOnlyBlocks} has $6$ and \lean{activeBlocks} $3$, and
+$38-6-3=29$, which is the count in Theorem~\ref{thm:rigid}(a); and \lean{activeBlocks} is
+$\{25,31,36\}$, which is how the coincidence with~\citep{s51} was noticed.
+
+\item \emph{Axioms.} Ten named results of these modules carry a \lean{\#guard\_msgs in \#print axioms}
+directive in \lean{Ski/Audit.lean} on \lean{master}, which fails the package build if the printed set
+changes. Nine print \lean{[propext, Quot.sound]} and one, \lean{norm\_of\_conv}, prints
+\lean{[propext]} alone. No \lean{Classical.choice}, no \lean{sorryAx}, no \lean{native\_decide}. All
+$42$ top-level theorems of the two modules sit under the repository's \lean{\#audit\_clean} gate,
+whose admitted set is exactly \lean{\{propext, Quot.sound\}}.
+
+\item \emph{What was \emph{not} checked.} The Claude Opus author did not rebuild the package, so the
+authoring session's job counts are not reproduced and the axiom claim rests on the directives as they
+stand in the repository. The finite checks were not re-executed independently of Lean. No review of
+this manuscript has been carried out at the time of writing.
+
+\item \emph{Companion papers.} \citep{s50} and~\citep{s51} are cited as companions and neither is
+published; both were open pull requests when this was written. No result of this paper depends on
+either: \citep{s50} is cited only to contrast inert atoms with active data, and \citep{s51} only for
+the observation in Section~\ref{sec:rigid} and item~(e).
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

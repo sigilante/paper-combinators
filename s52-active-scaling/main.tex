@@ -74,7 +74,7 @@ Pure $S$ cannot erase. We draw out what that costs a would-be computation whose 
 \emph{active} --- built from $S$ alone, with no inert markers standing in for arguments. The
 demonstration is a three-line inequality: if $F$ and $t$ are closed pure-$S$ terms and $F\,t$ is
 convertible to a normal form $n$, then $\sz F+\sz t\le\sz n$, where $\sz\cdot$ counts occurrences of
-$S$. Two consequences need no further hypothesis. No closed pure-$S$ term maps a normal-form numeral
+$S$. Two consequences follow. No closed pure-$S$ term maps a normal-form numeral
 to one of its own size or smaller, which rules out $n\mapsto\lfloor n/2\rfloor$, $n\mapsto n-1$, the
 even branch of Collatz, fixed points and cycles, on \emph{every} size-monotone normal-form encoding
 at once. And no closed pure-$S$ term reads data of unbounded size into finitely many normal-form
@@ -118,8 +118,10 @@ Papers such as~\citep{s50} take $K$ and $I$ as \emph{inert atoms}: symbols with 
 arguments a machine may move but not inspect. Results there say what a pure-$S$ program cannot do to
 such markers. Here there are no markers. An encoding $\mathrm{Num}\colon\mathbb N\to\Ter$ is
 \emph{active}: every numeral is itself a pure-$S$ term that reduces, and an operator applied to it
-cannot avoid reducing it. One might expect active data to be harder to obstruct, having more
-structure to exploit. For normal-form encodings the opposite holds, and~\eqref{eq:mono} is the reason.
+cannot avoid reducing it. One might expect active data, having more structure to exploit, to be harder
+to obstruct. For normal-form encodings the opposite holds, and~\eqref{eq:mono} is the reason.  Section~\ref{sec:partition}
+stands apart from that line of argument: it is a second, independent contribution, and nothing in the
+demonstration of Section~\ref{sec:main} depends on it.
 
 \section{Terms, blocks, and normalization}\label{sec:blocks}
 
@@ -131,8 +133,8 @@ with $t\conv u\Rightarrow\fold t=\fold u$, with $\fold t=36$ exactly when $t$ ha
 $\fold(p\,q)=\beta\,(\fold p)\,(\fold q)$ by definition of $\fold$. We call $\fold t$ the \emph{block}
 of $t$. \textup{(\lean{Ncfp.fold\_conv}, \lean{Conv.stable\_iff}, \lean{HnfS.fold}.)}
 
-Normalization is compositional in the items, which is what makes a block-by-block classification
-possible at all.
+Normalization is compositional in the items, which makes a block-by-block classification
+possible.
 
 \begin{lemma}[normalization laws]\label{lem:normlaws}
 $S$ is normalizing. For $a,b\in\Ter$: $S\,a$ is normalizing iff $a$ is; $S\,a\,b$ is normalizing iff
@@ -141,7 +143,7 @@ both $a$ and $b$ are; and if $t\conv u$ then $t$ is normalizing iff $u$ is.
 \lean{norm\_of\_conv}.)}
 \end{lemma}
 
-A second invariant detects non-productivity. \citep{s2}'s productivity classifier assigns each term a
+A second invariant detects non-productivity. The productivity classifier of~\citep{s2} assigns each term a
 class $\mathrm{cls}\,t$, invariant under reduction, and class $37$ is the non-productive one.
 
 \begin{theorem}\label{thm:cls}
@@ -156,7 +158,7 @@ supplies the non-normalizing witnesses below.
 
 \begin{theorem}[the $18/1/19$ partition]\label{thm:partition}
 Every block $b<38$ is of at least one of three kinds; the two lists below are disjoint by inspection,
-so the kinds are in fact mutually exclusive, though only the disjunction is mechanized.
+so the kinds are mutually exclusive, though only the disjunction is mechanized.
 \begin{enumerate}
 \item[(a)] \emph{Always normalizing.} If
 $b\in\{0,1,2,3,4,5,6,7,8,11,13,14,15,16,17,19,24,35\}$ --- eighteen blocks --- then \emph{every}
@@ -231,7 +233,7 @@ satisfies: for every $n$, $P\,(\mathrm{Num}\,n)\conv y_i$ for some $i$.
 
 \begin{proof}
 Choose $n$ with $\sz{\mathrm{Num}\,n}$ exceeding every $\sz{y_i}$. Theorem~\ref{thm:main} gives
-$\sz{\mathrm{Num}\,n}<\sz{y_i}$ for the answer $y_i$ at that $n$.
+$\sz{\mathrm{Num}\,n}<\sz{y_i}$ for the answer $y_i$ at that $n$, contradicting the choice of $n$.
 \end{proof}
 
 \begin{remark}\label{rem:undersell}
@@ -249,7 +251,7 @@ stated plainly, because~\citep{s24} proves that pure $S$ \emph{does} read the pa
 reading afterwards, and~\citep{s28} carries a bit through three blocks of cells. There is no conflict.
 Those readers deliver their answer in the \emph{number of head steps} a following cell takes, on a
 tape of marked cells; the answer is not a term the reader is convertible to, and nothing requires it to
-normalize. \citep{s25} is likewise about whether a reader continues past the cells it has read, by an
+normalize. Paper~\citep{s25} likewise asks whether a reader continues past the cells it has read, by an
 argument on the head run. Corollary~\ref{cor:noreadout} forbids something else: that a single pure-$S$
 term be convertible, for every $n$, to one of finitely many fixed \emph{normal forms}. The mechanism
 is size, the data may be arbitrary, and what fails is precisely the demand that the answer be a
@@ -307,7 +309,7 @@ for some $F\in\Ter$, then $F=S$ and $m=n+1$.
 \begin{theorem}[unary chains]\label{thm:chain}
 Let $X,\mathrm{base}\in\Ter$ and let $\mathrm{Num}\,0=\mathrm{base}$,
 $\mathrm{Num}\,(k+1)=S\,X\,(\mathrm{Num}\,k)$, with the $\mathrm{Num}\,k$ pairwise inconvertible. Let
-$m\ge1$, suppose $\fold{\mathrm{Num}\,n}\in\{12,22,30,34\}$ and
+$n,m\in\mathbb N$ with $m\ge1$, suppose $\fold{\mathrm{Num}\,n}\in\{12,22,30,34\}$ and
 $\fold{\mathrm{Num}\,n}=\fold{\mathrm{Num}\,m}$, and suppose
 $F\,(\mathrm{Num}\,n)\conv\mathrm{Num}\,m$ for some $F\in\Ter$. Then $m=n+1$.
 \textup{(\lean{ActiveScalingObstruction.unary\_chain\_successor\_only}.)}
@@ -326,9 +328,10 @@ halving and branching are all impossible, and successor is all that is left.
 An encoding whose numerals, or whose answers, fail to normalize is untouched, and that is the main
 escape. It is also where the reader results of this series operate.
 
-\item[(b)] \emph{Blocks $25$, $31$ and $36$.} Theorem~\ref{thm:rigid} says nothing about them. A
-strictly increasing operator on a non-unary normal-form encoding living in blocks $25$ and $31$ is
-open, $n\mapsto2n$ among the candidates.
+\item[(b)] \emph{Blocks $25$, $31$ and $36$.} Theorem~\ref{thm:rigid} says nothing about them.
+Whether a strictly increasing operator exists on a non-unary normal-form encoding whose numerals live
+in blocks $25$ and $31$ is open; $n\mapsto2n$ is among the candidates. Block $36$ is excluded for a
+different reason, since no term of that block normalizes.
 
 \item[(c)] \emph{The partition is not a decision procedure.} Theorem~\ref{thm:partition} decides
 normalization from the block on nineteen blocks of thirty-eight. On the nineteen mixed blocks the
@@ -366,16 +369,16 @@ differs from its statements are flagged in the body rather than repeated:
 Remark~\ref{rem:undersell} (the readout corollary needs no normality on the data, so the docstring
 understates it), the remark after Theorem~\ref{thm:chain} (pointwise, not uniform), and the discussion
 after Theorem~\ref{thm:rigid} (the docstring of \lean{activeBlocks} characterizes the three remaining
-blocks in a way no declaration proves, and which is in any case not uniform). An earlier draft of this
+blocks in a way that no declaration proves and that is in any case not uniform). An earlier draft of this
 paper printed Theorem~\ref{thm:rigid}\,(b) without the hypothesis $F\,t\conv u$, which made it false;
 two independent audits caught it, and the counterexample is now given with the theorem. The counts were recomputed from the source, not
 copied: \lean{alwaysNormBlocks} has $18$ entries and \lean{mixedBlocks} $19$, which with block $36$
 accounts for all $38$; \lean{wrapperOnlyBlocks} has $6$ and \lean{activeBlocks} $3$, and
-$38-6-3=29$, which is the count in Theorem~\ref{thm:rigid}(a); and \lean{activeBlocks} is
+$38-6-3=29$, which is the count in Theorem~\ref{thm:rigid}\,(a); and \lean{activeBlocks} is
 $\{25,31,36\}$, which is how the overlap with~\citep{s51} was noticed.
 
 \item \emph{Axioms.} Ten named results of these modules carry a \lean{\#guard\_msgs in \#print axioms}
-directive in \lean{Ski/Audit.lean} on \lean{master}, which fails the package build if the printed set
+directive in \lean{Ski/Audit.lean} on \lean{master}; the package build fails if the printed set
 changes. Nine print \lean{[propext, Quot.sound]} and one, \lean{norm\_of\_conv}, prints
 \lean{[propext]} alone. No \lean{Classical.choice}, no \lean{sorryAx}, no \lean{native\_decide}. All
 $42$ top-level theorems of the two modules sit under the repository's \lean{\#audit\_clean} gate,
@@ -387,8 +390,9 @@ stand in the repository. The finite checks were not re-executed independently of
 block-level consequences asserted here --- the two partition lists, their disjointness and coverage of
 $0,\dots,37$, and the $29/6/3$ split --- were recomputed by hand from the block table and agree. Two
 independent audits of this manuscript were carried out on 2026-12-24, one for statement fidelity and
-one adversarial; their findings are incorporated above, including the false clause named there. No
-review has been run on the corrected text.
+one adversarial, and a prose review on 2026-12-25; their findings are incorporated above, including
+the false clause named there and an unquantified $n$ in Theorem~\ref{thm:chain} that the prose review
+caught and the two audits did not. No review has been run on the text as it now stands.
 
 \item \emph{Companion papers.} \citep{s50} and~\citep{s51} are cited as companions and neither is
 published; both were open pull requests when this was written. No result of this paper depends on

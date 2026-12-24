@@ -56,11 +56,11 @@ well, unless $x$ is built from $I$ alone. Information crosses an application fro
 it crosses from right to left only when the right side is already contaminated. We derive that no such
 term contains $K\,M$ for any $K$-free $M$ in which $S$ occurs, and hence that two independent stores
 modelled as $(K,I)$ admit no uncontaminated pair update, and that neither the reverse composition
-$K\,(g\,I)$ nor $K\,I\,g$ is reachable. A kernel-checked witness shows contamination is the only
-escape, so the hypothesis cannot be dropped. A second invariant of the same kind excludes $K\,K$, and
-excludes $K^{n}(I)$ for every $n\ge 2$; writing $c_{n}$ for the inert tower $K^{n}(I)$ --- an encoding
-defined here, not the $\lambda$-calculus numeral --- the threshold is sharp, since $c_{0}$ and $c_{1}$
-both occur. Every declaration named here is machine-checked in Lean~4; the axioms of the nineteen that state the
+$K\,(g\,I)$ nor $K\,I\,g$ is reachable. A kernel-checked witness shows the hypothesis cannot be dropped,
+and for the shape $K\,M$ contamination is the only escape. Two further invariants of the same kind
+exclude $K\,K$, and exclude $K^{n}(I)$ for every $n\ge 2$; writing $c_{n}$ for the inert tower $K^{n}(I)$
+--- an encoding defined here, not the $\lambda$-calculus numeral --- the threshold is sharp, since a run
+reaches a term headed by $c_{0}$ and one containing $c_{1}$. Every declaration named here is machine-checked in Lean~4; the axioms of the nineteen that state the
 results above were printed for this paper and are \lean{propext} alone.
 \end{abstract}
 \maketitle
@@ -140,9 +140,10 @@ Every head run is a $\ftos$ run: if $\mathrm{Hd}\,n\,t\,u$ then $t \ftos u$.
 \textup{(\lean{fullS\_of\_step?}, \lean{fullSStar\_of\_hd}.)}
 \end{lemma}
 
-Lemma~\ref{lem:bridge} is why the results below are strictly stronger than their head-reduction
+Lemma~\ref{lem:bridge} is why the results below are at least as strong as their head-reduction
 counterparts rather than incomparable with them: each has a head-reduction corollary, obtained by
-composing with the lemma, and we record those corollaries where they are used.
+composing with the lemma, and we record those corollaries where they are used. We do not claim the
+converse inclusion is proper; no full-reduction reduct unreachable by a head run is exhibited here.
 
 \section{One-way taint}\label{sec:taint}
 
@@ -292,13 +293,17 @@ $c_{2}$ gives it for all of them.
 \end{proof}
 
 \begin{proposition}[the threshold is sharp]\label{prop:sharptower}
-$c_{0}$ and $c_{1}$ both occur: $S\,(S\,(S\,(S\,S))\,S)\,K\,I \run{5} I\,r_{1}\,r_{2}\,r_{3}$ for some
-$r_{1},r_{2},r_{3}$, and $S\,S\,S\,K\,I \run{2} K\,I\,(S\,K\,I)$.
+$S\,(S\,(S\,(S\,S))\,S)\,K\,I$ reduces in five head steps to a term headed by $c_{0} = I$, applied to some
+list of arguments, and $S\,S\,S\,K\,I \run{2} K\,I\,(S\,K\,I)$.
 \textup{(\lean{church\_zero\_witness}, \lean{church\_one\_witness}.)}
 \end{proposition}
 
-The first reduct is headed by $c_{0} = I$; the second contains $c_{1} = K\,I$. So the bound $n \ge 2$ in
-Theorem~\ref{thm:H2} is attained, and the obstruction begins exactly where the witnesses stop.
+The Lean statement of the first is $\exists\,l,\ \lean{Hd}\ 5\ \ldots\ (\lean{on}\ I\ l)$: the arity of the
+argument list is fixed in the proof term, not in the statement, and we claim no more than the statement
+does. Note also that $c_{0} = I$ already occurs as a subterm of $P\,K\,I$ for every $P$, so the first
+witness earns its place by exhibiting a reduct \emph{headed} by $c_{0}$, not by exhibiting an occurrence;
+the second contains $c_{1} = K\,I$, which is not a subterm of $(S\,S\,S \cdot K) \cdot I$. So the bound
+$n \ge 2$ in Theorem~\ref{thm:H2} is attained, and the obstruction begins exactly where the witnesses stop.
 
 \section{What this does not rule out}\label{sec:notruledout}
 
@@ -307,9 +312,13 @@ Theorem~\ref{thm:H2} is attained, and the obstruction begins exactly where the w
 inert at every position of every statement above. A design that reduces $K\,x\,y$ to $x$ or $I\,x$ to
 $x$ is outside the scope of this paper entirely, and nothing here bears on it.
 
-\item[(b)] \emph{Data that acts.} Every result takes the arguments to be markers that take no step. Designs
-in which the arguments reduce, and in which two structures reduce each other, are untouched. That is the
-escape these obstructions leave open, and it is the natural next question.
+\item[(b)] \emph{Data that acts.} Every result in this paper takes the arguments to be markers that take no
+step. Designs in which the arguments reduce, and in which two structures reduce each other, are untouched
+\emph{here}. They are not untouched in the mechanization: \lean{Ski/ActiveScalingObstruction.lean} proves
+arbitrary-order obstructions on \emph{active} pure-$S$ numeral encodings with no inert atoms at all, among
+them \lean{no\_nonincreasing\_on\_nf\_numerals} and \lean{no\_finite\_readout\_on\_nf\_numerals}, by a
+non-contraction law for pure $S$. What remains open is accordingly narrower than the whole escape: it is
+the case of active encodings that do not normalise.
 
 \item[(c)] \emph{Contaminated pairs.} Proposition~\ref{prop:sharp} is not a defect but a boundary: once the
 right-hand side carries a copy of the left, Section~\ref{sec:cannot} says nothing. Whether a usable
@@ -349,7 +358,9 @@ proved in Lean~4~\citep{lean4} against lean-ski~\citep{leanski}, in two modules:
 \lean{TwoStoreObstruction}, importing \lean{Ski.SteeredLoop}) at commit \lean{\leancommitG} of the branch
 \lean{kiri/co-reduction}, and \lean{Ski/ChurchObstruction.lean} (Section~\ref{sec:towers}, namespace
 \lean{ChurchObstruction}, same import) at commit \lean{\leancommitH} of the branch
-\lean{kiri/collatz-fractran}. The two live on different branches because they were written separately.
+\lean{kiri/collatz-fractran}. The two were written separately and so landed on different branches; both
+branches have since been merged, and both commits are ancestors of \lean{master} (lean-ski pull requests
+\#188 and \#189), so the module paths resolve on \lean{master} as well as at the commits named.
 The following is stated in full because the modules are another session's work.
 \begin{itemize}
 \item \emph{Authorship.} Both modules were written on 2026-12-23 by the Google Gemini 4 Neon author of this
@@ -370,7 +381,7 @@ modules, and not from a cached build: a file importing each module and applying 
 each name was elaborated outside the package with \lean{lake env lean}, because a package build replays
 cached artefacts and so need not re-elaborate the audit file's \lean{\#guard\_msgs} directives. Every one
 of the nineteen names so checked depends on \lean{propext} and on nothing else: no \lean{Quot.sound}, no
-\lean{Classical.choice}, no \lean{sorryAx}, no \lean{native\_decide}. The eighteen are, in
+\lean{Classical.choice}, no \lean{sorryAx}, no \lean{native\_decide}. The nineteen are, in
 \lean{TwoStoreObstruction}, \lean{rightK\_fullS}, \lean{rightK\_fullSStar}, \lean{rightK\_app\_forbids},
 \lean{no\_full\_2arg\_pureS\_B}, \lean{no\_full\_cross\_store\_hl}, \lean{no\_full\_cross\_store\_ss},
 \lean{no\_full\_B\_prime},
@@ -379,12 +390,19 @@ of the nineteen names so checked depends on \lean{propext} and on nothing else: 
 \lean{no\_full\_K\_app\_K\_2arg}, \lean{noKAppKI\_fullSStar}, \lean{no\_full\_church\_two},
 \lean{no\_full\_church\_ge\_two}, \lean{hd\_no\_mockingbird}, \lean{church\_zero\_witness} and
 \lean{church\_one\_witness}. The supporting lemmas named elsewhere in this paper were read but their
-axioms were not printed.
+axioms were not printed. Thirteen of the nineteen are corroborated independently of that session, by
+\lean{\#guard\_msgs in \#print axioms} directives carried in \lean{Ski/Audit.lean} on \lean{master}, which
+fail the build if the printed axiom set changes. The remaining six --- \lean{rightK\_fullS},
+\lean{rightK\_app\_forbids}, \lean{fullSStar\_of\_hd}, \lean{noKAppK\_fullSStar},
+\lean{noKAppKI\_fullSStar} and \lean{no\_full\_K\_app\_K\_2arg} --- are covered only by the repository's
+\lean{\#audit\_clean} gate, which admits \lean{Quot.sound} as well as \lean{propext}; for those six the
+stronger \lean{propext}-alone claim rests on the printing session alone, whose transcript was not kept.
 
 \item \emph{What was \emph{not} checked.} The Claude Opus author did not rebuild either module; the job
-counts reported by the authoring session were not reproduced here. No adversarial review of this
-manuscript has been carried out. The two commits are on unmerged branches, so the module paths are stable
-only relative to those commits.
+counts reported by the authoring session were not reproduced here. The manuscript has since had an
+adversarial review, on 2026-12-23, which checked every numbered statement against the module sources and
+found the statements and their Lean counterparts to agree; the corrections it produced are incorporated
+above, and its findings against this section are the reason for the two preceding paragraphs.
 \end{itemize}
 
 \bibliographystyle{plainnat}

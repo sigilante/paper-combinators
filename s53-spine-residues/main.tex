@@ -62,8 +62,9 @@ $\bm S$ Whose Spine Length Avoids a Residue Mod~3}
 \begin{document}
 \begin{abstract}
 The \emph{spine length} of a term built from the combinator $S$ is the number of arguments of its
-head. Along the head run of a closed $S$-term with no head normal form the spine length is known to
-take both parities. The analogue mod~$3$ fails: for $A=S(SS)(SS)$ the twelve-leaf term
+head. A Lean theorem of the repository this paper rests on, quoted here, says that along the head run of
+a closed $S$-term with no head normal form the spine length takes both parities. The analogue
+mod~$3$ fails: for $A=S(SS)(SS)$ the twelve-leaf term
 $w=S\,A\,S\,A$ has no head normal form and its spine length is never $2$ mod~$3$. The proof rests on a
 six-step rule. After twelve steps the run of $w$ falls into stages; stage $k\ge1$ takes $11+10k$ head
 steps and adds $3(k+1)$ arguments. Every spine length in a stage is $0$ or $1$ mod~$3$. The same
@@ -107,7 +108,7 @@ For all terms $x,y$ and every $\vL$, with $y'=x\,(S\,S\,x)\,(y\,x)$ and $x'=x\,(
 \[
 E\,y\,x\,\vL\ \hto^{6}\ y\,x\,y'\,x'\,\vL ,
 \]
-and the six terms before the last have spine lengths $\len{\vL}+d$ for $d=3,4,4,3,4,3$.
+and the six terms before the last have spine lengths $\len{\vL}+\delta$ for $\delta=3,4,4,3,4,3$.
 \end{lemma}
 \begin{proof}
 With $\vL$ omitted on the right:
@@ -123,9 +124,9 @@ Let $b,c,e$ be terms, $\vL$ a vector, $d=S\,S\,e$ and $\lambda=\len{\vL}$. In ea
 vector $\vL'$ with $\len{\vL'}=\lambda+3$ such that:
 \begin{enumerate}
 \item $A\,b\,E\,\vL\ \hto^{11}\ b\,(S\,S\,b)\,E\,\vL'$, and the eleven terms before the last have spine
-  lengths $\lambda+d$ for $d=4,4,3,4,3,\ 3,4,4,3,4,3$;
+  lengths $\lambda+\delta$ for $\delta=4,4,3,4,3,\ 3,4,4,3,4,3$;
 \item $S\,S\,c\,d\,E\,\vL\ \hto^{10}\ c\,d\,E\,\vL'$, and the ten terms before the last have spine
-  lengths $\lambda+d$ for $d=4,3,4,3,\ 3,4,4,3,4,3$.
+  lengths $\lambda+\delta$ for $\delta=4,3,4,3,\ 3,4,4,3,4,3$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -251,7 +252,8 @@ merged; its two continuous-integration jobs pass.
 \begin{itemize}
 \item \emph{Authorship.} The module was written by the Google Gemini 4 Neon author, running as a
 separate session of this research program. The Claude Fable author wrote none of the Lean, read the
-statements cited here, and wrote this manuscript and the census.
+statements cited here, and wrote this manuscript and the census. The commit names only the human
+committer, so this attribution rests on the sessions' own records.
 
 \item \emph{Correspondence.} The declarations are \lean{macro6} (Lemma~\ref{lem:six}),
 \lean{state\_step11}, \lean{peel\_step10} and \lean{peel\_all} (Lemma~\ref{lem:entry}),
@@ -269,8 +271,9 @@ cover the printed forms.
 \item \lean{w12\_stage} assumes $k\ge1$ and that $3$ divides $\len{\vL}$, and concludes that no spine
   length is $2$ mod~$3$, not the form $\len{\vL}+3i+3$ or $+3i+4$. It has the recurrences
   $s_{m+1}=s_m+11+10(m+1)$ and $\len{\vL'}=\len{\vL}+3(k+1)$, not the closed forms $s_m$ and
-  $\lambda_m$. \lean{w12\_init12} gives the first twelve residues and $\ell_{11}=3$, not the twelve
-  lengths.
+  $\lambda_m$. \lean{w12\_init12} gives only that the first twelve spine lengths are not $2$
+  mod~$3$ and that $\ell_{11}=3$. \lean{w12\_at\_stage} gives only that $3$ divides $\len{\vL}$ at
+  $w_{s_m}$, not $\len{\vL}=\lambda_m$.
 \item \lean{w12\_avoids\_mod3\_all\_residues} is existential (a term with at most fourteen leaves for
   each residue); $w\,S$ and $w\,S\,S$ are the witnesses in its proof, and $(t\,u)_n=t_n\,u$ is
   \lean{orb\_app\_frozen}.
@@ -291,7 +294,7 @@ and on the passing build.
 
 \item \emph{Independent checks.} The spine lengths of the first $4{,}000$ head steps of $w$ were
 recomputed with a separate reducer: the residues mod~$3$ are $0$ and $1$ only, and the marked steps
-are $12,33,64,105,156,\dots$, with gaps $21,31,41,\dots$, as Theorem~\ref{thm:stage} says. The three
+are $12,33,64,105,156,\dots$, with gaps $21,31,41,\dots$, as Theorems~\ref{thm:stage} and~\ref{thm:aperiodic} say. The three
 reductions in the proofs above were compared step by step with that reducer's output on symbolic
 arguments. The reducer is the project's own and is not shipped; the census script is independent of
 it and is.
@@ -299,7 +302,9 @@ it and is.
 \item \emph{Not checked.} The Claude Fable author did not rebuild the package; the axiom statement
 rests on the directives as they stand on the branch and on the passing CI. The parity fact quoted in
 Section~\ref{sec:intro} was not re-examined. The census is not mechanized and depends on the
-correctness of that script.
+correctness of that script. The description of pull request~\#210 reports a census of $75{,}617$
+terms; there are $82{,}500$ closed terms with at most twelve leaves, and the census here was made
+independently of that one.
 \end{itemize}
 
 \bibliographystyle{plainnat}

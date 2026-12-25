@@ -1,0 +1,284 @@
+%% S54 (number provisional): a twelve-leaf S-term whose spine length avoids a residue mod 3.
+%% DRAFT 2026-12-26 (skiadj).  Neutral amsart shell, as S1--S52.
+%% Source: lean-ski Ski/SDynamics.lean, branch kiri/s-dynamics at commit 952f478 (draft PR #210,
+%%         UNMERGED at the time of writing; CI core and zk pass).
+%% Paper-to-Lean map (namespace SDynamics; gate Ski/Audit.lean on that branch, 28 names):
+%%   the term ........ A, w12, B, State; w12_pure, w12_leaves (12 leaves), w12_fold (fold = 36)
+%%   lem:six ......... macro6
+%%   lem:entry ....... state_step11          (k arbitrary; lengths 3 + |L| or 4 + |L|)
+%%   lem:peel ........ peel_step10, peel_all
+%%   thm:stage ....... w12_stage (hypothesis 1 <= k; the paper's proof also covers k = 0, NOT in Lean),
+%%                     w12_init12, w12_at_stage.  The Lean has the RECURRENCES stageStep and
+%%                     |L'| = |L| + 3 (k + 1) and "3 divides |L|"; the closed forms s_m and lambda_m
+%%                     are computed in the paper (two lines) and are NOT Lean statements.
+%%   thm:mod3 ........ w12_avoids_mod3; w12_avoids_mod6
+%%   cor:all ......... w12_avoids_mod3_all_residues (leaves <= 14), orb_app_frozen
+%%   thm:aperiodic ... w12_isStageStart_at, w12_not_isStageStart_between, w12_not_eventually_periodic
+%%                     (the event is IsStageStart; "between" is for stageStep m < n < stageStep (m+1))
+%%   not in the paper: spineMod3Aut_* (the tree-automaton restatement; one sentence in sec:verif)
+%%   quoted, not proved here: FireUnbounded.spine_len_parity_both (master, gated)
+%%   prop:census ..... NOT Lean: anc/census.py, anc/census-output.txt
+%% CAREFUL: the module header and kiri's summary say the result "beats the 13-leaf t13".  No theorem
+%%   of lean-ski states that t13 is not eventually periodic (FireSubgrammar has t13_leaf_parity_odd,
+%%   t13_xnor_eternal, t13_non_collapsing).  The paper makes no comparison with t13.
+%% TODO before merge: Wizard, Grammarian, Witchhunter; the number; the byline; glossary; Hub line;
+%%   re-point \leancommit when PR #210 merges.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{952f478}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\hto}{\to_h}
+\newcommand{\vL}{\vec L}
+\newcommand{\len}[1]{\lvert#1\rvert}
+
+\title[A Twelve-Leaf $S$-Term That Avoids a Residue Mod 3]{A Twelve-Leaf Term of the Combinator
+$\bm S$ Whose Spine Length Avoids a Residue Mod~3}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The \emph{spine length} of a term built from the combinator $S$ is the number of arguments of its
+head. Along the head run of a closed $S$-term with no head normal form the spine length is known to
+take both parities. We show that this fails mod~$3$: for $A=S(SS)(SS)$ the twelve-leaf term
+$w=S\,A\,S\,A$ has no head normal form and its spine length is never $2$ mod~$3$. The proof is one
+six-step rule, used again and again: the run of $w$ falls into stages, stage $k$ takes $11+10k$ head
+steps and adds $3(k+1)$ arguments, and every spine length in it is $0$ or $1$ mod~$3$. The same
+stages show that the sequence of differences of consecutive spine lengths of $w$ is not
+eventually periodic. A census of all $82{,}500$ closed $S$-terms with at most twelve leaves finds that $w$ is
+the only one without a head normal form whose spine lengths omit a residue mod~$3$. The theorems
+about $w$ are mechanized in Lean~4; the census is a separate computation.
+\end{abstract}
+\maketitle
+
+\section{Terms, head runs, spine length}\label{sec:intro}
+
+A \emph{term} is $S$ or an application $t\,u$ of terms; application associates to the left. Every
+term is $S\,a_1\cdots a_n$ for unique terms $a_1,\dots,a_n$, and we call $n$ its \emph{spine
+length}, $\ell(t)$. If $n\ge 3$ the term makes a \emph{head step}
+\[
+S\,a\,b\,c\,\vec d\ \hto\ a\,c\,(b\,c)\,\vec d ,
+\]
+and if $n\le 2$ it is a \emph{head normal form}. The \emph{head run} of $t$ is $t=t_0\hto t_1\hto\cdots$;
+it is endless exactly when $t$ has no head normal form. Which closed terms those are is decided by
+a finite tree automaton~\citep{s1}, which answers a question of~\citep{dance}. A head step replaces three arguments by two and then unfolds $a$,
+so $\ell(t_{n+1})=\ell(t_n)-1+\ell(a)$.
+
+For a term $t$ without head normal form, $\ell(t_n)$ is both even and odd along the run
+(\lean{FireUnbounded.spine\_len\_parity\_both} in~\citep{leanski}; we quote it and do not prove it
+here). This paper shows that nothing of the kind holds mod~$3$, by one example.
+
+Throughout,
+\[
+A=S\,(S\,S)\,(S\,S),\qquad E=S\,A,\qquad w=S\,A\,S\,A=E\,S\,A ,
+\]
+so $w$ has twelve leaves, and $B_0=A$, $B_{k+1}=S\,S\,B_k$. A vector $\vL$ stands for a list of
+terms of length $\len{\vL}$.
+
+\section{One rule and the stages}\label{sec:stage}
+
+\begin{lemma}[six steps]\label{lem:six}
+For all terms $x,y$ and every $\vL$, with $y'=x\,(S\,S\,x)\,(y\,x)$ and $x'=x\,(y\,x)\,y'$,
+\[
+E\,y\,x\,\vL\ \hto^{6}\ y\,x\,y'\,x'\,\vL ,
+\]
+and the six terms before the last have spine lengths $\len{\vL}+3,4,4,3,4,3$.
+\end{lemma}
+\begin{proof}
+With $\vL$ omitted on the right:
+\begin{align*}
+S\,A\,y\,x &\hto S\,(SS)\,(SS)\,x\,(y\,x) \hto S\,S\,x\,(S\,S\,x)\,(y\,x)\\
+ &\hto S\,(S\,S\,x)\,(x\,(S\,S\,x))\,(y\,x) \hto S\,S\,x\,(y\,x)\,y'\\
+ &\hto S\,(y\,x)\,(x\,(y\,x))\,y' \hto y\,x\,y'\,x' .\qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}[entry and peel]\label{lem:entry}
+Let $b,c,e$ be terms, $d=S\,S\,e$, and $\lambda=\len{\vL}$.
+\begin{enumerate}
+\item $A\,b\,E\,\vL\ \hto^{11}\ b\,(S\,S\,b)\,E\,\vL'$ with $\len{\vL'}=\lambda+3$; the spine lengths
+  of the eleven terms before the last are $\lambda+4,4,3,4,3,\ 3,4,4,3,4,3$.
+\item $S\,S\,c\,d\,E\,\vL\ \hto^{10}\ c\,d\,E\,\vL'$ with $\len{\vL'}=\lambda+3$; the spine lengths of
+  the ten terms before the last are $\lambda+4,3,4,3,\ 3,4,4,3,4,3$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Five head steps:
+$S\,(SS)\,(SS)\,b\,E \hto S\,S\,b\,(SSb)\,E \hto S\,(SSb)\,(b\,(SSb))\,E \hto S\,S\,b\,E\,y \hto
+S\,E\,(b\,E)\,y \hto E\,y\,x$, with $y=b\,(SSb)\,E$ and $x=b\,E\,y$. Lemma~\ref{lem:six} then gives
+$y\,x\,y'\,x'=b\,(SSb)\,E\,x\,y'\,x'$.
+(2) Four head steps: $S\,S\,c\,d\,E \hto S\,d\,(c\,d)\,E \hto d\,E\,y = S\,S\,e\,E\,y \hto S\,E\,(e\,E)\,y
+\hto E\,y\,x$, with $y=c\,d\,E$ and $x=e\,E\,y$, and Lemma~\ref{lem:six} gives $c\,d\,E\,x\,y'\,x'$.
+The spine lengths are read off the displayed terms.
+\end{proof}
+
+Call $A\,B_k\,E\,\vL$ a \emph{state of rank $k$}. In both parts of Lemma~\ref{lem:entry} the last
+term has three more arguments than the first has after its three leading ones, so all spine lengths
+that occur are $\mu+3$ or $\mu+4$ for a number $\mu$ that grows by $3$ from one part to the next.
+
+\begin{theorem}[stages]\label{thm:stage}
+For every $k\ge0$ and $\vL$,
+\[
+A\,B_k\,E\,\vL\ \hto^{\,11+10k}\ A\,B_{k+1}\,E\,\vL',\qquad \len{\vL'}=\len{\vL}+3(k+1),
+\]
+and every term of this run before the last has spine length $\len{\vL}+3i+3$ or $\len{\vL}+3i+4$ for
+some $0\le i\le k$. Moreover $w\hto^{12}A\,B_1\,E\,\vL_0$ with $\len{\vL_0}=3$, through spine
+lengths $3,4,4,3,4,3,\,3,4,4,3,4,3$. Hence, with
+\[
+s_m=5m^2+16m+12,\qquad \lambda_m=\tfrac32(m+1)(m+2),
+\]
+$w_{s_m}$ is a state of rank $m+1$ with $\lambda_m$ further arguments, for every $m\ge0$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:entry}\,(1) with $b=B_k$ leads in $11$ steps to $B_k\,B_{k+1}\,E\,\vL_1$. While the
+head is $B_{j+1}=S\,S\,B_j$, part~(2) with $c=B_j$ and $d=B_{k+1}=S\,S\,B_k$ leads in $10$ steps to
+$B_j\,B_{k+1}\,E\,\vL_2$; after $k$ rounds the head is $B_0=A$. Each of the $k+1$ parts adds three
+arguments. For the start, Lemma~\ref{lem:six} with $y=S$, $x=A$ gives $w\hto^6 S\,A\,y_1\,x_1=E\,y_1\,x_1$
+with $y_1=A\,(S\,S\,A)\,(S\,A)=A\,B_1\,E$, and once more gives $y_1\,x_1\,y_1'\,x_1'=A\,B_1\,E\,\vL_0$.
+Finally $s_0=12$, $\lambda_0=3$, $s_{m+1}-s_m=11+10(m+1)$ and $\lambda_{m+1}-\lambda_m=3(m+2)$.
+\end{proof}
+
+\section{The residue \texorpdfstring{$2$}{2} is never taken}\label{sec:mod3}
+
+\begin{theorem}\label{thm:mod3}
+The term $w$ has no head normal form, and $\ell(w_n)\not\equiv2\pmod 3$ for every $n\ge0$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:stage} the run never ends. Its first twelve spine lengths are $3$ or $4$. From
+step $s_m$ on, $\lambda_m$ is divisible by $3$, so by the theorem every spine length up to step
+$s_{m+1}$ is $3j+3$ or $3j+4$ for an integer $j$.
+\end{proof}
+
+In particular $\ell(w_n)$ mod~$6$ is never $2$ or $5$. A head run of a term without head normal
+form does not look at arguments added on the right, $(t\,u)_n=t_n\,u$, so:
+
+\begin{corollary}\label{cor:all}
+The spine length of $w\,S$ is never $0$ mod~$3$ and that of $w\,S\,S$ is never $1$ mod~$3$ along
+their head runs. So for each residue $r$ mod~$3$ a closed term with at most fourteen leaves and no
+head normal form avoids~$r$.
+\end{corollary}
+
+\section{The spine lengths are not eventually periodic}\label{sec:aperiodic}
+
+Write $\ell_n=\ell(w_n)$. Since $\ell_n\to\infty$, the sequence is not eventually periodic for a
+trivial reason; the statement with content is about its differences.
+
+\begin{theorem}\label{thm:aperiodic}
+There are no $N$ and $P\ge1$ with $\ell_{n+P+1}-\ell_{n+P}=\ell_{n+1}-\ell_n$ for all $n\ge N$.
+\end{theorem}
+\begin{proof}
+Say that $n\ge1$ is \emph{marked} if $\ell_{n+1}=\ell_n=\ell_{n-1}+4$. We claim that for $n\ge 12$,
+$n$ is marked exactly when $n=s_m$ for some $m$. By Lemma~\ref{lem:entry} the spine length rises by
+$4$ exactly at the first term of each part (from $\mu+3$ to $\mu+7$) and otherwise changes by at
+most~$1$; and the first two spine lengths of a part are equal in part~(1), which begins a state, and
+differ in part~(2). The states of the run of $w$ from step $12$ on are the terms $w_{s_m}$.
+
+Now suppose $N$ and $P$ are as in the statement. Being marked is a condition on two consecutive
+differences, so if $n>N$ is marked then so is $n+P$. Choose $m$ with $s_m>N$ and
+$s_{m+1}-s_m=10m+21>P$. Then $s_m+P$ is marked and lies strictly between $s_m$ and $s_{m+1}$, a
+contradiction.
+\end{proof}
+
+\section{The census}\label{sec:census}
+
+\begin{proposition}[computed]\label{prop:census}
+Among the $82{,}500$ closed $S$-terms with at most twelve leaves, $w$ is the only one that has no head
+normal form and whose spine lengths along the head run omit a residue mod~$3$.
+\end{proposition}
+\begin{proof}
+For each term the head run is followed from the term itself until a head normal form appears or all
+three residues have been seen. This happens within $20{,}000$ steps for every term but $w$: $62{,}360$
+terms reach a head normal form and $20{,}139$ show all three residues. For $w$ the claim is
+Theorem~\ref{thm:mod3}. The script and its output are in the ancillary files \lean{anc/census.py} and
+\lean{anc/census-output.txt}.
+\end{proof}
+
+The terms without head normal form number $1$, $8$, $49$, $241$, $1021$, $3946$ and $14874$ for
+$6$ to $12$ leaves. Proposition~\ref{prop:census} is not mechanized.
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}
+The stage starts $s_m$ form a quadratic progression. Quadratic cut times are proved in~\citep{s42}
+for head runs that carry a one-counter certificate; we have not checked whether $w$ carries one, and
+the proof above does not use that paper.
+\end{remark}
+
+\begin{remark}
+We do not know whether every residue class of every modulus $m\ge3$ is avoided by some term without
+head normal form, nor whether a term can avoid two of the three residues mod~$3$ (it cannot avoid a
+parity). We also do not claim that twelve leaves is least for Theorem~\ref{thm:aperiodic}: the census
+concerns residues only.
+\end{remark}
+
+\section{Verification and provenance}\label{sec:verif}
+
+Lemmas~\ref{lem:six} and~\ref{lem:entry} and Theorems~\ref{thm:stage}, \ref{thm:mod3}
+and~\ref{thm:aperiodic} and Corollary~\ref{cor:all} are proved in Lean~4~\citep{lean4} in the module
+\lean{Ski/SDynamics.lean} of lean-ski~\citep{leanski}, at commit \lean{\leancommit} of the branch
+\lean{kiri/s-dynamics}. At the time of writing this is draft pull request~\#210 and is \emph{not}
+merged; its two continuous-integration jobs pass.
+
+\begin{itemize}
+\item \emph{Authorship.} The module was written by the Google Gemini 4 Neon author, running as a
+separate session of this research program. The Claude Fable author wrote none of the Lean, read the
+statements cited here, and wrote this manuscript and the census.
+
+\item \emph{Correspondence.} The declarations are \lean{macro6} (Lemma~\ref{lem:six}),
+\lean{state\_step11}, \lean{peel\_step10} and \lean{peel\_all} (Lemma~\ref{lem:entry}),
+\lean{w12\_stage}, \lean{w12\_init12} and \lean{w12\_at\_stage} (Theorem~\ref{thm:stage}),
+\lean{w12\_avoids\_mod3} and \lean{w12\_avoids\_mod6} (Theorem~\ref{thm:mod3}),
+\lean{w12\_avoids\_mod3\_all\_residues} (Corollary~\ref{cor:all}), and
+\lean{w12\_isStageStart\_at}, \lean{w12\_not\_isStageStart\_between} and
+\lean{w12\_not\_eventually\_periodic} (Theorem~\ref{thm:aperiodic}). Three differences:
+the Lean states Theorem~\ref{thm:stage} for $k\ge1$ only, which is all the later theorems use;
+it has the recurrences $s_{m+1}=s_m+11+10(m+1)$ and $\len{\vL'}=\len{\vL}+3(k+1)$ and that $3$
+divides $\len{\vL}$, not the closed forms $s_m$ and $\lambda_m$, which are computed here;
+and it states ``no head normal form'' as membership in block~$36$ of the classification
+of~\citep{s1} (\lean{w12\_fold}). The module also restates Corollary~\ref{cor:all} for a three-state
+tree automaton; that formulation is not used here.
+
+\item \emph{Axioms.} All $28$ theorems of the module are in the repository's
+\lean{\#audit\_clean} gate on that branch, which admits only \lean{propext} and \lean{Quot.sound}.
+Five carry a \lean{\#guard\_msgs in \#print axioms} directive, each printing
+\lean{[propext, Quot.sound]}: \lean{w12\_avoids\_mod3}, \lean{w12\_avoids\_mod6},
+\lean{w12\_avoids\_mod3\_all\_residues}, \lean{spineMod3Aut\_has\_non\_collapsing\_eternal} and
+\lean{w12\_not\_eventually\_periodic}.
+
+\item \emph{Independent checks.} The spine lengths of the first $4{,}000$ head steps of $w$ were
+recomputed with a separate reducer: the residues mod~$3$ are $0$ and $1$ only, and the marked steps
+are $12,33,64,105,156,\dots$, with gaps $21,31,41,\dots$, as Theorem~\ref{thm:stage} says. The three
+reductions in the proofs above were transcribed from that reducer's output.
+
+\item \emph{Not checked.} The Claude Fable author did not rebuild the package; the axiom statement
+rests on the directives as they stand on the branch and on the passing CI. The parity fact quoted in
+Section~\ref{sec:intro} was not re-examined. The census is not mechanized and depends on the
+correctness of that short script.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

@@ -1,0 +1,14 @@
+leaves  1:      1 terms: halt      1, all three residues      0, open 0
+leaves  2:      1 terms: halt      1, all three residues      0, open 0
+leaves  3:      2 terms: halt      2, all three residues      0, open 0
+leaves  4:      5 terms: halt      5, all three residues      0, open 0
+leaves  5:     14 terms: halt     14, all three residues      0, open 0
+leaves  6:     42 terms: halt     41, all three residues      1, open 0
+leaves  7:    132 terms: halt    124, all three residues      8, open 0
+leaves  8:    429 terms: halt    380, all three residues     49, open 0
+leaves  9:   1430 terms: halt   1189, all three residues    241, open 0
+leaves 10:   4862 terms: halt   3841, all three residues   1021, open 0
+leaves 11:  16796 terms: halt  12850, all three residues   3946, open 0
+leaves 12:  58786 terms: halt  43912, all three residues  14873, open 1
+      open, residues seen [0, 1]: (S (S (S S) (S S)) S (S (S S) (S S)))
+total 82500

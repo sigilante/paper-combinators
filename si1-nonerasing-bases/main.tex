@@ -21,6 +21,10 @@
 %%   confluence; Remark rem:S (S is needed in two of the three minimal sets).
 %% NOT PRINTED from WeakBases: the {S,I} material (PureSI, M3, Church numerals, M, Omega), Y, the
 %%   Church numerals of {S,B,I}: these go to later SI papers.
+%% PRIOR WORK, how far read: Broda--Damas 1997 is known to this draft by its abstract and by Thm 3.2 / sec. 5
+%%   as recorded in ~/Code/ski/notes/ORD-litcheck.md; bdfs04 Prop 2.3 / Property 2.4 as read for S19.
+%%   Smullyan's book and Church 1941 are cited from memory for the terms.  CHECK the full text of
+%%   Broda--Damas against thm:criterion before release.
 %% TODO before merge: glossary; README index; Hub line.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
@@ -112,6 +116,21 @@ falls short is folklore; here it is the case $\cB=\{S\}$ of Lemma~\ref{lem:app}.
 Here $S$ is always present, and the question is which of the other six, the \emph{helpers},
 must join it.
 
+\emph{Prior work.} Complete sets of proper combinators are studied in general by Broda and
+Damas~\citep{broda-damas}, who characterize the bases of the linear and affine calculi and
+determine which extensions of a linear basis by proper combinators are complete for the
+$\lambda I$-calculus. The bases $\{S,B,C,I\}$ and $\{S,B,T,I\}$ are extensions of that kind, so
+their completeness is not new; nor are the defining terms of Section~\ref{sec:terms}, which are
+short and of a kind found in~\citep{church1941,smullyan}. Of the three invariants,
+Lemma~\ref{lem:app} is elementary, and the consequence of Lemma~\ref{lem:right}, that $\{S,B,W,I\}$ does not define $C$, follows from the characterization of
+the terms definable from $B$, $B'$, $I$ and $W$ as the hereditary right-maximal ones and their
+closure under reduction~\citep[Prop.~2.3, Property~2.4]{bdfs04}: $S$ is such a term and $C$ is
+not. Craig's theorem, that a combination of proper combinators without a compositive effect has
+none~\citep[Thm.~3.2]{broda-damas}, excludes $B$ from $\{C,W,T,I\}$ but not from
+$\{S,C,W,T,I\}$, because $S$ has a compositive effect; Lemma~\ref{lem:thin} is the argument for
+that case. What this paper adds is that lemma, the statement of the criterion for this family of
+bases, and the mechanization.
+
 \begin{theorem}[\lean{HelperComplete.complete\_iff}]\label{thm:criterion}
 A basis $\cB$ containing $S$ is complete if and only if
 \[
@@ -171,8 +190,8 @@ $\rho(F\,x\,y\,z)=z$ and $\rho(x\,z\,y)=y$.
 The same computation excludes $T$ and $J$ from $\{S,B,W,I\}$, since the rules of $T$ and $J$
 change the rightmost leaf \textup{(\lean{no\_T\_in\_SBWI}, \lean{no\_J\_in\_SBWI})}. The Lean proof uses the two-element
 model in which every combinator has value $0$ and $a\cdot b=b$. It records the rightmost leaf when
-that is a variable and does not tell one combinator from another, so the first sentence of
-Lemma~\ref{lem:right} is in Lean only in that weaker form; the second sentence is in Lean as stated. In Lemmas~\ref{lem:app} and~\ref{lem:right} the term $F$ is
+that is a variable and does not tell one combinator from another, so the invariance of
+$\rho$ is in Lean only in that weaker form; the conclusion about $F\,x\,y\,z$ is in Lean. In Lemmas~\ref{lem:app} and~\ref{lem:right} the term $F$ is
 arbitrary: it may contain variables and combinators outside $\cB$.
 
 For the third invariant write $\occ t$ for the number of variable occurrences in $t$. Since no
@@ -311,12 +330,15 @@ $16$. All $99$ are named in the repository's \lean{\#audit\_clean} gate, which a
 both modules.
 \item \emph{What the Lean statements are.} A basis is a Boolean function on the seven
 combinators. Definability quantifies over all terms $x_i$, and the three non-definability results are proved at
-variables, as in the lemmas above. In Corollary~\ref{cor:count}, Lean states completeness as a Boolean
+three fixed distinct variables, as in the lemmas above. In Corollary~\ref{cor:count}, Lean states completeness as a Boolean
 function of the six helpers and counts the $64$ assignments on which it is true; the lists of
 maximal and minimal bases are not Lean statements. The names \lean{no\_T\_in\_SBWI} and
 \lean{no\_J\_in\_SBWI} are for the one basis $\{S,B,W,I\}$.
-\item \emph{Not in Lean.} That $B$, $C$, $W$ and $I$ represent every $\lambda I$-term; confluence;
-Remark~\ref{rem:S}. Only part of \lean{WeakBases} is used here: its results on the basis
+\item \emph{Not in Lean.} That $I$, $B$, $C$ and $S$ represent every $\lambda I$-term; the
+invariance of the rightmost leaf in Lemma~\ref{lem:right} when that leaf is a combinator;
+confluence, and with it the extension of Lemma~\ref{lem:thin} to conversion in
+Remark~\ref{rem:strength}; the second half of Remark~\ref{rem:S}, that $\{S,B,C,I\}$ and
+$\{S,B,T,I\}$ need $S$. Only part of \lean{WeakBases} is used here: its results on the basis
 $\{S,I\}$ and on Church numerals are not.
 \end{itemize}
 

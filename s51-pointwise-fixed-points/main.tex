@@ -361,7 +361,7 @@ height is an application.
 For $k=0$ the first alternative opens the long case, and we describe it rather than reproduce it,
 because it is not a single argument. It branches further: three of its leaves are again size
 descents, reached through a second appeal to Lemma~\ref{lem:frames}(2), the last-step analysis
-\textup{(\lean{Ncfp.last\_root})} and the size law for $S\,S$-chains
+\textup{(\lean{HeadRec.last\_root})} and the size law for $S\,S$-chains
 \textup{(\lean{Ncfp.lemma\_SS\_sz})}; two close by shape; and one closes by forcing the block of a
 subterm to $12$ against $\fold{u'}=31$. It is \lean{PointwiseFixedPoint.no\_S\_St\_v} and runs some
 fifty further lines of Lean. So the descent is the engine throughout, and the only leaves that are not
@@ -497,7 +497,7 @@ non-normalizing $f$ and a non-normalizing $c$.
 $\fold f\in\{9,12,14,15,18,21,22,27,28,29,30\}$. Of these, $9,18,27,28$ require $f$ non-normalizing;
 that is not a declaration of the three modules either, but the observation that those four are the
 survivors lying in the image of $\beta\,0\,\cdot$, so that a normalizing $f$ falls to
-\lean{A6Frontier.no\_fp\_hnf1\_norm}. Two of the eleven are confined further. If $f$ has a
+\lean{PointwiseFixedPoint.no\_fp\_hnf1\_norm}. Two of the eleven are confined further. If $f$ has a
 fixed point $t$ and $\fold f=14$, then $f=S\,(S\,(S\,(S\,S)))\,S$ and $\fold t=31$. If $f$ has a fixed
 point $t$ and $\fold f=29$, then $\fold t=31$ and either $f=S\,(S\,S)\,(S\,(S\,S\,S))$ or
 $f=S\,(S\,S)\,(S\,x)$ with $\fold x\in\{6,12\}$ \textup{(\lean{A6Walls.block14\_exact}, \lean{A6Walls.block29\_exact})}.

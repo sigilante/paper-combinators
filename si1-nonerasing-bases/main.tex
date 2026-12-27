@@ -22,8 +22,8 @@
 %% NOT PRINTED from WeakBases: the {S,I} material (PureSI, M3, Church numerals, M, Omega), Y, the
 %%   Church numerals of {S,B,I}: these go to later SI papers.
 %% PRIOR WORK, how far read: Broda--Damas 1997 read in full text 2026-12-28 (secs. 1, 3, 5: Thm 3.2, 3.7,
-%%   5.2, 5.4); bdfs04 Prop 2.3 / Property 2.4 as read for S19.  Smullyan's book and Church 1941 are cited
-%%   from memory for the terms.
+%%   5.2, 5.4); bdfs04 Prop 2.3 / Property 2.4 as read for S19.  No novelty is claimed for the defining
+%%   terms; Smullyan is no longer cited.  thb94 is cited through bdfs04 and S19's reading.
 %% TODO before merge: glossary; README index; Hub line.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
@@ -116,21 +116,23 @@ Here $S$ is always present, and the question is which of the other six, the \emp
 must join it.
 
 \emph{Prior work.} Complete sets of proper combinators are studied in general by Broda and
-Damas~\citep{broda-damas}. They characterize the bases of the linear and affine calculi, and show
-that a basis of the linear calculus together with further proper combinators is complete for the
-$\lambda I$-calculus exactly when one of the added combinators repeats some variable exactly
-twice~\citep[Thm.~5.4]{broda-damas}. The combinator $S$ does, and $\{B,C,I\}$ and $\{B,T,I\}$ are
-linear bases, so the completeness of $\{S,B,C,I\}$ and $\{S,B,T,I\}$ is an instance of their
-theorem; nor are the defining terms of Section~\ref{sec:terms} new, being short and of a kind found
-in~\citep{church1941,smullyan}. Their theorem does not decide a basis whose linear part is not
+Damas~\citep{broda-damas}. For finite sets of proper combinators they characterize the bases of the linear and affine calculi, and show
+that a basis of the linear calculus together with further non-erasing proper combinators is
+complete for the $\lambda I$-calculus exactly when one of the added combinators repeats some
+variable exactly twice~\citep[Thm.~5.4]{broda-damas}. The combinator $S$ does, and $\{B,C,I\}$ and
+$\{B,T,I\}$ are linear bases~\citep[Thm.~3.7]{broda-damas}, so the completeness of $\{S,B,C,I\}$
+and $\{S,B,T,I\}$ is an instance of their theorem. That of $\{S,I,J\}$ is
+Rosser's~\citep{rosser1935,church1941}. We claim no novelty for the defining terms of
+Section~\ref{sec:terms}. Their theorem does not decide a basis whose linear part is not
 complete, and all three maximal incomplete bases of Corollary~\ref{cor:count} are of that sort. Of the
 three invariants, Lemma~\ref{lem:app} sharpens, for these seven combinators, Craig's theorem that
 a combination of proper combinators none of which is a selector is not a
 selector~\citep[Thm.~3.2(1)]{broda-damas}. The consequence of Lemma~\ref{lem:right}, that
 $\{S,B,W,I\}$ does not define $C$, follows from the characterization of the terms definable from
-$B$, $B'$, $I$ and $W$ as the hereditary right-maximal ones and their closure under
+$B$, $I$, $W$ and the combinator with rule $x\,y\,z\to y\,(x\,z)$ as the hereditary right-maximal
+ones, due to Trigg, Hindley and Bunder~\citep{thb94}, and their closure under
 reduction~\citep[Prop.~2.3, Property~2.4]{bdfs04}: $S$ is such a term and $C$ is not. Craig's
-theorem that a combination of proper combinators without a compositive effect has
+theorem that a proper combination of proper combinators without a compositive effect has
 none~\citep[Thm.~3.2(2)]{broda-damas} excludes $B$ from $\{C,W,T,I\}$ but not from
 $\{S,C,W,T,I\}$, because $S$ has a compositive effect; Lemma~\ref{lem:thin} is the argument for
 that case. What this paper adds is that lemma, the statement of the criterion for this family of
@@ -303,14 +305,15 @@ $C\,S\,I$ defines $W$. If $B,T\in\cB$, then $B\,(T\,R)\,R$ defines $C$ and $S\,T
 \begin{remark}[$K$]\label{rem:K}
 No basis of Table~\ref{tab:rules} defines $K$: a step never lowers the number of occurrences of a
 given variable, and $F\,x\,y\red x$ would lower that of $y$ from one to none
-\textup{(\lean{WeakBases.varCount\_mono}, \lean{no\_K\_in\_nonerasing})}.
+\textup{(\lean{WeakBases.varCount\_mono}, \lean{no\_K\_in\_nonerasing})}. This is a case of Craig's
+theorem on cancellative effect~\citep[Thm.~3.2(3)]{broda-damas}.
 \end{remark}
 
 \begin{remark}[Is $S$ needed?]\label{rem:S}
 The basis $\{S,I,J\}$ does not need $S$: Table~\ref{tab:rosser} defines $S$ from $I$ and $J$. The
 bases $\{S,B,C,I\}$ and $\{S,B,T,I\}$ need it: the rules of $B$, $C$, $T$ and $I$ preserve the number of occurrences of each
-variable exactly, so no reduction from $F\,x\,y$ over these combinators reaches $x\,y\,y$. This last
-argument is not in Lean.
+variable exactly, so no reduction from $F\,x\,y$ over these combinators reaches $x\,y\,y$. This is a case of
+Craig's theorem on duplicative effect~\citep[Thm.~5.2]{broda-damas}; it is not in Lean.
 \end{remark}
 
 \begin{remark}[What is not classified]\label{rem:scope}
@@ -335,7 +338,7 @@ $16$. All $99$ are named in the repository's \lean{\#audit\_clean} gate, which a
 both modules.
 \item \emph{What the Lean statements are.} A basis is a Boolean function on the seven
 combinators. Definability quantifies over all terms $x_i$, and the three non-definability results are proved at
-three fixed distinct variables, as in the lemmas above. In Corollary~\ref{cor:count}, Lean states completeness as a Boolean
+fixed distinct variables (one for $I$, three for $B$ and $C$), as in the lemmas above. In Corollary~\ref{cor:count}, Lean states completeness as a Boolean
 function of the six helpers and counts the $64$ assignments on which it is true; the lists of
 maximal and minimal bases are not Lean statements. The names \lean{no\_T\_in\_SBWI} and
 \lean{no\_J\_in\_SBWI} are for the one basis $\{S,B,W,I\}$.

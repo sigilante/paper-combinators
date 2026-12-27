@@ -12,9 +12,8 @@
 %%                     no_package_of_resetting_right, no_package_of_bounded_collapse (both derived from it)
 %%   thm:other ....... FireDecidable.no_package_of_depth_obs, FireGlobal.no_package_of_step_invariant_obs
 %%                     (NOT derived from thm:collapse in Lean; separate proofs)
-%%   thm:spine ....... FireUnbounded.spine_len_parity_both, no_package_of_spine_mod2;
-%%                     FireTwoStateComplete.no_package_of_left_only_eventually_ne, _tail_parity;
-%%                     FireGlobal.no_package_of_left_only_size_le_2
+%%   thm:spine ....... FireUnbounded.spine_len_parity_both, no_package_of_spine_mod2
+%%                     (the left-only theorems of FireTwoStateComplete / FireGlobal were cut from the paper)
 %%   thm:two ......... FireTwoState27.no_package_of_two_state_13 (six-way disjunction on normBit),
 %%                     FireTwoState.no_package_of_two_state_imp2_target_true.  The counts 13/16 and 27/32
 %%                     are NOT Lean statements; they are derived in the paper from the disjunction.
@@ -28,7 +27,7 @@
 %% NOT PRINTED (no theorem behind it): leaf counts as theorems; "GEven2Frozen is closed"; shieldBomb vs
 %%   GEven2Frozen beyond step 0; "exact step 3"; the walls nor/nand_even_jump_wall (vacuous in hindsight);
 %%   non-collapsing as a property of w18, w9, t13 (it holds for every argument list).
-%% TODO before merge: Wizard, Grammarian, Witchhunter; byline; glossary; README index; Hub line.
+%% TODO before merge: Witchhunter; byline; glossary; README index; Hub line.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -73,42 +72,47 @@ Pure $\bm S$ Cannot Certify:\\ the Collapse Criterion and Where It Stops}
 \begin{abstract}
 Whether the combinator $S$ alone is computationally universal is open. One way to make the question
 exact fixes a computable encoding of programs as closed $S$-terms and a finite tree automaton that
-watches the head run of the encoded term; the program halts exactly when the automaton ever outputs a
-chosen letter. We show that such a \emph{package} cannot exist whenever the absence of the letter can
-be certified, and we give one criterion that supplies the certificate: along the run of a term
-without head normal form the arguments freeze, and if their action on the automaton eventually makes
-its output constant, nothing more can happen. This \emph{collapse criterion} excludes every observer
-that reads a bounded depth, every observer invariant under head steps, the spine length mod~$2$, and
-thirteen of the sixteen two-state transition tables. It stops at a definite place. We exhibit four closed
-terms without head normal form whose runs never show the letter and never collapse; a finite
-certificate that catches one of them where the criterion does not; a term that defeats the next
-certificate; and a family in which the letter first appears arbitrarily late. All statements are
-mechanized in Lean~4. Whether a package exists for the observers that remain is open.
+watches the head run of the encoded term: the program halts exactly when the automaton ever outputs
+a chosen letter. No such package witnesses universality if the absence of the letter can be
+certified. Along the run of a term without head normal form the arguments freeze, and if they make
+the output of the automaton constant, the observation never changes again; this \emph{collapse
+criterion} gives one certificate. With it and with others we exclude every observer of bounded
+depth, every observer invariant under head steps, the spine length mod~$2$, and thirteen of the
+sixteen two-state transition tables for both letters. The criterion stops at a definite place. We
+exhibit four closed terms without head normal form whose runs never show the letter and never
+collapse; a finite certificate that catches one of them where the criterion does not; a term that
+defeats the next certificate; and a family in which the letter first appears arbitrarily late. The
+numbered results are mechanized in Lean~4, apart from the counts and glosses listed in
+Section~\ref{sec:verif}. Whether a witnessing package exists for the observers that remain is open.
 \end{abstract}
 \maketitle
 
 \section{Packages and observers}\label{sec:intro}
 
 A \emph{term} is built from $S$, $K$ and $I$ by application; it is \emph{pure} if it contains only
-$S$. Every pure term is $S\,a_1\cdots a_n$; if $n\ge3$ it makes the \emph{head step}
-$S\,a\,b\,c\,\vec d\hto a\,c\,(b\,c)\,\vec d$, and otherwise it is a \emph{head normal form}. The
-\emph{head run} of a pure term $t$ is $t=t_0\hto t_1\hto\cdots$, continued with $t_{n+1}=t_n$ once a
-head normal form is reached. Pure terms fall into $38$ blocks, the values of a finite algebra
-$\mathrm{fold}$, and $t$ has no head normal form exactly when $\mathrm{fold}\,t=36$~\citep{s1}; we
-call these the terms \emph{of block~$36$}.
+$S$. A term \emph{halts} if reduction at the head by the rules of $S$, $K$ and $I$ brings it to a
+weak head normal form; the \emph{halting set} is the set of terms that halt. Each term $t$ has a
+\emph{code}, a term that represents it. A set of terms is \emph{semidecidable} if some term $P$ halts
+on the code of $t$ exactly for $t$ in the set, and a function on terms is \emph{computable} if some
+term maps the code of each argument to the code of its value. The halting set is semidecidable and
+its complement is not.
 
-Computation is taken in combinatory logic itself: a set of terms is \emph{semidecidable} if some term
-$P$ halts on the code of $t$ exactly for $t$ in the set, and a function on terms is
-\emph{computable} if some term maps codes to codes. The halting set is semidecidable and its
-complement is not.
+The \emph{head run} $t=t_0,t_1,\dots$ of a term makes the step
+$S\,a\,b\,c\,\vec d\hto a\,c\,(b\,c)\,\vec d$ while the head is $S$ with at least three arguments, and
+stays where it is otherwise. A pure term $S\,a_1\cdots a_n$ with $n\le2$ is a \emph{head normal
+form}. Pure terms fall into $38$ blocks, the values of a finite algebra $\mathrm{fold}$, and a pure
+term has no head normal form exactly when its block is $36$~\citep{s1}; we call these the terms
+\emph{of block~$36$}.
 
 \begin{definition}\label{def:aut}
 A \emph{tree automaton} $A$ with outputs in a set $\alpha$ has a finite set $Q$ of states, a state
-for each of $S,K,I$, a function $Q\times Q\to Q$ for application, and $\out\colon Q\to\alpha$. It
-evaluates a term bottom-up to $\ev_A(t)\in Q$, and its \emph{observation} of $t$ is
-$A(t)=\out(\ev_A t)$. For a letter $a\in\alpha$, a term $t$ \emph{fires} if $A(t_n)=a$ for some
-$n\ge0$, and is \emph{eternal} otherwise.
+for each of $S,K,I$, an application function $(q,r)\mapsto q\cdot r$ on $Q$, and
+$\out\colon Q\to\alpha$. It evaluates a term bottom-up to a state, and its \emph{observation} $A(t)$
+of a term $t$ is the output of that state. For a letter $a\in\alpha$, a term $t$ \emph{fires} (for
+$A$ and $a$) if $A(t_n)=a$ for some $n\ge0$, and is \emph{eternal} otherwise.
 \end{definition}
+
+Firing counts step $0$: a term whose own observation is $a$ fires.
 
 \begin{definition}\label{def:package}
 A \emph{package} consists of a computable function $e$ from terms to pure terms, a tree automaton
@@ -116,17 +120,18 @@ $A$ and a letter $a$. It \emph{witnesses universality} if for every term $i$, $i
 if $e(i)$ fires.
 \end{definition}
 
-A witnessing package would settle the question raised in~\citep{wolfram-cv} in the affirmative for
-this notion of observation. We prove no such package and refute none outright; we determine for
-which observers the question can be closed by a certificate of eternity, and where that method ends.
-Firing counts step $0$: a term whose own observation is $a$ fires.
+A witnessing package would show that $S$ is universal for this notion of
+observation~\citep{wolfram-cv}. We construct no package and do not exclude all of them; we determine
+for which observers a certificate of eternity closes the question, and where that method ends.
 
 \section{The method}\label{sec:method}
 
+Throughout, $A$ is a tree automaton with outputs in $\alpha$, equality on $\alpha$ is decidable, and
+$a\in\alpha$ is a letter; ``package'' means a package with observer $A$ and letter $a$.
+
 \begin{theorem}[certificates exclude packages]\label{thm:method}
-Let $A$ be a tree automaton and $a$ a letter. Suppose $C$ is a semidecidable set of terms such that
-every term in $C$ is eternal, and every eternal pure term is in $C$. Then no package with observer
-$A$ and letter $a$ witnesses universality.
+Suppose $C$ is a semidecidable set of terms such that every term in $C$ is eternal and every eternal
+pure term is in $C$. Then no package witnesses universality.
 \end{theorem}
 \begin{proof}
 If $(e,A,a)$ witnessed universality, then $i$ would fail to halt exactly when $e(i)$ is eternal,
@@ -137,18 +142,17 @@ semidecide the complement of the halting set.
 The certificates used below are themselves automata.
 
 \begin{definition}\label{def:cert}
-For a tree automaton $B$ with outputs \emph{true}, \emph{false}, the term $t$ is \emph{certified by
-$B$} if for some $K$, $B(t_K)$ is true and $A(t_n)\ne a$ for all $n\le K$. $B$ is \emph{sound} if
+Let $B$ be a tree automaton with outputs \emph{true} and \emph{false}. A term $t$ is \emph{certified
+by $B$} if for some $m$, $B(t_m)$ is true and $A(t_n)\ne a$ for all $n\le m$. $B$ is \emph{sound} if
 every term $u$ with $B(u)$ true is eternal.
 \end{definition}
 
 \begin{theorem}[the engine]\label{thm:engine}
-Let equality on $\alpha$ be decidable. If $B$ is sound, and for every eternal term $t$ of block~$36$
-there is $K$ with $B(t_K)$ true, then no package with observer $A$ and letter $a$ witnesses
-universality.
+If $B$ is sound, and for every eternal pure term $t$ of block~$36$ there is $m$ with $B(t_m)$ true,
+then no package witnesses universality.
 \end{theorem}
 \begin{proof}
-Being certified is semidecidable: search for $K$. A certified term is eternal, since $t_K$ is
+Being certified is semidecidable: search for $m$. A certified term is eternal, since $t_m$ is
 eternal and nothing fired before. A pure term outside block~$36$ reaches a head normal form, after
 which its run is constant, so it is eternal exactly when no term up to that point fires; a
 five-state automaton recognises pure head normal forms and serves as certificate there. Take the
@@ -159,16 +163,16 @@ So the whole question for an observer is the eternal terms of block~$36$.
 
 \section{The collapse criterion}\label{sec:collapse}
 
-Write $t=f\,\vL$ when $t$ is $f$ applied to the list $\vL$. A list acts on states:
-$q\cdot\vL$ is the state of $f\,\vL$ when $f$ has state $q$.
+Write $t=f\,\vL$ when $t$ is $f$ applied to the list $\vL$ of terms, and $q\cdot\vL$ for the state
+of $f\,\vL$ when $f$ has state $q$.
 
 \begin{definition}\label{def:outconst}
 A list $\vL$ \emph{collapses} $A$ if $\out(q\cdot\vL)$ is the same for all states $q$ of $A$.
 \end{definition}
 
 \begin{lemma}[arguments freeze]\label{lem:frozen}
-Let $t$ be a pure term of block~$36$ and $d\ge0$. There are $K$, a pure term $f$ of block~$36$ and a
-list $\vL$ of length $d$ with $t_K=f\,\vL$, such that for every $n\ge K$ there is $g$ of block~$36$
+Let $t$ be a pure term of block~$36$ and $d\ge0$. There are $m$, a pure term $f$ of block~$36$ and a
+list $\vL$ of length $d$ with $t_m=f\,\vL$, such that for every $n\ge m$ there is $g$ of block~$36$
 with $t_n=g\,\vL$.
 \end{lemma}
 
@@ -176,107 +180,97 @@ A term without head normal form never looks at its last $d$ arguments again, for
 head part moves. If the frozen list collapses $A$, the observation can no longer change.
 
 \begin{theorem}[collapse criterion]\label{thm:collapse}
-Let equality on $\alpha$ be decidable. Suppose that for every eternal pure term $t$ of block~$36$
-there are $K$, $f$ of block~$36$ and $\vL$ collapsing $A$ with $t_K=f\,\vL$. Then no package with
-observer $A$ and letter $a$ witnesses universality.
+Suppose that for every eternal pure term $t$ of block~$36$ there are $m$, $f$ of block~$36$ and
+$\vL$ collapsing $A$ with $t_m=f\,\vL$. Then no package witnesses universality.
 \end{theorem}
 \begin{proof}
 There is an automaton $B$, with $1+38N+N\cdot N^N$ states for $N$ the number of states of $A$, such
-that $B(u)$ is true exactly when $u=f\,\vL$ with $f$ of block~$36$ and $\vL$ collapsing $A$: it
-tracks the block of the head part and the action of the list. It is sound: by
-Lemma~\ref{lem:frozen} every later term of the run of $u$ is $g\,\vL$, and collapse makes its
-observation equal to that of $u$, which is not $a$ on a certified run. Apply
-Theorem~\ref{thm:engine}.
+that $B(u)$ is true exactly when $u$ is pure and $u=f\,\vL$ with $f$ of block~$36$ and $\vL$
+collapsing $A$: it tracks the block of the head part and the action of the list. If such a $u$ ends
+a certified run, so that $A(u)\ne a$, then $u$ is eternal: $f$ has no head normal form, so every
+later term of the run of $u$ is $g\,\vL$, and collapse gives it the observation $A(u)$. Hence the
+terms certified by the disjunction of $B$ with the automaton for head normal forms form a
+semidecidable set of eternal terms, which by hypothesis contains every eternal pure term. Apply
+Theorem~\ref{thm:method}.
 \end{proof}
 
 \begin{corollary}\label{cor:collapse}
-There is no witnessing package whose observer satisfies either of:
+No package witnesses universality if $A$ satisfies either of:
 \begin{enumerate}
 \item \emph{resetting on the right}: $\out(q_1\cdot r)=\out(q_2\cdot r)$ for all states $q_1,q_2,r$;
 \item \emph{bounded collapse}: for some $d$, every list of length at least $d$ collapses $A$.
 \end{enumerate}
 \end{corollary}
 
-Two further classes are excluded by the engine with other certificates, and are not instances of
-Theorem~\ref{thm:collapse} in the mechanization.
+Two further classes are excluded by Theorem~\ref{thm:method} with other certificates; they are not
+instances of the collapse criterion.
 
 \begin{theorem}\label{thm:other}
-Let equality on $\alpha$ be decidable. No package witnesses universality if its observation
+No package witnesses universality if the observation
 \begin{enumerate}
-\item depends only on the term cut off at a fixed depth $d$; or
+\item depends only on the term with everything below a fixed depth $d$ removed; or
 \item is invariant under head steps of pure terms: $A(t)=A(u)$ whenever $t\hto u$.
 \end{enumerate}
 \end{theorem}
 
 For (2) the observation is constant on the head run, so a term fires exactly when it fires at
-step~$0$. In particular every automaton that satisfies the $S$-law on its states is excluded, the
-$38$-block algebra among them.
+step~$0$. In particular every automaton that satisfies the law of $S$ on its states is excluded.
 
-\section{Spine length and two states}\label{sec:small}
+\section{The smallest observers}\label{sec:small}
 
-The \emph{spine length} $\ell(t)$ is the number of arguments of the head. An automaton is
-\emph{left-only} if the state of $f\,x$ depends only on the state of $f$; its state on a pure term is
-then a function $\sigma(k)$ of the spine length $k$ alone.
+The \emph{spine length} of $S\,a_1\cdots a_n$ is $n$.
 
-\begin{theorem}[spine length]\label{thm:spine}
-Let equality on $\alpha$ be decidable.
-\begin{enumerate}
-\item Along the head run of every pure term of block~$36$ the spine length is both even and odd.
-\item No package witnesses universality if its observation of a pure term is a function of
-  $\ell(t)$ mod~$2$.
-\item No package with a left-only observer witnesses universality if, for some $\mu$, either
-  $\out(\sigma(k))\ne a$ for all $k\ge\mu$, or $\out(\sigma(k))=a$ for all even $k\ge\mu$, or
-  $\out(\sigma(k))=a$ for all odd $k\ge\mu$.
-\item No package with a left-only observer with at most two states witnesses universality.
-\end{enumerate}
-\end{theorem}
+\begin{proposition}[parity of the spine]\label{thm:spine}
+Along the head run of every pure term of block~$36$ the spine length is both even and odd.
+Consequently no package witnesses universality if the observation of a pure term is a function of
+its spine length mod~$2$.
+\end{proposition}
 
-Part~(1) is why parity cannot hide: a letter that covers a whole parity class of the tail is
-eventually shown. It does not extend to residues mod~$3$: a twelve-leaf term of block~$36$ never
-has spine length $2$ mod~$3$~\citep{s53}, so left-only
-observers with three or more states are not all covered by part~(3).
+A letter that covers a whole parity class is eventually shown, and one that covers neither never
+is. This does not extend to residues mod~$3$: a twelve-leaf term of block~$36$ never has spine
+length $2$ mod~$3$~\citep{s53}.
 
-For two states, call the state of $S$ \emph{false} and the other \emph{true}; the application
-function is then a table $(t_{00},t_{01},t_{10},t_{11})$ of four truth values, $t_{xy}$ being
-\emph{true} if applying state $x$ to state $y$ gives the state other than that of $S$. There are
-sixteen tables and, for each, two letters that matter (the outputs of the two states).
+For two states, number the state of $S$ as $0$ and the other as $1$. The application function is
+then a table $(t_{00},t_{01},t_{10},t_{11})$, where $t_{xy}$ is $T$ if $x\cdot y=1$ and $F$ if
+$x\cdot y=0$. There are sixteen tables and, for each, two letters that matter: the outputs of the
+two states.
 
 \begin{theorem}[two states]\label{thm:two}
-Let equality on $\alpha$ be decidable and let $A$ have two states.
+Let $A$ have two states.
 \begin{enumerate}
-\item If $t_{00}$ is false, or the table is one of $(T,T,T,T)$, $(T,F,T,F)$, $(T,T,F,F)$,
-  $(T,F,F,F)$, $(T,T,T,F)$, then no package with observer $A$ witnesses universality, for any letter.
-\item If the table is $(T,F,T,T)$, no package with observer $A$ and letter the output of the state
-  \emph{true} witnesses universality.
+\item If $t_{00}=F$, or the table is one of $(T,T,T,T)$, $(T,F,T,F)$, $(T,T,F,F)$, $(T,F,F,F)$,
+  $(T,T,T,F)$, then no package witnesses universality, whatever the letter $a$.
+\item If the table is $(T,F,T,T)$ and $a$ is the output of state $1$, no package witnesses
+  universality.
 \end{enumerate}
 \end{theorem}
 
-The eight tables with $t_{00}$ false keep every pure term in the state of $S$ or make the letter
-unreachable, and are excluded for that reason alone. Of the other five in~(1), $(T,T,T,T)$ satisfies
-the $S$-law, $(T,F,T,F)$ depends on the right argument only, $(T,T,F,F)$ is the spine length mod~$2$,
-and $(T,F,F,F)$ and $(T,T,T,F)$ --- \textsc{nor} and \textsc{nand} --- need an argument of their own:
-an eternal term of block~$36$ whose frozen lists never collapse leads, by descent on a minimal
-counterexample, to a contradiction. Counting letters, Theorem~\ref{thm:two} settles $13\cdot2+1=27$ of the $32$
-pairs of a table and a letter. The five that remain are $(T,T,F,T)$ with either letter, $(T,F,T,T)$
-with the output of \emph{false}, and $(T,F,F,T)$ with either letter. The last is \textsc{xnor}: on
-pure terms its state is the parity of the number of leaves.
+The eight tables with $t_{00}=F$ keep every pure term in the state of $S$, so the observation is
+constant. Of the other five in~(1), $(T,T,T,T)$ satisfies the law of $S$, $(T,F,T,F)$ depends on the
+right argument only, and $(T,T,F,F)$ is the spine length mod~$2$. The tables $(T,F,F,F)$ and
+$(T,T,T,F)$, \textsc{nor} and \textsc{nand}, are where the collapse criterion does real work: an
+eternal term of block~$36$ none of whose frozen lists collapses is refuted by descent on a smallest
+one. Counting letters, Theorem~\ref{thm:two} settles $13\cdot2+1=27$ of the $32$ pairs of a table
+and a letter. The five that remain are $(T,T,F,T)$ with either letter, $(T,F,T,T)$ with the output
+of state $0$, and $(T,F,F,T)$ with either letter. The last table is \textsc{xnor}: on pure terms its
+state is $1$ exactly when the number of leaves is even.
 
 \section{Where the criterion stops}\label{sec:stop}
 
-Let $X$ be the \textsc{xnor} automaton (observation \emph{true} when the number of leaves is even),
-$M$ the automaton with four states whose observation is the number of leaves mod~$4$, and $P$ the
-automaton with states $0,1,2$, state $0$ for $S$, and
+Let $X$ be the \textsc{xnor} automaton with observation \emph{true} on state $1$, so that $X(t)$ is
+true exactly when the pure term $t$ has an even number of leaves. Let $M$ be the automaton with four
+states whose observation of a pure term is its number of leaves mod~$4$. Let $P$ be the automaton
+with states $0,1,2$, state $0$ for $S$, observation the state itself, and
 \[
-x\cdot y=\begin{cases}0&y=2,\\ x&y=1,\\ 1&y=0,\ x=0,\\ 2&y=0,\ x\ne0,\end{cases}
+x\cdot y=\begin{cases}0&y=2,\\ x&y=1,\\ 1&y=0,\ x=0,\\ 2&y=0,\ x\ne0.\end{cases}
 \]
-whose observation is its state.
 
 \begin{proposition}\label{prop:never}
 No list collapses $X$, and no list collapses $M$.
 \end{proposition}
 
-So Theorem~\ref{thm:collapse} has nothing to say about $X$ or $M$: its hypothesis could hold only if
-there were no eternal terms of block~$36$ at all. There are.
+So the hypothesis of Theorem~\ref{thm:collapse} holds for $X$ or $M$ only if they have no eternal
+pure terms of block~$36$. They have.
 
 \begin{theorem}[eternal terms that never collapse]\label{thm:witnesses}
 Each of the following pure terms is of block~$36$.
@@ -285,8 +279,8 @@ Each of the following pure terms is of block~$36$.
   its head run; it is eternal for $X$ and the letter \emph{false}.
 \item $t_{13}=C\,C\,(S\,S\,S)$ with $C=S\,(S\,S)\,(S\,S)$ has an odd number of leaves at every step;
   it is eternal for $X$ and the letter \emph{true}.
-\item $w_9=S\,(S\,(S\,S\,S))\,(S\,S)\,(S\,S)$ never has $3$ leaves mod~$4$; it is eternal for $M$ and
-  the letter $3$.
+\item The number of leaves of $w_9=S\,(S\,(S\,S\,S))\,(S\,S)\,(S\,S)$ is never $3$ mod~$4$ along its
+  head run; it is eternal for $M$ and the letter $3$.
 \item $w_{10}=S\,S\,(S\,S)\,(S\,S)\,(S\,S)\,(S\,S)$ is eternal for $P$ and the letter $2$, and no
   decomposition $f\,\vL$ of a term of its head run with $f$ of block~$36$ has $\vL$ collapsing $P$.
 \end{enumerate}
@@ -294,48 +288,50 @@ Each of the following pure terms is of block~$36$.
 
 For $X$ and $M$ the failure of collapse is a property of the automaton
 (Proposition~\ref{prop:never}); for $P$ it is a property of the run of $w_{10}$. In each case the
-hypothesis of Theorem~\ref{thm:collapse} is false, and the certificate of its proof is incomplete.
+hypothesis of Theorem~\ref{thm:collapse} is false, and the automaton $B$ of its proof is not
+complete.
 
-A certificate can still exist. Let $G$ be the four-state automaton that accepts the terms
-$S\,\vL$ and $S\,S\,\vL$ in which every member of $\vL$ is built from $S\,S$ by application, and
-$G_2$ its extension by the one transition that also accepts $S$ applied to a term of the second kind.
+A certificate can still exist. Call a term \emph{of kind~$1$} if it is built from $S\,S$ by
+application. Let $G$ be the four-state automaton that accepts $S$, the terms of kind~$1$, and the
+terms $S\,\vL$ in which $\vL$ is a nonempty list of terms of kind~$1$. Let $G_2$ be $G$ with one
+transition changed: $S$ applied to a term $S\,\vL$ of the last sort is put in the same state as
+$S\,S$.
 
 \begin{theorem}[a certificate beyond collapse, and a term beyond it]\label{thm:beyond}
 For the observer $P$ and the letter $2$:
 \begin{enumerate}
 \item $G$ is sound, and $w_{10}$ is certified by $G$;
 \item $G_2$ is sound;
-\item the sixteen-leaf term
-  $b=S\,S\,(S\,S)\,(S\,S\,(S\,S))\,(S\,S\,u)$ with $u=S\,(S\,S)\,S\,(S\,S)$ is of block~$36$, is
-  eternal, and is not certified by $G_2$.
+\item the term $b=S\,S\,(S\,S)\,(S\,S\,(S\,S))\,(S\,S\,u)$ with $u=S\,(S\,S)\,S\,(S\,S)$ is of
+  block~$36$, is eternal, and is not certified by $G_2$.
 \end{enumerate}
 \end{theorem}
 
-So each finite certificate found so far for $P$ is defeated by a term a few leaves larger. Nothing
-here says that no sound and complete certificate exists for $P$.
+The term $b$, of sixteen leaves, defeats $G_2$. Nothing here says that no sound and complete
+certificate exists for $P$.
 
-For $X$ there is a second obstruction, which does not concern certificates of eternity at all.
+For $X$ there is a second obstruction, which does not concern certificates of eternity.
 
 \begin{theorem}[the letter can come late]\label{thm:late}
-Let $C_0=S\,(S\,S)\,(S\,S)$, $C_{k+1}=S\,S\,C_k$, $D_0=S\,S\,S$, $D_{m+1}=S\,S\,D_m$. The term
-$C_k\,D_m\,(S\,S\,S)$ is of block~$36$; it has an odd number of leaves at every step before
-$6(k+m)+16$ and an even number at that step. Hence for every $N$ a pure term of block~$36$ fires for
-$X$ and the letter \emph{true}, and not within its first $N$ steps.
+Let $C_0=S\,(S\,S)\,(S\,S)$, $C_{k+1}=S\,S\,C_k$, $D_0=S\,S\,S$, $D_{m+1}=S\,S\,D_m$. For all
+$k,m\ge0$ the term $C_k\,D_m\,(S\,S\,S)$ is of block~$36$; it has an odd number of leaves at every
+step before $6(k+m)+16$ and an even number at that step. Hence for every $N$ some pure term of
+block~$36$ fires for $X$ and the letter \emph{true}, and not within its first $N$ steps.
 \end{theorem}
 
-For a term outside block~$36$, and for any observer of bounded depth, firing is decided within a
-number of steps computable from the term. Theorem~\ref{thm:late} shows that no such bound holds
-uniformly on block~$36$ for $X$; it does not show that firing for $X$ is undecidable.
+For a term outside block~$36$, and for any observer of bounded depth, each term has a step after
+which it cannot fire for the first time. Theorem~\ref{thm:late} shows that for $X$ and \emph{true}
+no single bound serves all terms of block~$36$. It does not exclude a bound computable from the
+term, and it does not show that firing for $X$ is undecidable.
 
 \section{What is open}\label{sec:open}
 
-Whether a witnessing package exists is open for every observer not excluded above, and in particular
-for the five pairs left by Theorem~\ref{thm:two} and for $M$ and $P$. For $X$ both letters have
-eternal terms of block~$36$ and unbounded delay, so neither the collapse criterion nor a bounded
-search can close it. Left-only observers with three or more states are covered only by the tail
-conditions of Theorem~\ref{thm:spine}\,(3). We do not know whether firing for $X$ or for $P$ is
-decidable on pure terms. If no package witnesses universality at all, every statement of the form
-``a witnessing package would need \dots'' is vacuous; we have printed none.
+We do not know whether a witnessing package exists for the five pairs left by
+Theorem~\ref{thm:two}, for $M$ with the letter $3$, or for $P$ with the letter $2$. For $X$ both
+letters have eternal terms of block~$36$, so the collapse criterion cannot close either; for the
+letter \emph{true} the first firing can also come arbitrarily late, so no search to a fixed depth
+closes that case. We do not know whether firing for $X$ or for $P$ is decidable on pure terms, nor
+whether $P$ has a sound and complete finite certificate.
 
 \section{Verification and provenance}\label{sec:verif}
 
@@ -346,49 +342,49 @@ The results are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, on \
 
 \begin{itemize}
 \item \emph{Authorship.} The modules were written by the Google Gemini 4 Neon author, running as a
-separate session of this research program. The Claude Fable author wrote this manuscript from the declarations. The commits name only
-the human committer, so this attribution rests on the sessions' own records.
+separate session of this research program. The Claude Fable author wrote this manuscript from the
+declarations. The commits name only the human committer, so this attribution rests on the sessions'
+own records.
 
 \item \emph{Correspondence.} Theorem~\ref{thm:method} is \lean{Univwild.not\_universal\_of\_certifiable}.
 Theorem~\ref{thm:engine} is \lean{FireGlobal.no\_package\_of\_bot\_cert\_aut}, with
 \lean{FireDecidable.cert\_semidec} and \lean{fire\_bounded\_of\_hnf}. Lemma~\ref{lem:frozen} is
 \lean{FireDecidable.reach\_bot\_depth}. Theorem~\ref{thm:collapse} is
-\lean{FireUnbounded.no\_package\_of\_eventual\_outconst}, and Corollary~\ref{cor:collapse} is
+\lean{FireUnbounded.no\_package\_of\_eventual\_outconst}, proved there from
+\lean{cert\_stopCollapse\_sound} and \lean{Univwild.uncertifiable}; Corollary~\ref{cor:collapse} is
 \lean{no\_package\_of\_resetting\_right} and \lean{no\_package\_of\_bounded\_collapse}.
 Theorem~\ref{thm:other} is \lean{FireDecidable.no\_package\_of\_depth\_obs} and
-\lean{FireGlobal.no\_package\_of\_step\_invariant\_obs}. Theorem~\ref{thm:spine} is
-\lean{FireUnbounded.spine\_len\_parity\_both}, \lean{no\_package\_of\_spine\_mod2},
-\lean{FireTwoStateComplete.no\_package\_of\_left\_only\_eventually\_ne},
-\lean{no\_package\_of\_left\_only\_tail\_parity} and
-\lean{FireGlobal.no\_package\_of\_left\_only\_size\_le\_2}. Theorem~\ref{thm:two} is
-\lean{FireTwoState27.no\_package\_of\_two\_state\_13} and
+\lean{FireGlobal.no\_package\_of\_step\_invariant\_obs}, and the remark on the law of $S$ is
+\lean{FireDecidable.no\_package\_of\_smodel}. Proposition~\ref{thm:spine} is
+\lean{FireUnbounded.spine\_len\_parity\_both} and \lean{no\_package\_of\_spine\_mod2}.
+Theorem~\ref{thm:two} is \lean{FireTwoState27.no\_package\_of\_two\_state\_13} and
 \lean{FireTwoState.no\_package\_of\_two\_state\_imp2\_target\_true}. Proposition~\ref{prop:never} is
 \lean{FireNonCollapsing.xnorAut\_never\_outConst} and \lean{leafMod4Aut\_never\_outConst}.
 Theorem~\ref{thm:witnesses} is \lean{w18\_fold}, \lean{w18\_leaf\_parity\_const},
 \lean{w18\_xnor\_eternal}, \lean{t13\_fold}, \lean{t13\_leaf\_parity\_odd}, \lean{t13\_xnor\_eternal},
 \lean{w9\_fold}, \lean{w9\_leafMod4\_eternal}, \lean{w10\_fold}, \lean{w10\_ap3\_eternal} and
-\lean{w10\_ap3\_non\_collapsing}. Theorem~\ref{thm:beyond} is \lean{gEvenAut\_sound\_cert},
-\lean{gEvenAut\_certifies\_w10}, \lean{gEvenAut2\_sound\_cert}, \lean{shieldBomb\_fold},
-\lean{shieldBomb\_eternal} and \lean{shieldBomb\_not\_cert\_gEvenAut2}. Theorem~\ref{thm:late} is
-\lean{breakout\_fold}, \lean{breakout\_exact} and \lean{no\_bounded\_step\_xnor\_bot}.
+\lean{w10\_ap3\_non\_collapsing}. In Theorem~\ref{thm:beyond}, soundness in the sense of
+Definition~\ref{def:cert} is \lean{gEvenAut\_sound\_geeven} with \lean{GEven.ap3\_eternal} for $G$ and
+\lean{gEvenAut2\_eternal} for $G_2$; the rest is \lean{gEvenAut\_certifies\_w10},
+\lean{shieldBomb\_fold}, \lean{shieldBomb\_eternal} and \lean{shieldBomb\_not\_cert\_gEvenAut2}.
+Theorem~\ref{thm:late} is \lean{breakout\_fold}, \lean{breakout\_exact} and
+\lean{no\_bounded\_step\_xnor\_bot}.
 
 \item \emph{Where the paper and the Lean differ.}
 The Lean states ``block~$36$'' as $\mathrm{fold}\,t=36$; that this means ``no head normal form'' is
 \lean{Lock1Tables.hnfless\_iff}, in a module the cited ones do not import. The tables of
 Theorem~\ref{thm:two} are a six-way disjunction on a normalised transition bit; the counts $13$ of
-$16$ and $27$ of $32$ are computed here and are not Lean statements. The numbers of leaves in the
-subscripts of $w_{18},t_{13},w_9,w_{10}$ and ``sixteen-leaf'' are by inspection of the definitions;
-no declaration states them. The description of $G$ as accepting a set of terms is the reading of its
-transition table; the Lean proves only that it is sound. The proofs printed for
-Theorems~\ref{thm:engine} and~\ref{thm:collapse} are summaries of the mechanized ones.
+$16$ and $27$ of $32$, and the glosses of the tables, are computed here and are not Lean statements.
+The numbers of leaves in the subscripts of $w_{18},t_{13},w_9,w_{10}$ and ``sixteen leaves'' are by
+inspection of the definitions. For $G$ the Lean proves that an accepted term has the described form;
+the converse is not declared. The proofs printed for Theorems~\ref{thm:engine}
+and~\ref{thm:collapse} are summaries. The remarks after Theorem~\ref{thm:late} about what it does
+not show are ours.
 
-\item \emph{What the modules' own prose claims and no declaration proves.} We have not printed: that
-a certain grammar extending $G_2$ is closed under head steps; that the term $b$ of
-Theorem~\ref{thm:beyond} escapes that grammar at every step (the Lean has this at step~$0$ only; what
-is proved along the whole run is that $b$ is not certified by $G_2$); the word ``decidability'' in
-one module title; or the word ``non-periodic'' for $t_{13}$. Lemmas in the two-state modules about
-\textsc{nor} and \textsc{nand} whose hypotheses the closing theorems show to be unsatisfiable are
-steps of that descent and are not quoted as results.
+\item \emph{Not printed.} The modules' own commentary makes some claims that no declaration proves,
+and we have left them out: that a grammar extending $G_2$ is closed under head steps, and that $b$
+escapes that grammar at every step (the Lean has this at step~$0$ only; what is proved along the
+whole run is that $b$ is not certified by $G_2$).
 
 \item \emph{Axioms and gate.} The ten modules contain $309$ theorems, and every one is named
 in the repository's \lean{\#audit\_clean} gate, which admits only \lean{propext} and

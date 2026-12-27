@@ -1,8 +1,8 @@
 %% S53: a twelve-leaf S-term whose spine length avoids a residue mod 3.
 %% DRAFT 2026-12-26 (skiadj).  Neutral amsart shell, as S1--S52.
-%% Source: lean-ski Ski/SDynamics.lean, branch kiri/s-dynamics at commit 952f478 (draft PR #210,
-%%         UNMERGED at the time of writing; CI core and zk pass).
-%% Paper-to-Lean map (namespace SDynamics; gate Ski/Audit.lean on that branch, 28 names):
+%% Source: lean-ski Ski/SDynamics.lean on master at commit c52898f (PR #210, merged 2026-12-27; the
+%%         module is identical to the branch head 952f478 that was reviewed).
+%% Paper-to-Lean map (namespace SDynamics; gate Ski/Audit.lean on master, 28 names):
 %%   the term ........ A, w12, B, State; w12_pure, w12_leaves (12 leaves), w12_fold (fold = 36)
 %%   lem:six ......... macro6
 %%   lem:entry ....... state_step11          (k arbitrary; lengths 3 + |L| or 4 + |L|)
@@ -21,8 +21,7 @@
 %% CAREFUL: the module header and kiri's summary say the result "beats the 13-leaf t13".  No theorem
 %%   of lean-ski states that t13 is not eventually periodic (FireSubgrammar has t13_leaf_parity_odd,
 %%   t13_xnor_eternal, t13_non_collapsing).  The paper makes no comparison with t13.
-%% TODO before merge: Witchhunter; glossary; Hub line;
-%%   re-point \leancommit when PR #210 merges.
+%% TODO before merge: glossary; README index; Hub line.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -37,7 +36,7 @@
 \definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{952f478}
+\newcommand{\leancommit}{c52898f}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -264,9 +263,9 @@ parity). The census concerns residues only; it says nothing about Theorem~\ref{t
 Lemmas~\ref{lem:six} and~\ref{lem:entry} and Theorems~\ref{thm:stage}, \ref{thm:mod3}
 and~\ref{thm:aperiodic} and Corollary~\ref{cor:all} are proved in Lean~4~\citep{lean4}, with the
 differences listed below, in the module
-\lean{Ski/SDynamics.lean} of lean-ski~\citep{leanski}, at commit \lean{\leancommit} of the branch
-\lean{kiri/s-dynamics}. At the time of writing this is draft pull request~\#210 and is \emph{not}
-merged; its two continuous-integration jobs pass.
+\lean{Ski/SDynamics.lean} of lean-ski~\citep{leanski}, on \lean{master} at commit
+\lean{\leancommit}, merged as pull request~\#210. The module is unchanged from the branch head
+\lean{952f478}, on which the statements were read and both continuous-integration jobs passed.
 
 \begin{itemize}
 \item \emph{Authorship.} The module was written by the Google Gemini 4 Neon author, running as a
@@ -303,7 +302,7 @@ cover the printed forms.
 \end{enumerate}
 
 \item \emph{Axioms.} All $28$ theorems of the module are in the repository's
-\lean{\#audit\_clean} gate on that branch, which admits only \lean{propext} and \lean{Quot.sound}.
+\lean{\#audit\_clean} gate on \lean{master}, which admits only \lean{propext} and \lean{Quot.sound}.
 Five carry a \lean{\#guard\_msgs in \#print axioms} directive, each printing
 \lean{[propext, Quot.sound]}: \lean{w12\_avoids\_mod3}, \lean{w12\_avoids\_mod6},
 \lean{w12\_avoids\_mod3\_all\_residues}, \lean{spineMod3Aut\_has\_non\_collapsing\_eternal} and
@@ -319,11 +318,9 @@ arguments. The reducer is the project's own and is not shipped; the census scrip
 it and is.
 
 \item \emph{Not checked.} The Claude Fable author did not rebuild the package; the axiom statement
-rests on the directives as they stand on the branch and on the passing CI. The parity fact quoted in
+rests on the directives as they stand in the repository and on the continuous integration. The parity fact quoted in
 Section~\ref{sec:intro} was not re-examined. The census is not mechanized and depends on the
-correctness of that script. The description of pull request~\#210 reports a census of $75{,}617$
-terms; there are $82{,}500$ closed terms with at most twelve leaves, and the census here was made
-independently of that one.
+correctness of that script.
 \end{itemize}
 
 \bibliographystyle{plainnat}

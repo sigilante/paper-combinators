@@ -31,6 +31,10 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
+\usepackage{tikz}
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{952f478}
@@ -154,7 +158,8 @@ spine lengths $3,4,4,3,4,3,\,3,4,4,3,4,3$. Hence, with
 \[
 s_m=5m^2+16m+12,\qquad \lambda_m=\tfrac32(m+1)(m+2),
 \]
-for every $m\ge0$ the term $w_{s_m}$ is a state $A\,B_{m+1}\,E\,\vL$ of rank $m+1$ with $\len{\vL}=\lambda_m$.
+for every $m\ge0$ the term $w_{s_m}$ is a state $A\,B_{m+1}\,E\,\vL$ of rank $m+1$ with $\len{\vL}=\lambda_m$
+(Figure~\ref{fig:spiral} shows $w_{s_2}$).
 \end{theorem}
 \begin{proof}
 Lemma~\ref{lem:entry}\,(1) with $b=B_k$ leads in $11$ steps to $B_k\,B_{k+1}\,E\,\vL_1$. While the
@@ -164,6 +169,20 @@ arguments. For the start, Lemma~\ref{lem:six} with $y=S$, $x=A$ gives $w\hto^6 S
 with $y_1=A\,(S\,S\,A)\,(S\,A)=A\,B_1\,E$, and once more gives $y_1\,x_1\,y_1'\,x_1'=A\,B_1\,E\,\vL_0$.
 Finally $s_0=12$, $\lambda_0=3$, $s_{m+1}-s_m=11+10(m+1)$ and $\lambda_{m+1}-\lambda_m=3(m+2)$.
 \end{proof}
+
+\begin{figure}[p]
+\centering
+\input{fig_spiral}
+\caption{The term $w_{64}=w_{s_2}$, the state of rank $3$ that begins the third stage, drawn whole in
+the manner of \emph{Dance of the Starlings}~\citep[p.~73]{dance}: application nodes are unmarked,
+green edges lead to function parts, blue edges to arguments, and the $2368$ red dots are its
+occurrences of $S$. Every edge is $0.905$ times as long as its parent; a green edge turns left by
+$31^\circ$ and a blue edge right. The left spine therefore winds inward to the head, and its $22$
+blue spokes are the arguments of the head: nearest the head the two arguments of $A$, then $B_3$
+and $E$, then the $18=\lambda_2$ terms that the first two stages left behind, the latest innermost.
+Generated and checked by \texttt{spiral\_fig.py}.}
+\label{fig:spiral}
+\end{figure}
 
 \section{The residue \texorpdfstring{$2$}{2} is never taken}\label{sec:mod3}
 

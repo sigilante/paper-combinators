@@ -2,17 +2,18 @@
 %% combinators); the S-series stays pure S.
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/WeakBases.lean (PR #212, on master) and Ski/HelperComplete.lean
-%%   (branch skiadj/helper-complete, commit f4687bd; NOT yet on master: update \leancommit on merge).
+%%   (branch skiadj/helper-complete, commit 4665d8d; NOT yet on master: update \leancommit on merge).
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:criterion ... HelperComplete.complete_iff
-%%   cor:count ....... HelperComplete.criterion_count (the count only; the lists of maximal and
-%%                     minimal sets are read off the criterion in the paper, not Lean statements)
+%%   cor:count ....... HelperComplete.complete_iff_criterion, criterion_count (the count; the lists of
+%%                     maximal and minimal sets are read off the criterion in the paper, not Lean)
 %%   lem:app ......... WeakBases.isApp_bconv, no_I_without_I
 %%   lem:right ....... WeakBases.evalM2_bconv (a two-element model; the paper's rightmost leaf refines
-%%                     it), no_C_in_SBWI, no_T_in_SBWI, no_J_in_SBWI
+%%                     it and is NOT in Lean in that form), HelperComplete.no_C_without_CTJ;
+%%                     WeakBases.no_T_in_SBWI, no_J_in_SBWI (one fixed basis)
 %%   lem:thin ........ WeakBases.varCountAll_mono_step, rightVarLe1_bstep_eq, noLinRightNest_bsteps;
 %%                     HelperComplete.no_B_without_BJ (WeakBases.no_B_in_SCWTI is the largest case)
-%%   prop:terms ...... WeakBases.W_sbci_spec, W_st_spec, T_ij_spec, Q_ij_spec, R_ij_spec, C_ij_spec,
+%%   prop:terms ...... HelperComplete.W_sci_spec; WeakBases.W_st_spec, T_ij_spec, Q_ij_spec, R_ij_spec, C_ij_spec,
 %%                     B_ij_spec, W_ij_spec, S_ij_spec (rosser_IJ_lambdaI_complete bundles five);
 %%                     HelperComplete.R_bt_spec, C_bt_spec
 %%   rem:K ........... WeakBases.varCount_mono, no_K_in_nonerasing
@@ -32,7 +33,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{f4687bd}
+\newcommand{\leancommit}{4665d8d}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -62,14 +63,15 @@ Combinator $\bm S$}
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-The combinator $S$ alone does not generate the $\lambda I$-terms; the combinators $B$, $C$, $W$
-and $I$ do. We ask which sets of the six non-erasing combinators $B$, $C$, $W$, $T$, $I$, $J$,
+The combinator $S$ alone does not represent every $\lambda I$-term; the combinators $B$, $C$, $W$
+and $I$ together do. We ask which sets of the six non-erasing combinators $B$, $C$, $W$, $T$, $I$, $J$,
 added to $S$, define all of $B$, $C$, $W$ and $I$ by reduction. The answer is a criterion: the set
 must contain $I$, and either $J$, or $B$ together with one of $C$ and $T$. Twenty-two of the
 sixty-four sets qualify. Each of the three ways to fail is witnessed by one invariant: without $I$
 no application converts to a variable; without $C$, $T$ and $J$ the rightmost leaf of a term is
-fixed under conversion; without $B$ and $J$ a term with three variable occurrences cannot gather two of
-them into one argument. The criterion and its ingredients are checked in Lean~4.
+fixed under conversion; without $B$ and $J$ no term $F$ over the set reduces $F\,x\,y\,z$ to $x\,(y\,z)$,
+because no argument along the way can hold two of the three variables. The criterion is checked
+in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -79,7 +81,7 @@ Terms are built by application from variables and the seven combinators of
 Table~\ref{tab:rules}. Each rule uses every one of its arguments, so none of the seven erases.
 A \emph{basis} is a set $\cB$ of these combinators. A $\cB$-step contracts, at any position of a
 term, a redex of a combinator in $\cB$; $\red_\cB$ is the reflexive and transitive closure of the
-$\cB$-step, and $=_\cB$ the equivalence it generates. A term is \emph{over} $\cB$ if it has no
+$\cB$-step, and $=_\cB$, \emph{conversion}, is the equivalence it generates. A term is \emph{over} $\cB$ if it has no
 variables and all its combinators lie in $\cB$.
 
 \begin{table}[h]
@@ -97,14 +99,18 @@ $C\,x\,y\,z$ & $x\,z\,y$ & $I\,x$ & $x$\\
 
 \begin{definition}\label{def:complete}
 A basis $\cB$ \emph{defines} a combinator $X$ of arity $n$ with rule $X\,x_1\cdots x_n\to r$ if
-some term $F$ over $\cB$ has $F\,x_1\cdots x_n\red_\cB r$ for all terms $x_1,\dots,x_n$. A basis is
+some term $F$ over $\cB$ has $F\,x_1\cdots x_n\red_\cB r$ for all terms $x_1,\dots,x_n$; we then say also that $F$ defines $X$. A basis is
 \emph{complete} if it defines $B$, $C$, $W$ and $I$.
 \end{definition}
 
-The name rests on a classical fact that we use only as motivation and do not prove: the
-applicative combinations of $B$, $C$, $W$ and $I$ represent every term of the $\lambda I$-calculus
-\citep{curryfeys,church1941,barendregt}. That $S$ alone falls short is folklore; see \citep{church1941}.
-Here $S$ is always present, and the question is which of the other six must join it.
+The name \emph{complete} rests on a classical fact that we use only as motivation and do not prove: the
+applicative combinations of $I$, $B$, $C$ and $S$ represent every term of the $\lambda I$-calculus
+\citep{church1941,curryfeys,barendregt}. Since $S$ is always present here, and $W$ and $S$ define
+each other in the presence of $B$, $C$ and $I$ ($W=C\,S\,I$ and $S=B\,(B\,(B\,W)\,C)\,(B\,B)$; compare Proposition~\ref{prop:terms}(1) and
+the last line of Table~\ref{tab:rosser}), asking for $B$, $C$, $W$ and $I$ asks for the same thing. That $S$ alone
+falls short is folklore; here it is the case $\cB=\{S\}$ of Lemma~\ref{lem:app}.
+Here $S$ is always present, and the question is which of the other six, the \emph{helpers},
+must join it.
 
 \begin{theorem}[\lean{HelperComplete.complete\_iff}]\label{thm:criterion}
 A basis $\cB$ containing $S$ is complete if and only if
@@ -115,7 +121,7 @@ A basis $\cB$ containing $S$ is complete if and only if
 
 \begin{corollary}\label{cor:count}
 Of the $64$ bases $\{S\}\cup H$ with $H\subseteq\{B,C,W,T,I,J\}$, exactly $22$ are complete
-\textup{(\lean{HelperComplete.criterion\_count})}. The maximal incomplete ones are
+\textup{(\lean{HelperComplete.complete\_iff\_criterion}, \lean{criterion\_count})}. The maximal incomplete ones are
 \[
   \{S,B,C,W,T,J\},\qquad \{S,B,W,I\},\qquad \{S,C,W,T,I\},
 \]
@@ -123,16 +129,16 @@ and the minimal complete ones are $\{S,I,J\}$, $\{S,B,C,I\}$ and $\{S,B,T,I\}$.
 \end{corollary}
 
 \begin{proof}
-The criterion requires $I$. With $J$ the other four helpers are free, which gives $16$ sets.
-Without $J$ it requires $B$, leaves $W$ free, and excludes only the absence of both $C$ and $T$,
-which gives $2\cdot 3=6$. A set fails exactly when it lacks $I$, or lacks $J$ and $B$, or lacks
-$J$, $C$ and $T$; the largest sets of each kind are the three displayed. The minimal sets are
+The criterion requires $I$. With $I$ and $J$ the other four helpers are free, which gives $16$
+bases. Without $J$ it requires $B$ and at least one of $C$ and $T$, and leaves $W$ free:
+$2\cdot 3=6$ bases. A basis fails exactly when it lacks $I$, or lacks $J$ and $B$, or lacks
+$J$, $C$ and $T$; the largest basis of each kind is displayed. The minimal complete bases are
 read off the criterion in the same way.
 \end{proof}
 
 The proof of Theorem~\ref{thm:criterion} has two halves. Section~\ref{sec:inv} gives one
 invariant for each maximal incomplete basis, and Section~\ref{sec:terms} gives the defining terms
-for each minimal complete one. Both notions are monotone in the right direction: a term over
+for each minimal complete one. Completeness is monotone: a term over
 $\cB$ is a term over any larger basis and a $\cB$-step is a step of any larger basis, so a basis
 that contains a complete one is complete.
 
@@ -149,7 +155,7 @@ subterm of an application leaves an application. So a step, in either direction,
 applications to applications.
 \end{proof}
 
-\begin{lemma}[no $C$; \lean{WeakBases.evalM2\_bconv}, \lean{no\_C\_in\_SBWI}]\label{lem:right}
+\begin{lemma}[no $C$; \lean{WeakBases.evalM2\_bconv}, \lean{HelperComplete.no\_C\_without\_CTJ}]\label{lem:right}
 Let $\cB\subseteq\{S,B,W,I\}$, and let $\rho(t)$ be the rightmost leaf of $t$. If $t=_\cB u$ then
 $\rho(t)=\rho(u)$. Hence $F\,x\,y\,z=_\cB x\,z\,y$ holds for no term $F$ and distinct variables
 $x,y,z$, and $\cB$ does not define $C$.
@@ -162,10 +168,11 @@ not reach its rightmost leaf, and a step in the right part preserves it by induc
 $\rho(F\,x\,y\,z)=z$ and $\rho(x\,z\,y)=y$.
 \end{proof}
 
-The same computation excludes $T$ and $J$ from $\{S,B,W,I\}$, whose rules move the last argument
-\textup{(\lean{no\_T\_in\_SBWI}, \lean{no\_J\_in\_SBWI})}. The Lean proof uses the two-element
-model in which every combinator has value $0$ and $a\cdot b=b$, which records the rightmost leaf up
-to an assignment of the variables. In Lemmas~\ref{lem:app} and~\ref{lem:right} the term $F$ is
+The same computation excludes $T$ and $J$ from $\{S,B,W,I\}$, since the rules of $T$ and $J$
+change the rightmost leaf \textup{(\lean{no\_T\_in\_SBWI}, \lean{no\_J\_in\_SBWI})}. The Lean proof uses the two-element
+model in which every combinator has value $0$ and $a\cdot b=b$. It records the rightmost leaf when
+that is a variable and does not tell one combinator from another, so the first sentence of
+Lemma~\ref{lem:right} is in Lean only in that weaker form; the second sentence is in Lean as stated. In Lemmas~\ref{lem:app} and~\ref{lem:right} the term $F$ is
 arbitrary: it may contain variables and combinators outside $\cB$.
 
 For the third invariant write $\occ t$ for the number of variable occurrences in $t$. Since no
@@ -175,8 +182,8 @@ $t$ \emph{thin} if every argument in $t$, that is every $a$ in a subterm $f\,a$,
 \begin{lemma}[no $B$; \lean{WeakBases.rightVarLe1\_bstep\_eq},
 \lean{HelperComplete.no\_B\_without\_BJ}]\label{lem:thin}
 Let $\cB\subseteq\{S,C,W,T,I\}$. If $t$ is thin and $t\to u$ is a $\cB$-step with $\occ u=\occ t$,
-then $u$ is thin. Hence $F\,x\,y\,z\red_\cB x\,(y\,z)$ holds for no term $F$ over $\cB$, and
-$\cB$ does not define $B$.
+then $u$ is thin. Hence $F\,x\,y\,z\red_\cB x\,(y\,z)$ holds for no term $F$ over $\cB$ and distinct variables
+$x,y,z$, and $\cB$ does not define $B$.
 \end{lemma}
 
 \begin{proof}
@@ -184,26 +191,28 @@ Suppose first that the step is at the root. For $S\,x\,y\,z\to x\,z\,(y\,z)$ the
 $\occ z$, so $\occ z=0$; the new arguments are $z$ and $y\,z$, with $\occ{y\,z}=\occ y\le 1$ because
 $y$ was an argument. The rules of $C$, $W$, $T$ and $I$ create no argument that was not an argument
 before: $x\,z\,y$, $x\,y\,y$, $y\,x$ and $x$. Arguments inside $x$, $y$, $z$ are unchanged. For a
-step inside a subterm, the count of that subterm cannot fall, and the total is unchanged, so the
-count of that subterm is unchanged; it is thin afterwards by induction, and every argument that
-contains it keeps its count.
+step inside a proper subterm $s$, the count of $s$ cannot fall and the total is unchanged, so
+$\occ s$ is unchanged; by induction $s$ stays thin, and every argument that contains $s$ keeps its
+count.
 
-Now let $F$ be over $\cB$. The term $F\,x\,y\,z$ is thin with $\occ{F\,x\,y\,z}=3$, and
+Now let $F$ be over $\cB$ and $x,y,z$ be variables. The term $F\,x\,y\,z$ is thin with $\occ{F\,x\,y\,z}=3$, and
 $\occ{x\,(y\,z)}=3$. Along a reduction from one to the other the count never falls, so it is $3$
 throughout and every step preserves it. Then $x\,(y\,z)$ is thin, but its argument $y\,z$ has two
 occurrences.
 \end{proof}
 
-The rule of $B$ is the one that breaks the invariant: $B\,x\,y\,z\to x\,(y\,z)$ preserves the
-count and makes $y\,z$ an argument. So does the rule of $J$.
+The rules of $B$ and $J$ break the invariant. The step $B\,x\,y\,z\to x\,(y\,z)$ preserves the
+count and makes $y\,z$ an argument; the step $J\,x\,y\,z\,w\to x\,y\,(x\,w\,z)$ preserves the count
+when $\occ x=0$ and makes $x\,w\,z$ an argument.
 
 \begin{remark}\label{rem:strength}
-Lemmas~\ref{lem:app} and~\ref{lem:right} refute conversion; Lemma~\ref{lem:thin} refutes
+Lemmas~\ref{lem:app} and~\ref{lem:right} rule out conversion; Lemma~\ref{lem:thin} rules out
 reduction only, because thinness is not preserved by a step read backwards. The rules of
 Table~\ref{tab:rules} form an orthogonal rewriting system, and for such systems conversion to a
-normal form implies reduction to it; with that, Lemma~\ref{lem:thin} would extend to
+normal form implies reduction to it; by this fact Lemma~\ref{lem:thin} would extend to
 $=_\cB$. Confluence is not mechanized here, and Definition~\ref{def:complete} asks for reduction,
-so the theorem does not need it.
+so the theorem does not need it. Accordingly, for a basis that fails only for want of $B$, the
+theorem as mechanized denies a definition of $B$ by reduction and not one up to conversion.
 \end{remark}
 
 \section{The defining terms}\label{sec:terms}
@@ -211,13 +220,14 @@ so the theorem does not need it.
 \begin{proposition}\label{prop:terms}
 For all terms $x,y,z$:
 \begin{enumerate}
-\item in $\{S,C,I\}$, $\ C\,S\,I\,x\,y\red x\,y\,y$ \textup{(\lean{WeakBases.W\_sbci\_spec})};
+\item in $\{S,C,I\}$, $\ C\,S\,I\,x\,y\red x\,y\,y$ \textup{(\lean{HelperComplete.W\_sci\_spec})};
 \item in $\{S,T\}$, $\ S\,T\,x\,y\red x\,y\,y$ \textup{(\lean{WeakBases.W\_st\_spec})};
 \item in $\{B,T\}$, with $R=B\,B\,T$: $\ R\,x\,y\,z\red y\,z\,x$ and
 $B\,(T\,R)\,R\,x\,y\,z\red x\,z\,y$ \textup{(\lean{HelperComplete.R\_bt\_spec},
 \lean{C\_bt\_spec})};
 \item in $\{I,J\}$, the terms of Table~\ref{tab:rosser} satisfy the reductions listed there
-\textup{(\lean{WeakBases.rosser\_IJ\_lambdaI\_complete})}.
+\textup{(\lean{WeakBases.rosser\_IJ\_lambdaI\_complete}; for $Q$ and $R'$, \lean{Q\_ij\_spec} and
+\lean{R\_ij\_spec})}.
 \end{enumerate}
 \end{proposition}
 
@@ -247,9 +257,9 @@ $S'$ & $B'\,(B'\,(B'\,W')\,C')\,(B'\,B')$ & $S'\,x\,y\,z\red x\,z\,(y\,z)$\\
 (3) $B\,B\,T\,x\,y\,z\to B\,(T\,x)\,y\,z\to T\,x\,(y\,z)\to y\,z\,x$. Then
 $B\,(T\,R)\,R\,x\,y\,z\to T\,R\,(R\,x)\,y\,z\to R\,x\,R\,y\,z\red R\,y\,x\,z\red x\,z\,y$, using the
 reduction of $R$ twice.
-(4) Each line follows from the rule of $J$ and the lines above it. For instance
+(4) Each line follows from the rules of $I$ and $J$ and the lines above it. For instance
 $J\,I\,I\,x\,y\to I\,I\,(I\,y\,x)\red y\,x$, and
-$J\,T'\,x\,y\,z\to T'\,x\,(T'\,z\,y)\red T'\,x\,(y\,z)\red y\,z\,x$. The longest, for $W'$, passes
+$J\,T'\,x\,y\,z\to T'\,x\,(T'\,z\,y)\red T'\,x\,(y\,z)\red y\,z\,x$. The least direct reduction, that of $W'$, passes
 through $V\,x\,y\,T'$, $U\,x\,y\,I\,T'$ and $J\,(T'\,y)\,x\,I\,T'$; we refer to the Lean proof
 \textup{(\lean{WeakBases.W\_ij\_spec})} for the steps.
 \end{proof}
@@ -273,8 +283,8 @@ given variable, and $F\,x\,y\red x$ would lower that of $y$ from one to none
 \end{remark}
 
 \begin{remark}[Is $S$ needed?]\label{rem:S}
-In $\{S,I,J\}$ it is not: Table~\ref{tab:rosser} defines $S$ from $I$ and $J$. In $\{S,B,C,I\}$ and
-$\{S,B,T,I\}$ it is: the rules of $B$, $C$, $T$ and $I$ preserve the number of occurrences of each
+The basis $\{S,I,J\}$ does not need $S$: Table~\ref{tab:rosser} defines $S$ from $I$ and $J$. The
+bases $\{S,B,C,I\}$ and $\{S,B,T,I\}$ need it: the rules of $B$, $C$, $T$ and $I$ preserve the number of occurrences of each
 variable exactly, so no reduction from $F\,x\,y$ over these combinators reaches $x\,y\,y$. This last
 argument is not in Lean.
 \end{remark}
@@ -287,22 +297,25 @@ combinators it defines.
 \section{Verification}\label{sec:verif}
 
 The results are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, in the modules
-\lean{Ski/WeakBases.lean} and \lean{Ski/HelperComplete.lean}, at commit \lean{\leancommit}.
+\lean{Ski/WeakBases.lean} and \lean{Ski/HelperComplete.lean}, at commit \lean{\leancommit}. The first module is on \lean{master}; the second, at this writing,
+is on the branch \lean{skiadj/helper-complete}.
 
 \begin{itemize}
 \item \emph{Authorship.} \lean{WeakBases} was written by the Google Gemini 4 Neon author, running
-as a separate session of this research program; its commit names only the human committer, so
-that attribution rests on the program's records. \lean{HelperComplete}, which states the
+as a separate session of this research program; the module's commit names only the human committer, so
+the attribution rests on the program's records. \lean{HelperComplete}, which states the
 criterion, was written by the Claude Fable author for this paper.
 \item \emph{Axioms and gate.} \lean{WeakBases} has $83$ theorems and \lean{HelperComplete} has
-$13$. All $96$ are named in the repository's \lean{\#audit\_clean} gate, which admits only
+$16$. All $99$ are named in the repository's \lean{\#audit\_clean} gate, which admits only
 \lean{propext} and \lean{Quot.sound}; \lean{complete\_iff} uses both. The package builds with
 both modules.
 \item \emph{What the Lean statements are.} A basis is a Boolean function on the seven
-combinators. Definability quantifies over all terms $x_i$, and the three exclusions are proved at
-variables, as in the lemmas above. The count in Corollary~\ref{cor:count} is a Lean statement about
-the Boolean criterion; the lists of maximal and minimal bases are not Lean statements.
-\item \emph{Not in Lean.} That $B$, $C$, $W$ and $I$ generate the $\lambda I$-terms; confluence;
+combinators. Definability quantifies over all terms $x_i$, and the three non-definability results are proved at
+variables, as in the lemmas above. In Corollary~\ref{cor:count}, Lean states completeness as a Boolean
+function of the six helpers and counts the $64$ assignments on which it is true; the lists of
+maximal and minimal bases are not Lean statements. The names \lean{no\_T\_in\_SBWI} and
+\lean{no\_J\_in\_SBWI} are for the one basis $\{S,B,W,I\}$.
+\item \emph{Not in Lean.} That $B$, $C$, $W$ and $I$ represent every $\lambda I$-term; confluence;
 Remark~\ref{rem:S}. Only part of \lean{WeakBases} is used here: its results on the basis
 $\{S,I\}$ and on Church numerals are not.
 \end{itemize}

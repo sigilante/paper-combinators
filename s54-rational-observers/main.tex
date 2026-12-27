@@ -78,7 +78,7 @@ certified. Along the run of a term without head normal form the arguments freeze
 the output of the automaton constant, the observation never changes again; this \emph{collapse
 criterion} gives one certificate. With it and with others we exclude every observer of bounded
 depth, every observer invariant under head steps, the spine length mod~$2$, and thirteen of the
-sixteen two-state transition tables for both letters. The criterion stops at a definite place. We
+sixteen two-state transition tables for both letters. The criterion does not cover every observer. We
 exhibit four closed terms without head normal form whose runs never show the letter and never
 collapse; a finite certificate that catches one of them where the criterion does not; a term that
 defeats the next certificate; and a family in which the letter first appears arbitrarily late. The
@@ -95,7 +95,8 @@ weak head normal form; the \emph{halting set} is the set of terms that halt. Eac
 \emph{code}, a term that represents it. A set of terms is \emph{semidecidable} if some term $P$ halts
 on the code of $t$ exactly for $t$ in the set, and a function on terms is \emph{computable} if some
 term maps the code of each argument to the code of its value. The halting set is semidecidable and
-its complement is not.
+its complement is not. Identifying these notions with Turing computability is the usual convention
+and is not proved here.
 
 The \emph{head run} $t=t_0,t_1,\dots$ of a term makes the step
 $S\,a\,b\,c\,\vec d\hto a\,c\,(b\,c)\,\vec d$ while the head is $S$ with at least three arguments, and
@@ -112,7 +113,9 @@ of a term $t$ is the output of that state. For a letter $a\in\alpha$, a term $t$
 $A$ and $a$) if $A(t_n)=a$ for some $n\ge0$, and is \emph{eternal} otherwise.
 \end{definition}
 
-Firing counts step $0$: a term whose own observation is $a$ fires.
+Firing counts step $0$: a term whose own observation is $a$ fires. In~\citep{s10,s20} ``fires''
+refers to one fixed marker at the head; that event is one observer in the present sense, and none of
+our theorems covers it.
 
 \begin{definition}\label{def:package}
 A \emph{package} consists of a computable function $e$ from terms to pure terms, a tree automaton
@@ -120,9 +123,10 @@ $A$ and a letter $a$. It \emph{witnesses universality} if for every term $i$, $i
 if $e(i)$ fires.
 \end{definition}
 
-A witnessing package would show that $S$ is universal for this notion of
-observation~\citep{wolfram-cv}. We construct no package and do not exclude all of them; we determine
-for which observers a certificate of eternity closes the question, and where that method ends.
+Wolfram asked whether $S$ alone is universal~\citep{wolfram-cv}. A witnessing package would answer
+yes, for this notion of observation. We construct no package and do not exclude all of them; we
+exclude several classes of observers by certificates of eternity, and show where the collapse
+criterion fails.
 
 \section{The method}\label{sec:method}
 
@@ -190,8 +194,8 @@ collapsing $A$: it tracks the block of the head part and the action of the list.
 a certified run, so that $A(u)\ne a$, then $u$ is eternal: $f$ has no head normal form, so every
 later term of the run of $u$ is $g\,\vL$, and collapse gives it the observation $A(u)$. Hence the
 terms certified by the disjunction of $B$ with the automaton for head normal forms form a
-semidecidable set of eternal terms, which by hypothesis contains every eternal pure term. Apply
-Theorem~\ref{thm:method}.
+semidecidable set of eternal terms. It contains every eternal pure term: those of block~$36$ by
+hypothesis, the others because their runs reach a head normal form. Apply Theorem~\ref{thm:method}.
 \end{proof}
 
 \begin{corollary}\label{cor:collapse}
@@ -208,7 +212,8 @@ instances of the collapse criterion.
 \begin{theorem}\label{thm:other}
 No package witnesses universality if the observation
 \begin{enumerate}
-\item depends only on the term with everything below a fixed depth $d$ removed; or
+\item depends only on the term with everything below a fixed depth $d$ removed
+  (compare~\citep[Corollary on bounded depth]{s18}); or
 \item is invariant under head steps of pure terms: $A(t)=A(u)$ whenever $t\hto u$.
 \end{enumerate}
 \end{theorem}
@@ -319,15 +324,16 @@ step before $6(k+m)+16$ and an even number at that step. Hence for every $N$ som
 block~$36$ fires for $X$ and the letter \emph{true}, and not within its first $N$ steps.
 \end{theorem}
 
-For a term outside block~$36$, and for any observer of bounded depth, each term has a step after
-which it cannot fire for the first time. Theorem~\ref{thm:late} shows that for $X$ and \emph{true}
-no single bound serves all terms of block~$36$. It does not exclude a bound computable from the
-term, and it does not show that firing for $X$ is undecidable.
+Theorem~\ref{thm:late} shows that for $X$ and \emph{true} no single number of steps serves all
+terms of block~$36$. It does not exclude a bound computable from the term, and it does not show that
+firing for $X$ is undecidable.
 
 \section{What is open}\label{sec:open}
 
 We do not know whether a witnessing package exists for the five pairs left by
-Theorem~\ref{thm:two}, for $M$ with the letter $3$, or for $P$ with the letter $2$. For $X$ both
+Theorem~\ref{thm:two}, for $M$ with any letter, or for $P$ with the letter $2$; the list is not
+exhaustive. (By Theorem~\ref{thm:witnesses}, $w_{18}$ is eternal for $M$ and the odd letters and
+$t_{13}$ for $M$ and the even ones, so collapse fails for $M$ with every letter.) For $X$ both
 letters have eternal terms of block~$36$, so the collapse criterion cannot close either; for the
 letter \emph{true} the first firing can also come arbitrarily late, so no search to a fixed depth
 closes that case. We do not know whether firing for $X$ or for $P$ is decidable on pure terms, nor
@@ -341,10 +347,10 @@ The results are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, on \
 \lean{FireNonCollapsing}, \lean{FireSubgrammar} and \lean{FireCertComplete}.
 
 \begin{itemize}
-\item \emph{Authorship.} The modules were written by the Google Gemini 4 Neon author, running as a
-separate session of this research program. The Claude Fable author wrote this manuscript from the
-declarations. The commits name only the human committer, so this attribution rests on the sessions'
-own records.
+\item \emph{Authorship.} The commits of \lean{Univwild} name Claude Opus 5.5 as co-author. The nine
+\lean{Fire} modules were written by the Google Gemini 4 Neon author, running as a separate session of
+this research program; their commits name only the human committer, so that attribution rests on
+the sessions' own records. The Claude Fable author wrote this manuscript from the declarations.
 
 \item \emph{Correspondence.} Theorem~\ref{thm:method} is \lean{Univwild.not\_universal\_of\_certifiable}.
 Theorem~\ref{thm:engine} is \lean{FireGlobal.no\_package\_of\_bot\_cert\_aut}, with
@@ -379,7 +385,7 @@ The numbers of leaves in the subscripts of $w_{18},t_{13},w_9,w_{10}$ and ``sixt
 inspection of the definitions. For $G$ the Lean proves that an accepted term has the described form;
 the converse is not declared. The proofs printed for Theorems~\ref{thm:engine}
 and~\ref{thm:collapse} are summaries. The remarks after Theorem~\ref{thm:late} about what it does
-not show are ours.
+not show, and the remark in Section~\ref{sec:open} about $M$, are ours.
 
 \item \emph{Not printed.} The modules' own commentary makes some claims that no declaration proves,
 and we have left them out: that a grammar extending $G_2$ is closed under head steps, and that $b$

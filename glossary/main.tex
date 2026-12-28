@@ -4389,7 +4389,8 @@ for every $n_0$ there is $n>n_0$ with $A_{n-1}\in\{X,U\}$ and $W_{n-1}$ self-dea
 
 \section*{Part III.\texorpdfstring{\quad}{ } Terms of the SI-series}
 
-The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI5. Their
+The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI5. SI5 drops the
+assumption that $S$ is present. Their
 entries are kept apart from Part~I, which covers the papers of the S-series.
 
 \begin{entry}{g:si-basis}{basis, helper; over a basis}{2026-12-28}
@@ -4414,7 +4415,7 @@ be taken apart. The floor of SI3 holds for it as for the numeral terms. \see{g:s
 \src{SI5, Cor.~2 and Fig.~1}
 \lean{\texttt{FullTable.table7\_counts}}
 A set of the seven combinators $S$, $B$, $C$, $W$, $T$, $I$, $J$ that defines none outside itself.
-There are $47$ among the $128$ sets; the $21$ that contain $S$ are the closed helper sets of SI4. The
+There are $47$ among the $128$ sets; the $21$ that contain $S$ are the sets $\{S\}\cup H$ with $H$ a closed helper set of SI4. The
 full set is one of them and so is the intersection of any two, so they form a lattice, drawn in SI5
 with $108$ covering lines. Lean proves the count; the list, the lattice and the figure are computed
 by scripts from the criteria. The working name is this glossary's. \see{g:si-closed-set},
@@ -4453,8 +4454,9 @@ series. \see{g:si-defines}, \see{g:si-table}
 A set of the seven combinators defines all seven if and only if it contains $I$, one of $C$, $T$,
 $J$, one of $S$, $W$, $J$, and one of $B$, $J$; this form is in Lean. Equivalently it lies in none of
 $\{S,B,W,I\}$, $\{B,C,T,I\}$, $\{S,C,W,T,I\}$, $\{S,B,C,W,T,J\}$, the four closed bases just below
-the full set; this form is proved in the paper only. Compare the complete bases of SI1, which
-contain $S$ and need not define $T$ or $J$. \see{g:si-complete}, \see{g:si-closed-basis}
+the full set; this form is proved in the paper only. SI1 calls a basis complete if it defines
+$B$, $C$, $W$ and $I$; for a basis that contains $S$ the two notions agree, by the two criteria
+(an inference of this glossary, stated in neither paper). \see{g:si-complete}, \see{g:si-closed-basis}
 \end{entry}
 
 \begin{entry}{g:si-defines}{defines (a combinator)}{2026-12-28}
@@ -4503,14 +4505,14 @@ keeps (P) and does not lower the weight. \see{g:si-floor}
 \end{entry}
 
 \begin{entry}{g:si-min-set}{minimal defining set; the table of seven}{2026-12-28}
-\src{SI5, Thm.~1}
+\src{SI5, Thm.~1, Cor.~2 and Remark~10}
 \lean{\texttt{FullTable.def7\_iff}, \texttt{FullTable.pos7}, \texttt{FullTable.conv7\_iff}}
 A set of the seven combinators defines $X$ if and only if it contains one of the minimal defining
 sets of $X$. For $S$: $S$, $IJ$, $TJ$, $BCJ$, $BCW$, $BWT$. For $B$: $B$, $IJ$, $TJ$. For $C$: $C$,
 $BT$, $IJ$, $TJ$. For $W$: $W$, $CJ$, $SC$, $IJ$, $TJ$, $ST$. For $T$: $T$, $CI$, $IJ$. For $I$: $I$.
 For $J$: $J$, $SBC$, $BCW$, $SBT$, $BWT$. In $170$ of the $448$ pairs of a set and a combinator
 outside it the answer is yes. The same table holds for conversion. With $S$ present it is the table
-of helpers of SI4. \see{g:si-table}, \see{g:si-s-negatives}
+of helpers of SI4 (checked by evaluation, not a Lean theorem). \see{g:si-table}, \see{g:si-s-negatives}
 \end{entry}
 
 \begin{entry}{g:si-model-D}{model $D$ (words and letters); value}{2026-12-28}
@@ -4563,10 +4565,10 @@ definable. \see{g:si-closed-set}, \see{g:si-tj}
 \src{SI5, Lemmas~5--9}
 \lean{\texttt{FullTable.varCount\_eq\_step}, \texttt{argOne\_step}, \texttt{scan\_step}, \texttt{argYZ\_back}, \texttt{closure3}}
 Five ways a set fails to define $S$. (1) Inside $\{B,C,T,I\}$: every step keeps the number of variable
-occurrences, and $x\,z\,(y\,z)$ has four. (2) Inside $\{C,W,T,I\}$: every argument holds at most one
+occurrences, and $x\,z\,(y\,z)$ has four where $F\,x\,y\,z$ has three. (2) Inside $\{C,W,T,I\}$: every argument holds at most one
 variable. (3) Inside $\{B,W,I\}$: the first $y$ stays before the first $z$. (4) Inside
-$\{C,W,J\}$: no step creates $y\,z$ as an argument. (5) Inside $\{B,W,J\}$: only three terms
-reduce to $x\,z\,(y\,z)$, and none is $F\,x\,y\,z$. The first two are cases of theorems of Craig, as
+$\{C,W,J\}$: no step creates $y\,z$ as an argument. (5) Inside $\{B,W,J\}$: at most three terms,
+listed in SI5, reduce to $x\,z\,(y\,z)$, and none is $F\,x\,y\,z$. The first two are cases of theorems of Craig, as
 SI5 notes. \see{g:si-min-set}
 \end{entry}
 
@@ -4579,11 +4581,12 @@ not define $B$, by reduction.
 \end{entry}
 
 \begin{entry}{g:si-tj}{$T$ and $J$ without $I$; the terms $R$, $C'$, $Q$, $B'$}{2026-12-28}
-\src{SI4, Prop.~3 and Remark~4}
+\src{SI4, Prop.~3 and Remarks~4 and~11}
 \lean{\texttt{HelperTable.C\_tj\_spec}, \texttt{HelperTable.B\_tj\_spec}, \texttt{HelperTable.S\_tj\_spec}}
 $R=J\,T$ has $R\,x\,y\,z\twoheadrightarrow y\,z\,x$; $C'=R\,R\,R$ behaves as $C$; $Q=J\,(C'\,T)$ has
 $Q\,x\,y\,z\twoheadrightarrow x\,(z\,y)$; $B'=C'\,(Q\,C')\,Q$ behaves as $B$. $C'$ is Church's $\gamma$, and $B'$ is his $\beta=\gamma\,(J\,I\,\gamma)\,(J\,I)$ with $Q$ in the place of $J\,I$
-(Church 1941, \S15, after Rosser); that one change removes $I$. $T$ and $J$ alone also define $W$ and $S$; they do not define $I$.
+(Church 1941, \S15). With $T$ given (in Church $T$ is $J\,I\,I$), that one change removes $I$. SI4
+describes the derivation as adapted from Rosser's, from $I$ and $J$. $T$ and $J$ alone also define $W$ and $S$; they do not define $I$.
 \end{entry}
 
 \bibliographystyle{plainnat}

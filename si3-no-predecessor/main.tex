@@ -1,7 +1,6 @@
 %% SI3: no predecessor over {S,B,W,I}.  Third paper of the SI-series (S plus non-erasing combinators).
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski, Ski/ChurchFloor.lean (branch skiadj/church-floor, commit d0644e8; NOT yet on
-%%   master: update \leancommit on merge), Ski/SI3Decidability.lean Part 1, Ski/CubeInterior.lean
+%% Sources: lean-ski, Ski/ChurchFloor.lean (commit d0644e8; on master since lean-ski #220), Ski/SI3Decidability.lean Part 1, Ski/CubeInterior.lean
 %%   Part 2, Ski/WeakBases.lean (on master).
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:floor ....... ChurchFloor.floor_terms (Lean's churchSBI n is the paper's numeral n + 1)
@@ -291,11 +290,9 @@ basis fixes the rightmost leaf of a term~\citep{si1}.
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
 Theorem~\ref{thm:floor}, its corollary, Lemma~\ref{lem:marks} and the last reduction of
-Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}, at this writing on the branch
-\lean{skiadj/church-floor}. Remark~\ref{rem:box} and the rest of Proposition~\ref{prop:C} are in
+Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box} and the rest of Proposition~\ref{prop:C} are in
 \lean{Ski/SI3Decidability.lean}, and Proposition~\ref{prop:has} and Remark~\ref{rem:pair} in
-\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}; these three modules are on
-\lean{master}.
+\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author wrote the three modules on

@@ -1,0 +1,385 @@
+%% SI5: which of seven combinators define which.  Fifth paper of the SI-series.
+%% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
+%% Sources: lean-ski, Ski/FullTable.lean (branch skiadj/full-table, commit 5274103, lean-ski PR #223;
+%%   NOT yet on master: update \leancommit on merge); Ski/HelperTable.lean, Ski/BConfluence.lean,
+%%   Ski/ConvUpgrade.lean and the modules they use (on master).
+%% Paper-to-Lean map (binders read at the commit):
+%%   thm:table ....... FullTable.def7_iff (pos7, neg7, pos7_sound, neg7_sound); conv7_iff for conversion
+%%   cor:counts ...... FullTable.table7_counts (128; 448; 170; 47).  The LIST of 47 and Table tab:all
+%%                     are printed by notes/checks/si4/table7c.py from the criteria, NOT by Lean.
+%%   prop:terms (1) .. FullTable.CC_spec, CCC_spec, P_cj_spec, core_cj, G_cj_spec, W_cj_spec
+%%   prop:terms (2) .. FullTable.S_of_spec
+%%   prop:terms (3) .. FullTable.J_of2_spec
+%%   lem:linear ...... FullTable.varCount_eq_step, not_defS_linear, not_defW_linear, not_defJ_linear
+%%   lem:onevar ...... FullTable.argOne_step, oneVar_step, not_defS_noBJ
+%%   lem:first ....... FullTable.scan_step, scan_idem, not_defS_noCTJ
+%%   lem:argyz ....... FullTable.argYZ_back, no_pred_yz, not_defS_noBTI
+%%   lem:three ....... FullTable.pred_T1, pred_T2, pred_T3, closure3, not_defS_noCTI
+%%   cited from SI4 .. HelperTable.* (constructions and negatives; none assumes S in Lean)
+%% NOT IN LEAN, and said so: the list of closed bases and Table tab:all; that the criteria restrict
+%%   to those of SI4 when S is present (checked by evaluation in a scratch file, not a theorem);
+%%   minimality of any term.
+%% HOW FOUND: 429 of 448 cells from existing theorems; 10 closed by three invariants (linear, one
+%%   variable per argument, first y before first z); the last 7 proposed in one brainstorming pass
+%%   (Poet: W from C and J; the two arguments for {C,W,J} and {B,W,J}), each re-derived by hand.
+%% PRIOR WORK, how far read: as SI4; no search made for W from C and J.
+%% TODO before merge: Grammarian, Witchhunter; glossary; README; Hub line.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{5274103}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\red}{\twoheadrightarrow}
+
+\title[Which of Seven Combinators Define Which]{Which of Seven Non-Erasing Combinators\\ Define
+Which}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+For every set of the combinators $S$, $B$, $C$, $W$, $T$, $I$, $J$ and each of the seven, we
+decide whether the set defines it by reduction. The answer is a list of minimal defining sets:
+for instance $S$ is definable exactly from the sets that contain $S$, or $I$ and $J$, or $T$ and
+$J$, or $B$, $C$ and $J$, or $B$, $C$ and $W$, or $B$, $W$ and $T$. The fourth paper of this
+series did this for sets that contain $S$; here $S$ is not assumed. The new defining term is
+for $W$ from $C$ and $J$ alone. The new negative results all concern $S$ and use five
+arguments: a count of variables, two invariants of reducts, an argument that no step creates,
+and a list of the three terms that reduce to $x\,z\,(y\,z)$. Of the $448$ pairs of a set and a
+combinator outside it, $170$ have the answer yes, and $47$ of the $128$ sets define nothing
+outside themselves. The criteria and the counts are checked in Lean~4, for reduction and for
+conversion.
+\end{abstract}
+\maketitle
+
+\section{The table}\label{sec:intro}
+
+Terms are built by application from variables and the seven combinators of
+Table~\ref{tab:rules}. A \emph{basis} is any set $\cB$ of these combinators. A $\cB$-step
+contracts, at any position, a redex of a combinator in $\cB$, and $\red_\cB$ is the reflexive
+and transitive closure of the step. A term is \emph{over} $\cB$ if it has no variables and all
+its combinators lie in $\cB$. A basis \emph{defines} a combinator $X$ with rule
+$X\,x_1\cdots x_n\to r$ if some term $F$ over $\cB$ has $F\,x_1\cdots x_n\red_\cB r$ for all terms
+$x_1,\dots,x_n$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{\qquad\qquad}ll@{}}
+\toprule
+$S\,x\,y\,z$ & $x\,z\,(y\,z)$ & $W\,x\,y$ & $x\,y\,y$\\
+$B\,x\,y\,z$ & $x\,(y\,z)$ & $T\,x\,y$ & $y\,x$\\
+$C\,x\,y\,z$ & $x\,z\,y$ & $I\,x$ & $x$\\
+ & & $J\,x\,y\,z\,w$ & $x\,y\,(x\,w\,z)$\\
+\bottomrule
+\end{tabular}
+\caption{The seven combinators and their rules.}\label{tab:rules}
+\end{table}
+
+The fourth paper of this series~\citep{si4} decides, for a basis that contains $S$, which of the
+other six combinators it defines. This paper drops the assumption.
+
+\begin{theorem}[\lean{FullTable.def7\_iff}]\label{thm:table}
+A basis $\cB$ defines a combinator if and only if $\cB$ contains one of the sets listed for it,
+written without braces and commas:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+$S$: & $S$, \ $IJ$, \ $TJ$, \ $BCJ$, \ $BCW$, \ $BWT$;\\
+$B$: & $B$, \ $IJ$, \ $TJ$;\\
+$C$: & $C$, \ $BT$, \ $IJ$, \ $TJ$;\\
+$W$: & $W$, \ $CJ$, \ $SC$, \ $IJ$, \ $TJ$, \ $ST$;\\
+$T$: & $T$, \ $CI$, \ $IJ$;\\
+$I$: & $I$;\\
+$J$: & $J$, \ $SBC$, \ $BCW$, \ $SBT$, \ $BWT$.
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{corollary}[\lean{FullTable.table7\_counts}]\label{cor:counts}
+There are $448$ pairs of a basis and a combinator outside it; the basis defines the combinator
+in $170$ of them. Exactly $47$ of the $128$ bases define no combinator outside themselves:
+\[
+\begin{gathered}
+  \emptyset,\ S,\ B,\ C,\ W,\ T,\ I,\ J,\ SB,\ SW,\ SI,\ SJ,\ BC,\ BW,\ BI,\ BJ,\\
+  CW,\ CT,\ WT,\ WI,\ WJ,\ TI,\ SBW,\ SBI,\ SBJ,\ SCW,\ SWT,\ SWI,\\
+  SWJ,\ BCT,\ BWI,\ BWJ,\ CWT,\ CWJ,\ CTI,\ WTI,\ SBWI,\ SBWJ,\\
+  SCWT,\ SCWJ,\ SWTI,\ BCTI,\ CWTI,\ SBCWJ,\ SCWTI,\\
+  SBCWTJ,\ SBCWTIJ .
+\end{gathered}
+\]
+\end{corollary}
+
+Table~\ref{tab:all} lists, for every basis, the combinators outside it that it defines. When
+$S$ is in the basis the lines of the theorem for the other six are the criteria
+of~\citep{si4}. Two readings:
+\begin{itemize}
+\item $C$ and $J$ define $W$ (Proposition~\ref{prop:terms}); so $\{B,C,J\}$ defines $S$, by the
+classical term for $S$ from $B$, $C$ and $W$. Neither $I$ nor $T$ is used.
+\item Each of $B$, $C$, $T$ is definable without itself only with the help of $J$, $T$ or $I$;
+$I$ is definable only from itself.
+\end{itemize}
+
+\begin{table}[p]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{\quad\ }ll@{\quad\ }ll@{\quad\ }ll@{}}
+\toprule
+basis & defines & basis & defines & basis & defines & basis & defines\\
+\midrule
+$\emptyset$ & -- & $SBI$ & -- & $SBCW$ & $J$ & $CWIJ$ & $SBT$\\
+$S$ & -- & $SBJ$ & -- & $SBCT$ & $WJ$ & $CTIJ$ & $SBW$\\
+$B$ & -- & $SCW$ & -- & $SBCI$ & $WTJ$ & $WTIJ$ & $SBC$\\
+$C$ & -- & $SCT$ & $W$ & $SBCJ$ & $W$ & $SBCWT$ & $J$\\
+$W$ & -- & $SCI$ & $WT$ & $SBWT$ & $CJ$ & $SBCWI$ & $TJ$\\
+$T$ & -- & $SCJ$ & $W$ & $SBWI$ & -- & $SBCWJ$ & --\\
+$I$ & -- & $SWT$ & -- & $SBWJ$ & -- & $SBCTI$ & $WJ$\\
+$J$ & -- & $SWI$ & -- & $SBTI$ & $CWJ$ & $SBCTJ$ & $W$\\
+$SB$ & -- & $SWJ$ & -- & $SBTJ$ & $CW$ & $SBCIJ$ & $WT$\\
+$SC$ & $W$ & $STI$ & $W$ & $SBIJ$ & $CWT$ & $SBWTI$ & $CJ$\\
+$SW$ & -- & $STJ$ & $BCW$ & $SCWT$ & -- & $SBWTJ$ & $C$\\
+$ST$ & $W$ & $SIJ$ & $BCWT$ & $SCWI$ & $T$ & $SBWIJ$ & $CT$\\
+$SI$ & -- & $BCW$ & $SJ$ & $SCWJ$ & -- & $SBTIJ$ & $CW$\\
+$SJ$ & -- & $BCT$ & -- & $SCTI$ & $W$ & $SCWTI$ & --\\
+$BC$ & -- & $BCI$ & $T$ & $SCTJ$ & $BW$ & $SCWTJ$ & $B$\\
+$BW$ & -- & $BCJ$ & $SW$ & $SCIJ$ & $BWT$ & $SCWIJ$ & $BT$\\
+$BT$ & $C$ & $BWT$ & $SCJ$ & $SWTI$ & -- & $SCTIJ$ & $BW$\\
+$BI$ & -- & $BWI$ & -- & $SWTJ$ & $BC$ & $SWTIJ$ & $BC$\\
+$BJ$ & -- & $BWJ$ & -- & $SWIJ$ & $BCT$ & $BCWTI$ & $SJ$\\
+$CW$ & -- & $BTI$ & $C$ & $STIJ$ & $BCW$ & $BCWTJ$ & $S$\\
+$CT$ & -- & $BTJ$ & $SCW$ & $BCWT$ & $SJ$ & $BCWIJ$ & $ST$\\
+$CI$ & $T$ & $BIJ$ & $SCWT$ & $BCWI$ & $STJ$ & $BCTIJ$ & $SW$\\
+$CJ$ & $W$ & $CWT$ & -- & $BCWJ$ & $S$ & $BWTIJ$ & $SC$\\
+$WT$ & -- & $CWI$ & $T$ & $BCTI$ & -- & $CWTIJ$ & $SB$\\
+$WI$ & -- & $CWJ$ & -- & $BCTJ$ & $SW$ & $SBCWTI$ & $J$\\
+$WJ$ & -- & $CTI$ & -- & $BCIJ$ & $SWT$ & $SBCWTJ$ & --\\
+$TI$ & -- & $CTJ$ & $SBW$ & $BWTI$ & $SCJ$ & $SBCWIJ$ & $T$\\
+$TJ$ & $SBCW$ & $CIJ$ & $SBWT$ & $BWTJ$ & $SC$ & $SBCTIJ$ & $W$\\
+$IJ$ & $SBCWT$ & $WTI$ & -- & $BWIJ$ & $SCT$ & $SBWTIJ$ & $C$\\
+$SBC$ & $WJ$ & $WTJ$ & $SBC$ & $BTIJ$ & $SCW$ & $SCWTIJ$ & $B$\\
+$SBW$ & -- & $WIJ$ & $SBCT$ & $CWTI$ & -- & $BCWTIJ$ & $S$\\
+$SBT$ & $CWJ$ & $TIJ$ & $SBCW$ & $CWTJ$ & $SB$ & $SBCWTIJ$ & --\\
+\bottomrule
+\end{tabular}
+\caption{For each of the $128$ bases, the combinators outside it that it defines. Sets are
+written without braces and commas.}\label{tab:all}
+\end{table}
+
+\section{The defining terms}\label{sec:terms}
+
+The terms of~\citep{si1,si4} give most of the positive side: $S\,T$ and
+$C\,(S\,(C\,C)\,(C\,C))$ for $W$; $C\,I$ for $T$; the term for $C$ from $B$ and $T$; Rosser's
+terms from $I$ and $J$; and the terms for $C$, $B$, $W$ and $S$ from $T$ and $J$. None of their
+reductions uses a combinator that is not named. Three more are needed.
+
+\begin{proposition}\label{prop:terms}
+In each case the reduction holds for all terms $x,y,z,w$.
+\begin{enumerate}
+\item \textup{($C$, $J$; \lean{FullTable.W\_cj\_spec})} Let $P=J\,C\,(C\,J)$ and
+$G=C\,(C\,(C\,(C\,P\,C)\,C)\,C)\,C$. Then $C\,G\,x\,y\red x\,y\,y$, by steps of $C$ and $J$.
+\item \textup{($B$, and terms $c$, $w$ with $c\,x\,y\,z\red x\,z\,y$ and $w\,x\,y\red x\,y\,y$;
+\lean{S\_of\_spec})}
+\[ B\,(B\,(B\,w)\,c)\,(B\,B)\,x\,y\,z\red x\,z\,(y\,z). \]
+\item \textup{($B$, and terms $s$, $c$ with $s\,x\,y\,z\red x\,z\,(y\,z)$ and
+$c\,x\,y\,z\red x\,z\,y$; \lean{J\_of2\_spec})}
+\[ s\,(B\,c\,(B\,(B\,B)\,(B\,B)))\,c\,x\,y\,z\,w\red x\,y\,(x\,w\,z). \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Write $X=C\,C\,y$. Then $X\,b\,c\to C\,b\,y\,c\to b\,c\,y$, and $X\,C\to C\,C\,y=X$. First,
+$C\,G\,x\,y\to G\,y\,x$, and four steps of the form $C\,a\,C\,y\to a\,y\,C$ give
+$G\,y\red P\,y\,C\,C\,C\,C$. Next,
+\[
+  P\,y\,C\,C=J\,C\,(C\,J)\,y\,C\,C\to C\,(C\,J)\,X\,C\to C\,J\,C\,X\to J\,X\,C .
+\]
+So $G\,y\,x\red J\,X\,C\,C\,C\,x$, and
+\[
+  J\,X\,C\,C\,C\,x\to X\,C\,(X\,C\,C)\,x\red X\,X\,x\to C\,X\,y\,x\to X\,x\,y\red x\,y\,y ,
+\]
+using $X\,C\to X$ three times.
+
+(2) $B\,(B\,(B\,w)\,c)\,(B\,B)\,x\to B\,(B\,w)\,c\,(B\,B\,x)\to B\,w\,(c\,(B\,B\,x))$; with $y$,
+this is $w\,(c\,(B\,B\,x)\,y)$; with $z$, it reduces to $c\,(B\,B\,x)\,y\,z\,z\red
+B\,B\,x\,z\,y\,z\to B\,(x\,z)\,y\,z\to x\,z\,(y\,z)$.
+
+(3) This is the term of~\citep{si4} for $J$ from $S$, $B$ and $C$, with $s$ in the place of
+$S$; its reduction uses $S$ only through $S\,a\,b\,x\red a\,x\,(b\,x)$.
+\end{proof}
+
+\section{The negative results}\label{sec:neg}
+
+For $B$, $C$, $W$, $T$, $I$ and $J$ the negative results of~\citep{si1,si4} suffice, with one
+addition, Lemma~\ref{lem:linear}. Their statements name the combinators that must be absent,
+and none of their proofs uses the presence of $S$. For $S$ five lemmas are needed. In all of
+them $x$, $y$, $z$ are distinct variables and $F$ is a term over the basis.
+
+\begin{lemma}[\lean{FullTable.varCount\_eq\_step}]\label{lem:linear}
+A basis $\cB\subseteq\{B,C,T,I\}$ defines none of $S$, $W$ and $J$.
+\end{lemma}
+
+\begin{proof}
+Each variable occurs once on each side of the rules of $B$, $C$, $T$ and $I$, so a step keeps
+the number of occurrences of every variable. The right sides of the rules of $S$, $W$ and $J$
+repeat a variable.
+\end{proof}
+
+\begin{lemma}[\lean{FullTable.argOne\_step}, \lean{not\_defS\_noBJ}]\label{lem:onevar}
+Let $\cB\subseteq\{C,W,T,I\}$. In every reduct of $F\,x\,y\,z$, each argument contains at most
+one of the variables $x$, $y$, $z$. So $\cB$ does not define $S$.
+\end{lemma}
+
+\begin{proof}
+An \emph{argument} of a term is the right part of an application in it. In $F\,x\,y\,z$ the
+arguments are $x$, $y$, $z$ and those inside $F$, which have no variables. Let $t\to u$ and let
+$a$ be an argument of $u$. If the step is inside $a$, then $a$ comes from an argument of $t$ with
+the same variables, since no step creates or removes a variable. Otherwise $a$ is an argument
+of $t$, or lies in the right side of the rule: in $a\,c\,b$, $a\,b\,b$ and $b\,a$ every argument
+is one of the rule's own arguments, or lies inside one. The argument $y\,z$ of $x\,z\,(y\,z)$
+contains two variables.
+\end{proof}
+
+The rules of $S$, $B$ and $J$ are the ones that form a new argument out of two.
+
+\begin{lemma}[\lean{FullTable.scan\_step}, \lean{not\_defS\_noCTJ}]\label{lem:first}
+Let $\cB\subseteq\{B,W,I\}$. In every reduct of $F\,x\,y\,z$, read from left to right, an
+occurrence of $y$ comes before every occurrence of $z$. So $\cB$ does not define $S$.
+\end{lemma}
+
+\begin{proof}
+The rules of $B$ and $I$ keep the left-to-right sequence of variable occurrences, and
+$W\,a\,b\to a\,b\,b$ repeats the part that belongs to $b$ in place. Repeating a part of a
+sequence does not change which of $y$ and $z$ occurs first. In $F\,x\,y\,z$ it is $y$, and in
+$x\,z\,(y\,z)$ it is $z$.
+\end{proof}
+
+\begin{lemma}[\lean{FullTable.argYZ\_back}, \lean{not\_defS\_noBTI}]\label{lem:argyz}
+Let $\cB\subseteq\{C,W,J\}$. If $t\to_\cB u$ and $u$ has an argument equal to $y\,z$, so has $t$.
+So $\cB$ does not define $S$.
+\end{lemma}
+
+\begin{proof}
+No term steps to $y\,z$: the right sides $a\,c\,b$, $a\,b\,b$ and $a\,b\,(a\,d\,c)$ have an
+application as left part, and nothing steps to a variable. So the argument $y\,z$ of $u$ does
+not arise by a step inside an argument. If it lies in the right side of the rule, it is one of
+the rule's arguments or lies inside one, or it is the new argument $a\,d\,c$ of $J$; but
+$a\,d\,c=y\,z$ would make $a\,d$ a variable. The term $x\,z\,(y\,z)$ has the argument $y\,z$,
+and $F\,x\,y\,z$ has not.
+\end{proof}
+
+\begin{lemma}[\lean{FullTable.closure3}, \lean{not\_defS\_noCTI}]\label{lem:three}
+Let $\cB\subseteq\{B,W,J\}$. The terms that reduce to $x\,z\,(y\,z)$ are
+\[
+  x\,z\,(y\,z),\qquad B\,(x\,z)\,y\,z,\qquad B\,B\,x\,z\,y\,z .
+\]
+None is $F\,x\,y\,z$, so $\cB$ does not define $S$.
+\end{lemma}
+
+\begin{proof}
+If $t\to u$, some subterm of $u$ is the right side of a rule: $a\,(b\,c)$, $a\,b\,b$ or
+$a\,b\,(a\,d\,c)$. In $x\,z\,(y\,z)$ only the whole term fits, as $a\,(b\,c)$ with $a=x\,z$:
+the predecessor is $B\,(x\,z)\,y\,z$. In that term the subterms are $B\,(x\,z)$,
+$B\,(x\,z)\,y$ and the whole, besides $x\,z$; only $B\,(x\,z)$ fits, as $a\,(b\,c)$ with $a=B$:
+the predecessor is $B\,B\,x\,z\,y\,z$. There every argument is a variable or $B$, so no
+subterm ends in an application, and no two successive arguments are equal, so none is
+$a\,b\,b$. In the three terms the last three arguments are not $x$, $y$, $z$ in this order.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:table}]
+\emph{If.} A combinator in $\cB$ is defined by itself. For the other sets: $S$ from $IJ$ and
+from $TJ$ by~\citep{si1,si4}, and from $BCJ$, $BCW$ and $BWT$ by
+Proposition~\ref{prop:terms}(2), with $c$ and $w$ the combinators or the terms for them. $B$,
+$C$ and $T$ as in~\citep{si4}. $W$ from $CJ$ by Proposition~\ref{prop:terms}(1), and from the
+other sets as in~\citep{si4}. $J$ by Proposition~\ref{prop:terms}(3), with $s$ and $c$ the
+combinators or the terms for them.
+
+\emph{Only if.} Suppose $\cB$ contains none of the sets listed for a combinator.
+\begin{itemize}
+\item $S$. If $J\notin\cB$: either $W\notin\cB$ (Lemma~\ref{lem:linear}), or $B\notin\cB$
+(Lemma~\ref{lem:onevar}), or $B,W\in\cB$, and then $C,T\notin\cB$ (Lemma~\ref{lem:first}). If
+$J\in\cB$, then $I,T\notin\cB$, and either $B\notin\cB$ (Lemma~\ref{lem:argyz}) or
+$C\notin\cB$ (Lemma~\ref{lem:three}).
+\item $B$. Either $J\notin\cB$, or $T,I\notin\cB$: both cases are in~\citep{si4}.
+\item $C$. If $T\in\cB$, then $B,J\notin\cB$; if $T\notin\cB$, then $J\notin\cB$ or
+$I\notin\cB$: all three cases are in~\citep{si4}.
+\item $W$. Here $W\notin\cB$. If $S,J\notin\cB$, Lemma~\ref{lem:linear} applies. Otherwise
+$T\notin\cB$ and $C\notin\cB$, and then $J\notin\cB$ or $I\notin\cB$: both cases are
+in~\citep{si4}.
+\item $T$ and $I$: as in~\citep{si4}.
+\item $J$. Either $B\notin\cB$, or $C,T\notin\cB$, both in~\citep{si4}; or $S,W\notin\cB$
+(Lemma~\ref{lem:linear}).
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Conversion]\label{rem:conv}
+The rules are confluent \textup{(\lean{BConfluence.church\_rosser})} and the right sides of the
+seven rules, at distinct variables, are normal forms. So a basis defines $X$ if and only if some
+term $F$ over it has $F\,x_1\cdots x_n$ convertible to the right side of the rule of $X$ at
+distinct variables \textup{(\lean{FullTable.conv7\_iff})}.
+\end{remark}
+
+\begin{remark}[What is new]\label{rem:new}
+With~\citep{si4} this settles definability among these seven combinators. We know no reference
+for the term of Proposition~\ref{prop:terms}(1) or for the table; we have made no search of the
+literature for them, and the term is simple enough to be known. The term of
+Proposition~\ref{prop:terms}(2) is the classical one for $S$ from $B$, $C$ and $W$. The
+combinator $K$ and other erasing combinators are outside the family.
+\end{remark}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
+Theorem~\ref{thm:table}, its corollary, Proposition~\ref{prop:terms} and
+Lemmas~\ref{lem:linear}--\ref{lem:three} are in \lean{Ski/FullTable.lean}, at this writing on the
+branch \lean{skiadj/full-table}. The results cited from~\citep{si1,si4} and confluence are in
+modules on \lean{master}.
+
+\begin{itemize}
+\item \emph{Authorship.} Claude Fable wrote \lean{FullTable} and this paper. Google Gemini 4
+Neon, in a separate session of this research program, wrote \lean{WeakBases} and
+\lean{CubeInterior}, which the cited results use; the commits to those files name only the
+human committer, so the attribution rests on the program's records.
+\item \emph{Axioms and gate.} \lean{FullTable} has $46$ theorems, all in the repository's
+\lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
+\lean{def7\_iff} uses both. The package builds with the module.
+\item \emph{Statements.} In Lean a basis is a Boolean function on the seven combinators. The
+criteria are one Boolean function \lean{pos7} of the combinator and the seven membership bits,
+and \lean{def7\_iff} says that the basis defines the combinator if and only if \lean{pos7} is
+true. A second function \lean{neg7} collects the negative lemmas, and the proof checks by
+evaluation that one of the two holds in every case. Definability quantifies over all terms
+$x_i$; the negative lemmas of this paper are proved at fixed distinct variables. In
+Lemma~\ref{lem:first} Lean scans the leaves with a three-state function in place of the sequence
+of occurrences. \lean{table7\_counts} counts the cases in which \lean{pos7} holds.
+\item \emph{Not in Lean.} The list of the $47$ bases in Corollary~\ref{cor:counts} and
+Table~\ref{tab:all}, which a script prints from the criteria; that the criteria are those
+of~\citep{si4} when $S$ is present, which was checked by evaluation outside the repository;
+the two readings after the corollary, as statements.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

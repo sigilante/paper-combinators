@@ -15,15 +15,17 @@
 %%   lem:lastz ....... HelperTable.lastZ_step, lastZ_steps, not_defC_noBJ
 %%   lem:noJ ......... HelperTable.B_of_spec, defB_of_defJ, no_J_without_BJ
 %%   lem:model ....... CubeInterior.evalMSBCWJ_bconv, no_T_in_SBCWJ; HelperTable.not_defT_noI
-%%   lem:sbi ......... CubeInterior.no_W_in_SBI (NoW_SBI); HelperTable.not_defW_noJ.  The proof of
-%%                     preservation is NOT printed.
+%%   lem:sbi ......... CubeInterior.no_W_in_SBI (NoW_SBI); HelperTable.not_defW_noJ.  The proof is
+%%                     printed (2026-12-28), as the hand form of the Lean invariant.
 %%   cited from SI1 .. WeakBases.no_I_without_I; HelperComplete.no_C_without_CTJ, no_B_without_BJ;
 %%                     WeakBases.evalM2_bconv (T and J inside {S,B,W,I}); the Rosser terms *_ij;
 %%                     HelperComplete.C_bt_spec; WeakBases.W_st_spec
 %% NOT IN LEAN, and said so: the list of closed sets and Table tab:all.
 %% LATER COMMIT c45f3ce (\confcommit): rem:strength ... BConfluence.church_rosser, ConvUpgrade.defconv_iff
-%% PRIOR WORK, how far read: Broda--Damas 1997 as read for SI1; no search made for the terms
-%%   W = C (S (C C) (C C)) or the derivation from T and J.
+%% PRIOR WORK, how far read: Broda--Damas 1997 as read for SI1; W = C (S (C C) (C C)) is Smullyan 1985, ch. 12,
+%%   solution to Problem 14 (read 2026-12-28 in a downloaded copy); for the derivation from T and J a few
+%%   web searches found nothing; Church 1941 sections 12--15 read 2026-12-28 (archive.org scan): gamma = JT(JT)(JT),
+%%   beta = gamma(JI gamma)(JI), omega from gamma, beta, J, T; Rosser 1935, Curry--Feys NOT opened (no access).
 %% HOW FOUND: the table was 168/192 from existing theorems; the 24 open cells were closed in one
 %%   brainstorming pass (Poet), each answer re-derived by hand and then mechanized.
 %%   rem:noS ......... HelperTable.G_tj_spec, W_tj_spec, S_tj_spec, S_tj_inBasis
@@ -128,8 +130,7 @@ letter stands for the statement that it lies in $H$. Then $\cB$ defines
 \end{align*}
 \end{theorem}
 
-The line for $W$ at $H=\{I\}$ and $H=\{B,I\}$ rests on Lemma~\ref{lem:sbi}, whose proof is
-given only in Lean; for $H=\{I\}$ see also~\citep{si2}.
+The line for $W$ at $H=\{I\}$ and $H=\{B,I\}$ rests on Lemma~\ref{lem:sbi}; for $H=\{I\}$ see also~\citep{si2}.
 
 \begin{corollary}[\lean{HelperTable.table\_counts}]\label{cor:counts}
 Of the $192$ pairs $(H,X)$ with $X\notin H$, the basis $\{S\}\cup H$ defines $X$ in $78$. Exactly
@@ -208,7 +209,7 @@ those it does not. Sets are written without braces and commas.}\label{tab:all}
 \begin{proposition}\label{prop:terms}
 In each case the reduction holds for all terms $x,y,z,w$, by steps of the combinators named.
 \begin{enumerate}
-\item \textup{($S$, $C$; \lean{HelperTable.W\_sc\_spec})}
+\item \textup{($S$, $C$; Smullyan~\citep{smullyan}; \lean{HelperTable.W\_sc\_spec})}
 \[ C\,(S\,(C\,C)\,(C\,C))\,x\,y\red x\,y\,y. \]
 \item \textup{($S$, $B$, and a term $c$ with $c\,x\,y\,z\red x\,z\,y$; \lean{J\_of\_spec})}
 \[ S\,(B\,c\,(B\,(B\,B)\,(B\,B)))\,c\,x\,y\,z\,w\red x\,y\,(x\,w\,z). \]
@@ -353,12 +354,50 @@ A basis $\cB\subseteq\{S,B,I\}$ does not define $W$: no term $F$ over $\cB$ has
 $F\,x\,y\red_\cB x\,y\,y$ for distinct variables $x$, $y$.
 \end{lemma}
 
-The Lean proof keeps an invariant of the reducts of $F\,x\,y$ with two clauses. The first is:
-in every subterm $p\,q$ with $x$ in $p$, the term $q$ contains $x$ or $y$. The second is that
-one of the following holds: $x$ occurs at least twice; $y$ occurs at most once; some subterm
-$p\,q$ has $y$ in $p$ and $x$ in $q$; some subterm has no $x$ and at least two occurrences of
-$y$. The term $F\,x\,y$ satisfies both clauses, and $x\,y\,y$ fails the second. We do not print
-the proof that steps preserve the invariant; it is a case analysis, in Lean only.
+\begin{proof}
+Suppose $F\,x\,y=t_0\to t_1\to\dots\to t_n=x\,y\,y$. No rule erases, so the number of
+occurrences of a variable never falls along the path: each $t_i$ has exactly one $x$ and at
+most two $y$, and no step copies a subterm that contains $x$. Read the leaves of a term from
+left to right. A step of $B$ or $I$ keeps the order of the variable leaves; a step
+$S\,a\,b\,c\to a\,c\,(b\,c)$ keeps the order of the leaves of $a$ and $b$, and puts one copy of
+$c$ between them and one after them.
+
+\emph{(P) In every subterm $p\,q$ of $t_i$ with $x$ in $p$, the term $q$ contains $y$.} This
+holds in $F\,x\,y$, whose only such subterm is the whole term. Let $t_i\to t_{i+1}$ contract
+the redex $R$ to $R'$. A subterm $p\,q$ of $t_{i+1}$ that is apart from $R'$, or lies in a copy of an argument
+of $R$, is a subterm of $t_i$. One that contains $R'$ in $p$ or in $q$ comes from a subterm of $t_i$
+with $R$ in that place, and $R'$ has the variables of $R$. The others are the new ones:
+$a\,c$, $b\,c$ and $a\,c\,(b\,c)$ for $S$, and $b\,c$ and $a\,(b\,c)$ for $B$. If $x$ is in
+$a$ or in $b$, then $c$ contains $y$, by (P) for the subterm of $t_i$ that applies $S\,a\,b$,
+or $B\,a\,b$, to $c$; this settles $a\,c$ and $b\,c$. If $x$ is in $a$, then $b$ contains
+$y$, by (P) for the subterm that applies $S\,a$, or $B\,a$, to $b$; this settles
+$a\,c\,(b\,c)$ and $a\,(b\,c)$, since $x$ is not in $c$ in the first.
+
+Call a term \emph{marked} if ($\alpha$) some $y$ stands to the left of $x$, or ($\beta$) some
+subterm without $x$ has two occurrences of $y$.
+
+\emph{The first $t_i$ with two $y$ is marked.} The step into it is
+$S\,a\,b\,c\to a\,c\,(b\,c)$, where $c$ holds the only $y$ and $x$ is not in $c$. Then $x$ is
+not in $a$, since by (P) $b$ would contain a second $y$. If $x$ is in $b$, the first copy of $c$
+gives ($\alpha$). Otherwise $a\,c\,(b\,c)$ gives ($\beta$).
+
+\emph{If $t_i$ is marked, so is $t_{i+1}$.} For ($\alpha$): only a step of $S$ changes the
+order of leaves, and it moves only copies of $c$. A $y$ in $c$ to the left of $x$ has $x$ to
+the right of the redex, and both copies stay to the left of it; all other pairs keep their
+order. For ($\beta$), let $u$ be the subterm and $R$ the redex. If $R$ is inside $u$ or apart
+from it, or $u$ is inside an argument of $R$, then $t_{i+1}$ has ($\beta$). Otherwise $u$ is
+$R$ without its last argument or its last two (a combinator alone has no $y$); an argument with two $y$ is the case just
+treated, so $u$ is $S\,a\,b$ or $B\,a\,b$, with $c$ outside it. If $x$ is not in $c$, the
+contractum gives ($\beta$). If $x$ is in $c$, the rule is $B$, and in $a\,(b\,c)$ the $y$ of
+$a$ and $b$ stand to the left of $x$: ($\alpha$).
+
+So $x\,y\,y$ is marked. But its $x$ is the leftmost leaf, and its subterms without $x$ are
+single leaves.
+\end{proof}
+
+The proof is the hand form of the Lean one. The Lean invariant does not fix the number of $x$:
+its first clause is (P) with ``$q$ contains $x$ or $y$'', and its second is the disjunction of
+``$x$ occurs at least twice'', ``$y$ occurs at most once'', ($\alpha$) and ($\beta$).
 
 \begin{proof}[Proof of Theorem~\ref{thm:table}]
 \emph{If.} A helper in $H$ is defined by itself. The other cases are: $B$ and $C$ from $J$ with
@@ -395,10 +434,20 @@ Theorem~\ref{thm:table} for definability by conversion at distinct variables.
 
 \begin{remark}[What is new]\label{rem:new}
 Broda and Damas~\citep{broda-damas} treat complete sets of proper combinators in general, and
-the first paper of this series cites what their theorems give for this family. We know no
-reference for the table, for the term $C\,(S\,(C\,C)\,(C\,C))$, or for the derivations from $T$
-and $J$; we have made no search of the literature for them, and they are simple enough to be
-known. The row $H=\{I\}$ of the table is in the second paper of this series~\citep{si2}, by conversion. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and Rosser's
+the first paper of this series cites what their theorems give for this family. The term
+$C\,(S\,(C\,C)\,(C\,C))$ for $W$ is in Smullyan~\citep[Chapter~12, solution to Problem~14]{smullyan},
+and $S\,T$ in the next solution. We know no reference for the table, for which we made no
+search, or for the derivations from $T$ and $J$, for which a few web searches found none; we
+have not read Rosser's papers or the standard treatises for them, nor checked what Smullyan's
+book says of $J$, and they are simple enough to be known. In Church's proof that $I$ and $J$
+suffice~\citep[\S12]{church1941}, $T$ is $J\,I\,I$, and the rules of abstraction use $I$ for
+$\lambda x.x$, in $T$ and in the term $J\,I$; he shows that $I$ is independent of $J$
+\citep[\S13]{church1941}. His terms \citep[\S15]{church1941} are $\gamma=J\,T\,(J\,T)\,(J\,T)$
+for $C$, which is the $C'$ of Proposition~\ref{prop:terms}(3);
+$\beta=\gamma\,(J\,I\,\gamma)\,(J\,I)$ for $B$, which is our $B'$ with $J\,I$ in the place of
+$Q=J\,(C'\,T)$; and a term for $W$ built from $\gamma$, $\beta$, $J$ and $T$. So the one change
+that removes $I$ is $J\,(C'\,T)$ for $J\,I$; Church does not make it or consider $T$ with $J$
+alone. Of that book we read \S\S12--15. The row $H=\{I\}$ of the table is in the second paper of this series~\citep{si2}, by conversion. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and Rosser's
 terms were already in lean-ski.
 \end{remark}
 
@@ -435,7 +484,6 @@ readings after the corollary; the derivation of the criterion of~\citep{si1} fro
 Remark~\ref{rem:strength} is in Lean at the later commit \lean{\confcommit}, not at
 \lean{\leancommit}. The invariance of the rightmost leaf
 is in Lean in the weaker form of a two-element model, as~\citep{si1} says.
-\item \emph{Not printed.} The proof of Lemma~\ref{lem:sbi}, on which two cells of the table rest.
 \end{itemize}
 
 \bibliographystyle{plainnat}

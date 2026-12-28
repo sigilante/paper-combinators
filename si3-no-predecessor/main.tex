@@ -18,7 +18,9 @@
 %% NOT IN LEAN, and said so in the text: that I attains the bound (as a statement); the weight proof
 %%   of the black-box version in rem:box (Lean proves that version another way); the reading of
 %%   no_absorb_in_SBWI as an INSTANCE of Lemma lem:marks (Lean proves it by the same invariant (P),
-%%   stated separately as NoClosedRightOfX; SI3Decidability.NoClosedRightOfCn is (P) too); conversion versions.
+%%   stated separately as NoClosedRightOfX; SI3Decidability.NoClosedRightOfCn is (P) too); a conversion version of the black-box bound.
+%% LATER COMMIT c45f3ce (\confcommit): after cor:pred ... BConfluence.church_rosser, ConvUpgrade.floor_terms_conv,
+%%   no_pred_terms_conv, no_bounded_test_terms_conv
 %% NOT PRINTED: CubeInterior.no_W_in_SBI and its invariant; CubeInterior Part 3 (three-element
 %%   models for {S,B} and {S,B,C,W,J}); SI3Decidability Part 2 (used in SI2).
 %% REVIEW 2026-12-28: Wizard on 8db71cf found the first draft's theorem (black-box iterator only)
@@ -42,6 +44,8 @@
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{d0644e8}
+%% A later lean-ski commit (master), which has confluence of the basis calculus and the conversion versions.
+\newcommand{\confcommit}{c45f3ce}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -127,7 +131,10 @@ $F\,\num n\,f\,x\red f^k\,x$.
 The second part excludes, for instance, every $F$ with $F\,\num n\,f\,x\red f^c\,x$ for one
 fixed $c$ and all $n$, and any test (for parity, or for $n=2$) with two such answers. The bound
 of the theorem is attained by $F=I$. The statements are for reduction; the terms $f^k\,x$ are
-normal forms and the rules are confluent, so on paper they hold for conversion too. They are
+normal forms and the rules are confluent, so they hold for conversion too; this is in Lean at
+the later commit \lean{\confcommit} \textup{(\lean{BConfluence.church\_rosser},
+\lean{ConvUpgrade.floor\_terms\_conv}, \lean{no\_pred\_terms\_conv},
+\lean{no\_bounded\_test\_terms\_conv})}. They are
 about the terms $\num n$: we claim nothing for other terms $N$ with $N\,f\,x\red f^n\,x$, or for
 other encodings of numbers.
 
@@ -320,8 +327,10 @@ $J$, with its own step relation, and $n$ is a parameter of that relation.
 printed in the remark is on paper only. For Proposition~\ref{prop:C}(1), Lean uses \textup{(P)}
 with $x$ as the mark, as printed, stated as an invariant of its own and not as an instance of
 Lemma~\ref{lem:marks}.
-\item \emph{Not in Lean.} That $I$ attains the bound, as a statement; the conversion versions
-mentioned after Corollary~\ref{cor:pred}.
+\item \emph{Not in Lean.} That $I$ attains the bound, as a statement; a conversion version of
+the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
+conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit
+\lean{\confcommit}, not at \lean{\leancommit}.
 \end{itemize}
 
 \bibliographystyle{plainnat}

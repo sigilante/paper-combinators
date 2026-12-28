@@ -4432,8 +4432,9 @@ series. \see{g:si-defines}, \see{g:si-table}
 \lean{\texttt{HelperComplete.DefB}, \texttt{HelperTable.Def}}
 A basis $\mathcal B$ defines a combinator $X$ with rule $X\,x_1\cdots x_n\to r$ if some term $F$ over
 $\mathcal B$ has $F\,x_1\cdots x_n\twoheadrightarrow_{\mathcal B} r$ for all terms $x_i$. Definability
-is by reduction; negative results are stated for conversion where that is what is proved, and
-confluence of the steps is not mechanized. \see{g:si-basis}
+is by reduction; the steps are confluent (\texttt{BConfluence.church\_rosser}), so definability by conversion at
+distinct variables is the same notion (\texttt{ConvUpgrade.defconv\_iff\_def}), and the table of
+SI4 holds for it (\texttt{ConvUpgrade.defconv\_iff}). \see{g:si-basis}
 \end{entry}
 
 \begin{entry}{g:si-fib}{Fibonacci terms $\varphi_n(a,b)$}{2026-12-28}

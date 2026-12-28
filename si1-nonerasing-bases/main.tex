@@ -18,7 +18,8 @@
 %%                     HelperComplete.R_bt_spec, C_bt_spec
 %%   rem:K ........... WeakBases.varCount_mono, no_K_in_nonerasing
 %% NOT IN LEAN, and said so in the text: that B, C, W, I generate the lambda-I terms (classical, cited);
-%%   confluence; Remark rem:S (S is needed in two of the three minimal sets).
+%%   Remark rem:S (S is needed in two of the three minimal sets).
+%% LATER COMMIT c45f3ce (\confcommit): rem:strength ... BConfluence.church_rosser, ConvUpgrade.complete_iff_defconv
 %% NOT PRINTED from WeakBases: the {S,I} material (PureSI, M3, Church numerals, M, Omega), Y, the
 %%   Church numerals of {S,B,I}: these go to later SI papers.
 %% PRIOR WORK, how far read: Broda--Damas 1997 read in full text 2026-12-28 (secs. 1, 3, 5: Thm 3.2, 3.7,
@@ -37,6 +38,8 @@
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{4665d8d}
+%% A later lean-ski commit (master), which has confluence of the basis calculus and the conversion versions.
+\newcommand{\confcommit}{c45f3ce}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -236,9 +239,11 @@ Lemmas~\ref{lem:app} and~\ref{lem:right} rule out conversion; Lemma~\ref{lem:thi
 reduction only, because thinness is not preserved by a step read backwards. The rules of
 Table~\ref{tab:rules} form an orthogonal rewriting system, and for such systems conversion to a
 normal form implies reduction to it; by this fact Lemma~\ref{lem:thin} would extend to
-$=_\cB$. Confluence is not mechanized here, and Definition~\ref{def:complete} asks for reduction,
-so the theorem does not need it. Accordingly, for a basis that fails only for want of $B$, the
-theorem as mechanized denies a definition of $B$ by reduction and not one up to conversion.
+$=_\cB$. Definition~\ref{def:complete} asks for reduction, so the theorem does not need this.
+Confluence was mechanized after this paper was written, in lean-ski at the later commit
+\lean{\confcommit} \textup{(\lean{BConfluence.church\_rosser})}; with it, a basis is complete if and
+only if it defines $B$, $C$, $W$ and $I$ by conversion at distinct variables
+\textup{(\lean{ConvUpgrade.complete\_iff\_defconv})}, so the criterion holds in that form too.
 \end{remark}
 
 \section{The defining terms}\label{sec:terms}
@@ -343,10 +348,11 @@ maximal and minimal bases are not Lean statements. The names \lean{no\_T\_in\_SB
 \lean{no\_J\_in\_SBWI} are for the one basis $\{S,B,W,I\}$.
 \item \emph{Not in Lean.} That $I$, $B$, $C$ and $S$ represent every $\lambda I$-term; the
 invariance of the rightmost leaf in Lemma~\ref{lem:right} when that leaf is a combinator;
-confluence, and with it the extension of Lemma~\ref{lem:thin} to conversion in
-Remark~\ref{rem:strength}; the second half of Remark~\ref{rem:S}, that $\{S,B,C,I\}$ and
+the second half of Remark~\ref{rem:S}, that $\{S,B,C,I\}$ and
 $\{S,B,T,I\}$ need $S$. Only part of \lean{WeakBases} is used here: its results on the basis
-$\{S,I\}$ and on Church numerals are not.
+$\{S,I\}$ and on Church numerals are not. Confluence and the conversion form of the criterion
+(Remark~\ref{rem:strength}) are in Lean at the later commit \lean{\confcommit}, not at
+\lean{\leancommit}.
 \end{itemize}
 
 \bibliographystyle{plainnat}

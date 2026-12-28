@@ -362,8 +362,8 @@ $c$ between them and one after them.
 
 \emph{(P) In every subterm $p\,q$ of $t_i$ with $x$ in $p$, the term $q$ contains $y$.} This
 holds in $F\,x\,y$, whose only such subterm is the whole term. Let $t_i\to t_{i+1}$ contract
-the redex $R$ to $R'$. A subterm $p\,q$ of $t_{i+1}$ that lies in a copy of an argument of $R$
-is a subterm of $t_i$. One that contains $R'$ in $p$ or in $q$ comes from a subterm of $t_i$
+the redex $R$ to $R'$. A subterm $p\,q$ of $t_{i+1}$ that is apart from $R'$, or lies in a copy of an argument
+of $R$, is a subterm of $t_i$. One that contains $R'$ in $p$ or in $q$ comes from a subterm of $t_i$
 with $R$ in that place, and $R'$ has the variables of $R$. The others are the new ones:
 $a\,c$, $b\,c$ and $a\,c\,(b\,c)$ for $S$, and $b\,c$ and $a\,(b\,c)$ for $B$. If $x$ is in
 $a$ or in $b$, then $c$ contains $y$, by (P) for the subterm of $t_i$ that applies $S\,a\,b$,
@@ -375,8 +375,8 @@ Call a term \emph{marked} if ($\alpha$) some $y$ stands to the left of $x$, or (
 subterm without $x$ has two occurrences of $y$.
 
 \emph{The first $t_i$ with two $y$ is marked.} The step into it is
-$S\,a\,b\,c\to a\,c\,(b\,c)$ with $y$ in $c$ and $x$ not in $c$. If $x$ is in $a$, then $b$
-contains $y$ by (P), and $b\,c$ gives ($\beta$). If $x$ is in $b$, the first copy of $c$
+$S\,a\,b\,c\to a\,c\,(b\,c)$, where $c$ holds the only $y$ and $x$ is not in $c$. Then $x$ is
+not in $a$, since by (P) $b$ would contain a second $y$. If $x$ is in $b$, the first copy of $c$
 gives ($\alpha$). Otherwise $a\,c\,(b\,c)$ gives ($\beta$).
 
 \emph{If $t_i$ is marked, so is $t_{i+1}$.} For ($\alpha$): only a step of $S$ changes the
@@ -384,7 +384,7 @@ order of leaves, and it moves only copies of $c$. A $y$ in $c$ to the left of $x
 the right of the redex, and both copies stay to the left of it; all other pairs keep their
 order. For ($\beta$), let $u$ be the subterm and $R$ the redex. If $R$ is inside $u$ or apart
 from it, or $u$ is inside an argument of $R$, then $t_{i+1}$ has ($\beta$). Otherwise $u$ is
-$R$ without its last argument or its last two; an argument with two $y$ is the case just
+$R$ without its last argument or its last two (a combinator alone has no $y$); an argument with two $y$ is the case just
 treated, so $u$ is $S\,a\,b$ or $B\,a\,b$, with $c$ outside it. If $x$ is not in $c$, the
 contractum gives ($\beta$). If $x$ is in $c$, the rule is $B$, and in $a\,(b\,c)$ the $y$ of
 $a$ and $b$ stand to the left of $x$: ($\alpha$).
@@ -393,8 +393,9 @@ So $x\,y\,y$ is marked. But its $x$ is the leftmost leaf, and its subterms witho
 single leaves.
 \end{proof}
 
-The proof is the hand form of the Lean one, whose invariant has the same parts: (P), and the
-disjunction of ``$x$ occurs twice'', ``$y$ occurs at most once'', ($\alpha$) and ($\beta$).
+The proof is the hand form of the Lean one. The Lean invariant does not fix the number of $x$:
+its first clause is (P) with ``$q$ contains $x$ or $y$'', and its second is the disjunction of
+``$x$ occurs at least twice'', ``$y$ occurs at most once'', ($\alpha$) and ($\beta$).
 
 \begin{proof}[Proof of Theorem~\ref{thm:table}]
 \emph{If.} A helper in $H$ is defined by itself. The other cases are: $B$ and $C$ from $J$ with

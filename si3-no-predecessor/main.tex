@@ -42,6 +42,8 @@
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{d0644e8}
+%% A later lean-ski commit (master), which has confluence of the basis calculus and the conversion versions.
+\newcommand{\confcommit}{c45f3ce}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -127,7 +129,10 @@ $F\,\num n\,f\,x\red f^k\,x$.
 The second part excludes, for instance, every $F$ with $F\,\num n\,f\,x\red f^c\,x$ for one
 fixed $c$ and all $n$, and any test (for parity, or for $n=2$) with two such answers. The bound
 of the theorem is attained by $F=I$. The statements are for reduction; the terms $f^k\,x$ are
-normal forms and the rules are confluent, so on paper they hold for conversion too. They are
+normal forms and the rules are confluent, so they hold for conversion too; this is in Lean at
+the later commit \lean{\confcommit} \textup{(\lean{BConfluence.church\_rosser},
+\lean{ConvUpgrade.floor\_terms\_conv}, \lean{no\_pred\_terms\_conv},
+\lean{no\_bounded\_test\_terms\_conv})}. They are
 about the terms $\num n$: we claim nothing for other terms $N$ with $N\,f\,x\red f^n\,x$, or for
 other encodings of numbers.
 
@@ -320,8 +325,10 @@ $J$, with its own step relation, and $n$ is a parameter of that relation.
 printed in the remark is on paper only. For Proposition~\ref{prop:C}(1), Lean uses \textup{(P)}
 with $x$ as the mark, as printed, stated as an invariant of its own and not as an instance of
 Lemma~\ref{lem:marks}.
-\item \emph{Not in Lean.} That $I$ attains the bound, as a statement; the conversion versions
-mentioned after Corollary~\ref{cor:pred}.
+\item \emph{Not in Lean.} That $I$ attains the bound, as a statement; a conversion version of
+the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
+conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit
+\lean{\confcommit}, not at \lean{\leancommit}.
 \end{itemize}
 
 \bibliographystyle{plainnat}

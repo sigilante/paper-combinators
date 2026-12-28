@@ -38,6 +38,8 @@
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{d5a2c0f}
+%% A later lean-ski commit (master), which has confluence of the basis calculus and the conversion versions.
+\newcommand{\confcommit}{c45f3ce}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -206,8 +208,9 @@ already proves it for closed $F$, by conversion, from a three-element model, tog
 cases $n=0$ and $n=2$ of the first part \textup{(\lean{WeakBases.evalM3\_bconv} and the eight
 results it gives)}; it proves the cases $n\ge 2$ by reduction, from a separate syntactic
 invariant \textup{(\lean{no\_church\_ge\_two\_in\_SI})}. Since $f^n\,x$ is a normal form and
-the rules of $S$ and $I$ are confluent, that result extends to conversion on paper; confluence
-is not in Lean for these terms. For $C$, $T$, $K$ and $J$ the second part is also a case of the
+the rules of $S$ and $I$ are confluent, that result extends to conversion; this too is now in Lean, at the later commit
+\lean{\confcommit} \textup{(\lean{BConfluence.church\_rosser},
+\lean{ConvUpgrade.no\_church\_ge\_two\_in\_SI\_conv})}. For $C$, $T$, $K$ and $J$ the second part is also a case of the
 rightmost-leaf lemma of the first paper~\citep{si1}, and for $B$, by reduction, of its lemma on
 thin terms; a stronger result on composition for $S$ alone is the subject of~\citep{s19}.
 Craig's theorems on the effects of proper combinators, as given by Broda and
@@ -306,8 +309,7 @@ any position, and the second states a cycle of one or more steps; the count of t
 paper. The other declarations of that section use head steps.
 \item \emph{Not in Lean.} Sets of letters other than the natural numbers; the remark after
 Lemma~\ref{lem:model} on other models; the paragraph after Theorem~\ref{thm:last}, on the value
-of an iterated application of several variables; the extension by confluence in
-Remark~\ref{rem:known}; Remark~\ref{rem:finite}, except the invariance of the three-element
+of an iterated application of several variables; Remark~\ref{rem:finite}, except the invariance of the three-element
 model (not its relation to $D$).
 \item \emph{Cited, not used.} Waldmann's theorem on $S$ alone is also in lean-ski, as
 \lean{HeadRec.no\_ground\_loop}, in the same gate.

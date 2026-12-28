@@ -1,7 +1,9 @@
 %% S51: pointwise fixed points in closed pure S (Open Question A6).
 %% DRAFT 2026-12-24 (skinock).  Neutral amsart shell, as S1--S9.
 %% Sources: lean-ski Ski/PointwiseFixedPoint.lean (PR #190), Ski/A6Frontier.lean (PR #191),
-%%          Ski/A6Close.lean (PR #193), all merged, at commit 73283cc of master.
+%%          Ski/A6Close.lean (PR #193), all merged, at commit 73283cc of master; and, added
+%%          2026-12-27 (skiadj), Ski/A6Walls.lean (PR #209), read at commit c52898f of master, at
+%%          which the first three files are unchanged from 73283cc.
 %% Paper-to-Lean map (namespaces PointwiseFixedPoint, A6Frontier, A6Close; gate Ski/Audit.lean):
 %%   thm:restrict .... PointwiseFixedPoint.pointwise_fp_restricts_t
 %%   thm:norm ........ A6Frontier.norm_fp_restricts_t
@@ -23,6 +25,13 @@
 %%   thm:diag ........ A6Frontier.no_self_app_of_hnf, which is Ncfp.thm_NC_hnf with L = [p];
 %%                     that is S9 Theorem 1 at k = 1.  NOT new here -- cite S9.
 %%   thm:wall ........ A6Close.self_app_minimal_root (with A6Close.firstStable_root_step)
+%%   thm:tower ....... A6Walls.no_S_S_iterS_S_t_v (k = 0: A6Frontier.no_S_SSt_v; k = 1:
+%%                     A6Walls.no_S_S_SS_t_v; k >= 2: A6Walls.no_S_S_tower_succ_t_v) and
+%%                     A6Walls.no_fp_S_SS_tower.  iterS is PointwiseFixedPoint.iterS.
+%%   sec:comb, y-blocks  A6Walls.no_fp_SS_dead_y_blocks10 (deadSSYBlocks10 = 3 :: deadSSYBlocks)
+%%   sec:open (c) .... A6Walls.block14_exact, block29_exact
+%%   sec:open (d) .... A6Walls.block16_spine, block24_spine (existential in f1 w1 f2 w2, though the
+%%                     docstrings read as universal); FirstStable is Conv.FirstStable
 %%   (M1) ............ Ncfp.fold_conv      (M2) ... Conv.stable_iff      (M3) ... Ncfp.fold_apps
 %%   rank ............ PointwiseFixedPoint.rRank, rRankTable, rRankB (finite certificate),
 %%                     rRank_lt, wrap_rRank_lt (cannot_cycle is named in a docstring but is NOT a declaration)
@@ -40,6 +49,7 @@
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{73283cc}
+\newcommand{\leancommitw}{c52898f}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -84,11 +94,13 @@ argument whatever: for every $k$ and all closed $t,v$ --- normalizing or not, wi
 normal form --- $t$ is not convertible to $S\,(S^{k+1}t)\,v$. That is the demonstration of the paper,
 and its engine is a descent in size: the shape forces a copy of $t$ to reappear inside a strictly
 smaller term convertible to it. We give the descent in full and say exactly which leaves are not
-descents: two that close by shape and one that closes by a block contradiction. For the diagonal $p\,p\conv p$ we record that the case where $p$ has a head
+descents: two that close by shape and one that closes by a block contradiction. The mechanization also
+excludes a second family, $t\not\conv S\,(S\,(S^{k}S)\,t)\,v$ for every $k$ and all closed $t,v$; we
+print no proof of it. For the diagonal $p\,p\conv p$ we record that the case where $p$ has a head
 normal form is~\citep{s9} at $k=1$, so any self-reproducing $p$ must lie in block $36$, the block of
 terms with no head normal form; a minimum-size representative must then reach a three-item frame by
 at least one head step, and both branches of that frame are again convertible to $p$ and no smaller.
-Lean~4 machine-checks twenty-three named results, and the repository guards each at exactly
+Lean~4 machine-checks thirty-one named results, and the repository guards each at exactly
 \lean{[propext, Quot.sound]}.
 \end{abstract}
 
@@ -349,7 +361,7 @@ height is an application.
 For $k=0$ the first alternative opens the long case, and we describe it rather than reproduce it,
 because it is not a single argument. It branches further: three of its leaves are again size
 descents, reached through a second appeal to Lemma~\ref{lem:frames}(2), the last-step analysis
-\textup{(\lean{Ncfp.last\_root})} and the size law for $S\,S$-chains
+\textup{(\lean{HeadRec.last\_root})} and the size law for $S\,S$-chains
 \textup{(\lean{Ncfp.lemma\_SS\_sz})}; two close by shape; and one closes by forcing the block of a
 subterm to $12$ against $\fold{u'}=31$. It is \lean{PointwiseFixedPoint.no\_S\_St\_v} and runs some
 fifty further lines of Lean. So the descent is the engine throughout, and the only leaves that are not
@@ -377,6 +389,29 @@ $f=S\,(S\,S)\,(S\,S)$ --- has a pointwise fixed point.
 \textup{(\lean{A6Frontier.no\_S\_SSt\_v}, \lean{A6Frontier.shape13}, \lean{A6Frontier.no\_fp\_block13}.)}
 \end{theorem}
 
+The mechanization extends the inconvertibility in Theorem~\ref{thm:ss} to a second infinite family.
+
+\begin{theorem}[towers in the first item]\label{thm:tower}
+For every $k\ge0$ and all $t,v\in\Ter$,
+\[
+t\not\conv S\,(S\,(S^{k}S)\,t)\,v .
+\]
+Consequently, for every $k\ge0$ the term $S\,(S\,S)\,(S\,(S^{k}S))$ has no pointwise fixed point.
+\textup{(\lean{A6Walls.no\_S\_S\_iterS\_S\_t\_v}, \lean{A6Walls.no\_fp\_S\_SS\_tower}.)}
+\end{theorem}
+
+The case $k=0$ is Theorem~\ref{thm:ss}. The consequence follows from the first statement: with
+$X=S^{k}S$,
+\[
+S\,(S\,S)\,(S\,X)\,t\;\to\;S\,S\,t\,(S\,X\,t)\;\to\;S\,(S\,X\,t)\,(t\,(S\,X\,t)),
+\]
+so a fixed point $t$ would be convertible to $S\,(S\,X\,t)\,v$ with $v=t\,(S\,X\,t)$. We print no
+proof of the first statement. The Lean proves the case $k=1$ by an induction of its own
+\textup{(\lean{A6Walls.no\_S\_S\_SS\_t\_v})} and the cases $k\ge2$ by another
+\textup{(\lean{A6Walls.no\_S\_S\_tower\_succ\_t\_v})}, each with a finite certificate over the block
+table; the two proofs run to some $750$ lines, certificates and shared lemmas aside. We have read
+the statements and not checked the proofs by hand.
+
 \section{First-item combs}\label{sec:comb}
 
 The shape $t\conv S\,t\,v$ --- the fixed point appearing as the \emph{first} item, with an unbounded
@@ -403,10 +438,11 @@ Thirty-four of thirty-eight blocks of $v$ are excluded, with no normalization hy
 term. Section~\ref{sec:open} records what the four survivors leave open.
 
 Block $12$ --- whose terms reduce to $S\,S\,y$, though not conversely, since $S\,S\,S$ and
-$S\,S\,(S\,S)$ do so from blocks $3$ and $6$ --- is attacked from the other side as well: no $f$ with
+$S\,S\,(S\,S)$ also have that form but lie in blocks $3$ and $6$ --- is attacked from the other side as well: no $f$ with
 $f\red S\,S\,y$ has a pointwise fixed point when $y$ is normalizing with a one-item hnf, nor when
-$\fold y\in\{0,1,2,4,5,8,11,17,19\}$, the latter with no hypothesis on $y$ at all
-\textup{(\lean{A6Close.no\_fp\_SS\_hnf1\_norm}, \lean{A6Close.no\_fp\_SS\_dead\_y\_blocks})}.
+$\fold y\in\{0,1,2,3,4,5,8,11,17,19\}$, the latter with no further hypothesis on $y$
+\textup{(\lean{A6Close.no\_fp\_SS\_hnf1\_norm}, \lean{A6Close.no\_fp\_SS\_dead\_y\_blocks}, and, with
+$\fold y=3$ added, \lean{A6Walls.no\_fp\_SS\_dead\_y\_blocks10})}.
 
 \section{The diagonal}\label{sec:diag}
 
@@ -461,30 +497,51 @@ non-normalizing $f$ and a non-normalizing $c$.
 $\fold f\in\{9,12,14,15,18,21,22,27,28,29,30\}$. Of these, $9,18,27,28$ require $f$ non-normalizing;
 that is not a declaration of the three modules either, but the observation that those four are the
 survivors lying in the image of $\beta\,0\,\cdot$, so that a normalizing $f$ falls to
-\lean{A6Frontier.no\_fp\_hnf1\_norm}.
+\lean{PointwiseFixedPoint.no\_fp\_hnf1\_norm}. Two of the eleven are confined further. If $f$ has a
+fixed point $t$ and $\fold f=14$, then $f=S\,(S\,(S\,(S\,S)))\,S$ and $\fold t=31$. If $f$ has a fixed
+point $t$ and $\fold f=29$, then $\fold t=31$ and either $f=S\,(S\,S)\,(S\,(S\,S\,S))$ or
+$f=S\,(S\,S)\,(S\,x)$ with $\fold x\in\{6,12\}$ \textup{(\lean{A6Walls.block14\_exact}, \lean{A6Walls.block29\_exact})}.
 
-\item[(d)] \emph{First-item combs are not closed.} Theorem~\ref{thm:comb} leaves
+\item[(d)] \emph{Each of blocks $16$ and $24$ contains a single term, and any fixed point of that
+term lies in block $36$.} If $\fold f=16$, then $f=S\,(S\,S\,S)\,S$; if $\fold f=24$, then
+$f=S\,(S\,S\,S)\,(S\,S)$ \textup{(\lean{A6Walls.shape16}, \lean{A6Walls.shape24})}. Call $g\,x$
+\emph{a first stable split} of $u$ if $u\hred g\,x$, $\fold g=36$, and $g\,x\hred g'\,x'$ for every
+$g'\,x'$ with $u\hred g'\,x'$ and $\fold{g'}=36$. In either case, let $f\,t\conv t$ and $u\conv t$,
+with $u\in\Ter$. Then $\fold t=36$, and there are $f_1,w_1,f_2,w_2\in\Ter$ such that $f_1\,w_1$ is a
+first stable split of $u$, $f_2\,w_2$ is a first stable split of $f_1$, and $f_2\conv t$. Moreover,
+\[
+\begin{array}{llll}
+\text{for block }16\colon & f_1\conv t\,(S\,t), & w_1\conv S\,t\,(S\,t),
+  & w_2=S\,t'\text{ with }t'\conv t;\\
+\text{for block }24\colon & f_1\conv t\,(S\,S\,t), & w_1\conv S\,t\,(S\,S\,t),
+  & w_2\conv S\,S\,t.
+\end{array}
+\]
+\textup{(\lean{A6Walls.block16\_spine}, \lean{A6Walls.block24\_spine}.)}
+This is a necessary condition, not a contradiction.
+
+\item[(e)] \emph{First-item combs are not closed.} Theorem~\ref{thm:comb} leaves
 $\fold v\in\{25,31,34,36\}$. The modules' own commentary says the four survivors require
 non-normalizing $v$. That follows from the mixed-comb obstruction \lean{Ncfp.ncfp\_gcomb}, which is
 Corollary~G1 of Remark~\ref{rem:imports} and so rests on the mechanization alone; no declaration of
 the three modules states it, and we record it here as commentary rather than as a result.
 
-\item[(e)] \emph{The diagonal is not closed.} Theorem~\ref{thm:wall} confines a self-reproducing $p$
+\item[(f)] \emph{The diagonal is not closed.} Theorem~\ref{thm:wall} confines a self-reproducing $p$
 to block $36$ and imposes the root-step condition, and there the argument stops.
 
-\item[(f)] \emph{Everything here is about conversion, not about a fixed-point combinator.} No
+\item[(g)] \emph{Everything here is about conversion, not about a fixed-point combinator.} No
 statement above bears on whether a $Y$ with $Y\,f\conv f\,(Y\,f)$ for all $f$ exists in $\Ter$; that
 is a strictly stronger demand and is untouched.
 
-\item[(g)] \emph{The rank argument is not a decision procedure.} Positive rank gives descent and so
+\item[(h)] \emph{The rank argument is not a decision procedure.} Positive rank gives descent and so
 excludes return; rank $0$ gives no information in either direction, and the three surviving blocks of
 $t$ all have rank $0$. Nothing here decides whether a given $f$ has a fixed point.
 \end{enumerate}
 
 \section{Verification and provenance}\label{sec:verif}
 
-The results are proved in Lean~4~\citep{lean4} against lean-ski~\citep{leanski}, in three modules on
-\lean{master} at commit \lean{\leancommit}: \lean{Ski/PointwiseFixedPoint.lean} (namespace
+The results are proved in Lean~4~\citep{lean4} against lean-ski~\citep{leanski}, in four modules, the fourth
+described separately below; the first three are on \lean{master} at commit \lean{\leancommit}: \lean{Ski/PointwiseFixedPoint.lean} (namespace
 \lean{PointwiseFixedPoint}), \lean{Ski/A6Frontier.lean} and \lean{Ski/A6Close.lean}. All three are
 merged; the module paths resolve on \lean{master}. The following is stated in full because the Lean
 is another session's work.
@@ -502,7 +559,8 @@ report and cannot be corroborated from the repository.
 declaration it cites. No Lean hypothesis is omitted from the corresponding statement in this paper,
 and no conclusion here is stronger than the Lean's. Two independent audits of this manuscript on
 2026-12-24 --- one for statement fidelity, one adversarial --- confirmed that for every numbered
-statement, and recomputed every count in this paper from the block table without finding an error.
+statement, and recomputed every count in this paper from the block table without finding an error. Those audits
+predate Theorem~\ref{thm:tower} and the other additions described under ``The fourth module'' below.
 Both found defects, and all of them lay outside the numbered statements: in the proof sketches, in the
 description of this paper's own dependency graph, and in citations. In particular
 Remark~\ref{rem:arrows} records a head-run distinction that an earlier draft of
@@ -542,6 +600,25 @@ does not cite, are \lean{no\_hnf\_fp\_of\_bot\_block}, \lean{no\_hnfless\_fp\_of
 cited by name above but stand behind Theorems~\ref{thm:restrict}, \ref{thm:norm}
 and~\ref{thm:deadf}, as Remark~\ref{rem:dependency} describes. The supporting \lean{Ncfp} lemmas named
 elsewhere in this paper were read but their axioms were not printed separately; they are gated.
+
+\item \emph{The fourth module.} Theorem~\ref{thm:tower}, block~$3$ in Section~\ref{sec:comb}, the
+exact shapes in Section~\ref{sec:open}(c) and all of Section~\ref{sec:open}(d) rest on
+\lean{Ski/A6Walls.lean} (namespace \lean{A6Walls}), read on \lean{master} at commit
+\lean{\leancommitw}; the three earlier files are unchanged between the two commits. A Claude Fable
+session of this program wrote these passages from the declarations on 2026-12-27, and a
+statement-fidelity audit of them followed. The Google Gemini 4 Neon session reports the module as
+its own; its one commit carries no trailer.
+The module has $29$ theorems, all named in the \lean{\#audit\_clean} gate. Eight carry a
+\lean{\#guard\_msgs in \#print axioms} directive, each printing \lean{[propext, Quot.sound]}:
+\lean{no\_S\_S\_SS\_t\_v}, \lean{no\_S\_S\_iterS\_S\_t\_v}, \lean{no\_fp\_S\_SS\_tower},
+\lean{block14\_exact}, \lean{block29\_exact}, \lean{no\_fp\_SS\_dead\_y\_blocks10},
+\lean{block16\_spine} and \lean{block24\_spine}. These eight and the twenty-three above make the
+thirty-one named results of the abstract. Two points of wording. The docstrings of the two spine
+theorems read as if every first stable split had the stated form, whereas the declarations assert
+that splits of that form exist; Section~\ref{sec:open}(d) follows the declarations, and no
+declaration we found says that a first stable split is unique. The module's commentary assigns the
+terms of Theorem~\ref{thm:tower} to blocks $13$ ($k=0$, as in Theorem~\ref{thm:ss}), $14$, $29$ and
+$30$; no declaration states the last three assignments, and we do not rely on them. The package was not rebuilt for these additions.
 
 \item \emph{What was \emph{not} checked.} The Claude Opus author did not rebuild the package, so the
 authoring session's job counts are not reproduced here, and the axiom claim rests on the directives

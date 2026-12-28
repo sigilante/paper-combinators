@@ -145,6 +145,7 @@ forms; S4~\citep{s4} join bounds and the word problem; S5~\citep{s5} depth-two p
 S6~\citep{s6} prefix regularity; S7~\citep{s7} no ground loops; S8~\citep{s8} plain contexts;
 S9~\citep{s9} consumption; S10~\citep{s10} clock closure; S11~\citep{s11} one term determined by its teeth; S12~\citep{s12} counter
 runs; S13~\citep{s13} tree equality as a congruence; S14~\citep{s14} a family determined by its trees; S15~\citep{s15} Lock~1 as CT and NTD; S16~\citep{s16} CT at $p_K$ depends on the basis; S17~\citep{s17} a pair whose prefixes first differ at depth 17; S18~\citep{s18} the head run of a smallest non-normalizing term in closed form, and freezing to a bounded depth; S19~\citep{s19} pure $S$ cannot compose or reorder fresh inputs, even up to junk; S20~\citep{s20} a silent binary counter and the failure of firing to be invariant; S21~\citep{s21} closed data, whose unfired inputs act as variables; S22~\citep{s22} the Opaque Lemma: a context sees a term without hnf through one bit; S23~\citep{s23} rejection by a 226-state $S$-algebra certifies an infinite B\"ohm tree; S24~\citep{s24} a pure-$S$ reader that counts mod~2 and keeps reading; S25~\citep{s25} on a bare list a pure-$S$ reader cannot count and keep reading (forms (T), (W)); S26~\citep{s26} the parity reader on its own output: $64$ uniform readings that lose the count; S27~\citep{s27} fillers with which its second round shows a digit of $n$; S28~\citep{s28} three blocks of cells that keep, flip and clear one bit of the parity reader; S29~\citep{s29} no finite automaton decides whether head reduction of $S$ with one inert constant stops; S30~\citep{s30} a loop with two stores; S31~\citep{s31} a loop that adds one counter to another; S32~\citep{s32} one run that subtracts and compares two numbers; S33~\citep{s33} a loop that finds its program again, and a countdown; S34~\citep{s34} a pure-$S$ term is not reborn in a head run on opaque inputs; S35~\citep{s35} a two-outcome test, and a bounded search paid for in the start term; S36~\citep{s36} the arrival set of $S$ with one inert atom is not regular; S37~\citep{s37} unbounded growth of a backward chain does not detect regularity; S38~\citep{s38} the orbit algebra of round certificates and unique primitive factorization of certified cycles; S39~\citep{s39} sequencing of certified one-counter cycles maps to multiplication in the Heisenberg group; S40~\citep{s40} a closed loop body over $S$ cannot take an $S$-coded letter off and return; S41~\citep{s41} a control experiment: which laws of head reduction over $S$ survive the rules of $K$ and $I$; S42~\citep{s42} the cut times of a certified cycle of pure $S$ are quadratic progressions; S43~\citep{s43} one uncoupled certified orbit with $k$ slots acts as one element of a Heisenberg monoid; S44~\citep{s44} six layouts in which pure $S$ cannot read a stored tape; S45~\citep{s45} a seven-element trap model shows that no pure program installs a store at the zero exit; S46~\citep{s46} what a reused zero test needs: clocks, the right-end law, and no self-rebuilder on inert atoms; S47 (provisional)~\citep{s47} a conditional endless reload loop, whose zero program sends out a visitor and asks another term for a tag on a store; S48 (provisional)~\citep{s48} the same branch with the store in front of the pair, a form that needs no tag and leaves one routing term; S49 (provisional)~\citep{s49} that such a pair cannot serve two channels at once, with passivity formalised as a $K$-head and $I$-freedom; S50 (provisional)~\citep{s50} hereditary invariants that hold under arbitrary-order reduction, among them one-way taint; and the ancillary SIM~\citep{simech}, which mechanizes the self-interpreter of~\citep{davis-si}.
+The SI-series, on $S$ with non-erasing helpers, has its own Part~III: SI1~\citep{si1} which helpers complete $S$; SI2~\citep{si2} $S$ and $I$ define one Church numeral; SI3~\citep{si3} no predecessor over $\{S,B,W,I\}$; SI4~\citep{si4} which helpers define which.
 Where its usage differs, an entry cites an earlier draft of S8 on combs as
 ``s8-combs (draft)''. The background sources are \emph{Dance of the Starlings}~\citep{dots},
 Waldmann's work~\citep{waldmann-thesis,waldmann-ic}, and the standard
@@ -4318,6 +4319,152 @@ has the shape of a tooth of $p_K$, so neither S11 nor S12 applies to $X\,T$ (\se
 \status{open [Conj]; $\mathrm{XU}^{+}\Rightarrow\mathrm{REC}_T$ proved [P] (Cor.~XU)}
 Conjecture. In a normalized run all of whose teeth normalize, $X$ or $U$ over a self-dead heap recurs:
 for every $n_0$ there is $n>n_0$ with $A_{n-1}\in\{X,U\}$ and $W_{n-1}$ self-dead.
+\end{entry}
+
+\section*{Part III.\texorpdfstring{\quad}{ } Terms of the SI-series}
+
+The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI4. Their
+entries are kept apart from Part~I, where every term is built from $S$ alone.
+
+\begin{entry}{g:si-basis}{basis, helper; over a basis}{2026-12-28}
+\src{SI1, \S1; SI4, \S1}
+\lean{\texttt{WeakBases.Basis}, \texttt{WeakBases.InBasis}, \texttt{WeakBases.BStep}}
+A basis is a set $\mathcal B$ of the seven combinators $S$, $B$, $C$, $W$, $T$, $I$, $J$, with rules
+$B\,x\,y\,z\to x\,(y\,z)$, $C\,x\,y\,z\to x\,z\,y$, $W\,x\,y\to x\,y\,y$, $T\,x\,y\to y\,x$, $I\,x\to x$,
+$J\,x\,y\,z\,w\to x\,y\,(x\,w\,z)$; none erases. The helpers are the six other than $S$. A term is over
+$\mathcal B$ if it has no variables and all its combinators lie in $\mathcal B$. A $\mathcal B$-step
+contracts a redex of a combinator of $\mathcal B$ at any position. \see{g:si-defines}
+\end{entry}
+
+\begin{entry}{g:si-blackbox}{black-box iterator}{2026-12-28}
+\src{SI3, Remark~4}
+\lean{\texttt{SI3Decidability.CnStep}, \texttt{SI3Decidability.sbwi\_church\_lower\_bound}}
+An atom $\mathsf c$ with the single rule $\mathsf c\,g\,y\to g^n\,y$, standing for a numeral that cannot
+be taken apart. The floor of SI3 holds for it as for the numeral terms. \see{g:si-floor},
+\see{g:si-numeral}
+\end{entry}
+
+\begin{entry}{g:si-closed-set}{closed helper set}{2026-12-28}
+\src{SI4, Cor.~2}
+\lean{\texttt{HelperTable.table\_counts}}
+A set $H$ of helpers such that $\{S\}\cup H$ defines no helper outside $H$. There are $21$ among the
+$64$ sets. The working name is this glossary's; SI4 lists the sets without naming them.
+\see{g:si-table}
+\end{entry}
+
+\begin{entry}{g:si-complete}{complete basis}{2026-12-28}
+\src{SI1, Def.~1 and Thm.~2}
+\lean{\texttt{HelperComplete.Complete}, \texttt{HelperComplete.complete\_iff}}
+A basis that defines $B$, $C$, $W$ and $I$ by reduction. A basis containing $S$ is complete if and
+only if it contains $I$, and either $J$, or $B$ with one of $C$ and $T$; $22$ of the $64$ helper sets
+qualify. That $I$, $B$, $C$, $S$ represent every $\lambda I$-term is classical and is not proved in the
+series. \see{g:si-defines}, \see{g:si-table}
+\end{entry}
+
+\begin{entry}{g:si-defines}{defines (a combinator)}{2026-12-28}
+\src{SI1, Def.~1; SI4, \S1}
+\lean{\texttt{HelperComplete.DefB}, \texttt{HelperTable.Def}}
+A basis $\mathcal B$ defines a combinator $X$ with rule $X\,x_1\cdots x_n\to r$ if some term $F$ over
+$\mathcal B$ has $F\,x_1\cdots x_n\twoheadrightarrow_{\mathcal B} r$ for all terms $x_i$. Definability
+is by reduction; negative results are stated for conversion where that is what is proved, and
+confluence of the steps is not mechanized. \see{g:si-basis}
+\end{entry}
+
+\begin{entry}{g:si-fib}{Fibonacci terms $\varphi_n(a,b)$}{2026-12-28}
+\src{SI2, Prop.~8}
+\lean{\texttt{CubeInterior.fib}, \texttt{CubeInterior.iterSI\_steps\_fib}}
+$\varphi_0=a$, $\varphi_1=b$, $\varphi_{n+2}=\varphi_n\,\varphi_{n+1}$. For closed terms,
+$S^kI\,a\,b\twoheadrightarrow\varphi_{k+2}(a,b)$ by head steps, where $S^kI$ is $S$ applied $k$ times
+to $I$.
+\end{entry}
+
+\begin{entry}{g:si-floor}{floor (of the numerals over $\{S,B,W,I\}$)}{2026-12-28}
+\src{SI3, Thm.~1 and Cor.~2}
+\lean{\texttt{ChurchFloor.floor\_terms}, \texttt{ChurchFloor.no\_pred\_terms}}
+If $F$ is a term over $\{S,B,W,I\}$ and $F\,\overline n\,f\,x\twoheadrightarrow f^k\,x$ for variables
+$f$, $x$, then $k\ge n$. So no such $F$ computes the predecessor on the numerals $\overline n$. With
+$C$ the bound fails: $B\,B\,(C\,I\,I)\,\overline n\,f\,x\twoheadrightarrow f\,x$. The word ``floor'' is
+the Lean module's; SI3 states the bound without a name. \see{g:si-numeral}, \see{g:si-mark}
+\end{entry}
+
+\begin{entry}{g:si-lastz}{last-argument invariant}{2026-12-28}
+\src{SI4, Lemma~6}
+\lean{\texttt{HelperTable.LastZ}, \texttt{HelperTable.lastZ\_step}}
+For a basis inside $\{S,W,T,I\}$ and $F$ over it, every reduct $t$ of $F\,x\,y\,z$ has $z$ at least
+twice, or is $P\,z$ with $x$ in $P$ and no $z$ in $P$, or is $z\,A$. The term $x\,z\,y$ is none of
+these, so such a basis does not define $C$.
+\end{entry}
+
+\begin{entry}{g:si-mark}{marked term, mark $\langle m\rangle$, weight, property (P)}{2026-12-28}
+\src{SI3, \S2 and Lemma~3}
+\lean{\texttt{ChurchFloor.M}, \texttt{ChurchFloor.wt}, \texttt{ChurchFloor.P}, \texttt{ChurchFloor.lift}}
+A marked term has leaves $\langle m\rangle$, $m\ge 2$, standing for the numerals $\overline m$, with
+the step $\langle m\rangle\,g\to B\,g\,(\langle m-1\rangle\,g)$. Its weight counts $1$ for a variable,
+$m-1$ for $\langle m\rangle$ and $0$ for a combinator. Property (P): in every subterm $p\,q$ with a mark
+in $p$, the weight of $q$ is at least $1$. Steps of the erased term lift to marked steps, which
+preserve (P) and never lower the weight. \see{g:si-floor}
+\end{entry}
+
+\begin{entry}{g:si-model-D}{model $D$ (words and letters); value}{2026-12-28}
+\src{SI2, Def.~1, Lemma~2 and Thm.~3}
+\lean{\texttt{SINoCompose.V}, \texttt{SINoCompose.app\_S}, \texttt{SINoCompose.last\_arg}}
+The disjoint union of a set $A$ of letters and the words over $A$: a word applied to anything gives
+its argument, a letter fixes letters and prepends itself to words. With $S$ and $I$ both the empty
+word, the rule of $S$ becomes the right self-distributive law $(x\,y)\,z=(x\,z)\,(y\,z)$, and
+$(p\,q)\,r=q\,r$ holds in $D$. Hence $\{S,I\}$ defines the Church numeral $c_n$ only for $n=1$, by
+conversion (SI2, Cor.~4). The three-element model of \texttt{WeakBases} is $D$ with one letter and
+word lengths modulo $2$.
+\end{entry}
+
+\begin{entry}{g:si-numeral}{numerals $\overline n$ (terms over $\{S,B,I\}$)}{2026-12-28}
+\src{SI3, \S1 and Prop.~5}
+\lean{\texttt{WeakBases.churchSBI}, \texttt{WeakBases.churchSBI\_spec}}
+$\overline 1=I$ and $\overline{n+1}=S\,B\,\overline n$, so that $\overline n\,f\,x\twoheadrightarrow
+f^n\,x$. Successor is $S\,B$, addition $B\,S\,(B\,B)$ and multiplication $B$. In Lean
+\texttt{churchSBI}~$n$ is $\overline{n+1}$. \see{g:si-floor}
+\end{entry}
+
+\begin{entry}{g:si-no-pred}{target without a predecessor}{2026-12-28}
+\src{SI4, Lemma~5}
+\lean{\texttt{HelperTable.eq\_of\_no\_pred}, \texttt{HelperTable.no\_pred\_C}}
+A term $r$ that no term steps to over a given basis; then only $r$ reduces to $r$, and the basis does
+not define a combinator whose rule has right side $r$. Over a basis inside $\{S,B,W,J\}$ this holds for
+$x\,z\,y$; inside $\{S,C,W,J\}$ for $x\,(y\,z)$; inside $\{S,B,J\}$ for $x\,y\,y$. The rules of $T$ and
+$I$ must be absent.
+\end{entry}
+
+\begin{entry}{g:si-rightmost}{rightmost leaf}{2026-12-28}
+\src{SI1, Lemma~5}
+\lean{\texttt{WeakBases.evalM2\_bconv}, \texttt{HelperComplete.no\_C\_without\_CTJ}}
+The last leaf $\rho(t)$ of a term. Conversion over a basis inside $\{S,B,W,I\}$ fixes it, so such a
+basis defines none of $C$, $T$, $J$. In Lean the invariance is a two-element model, which records the
+rightmost leaf only when it is a variable.
+\end{entry}
+
+\begin{entry}{g:si-table}{table of helpers}{2026-12-28}
+\src{SI4, Thm.~1}
+\lean{\texttt{HelperTable.def\_iff}, \texttt{HelperTable.pos}}
+For $H\subseteq\{B,C,W,T,I,J\}$, with a letter standing for membership in $H$, the basis $\{S\}\cup H$
+defines $B$ iff $B$ or ($J$ and ($T$ or $I$)); $C$ iff $C$ or ($B$ and $T$) or ($J$ and ($T$ or
+$I$)); $W$ iff $W$ or $T$ or $C$ or ($I$ and $J$); $T$ iff $T$ or ($I$ and ($C$ or $J$)); $I$ iff $I$;
+$J$ iff $J$ or ($B$ and ($C$ or $T$)). Of the $192$ cells with the helper outside $H$, $78$ are
+definable. \see{g:si-closed-set}, \see{g:si-tj}
+\end{entry}
+
+\begin{entry}{g:si-thin}{thin term}{2026-12-28}
+\src{SI1, Lemma~6}
+\lean{\texttt{WeakBases.RightVarLe1}, \texttt{HelperComplete.no\_B\_without\_BJ}}
+A term in which every argument has at most one variable occurrence. A step of a basis without $B$
+and $J$ that does not raise the number of variable occurrences keeps a term thin, so such a basis does
+not define $B$, by reduction.
+\end{entry}
+
+\begin{entry}{g:si-tj}{$T$ and $J$ without $I$; the terms $R$, $C'$, $Q$, $B'$}{2026-12-28}
+\src{SI4, Prop.~3 and Remark~4}
+\lean{\texttt{HelperTable.C\_tj\_spec}, \texttt{HelperTable.B\_tj\_spec}, \texttt{HelperTable.S\_tj\_spec}}
+$R=J\,T$ has $R\,x\,y\,z\twoheadrightarrow y\,z\,x$; $C'=R\,R\,R$ behaves as $C$; $Q=J\,(C'\,T)$ has
+$Q\,x\,y\,z\twoheadrightarrow x\,(z\,y)$; $B'=C'\,(Q\,C')\,Q$ behaves as $B$. This is Rosser's derivation
+from $I$ and $J$ with $T$ given. $T$ and $J$ alone also define $W$ and $S$; they do not define $I$.
 \end{entry}
 
 \bibliographystyle{plainnat}

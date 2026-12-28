@@ -19,9 +19,12 @@
 %% NOT IN LEAN, and said so: the list of closed bases and Table tab:all; that the criteria restrict
 %%   to those of SI4 when S is present (checked by evaluation in a scratch file, not a theorem);
 %%   minimality of any term.
-%% HOW FOUND: 429 of 448 cells from existing theorems; 10 closed by three invariants (linear, one
+%% HOW FOUND: 429 of 448 cells (19 open) from existing theorems; 10 closed by three invariants (linear, one
 %%   variable per argument, first y before first z); the last 7 proposed in one brainstorming pass
-%%   (Poet: W from C and J; the two arguments for {C,W,J} and {B,W,J}), each re-derived by hand.
+%%   (Poet: W from C and J; the two arguments for {C,W,J} and {B,W,J}), each re-derived by hand;
+%%   the other 2 of the 19 ({J}, {W,J} for S) fall under the {C,W,J} and {B,W,J} arguments.
+%% REVIEW: Wizard + Grammarian on f705294: table and all rows right; abstract ("all concern S") and
+%%   Lemma three ("are" -> inclusion) were false as written; SI4 lemmas need "adding S is harmless".
 %% PRIOR WORK, how far read: as SI4; no search made for W from C and J.
 %% TODO before merge: Grammarian, Witchhunter; glossary; README; Hub line.
 \documentclass[11pt]{amsart}
@@ -66,14 +69,15 @@ Which}
 \begin{abstract}
 For every set of the combinators $S$, $B$, $C$, $W$, $T$, $I$, $J$ and each of the seven, we
 decide whether the set defines it by reduction. The answer is a list of minimal defining sets:
-for instance $S$ is definable exactly from the sets that contain $S$, or $I$ and $J$, or $T$ and
-$J$, or $B$, $C$ and $J$, or $B$, $C$ and $W$, or $B$, $W$ and $T$. The fourth paper of this
+for instance $S$ is definable exactly from the sets that contain one of $\{S\}$, $\{I,J\}$,
+$\{T,J\}$, $\{B,C,J\}$, $\{B,C,W\}$, $\{B,W,T\}$. The fourth paper of this
 series did this for sets that contain $S$; here $S$ is not assumed. The new defining term is
-for $W$ from $C$ and $J$ alone. The new negative results all concern $S$ and use five
-arguments: a count of variables, two invariants of reducts, an argument that no step creates,
-and a list of the three terms that reduce to $x\,z\,(y\,z)$. Of the $448$ pairs of a set and a
-combinator outside it, $170$ have the answer yes, and $47$ of the $128$ sets define nothing
-outside themselves. The criteria and the counts are checked in Lean~4, for reduction and for
+for $W$ from $C$ and $J$ alone. The new negative results are mostly for $S$ and use five
+methods: a count of variables, which also serves for $W$ and $J$; two invariants of reducts; a
+proof that no step creates the subterm $y\,z$ as an argument; and, for sets inside $\{B,W,J\}$,
+a list of the only three terms that can reduce to $x\,z\,(y\,z)$. In $170$ of the $448$ pairs of
+a set and a combinator outside it the set defines the combinator, and $47$ of the $128$ sets
+define nothing outside themselves. The criteria and the counts are checked in Lean~4, for reduction and for
 conversion.
 \end{abstract}
 \maketitle
@@ -135,13 +139,13 @@ in $170$ of them. Exactly $47$ of the $128$ bases define no combinator outside t
 \end{corollary}
 
 Table~\ref{tab:all} lists, for every basis, the combinators outside it that it defines. When
-$S$ is in the basis the lines of the theorem for the other six are the criteria
-of~\citep{si4}. Two readings:
+$S$ is in the basis the lines of the theorem for the other six reduce to the criteria
+of~\citep{si4}. Two readings of the theorem:
 \begin{itemize}
 \item $C$ and $J$ define $W$ (Proposition~\ref{prop:terms}); so $\{B,C,J\}$ defines $S$, by the
-classical term for $S$ from $B$, $C$ and $W$. Neither $I$ nor $T$ is used.
-\item Each of $B$, $C$, $T$ is definable without itself only with the help of $J$, $T$ or $I$;
-$I$ is definable only from itself.
+classical term for $S$ from $B$, $C$ and $W$. The resulting term uses neither $I$ nor $T$.
+\item Without itself, $B$ needs $J$ with $T$ or $I$; $C$ needs $T$ with $B$ or $J$, or $I$ with
+$J$; $T$ needs $I$ with $C$ or $J$; and only a basis that contains $I$ defines $I$.
 \end{itemize}
 
 \begin{table}[p]
@@ -234,9 +238,11 @@ $S$; its reduction uses $S$ only through $S\,a\,b\,x\red a\,x\,(b\,x)$.
 \section{The negative results}\label{sec:neg}
 
 For $B$, $C$, $W$, $T$, $I$ and $J$ the negative results of~\citep{si1,si4} suffice, with one
-addition, Lemma~\ref{lem:linear}. Their statements name the combinators that must be absent,
-and none of their proofs uses the presence of $S$. For $S$ five lemmas are needed. In all of
-them $x$, $y$, $z$ are distinct variables and $F$ is a term over the basis.
+addition, Lemma~\ref{lem:linear}. In~\citep{si4} a basis contains $S$. This is no restriction
+here: if $\cB$ defines $X$, so does $\cB\cup\{S\}$, and the hypothesis of each result we cite
+allows $S$. For $S$ five lemmas are needed. In all of them $x$, $y$, $z$ are distinct variables
+and $F$ is a term over the basis. An \emph{argument} of a term is the right part of an
+application in it.
 
 \begin{lemma}[\lean{FullTable.varCount\_eq\_step}]\label{lem:linear}
 A basis $\cB\subseteq\{B,C,T,I\}$ defines none of $S$, $W$ and $J$.
@@ -244,8 +250,8 @@ A basis $\cB\subseteq\{B,C,T,I\}$ defines none of $S$, $W$ and $J$.
 
 \begin{proof}
 Each variable occurs once on each side of the rules of $B$, $C$, $T$ and $I$, so a step keeps
-the number of occurrences of every variable. The right sides of the rules of $S$, $W$ and $J$
-repeat a variable.
+the number of occurrences of every variable, whereas the right sides of the rules of $S$, $W$
+and $J$ repeat one.
 \end{proof}
 
 \begin{lemma}[\lean{FullTable.argOne\_step}, \lean{not\_defS\_noBJ}]\label{lem:onevar}
@@ -254,16 +260,14 @@ one of the variables $x$, $y$, $z$. So $\cB$ does not define $S$.
 \end{lemma}
 
 \begin{proof}
-An \emph{argument} of a term is the right part of an application in it. In $F\,x\,y\,z$ the
-arguments are $x$, $y$, $z$ and those inside $F$, which have no variables. Let $t\to u$ and let
-$a$ be an argument of $u$. If the step is inside $a$, then $a$ comes from an argument of $t$ with
-the same variables, since no step creates or removes a variable. Otherwise $a$ is an argument
-of $t$, or lies in the right side of the rule: in $a\,c\,b$, $a\,b\,b$ and $b\,a$ every argument
-is one of the rule's own arguments, or lies inside one. The argument $y\,z$ of $x\,z\,(y\,z)$
-contains two variables.
+In $F\,x\,y\,z$ the arguments are $x$, $y$, $z$ and those inside $F$, which have no variables.
+Let $t\to u$, let every argument of $t$ contain at most one variable, and let $q$ be an argument
+of $u$. If the step is inside $q$, then $q$ comes from an argument of $t$ with the same
+variables, since no step creates or removes a variable. Otherwise $q$ is an argument of $t$, or
+lies in the right side of the rule; and in $a\,c\,b$, $a\,b\,b$, $b\,a$ and $a$ every argument
+is, or lies inside, one of $a$, $b$, $c$. So the property passes to every reduct. The argument
+$y\,z$ of $x\,z\,(y\,z)$ contains two variables.
 \end{proof}
-
-The rules of $S$, $B$ and $J$ are the ones that form a new argument out of two.
 
 \begin{lemma}[\lean{FullTable.scan\_step}, \lean{not\_defS\_noCTJ}]\label{lem:first}
 Let $\cB\subseteq\{B,W,I\}$. In every reduct of $F\,x\,y\,z$, read from left to right, an
@@ -272,9 +276,9 @@ occurrence of $y$ comes before every occurrence of $z$. So $\cB$ does not define
 
 \begin{proof}
 The rules of $B$ and $I$ keep the left-to-right sequence of variable occurrences, and
-$W\,a\,b\to a\,b\,b$ repeats the part that belongs to $b$ in place. Repeating a part of a
-sequence does not change which of $y$ and $z$ occurs first. In $F\,x\,y\,z$ it is $y$, and in
-$x\,z\,(y\,z)$ it is $z$.
+$W\,a\,b\to a\,b\,b$ repeats in place the occurrences in $b$. Repeating a part of a sequence
+directly after itself does not change which of $y$ and $z$ occurs first. In $F\,x\,y\,z$, $y$
+occurs first; in $x\,z\,(y\,z)$, $z$ does.
 \end{proof}
 
 \begin{lemma}[\lean{FullTable.argYZ\_back}, \lean{not\_defS\_noBTI}]\label{lem:argyz}
@@ -285,14 +289,15 @@ So $\cB$ does not define $S$.
 \begin{proof}
 No term steps to $y\,z$: the right sides $a\,c\,b$, $a\,b\,b$ and $a\,b\,(a\,d\,c)$ have an
 application as left part, and nothing steps to a variable. So the argument $y\,z$ of $u$ does
-not arise by a step inside an argument. If it lies in the right side of the rule, it is one of
-the rule's arguments or lies inside one, or it is the new argument $a\,d\,c$ of $J$; but
-$a\,d\,c=y\,z$ would make $a\,d$ a variable. The term $x\,z\,(y\,z)$ has the argument $y\,z$,
-and $F\,x\,y\,z$ has not.
+not arise by a step inside an argument. If it lies in the right side of the rule, it is, or
+lies inside, one of $a$, $b$, $c$, $d$, or it is the new argument $a\,d\,c$ of $J$; but
+$a\,d\,c=y\,z$ would make $a\,d$ a variable. Any other argument of $u$ is disjoint from the
+redex and is an argument of $t$. The term $x\,z\,(y\,z)$ has the argument $y\,z$, and
+$F\,x\,y\,z$ has not.
 \end{proof}
 
 \begin{lemma}[\lean{FullTable.closure3}, \lean{not\_defS\_noCTI}]\label{lem:three}
-Let $\cB\subseteq\{B,W,J\}$. The terms that reduce to $x\,z\,(y\,z)$ are
+Let $\cB\subseteq\{B,W,J\}$. Every term that reduces to $x\,z\,(y\,z)$ is one of
 \[
   x\,z\,(y\,z),\qquad B\,(x\,z)\,y\,z,\qquad B\,B\,x\,z\,y\,z .
 \]
@@ -302,44 +307,49 @@ None is $F\,x\,y\,z$, so $\cB$ does not define $S$.
 \begin{proof}
 If $t\to u$, some subterm of $u$ is the right side of a rule: $a\,(b\,c)$, $a\,b\,b$ or
 $a\,b\,(a\,d\,c)$. In $x\,z\,(y\,z)$ only the whole term fits, as $a\,(b\,c)$ with $a=x\,z$:
-the predecessor is $B\,(x\,z)\,y\,z$. In that term the subterms are $B\,(x\,z)$,
-$B\,(x\,z)\,y$ and the whole, besides $x\,z$; only $B\,(x\,z)$ fits, as $a\,(b\,c)$ with $a=B$:
-the predecessor is $B\,B\,x\,z\,y\,z$. There every argument is a variable or $B$, so no
-subterm ends in an application, and no two successive arguments are equal, so none is
-$a\,b\,b$. In the three terms the last three arguments are not $x$, $y$, $z$ in this order.
+the predecessor is $B\,(x\,z)\,y\,z$. That term's application subterms are $x\,z$,
+$B\,(x\,z)$, $B\,(x\,z)\,y$ and the whole; only $B\,(x\,z)$ fits, as $a\,(b\,c)$ with $a=B$:
+the predecessor is $B\,B\,x\,z\,y\,z$. In $B\,B\,x\,z\,y\,z$ every argument is a variable or
+$B$, so no subterm is $a\,(b\,c)$ or $a\,b\,(a\,d\,c)$; no two successive arguments are equal,
+so none is $a\,b\,b$. Last, $F\,x\,y\,z$ ends in the arguments $x$, $y$, $z$; the first term
+ends in $y\,z$, and in the other two the argument before the final $y$, $z$ is $x\,z$ or $z$,
+not $x$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:table}]
 \emph{If.} A combinator in $\cB$ is defined by itself. For the other sets: $S$ from $IJ$ and
 from $TJ$ by~\citep{si1,si4}, and from $BCJ$, $BCW$ and $BWT$ by
-Proposition~\ref{prop:terms}(2), with $c$ and $w$ the combinators or the terms for them. $B$,
-$C$ and $T$ as in~\citep{si4}. $W$ from $CJ$ by Proposition~\ref{prop:terms}(1), and from the
-other sets as in~\citep{si4}. $J$ by Proposition~\ref{prop:terms}(3), with $s$ and $c$ the
-combinators or the terms for them.
+Proposition~\ref{prop:terms}(2), taking for $c$ and $w$ either $C$ and $W$ or their defining
+terms. $B$, $C$ and $T$ as in~\citep{si4}. $W$ from $CJ$ by Proposition~\ref{prop:terms}(1), and
+from the other sets as in~\citep{si4}. $J$ by Proposition~\ref{prop:terms}(3), taking for $s$
+and $c$ either $S$ and $C$ or their defining terms.
 
 \emph{Only if.} Suppose $\cB$ contains none of the sets listed for a combinator.
 \begin{itemize}
-\item $S$. If $J\notin\cB$: either $W\notin\cB$ (Lemma~\ref{lem:linear}), or $B\notin\cB$
-(Lemma~\ref{lem:onevar}), or $B,W\in\cB$, and then $C,T\notin\cB$ (Lemma~\ref{lem:first}). If
-$J\in\cB$, then $I,T\notin\cB$, and either $B\notin\cB$ (Lemma~\ref{lem:argyz}) or
-$C\notin\cB$ (Lemma~\ref{lem:three}).
+\item $S$. If $J\notin\cB$, there are three cases: $W\notin\cB$ (Lemma~\ref{lem:linear});
+$B\notin\cB$ (Lemma~\ref{lem:onevar}); or $B,W\in\cB$, so that $C,T\notin\cB$
+(Lemma~\ref{lem:first}). If $J\in\cB$, then $I,T\notin\cB$, and $B\notin\cB$
+(Lemma~\ref{lem:argyz}) or $C\notin\cB$ (Lemma~\ref{lem:three}).
 \item $B$. Either $J\notin\cB$, or $T,I\notin\cB$: both cases are in~\citep{si4}.
 \item $C$. If $T\in\cB$, then $B,J\notin\cB$; if $T\notin\cB$, then $J\notin\cB$ or
 $I\notin\cB$: all three cases are in~\citep{si4}.
 \item $W$. Here $W\notin\cB$. If $S,J\notin\cB$, Lemma~\ref{lem:linear} applies. Otherwise
 $T\notin\cB$ and $C\notin\cB$, and then $J\notin\cB$ or $I\notin\cB$: both cases are
-in~\citep{si4}.
+in~\citep{si4}. The case $J\notin\cB$ rests on a lemma of~\citep{si4}, that a basis inside
+$\{S,B,I\}$ does not define $W$, whose proof is given only in Lean.
 \item $T$ and $I$: as in~\citep{si4}.
-\item $J$. Either $B\notin\cB$, or $C,T\notin\cB$, both in~\citep{si4}; or $S,W\notin\cB$
-(Lemma~\ref{lem:linear}).
+\item $J$. Either $B\notin\cB$ or $C,T\notin\cB$ (both cases are in~\citep{si4}), or
+$S,W\notin\cB$ (Lemma~\ref{lem:linear}).
 \end{itemize}
 \end{proof}
 
 \begin{remark}[Conversion]\label{rem:conv}
-The rules are confluent \textup{(\lean{BConfluence.church\_rosser})} and the right sides of the
-seven rules, at distinct variables, are normal forms. So a basis defines $X$ if and only if some
-term $F$ over it has $F\,x_1\cdots x_n$ convertible to the right side of the rule of $X$ at
-distinct variables \textup{(\lean{FullTable.conv7\_iff})}.
+Let \emph{conversion} be the equivalence generated by the $\cB$-step. The rules are confluent
+\textup{(\lean{BConfluence.church\_rosser})} and the right sides of the seven rules, at distinct
+variables, are normal forms; and a reduction of $F\,x_1\cdots x_n$ at distinct variables gives
+one for all terms by substitution, because $F$ has no variables. So a basis defines $X$ if and
+only if some term $F$ over it has $F\,x_1\cdots x_n$ convertible to the right side of the rule
+of $X$ at distinct variables \textup{(\lean{FullTable.conv7\_iff}, with \lean{def7\_iff})}.
 \end{remark}
 
 \begin{remark}[What is new]\label{rem:new}
@@ -353,31 +363,34 @@ combinator $K$ and other erasing combinators are outside the family.
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
-Theorem~\ref{thm:table}, its corollary, Proposition~\ref{prop:terms} and
+Theorem~\ref{thm:table}, the counts of its corollary, Proposition~\ref{prop:terms} and
 Lemmas~\ref{lem:linear}--\ref{lem:three} are in \lean{Ski/FullTable.lean}, at this writing on the
-branch \lean{skiadj/full-table}. The results cited from~\citep{si1,si4} and confluence are in
+branch \lean{skiadj/full-table}. Confluence and the results cited from~\citep{si1,si4} are in
 modules on \lean{master}.
 
 \begin{itemize}
-\item \emph{Authorship.} Claude Fable wrote \lean{FullTable} and this paper. Google Gemini 4
-Neon, in a separate session of this research program, wrote \lean{WeakBases} and
-\lean{CubeInterior}, which the cited results use; the commits to those files name only the
-human committer, so the attribution rests on the program's records.
+\item \emph{Authorship.} Claude Fable wrote \lean{FullTable} and this paper, and the modules
+\lean{HelperTable}, \lean{HelperComplete}, \lean{BConfluence} and \lean{ConvUpgrade} that it
+uses. Google Gemini 4 Neon, in a separate session of this research program, wrote
+\lean{WeakBases} and \lean{CubeInterior}, which the cited results use; the commits to those
+files name only the human committer, so the attribution rests on the program's records.
 \item \emph{Axioms and gate.} \lean{FullTable} has $46$ theorems, all in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
 \lean{def7\_iff} uses both. The package builds with the module.
 \item \emph{Statements.} In Lean a basis is a Boolean function on the seven combinators. The
 criteria are one Boolean function \lean{pos7} of the combinator and the seven membership bits,
 and \lean{def7\_iff} says that the basis defines the combinator if and only if \lean{pos7} is
-true. A second function \lean{neg7} collects the negative lemmas, and the proof checks by
-evaluation that one of the two holds in every case. Definability quantifies over all terms
-$x_i$; the negative lemmas of this paper are proved at fixed distinct variables. In
-Lemma~\ref{lem:first} Lean scans the leaves with a three-state function in place of the sequence
-of occurrences. \lean{table7\_counts} counts the cases in which \lean{pos7} holds.
+true. \lean{table7\_counts} counts the cases in which \lean{pos7} holds. A second function
+\lean{neg7} collects the negative lemmas, and the proof checks by evaluation that one of the two
+holds in every case. Definability quantifies over all terms $x_i$, and the negative lemmas
+refute it in that form; their proofs take distinct variables for the $x_i$. In
+Lemma~\ref{lem:first} Lean replaces the sequence of occurrences by a three-state scan of the
+term's leaves. \lean{closure3} is Lemma~\ref{lem:three} as stated: an inclusion, not an
+equality.
 \item \emph{Not in Lean.} The list of the $47$ bases in Corollary~\ref{cor:counts} and
-Table~\ref{tab:all}, which a script prints from the criteria; that the criteria are those
-of~\citep{si4} when $S$ is present, which was checked by evaluation outside the repository;
-the two readings after the corollary, as statements.
+Table~\ref{tab:all}, which a script prints from the criteria; the agreement of the criteria
+with those of~\citep{si4} when $S$ is present, checked by evaluation outside the repository;
+and the second reading after the corollary, which no theorem states as such.
 \end{itemize}
 
 \bibliographystyle{plainnat}

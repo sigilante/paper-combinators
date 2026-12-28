@@ -1,8 +1,7 @@
 %% SI2: S and I define only one Church numeral.  Second paper of the SI-series (S plus non-erasing
 %% combinators).
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski, Ski/SINoCompose.lean (branch skiadj/si-identity-model, commit d5a2c0f; NOT yet on
-%%   master: update \leancommit on merge), Ski/WeakBases.lean, Ski/CubeInterior.lean and
+%% Sources: lean-ski, Ski/SINoCompose.lean (commit d5a2c0f; on master since lean-ski #219), Ski/WeakBases.lean, Ski/CubeInterior.lean and
 %%   Ski/SI3Decidability.lean (on master).
 %% Paper-to-Lean map (binders read at the commit):
 %%   lem:model ....... SINoCompose.app_S, eval_closed, eval_bstep, eval_bconv
@@ -281,9 +280,8 @@ We claim nothing for other $k$.
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
-For Section~\ref{sec:model} see \lean{Ski/SINoCompose.lean}, at this writing on the branch
-\lean{skiadj/si-identity-model}; for Section~\ref{sec:adds} see \lean{Ski/WeakBases.lean},
-\lean{Ski/CubeInterior.lean} and \lean{Ski/SI3Decidability.lean}, which are on \lean{master}.
+For Section~\ref{sec:model} see \lean{Ski/SINoCompose.lean}; for Section~\ref{sec:adds} see \lean{Ski/WeakBases.lean},
+\lean{Ski/CubeInterior.lean} and \lean{Ski/SI3Decidability.lean}, all on \lean{master}.
 What is not in Lean is listed below.
 
 \begin{itemize}

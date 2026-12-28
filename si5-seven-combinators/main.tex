@@ -1,7 +1,6 @@
 %% SI5: which of seven combinators define which.  Fifth paper of the SI-series.
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski, Ski/FullTable.lean (branch skiadj/full-table, commit 5cd4315, lean-ski PR #223;
-%%   NOT yet on master: update \leancommit on merge); Ski/HelperTable.lean, Ski/BConfluence.lean,
+%% Sources: lean-ski, Ski/FullTable.lean (commit 5cd4315; on master since lean-ski #223, merge b693474); Ski/HelperTable.lean, Ski/BConfluence.lean,
 %%   Ski/ConvUpgrade.lean and the modules they use (on master).
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:table ....... FullTable.def7_iff (pos7, neg7, pos7_sound, neg7_sound); conv7_iff for conversion
@@ -574,9 +573,8 @@ combinator $K$ and other erasing combinators are outside the family.
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
 Theorem~\ref{thm:table}, the counts of Corollary~\ref{cor:counts}, the first form of
 Corollary~\ref{cor:complete}, Proposition~\ref{prop:terms} and
-Lemmas~\ref{lem:linear}--\ref{lem:three} are in \lean{Ski/FullTable.lean}, at this writing on the
-branch \lean{skiadj/full-table}. Confluence and the results cited from~\citep{si1,si4} are in
-modules on \lean{master}.
+Lemmas~\ref{lem:linear}--\ref{lem:three} are in \lean{Ski/FullTable.lean}. Confluence and the results cited from~\citep{si1,si4} are in
+other modules. All are on \lean{master}.
 
 \begin{itemize}
 \item \emph{Authorship.} Claude Fable wrote \lean{FullTable} and this paper, and the modules

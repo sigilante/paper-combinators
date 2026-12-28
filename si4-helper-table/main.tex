@@ -1,6 +1,6 @@
 %% SI4: which helpers define which.  Fourth paper of the SI-series (S plus non-erasing combinators).
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski, Ski/HelperTable.lean (branch skiadj/helper-table, commit ecf2cf7; NOT yet on
+%% Sources: lean-ski, Ski/HelperTable.lean (branch skiadj/helper-table, commit 202593e; NOT yet on
 %%   master: update \leancommit on merge); Ski/HelperComplete.lean, Ski/WeakBases.lean,
 %%   Ski/CubeInterior.lean.
 %% Paper-to-Lean map (binders read at the commit):
@@ -38,7 +38,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{ecf2cf7}
+\newcommand{\leancommit}{202593e}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -67,17 +67,19 @@ Non-Erasing Combinators}
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-Add to the combinator $S$ any set $H$ of the six non-erasing combinators $B$, $C$, $W$, $T$,
-$I$, $J$. For each of the $64$ sets and each of the six combinators we decide whether the basis
-$\{S\}\cup H$ defines it by reduction. The answer is six short criteria. For instance, $W$ is
+Add to the combinator $S$ any set $H$ of the non-erasing combinators $B$, $C$, $W$, $T$, $I$,
+$J$. For each of the $64$ sets $H$ and each $X$ among the six, we decide whether
+$\{S\}\cup H$ defines $X$ by reduction. The answer is six short criteria. For instance, $W$ is
 definable exactly when $H$ contains $W$, $T$ or $C$, or both $I$ and $J$; and $B$ exactly when
-$H$ contains $B$, or $J$ with one of $T$ and $I$. Three defining terms carry the positive side:
-$W=C\,(S\,(C\,C)\,(C\,C))$, which needs no $I$; $J=S\,(B\,C\,(B\,(B\,B)\,(B\,B)))\,C$; and
-Rosser's derivation of $C$ and $B$ from $J$, run with $T$ in place of $I$. The negative side
-uses invariants of earlier papers of this series and two new arguments: a target that no term
-steps to, and an invariant on the last argument. Of the $192$ questions with the combinator
-outside $H$, $78$ have the answer yes, and $21$ of the $64$ sets define nothing outside
-themselves. The criteria and the counts are checked in Lean~4.
+$H$ contains $B$, or $J$ with one of $T$ and $I$. Beyond the terms of the first paper of this
+series, the positive side uses $W=C\,(S\,(C\,C)\,(C\,C))$, which needs no $I$;
+$J=S\,(B\,C\,(B\,(B\,B)\,(B\,B)))\,C$; and Rosser's derivation of $C$ and $B$ from $J$, run with
+$T$ in place of $I$. The negative side uses the invariants of the first paper, two invariants
+already in the Lean library, a reduction of the case of $J$ to that of $B$, and two further
+arguments: one from targets that no term steps to, one from an invariant on the last argument.
+Of the $192$ pairs $(H,X)$ with $X\notin H$, $78$ have the answer yes, and $21$ of the $64$ sets
+define no helper outside themselves. As a by-product, $T$ and $J$ alone define $S$. The criteria
+and the counts are checked in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -137,17 +139,16 @@ Table~\ref{tab:all} lists, for every $H$, the helpers outside $H$ that $\{S\}\cu
 those it does not. Three readings of the theorem:
 \begin{itemize}
 \item $W$ needs no $I$: the basis $\{S,C\}$ defines it. The term $C\,S\,I$ of~\citep{si1} uses
-$I$ without need.
-\item With $T$ and $J$ the basis defines $B$, $C$ and $W$, so $\{S,T,J\}$ defines every helper
-but $I$. This is Rosser's basis $\{I,J\}$~\citep{rosser1935,church1941} with $T$ in the place of
-$I$; the identity itself is then missing.
+a needless $I$.
+\item The basis $\{S,T,J\}$ defines $B$, $C$ and $W$, hence every helper but $I$. Apart from
+$S$, it is Rosser's basis $\{I,J\}$~\citep{rosser1935,church1941} with $T$ in the place of $I$;
+the identity itself is then missing. Remark~\ref{rem:noS} shows that $S$ is not needed either.
 \item Without $T$ and $I$, the helper $J$ adds nothing: if $T,I\notin H$, the helpers other than
 $J$ that $\{S\}\cup H$ defines are those that $\{S\}\cup(H\setminus\{J\})$ defines. For instance
 $\{S,J\}$ and $\{S,B,C,W,J\}$ define no helper outside themselves.
 \end{itemize}
-The criterion of~\citep{si1}, that $\cB$ defines all of $B$, $C$, $W$, $I$ exactly when
-$I\in H$ and either $J\in H$, or $B\in H$ with one of $C$, $T$, follows from the four lines for
-$B$, $C$, $W$ and $I$.
+The four lines for $B$, $C$, $W$ and $I$ give the criterion of~\citep{si1}: $\cB$ defines all
+four exactly when $I\in H$ and either $J\in H$, or $B\in H$ with one of $C$, $T$.
 
 \begin{table}[p]
 \centering
@@ -232,20 +233,33 @@ x\,(T\,y\,z)\to x\,(z\,y)$. Last, $C'\,(Q\,C')\,Q\,x\red Q\,C'\,x\,Q\red C'\,(Q\
 $C'\,(Q\,x)\,y\,z\red Q\,x\,z\,y\red x\,(y\,z)$.
 \end{proof}
 
-Part (3) is Rosser's derivation of $C$ and $B$ from $I$ and $J$, in which $T$ is $J\,I\,I$ and
-$Q$ is $J\,I$; here $T$ is given, and $C'\,T$ does for $Q$ what $I$ did, since
+Part (3) adapts Rosser's derivation of $C$ and $B$ from $I$ and $J$, in which $T$ is $J\,I\,I$
+and $Q$ is $J\,I$; here $T$ is given, and $C'\,T$ replaces $I$ in $Q$, since
 $C'\,T\,x\,y\red x\,y$.
 
 The other terms used below are in~\citep{si1}: $S\,T$ defines $W$; with $B$ and $T$, the term
 $B\,(T\,R_0)\,R_0$ with $R_0=B\,B\,T$ defines $C$; and with $I$ and $J$, Rosser's terms define
 $T$, $C$, $B$ and $W$. With $C$ and $I$, $C\,I$ defines $T$.
 
+\begin{remark}[$T$ and $J$ alone define $S$]\label{rem:noS}
+Proposition~\ref{prop:terms}(3) does not use $S$. Neither does the following. Let
+$G=C'\,(C'\,(C'\,(B'\,J\,T)\,(C'\,C'))\,C')\,R$. Then $G\,y\red J\,(T\,y)\,(C'\,C')\,C'\,R$, and
+\begin{align*}
+  J\,(T\,y)\,(C'\,C')\,C'\,R\,x&\red C'\,C'\,y\,(R\,y\,C')\,x\red C'\,(R\,y\,C')\,y\,x\\
+  &\red R\,y\,C'\,x\,y\red C'\,x\,y\,y\red x\,y\,y .
+\end{align*}
+So $W'=C'\,G$ has $W'\,x\,y\red x\,y\,y$, and $S'=B'\,(B'\,(B'\,W')\,C')\,(B'\,B')$ has
+$S'\,x\,y\,z\red x\,z\,(y\,z)$, by steps of $T$ and $J$ only \textup{(\lean{HelperTable.G\_tj\_spec},
+\lean{W\_tj\_spec}, \lean{S\_tj\_spec})}. The basis $\{T,J\}$ therefore defines $S$, $B$, $C$ and
+$W$; it does not define $I$~\citep{si1}.
+\end{remark}
+
 \section{The negative results}\label{sec:neg}
 
-Six negative results are needed. Two are in~\citep{si1}: a basis without $I$ does not define
-$I$, and a basis with neither $B$ nor $J$ does not define $B$. The same paper shows that
-conversion over a basis $\cB\subseteq\{S,B,W,I\}$ fixes the rightmost leaf of a term, so such a
-basis defines none of $C$, $T$ and $J$. The rest are the lemmas of this section.
+Eight negative results are needed. Three are in~\citep{si1}: a basis without $I$ does not define
+$I$; a basis with neither $B$ nor $J$ does not define $B$; and conversion over a basis
+$\cB\subseteq\{S,B,W,I\}$ fixes the rightmost leaf of a term, so such a basis defines none of
+$C$, $T$ and $J$. The other five are the lemmas of this section.
 
 \begin{lemma}[targets without a predecessor; \lean{HelperTable.no\_pred\_C}, \lean{no\_pred\_B},
 \lean{no\_pred\_W}, \lean{eq\_of\_no\_pred}]\label{lem:eden}
@@ -260,19 +274,21 @@ Let $x$, $y$, $z$ be distinct variables.
 \begin{proof}
 If $t\to u$, then some subterm of $u$ is the right side of a rule, with terms for its variables.
 The right sides are $a\,c\,(b\,c)$ for $S$, $a\,(b\,c)$ for $B$, $a\,c\,b$ for $C$, $a\,b\,b$ for
-$W$ and $a\,b\,(a\,d\,c)$ for $J$. None is a variable. (1) The other subterms of $x\,z\,y$ are
-$x\,z\,y$ and $x\,z$. The right sides of $S$, $B$ and $J$ end in an application, and these two end
-in a variable; $a\,b\,b$ is not $x\,z$, whose left part is a variable, and is not $x\,z\,y$, since
-$z\ne y$. (2) The other subterms of $x\,(y\,z)$ are itself and $y\,z$, and the left part of each
-is a variable; the left part of each right side of $S$, $C$, $W$, $J$ is an application. (3) The
-other subterms of $x\,y\,y$ are itself and $x\,y$, which end in a variable.
+$W$ and $a\,b\,(a\,d\,c)$ for $J$. None is a variable. (1) The subterms of $x\,z\,y$ that are
+not variables are $x\,z\,y$ and $x\,z$. The right sides of $S$, $B$ and $J$ end in an
+application, and these two end in a variable; $a\,b\,b$ is not $x\,z$, whose left part is a
+variable, and is not $x\,z\,y$, since $z\ne y$. (2) The non-variable subterms of $x\,(y\,z)$ are
+itself and $y\,z$, and the left part of each is a variable; the left part of each right side of
+$S$, $C$, $W$, $J$ is an application. (3) The non-variable subterms of $x\,y\,y$ are itself and
+$x\,y$, which end in a variable, as in (1).
 
 In each case, if $F\,x_1\cdots x_n\red r$ for the target $r$, then $F\,x_1\cdots x_n$ is $r$,
 which is false for a term $F$ without variables.
 \end{proof}
 
-The rules of $T$ and $I$ are the ones the lemma must exclude: the right side $b\,a$ of $T$ fits
-any application, and that of $I$ fits anything.
+Besides the rules whose right sides fit the target ($C$ in (1), $B$ in (2), $C$ and $W$ in
+(3)), the lemma must exclude $T$ and $I$: the right side $b\,a$ of $T$ fits any application, and
+that of $I$ fits anything.
 
 \begin{lemma}[the last argument; \lean{HelperTable.lastZ\_step},
 \lean{not\_defC\_noBJ}]\label{lem:lastz}
@@ -289,14 +305,14 @@ So $F\,x\,y\,z\red_\cB x\,z\,y$ is impossible, and $\cB$ does not define $C$.
 \begin{proof}
 $F\,x\,y\,z$ satisfies (b). No step lowers the number of occurrences of a variable, so (a)
 persists. In case (c) a step is inside $A$. In case (b) a step inside $P$ keeps (b), since no
-step creates a $z$ or removes the last $x$; and a step at the root is $S\,a\,b\,z\to a\,z\,(b\,z)$
-or $W\,a\,z\to a\,z\,z$, which give (a), or $T\,a\,z\to z\,a$, which gives (c). It is not
-$I\,z\to z$, because $x$ occurs in $P$. The term $x\,z\,y$ has one $z$, its last argument is $y$
-and its left part is not $z$.
+step creates a $z$ or removes the last $x$. A step at the root is $S\,a\,b\,z\to a\,z\,(b\,z)$
+or $W\,a\,z\to a\,z\,z$, which give (a), or $T\,a\,z\to z\,a$, which gives (c); it cannot be
+$I\,z\to z$, because $x$ occurs in $P$. The term $x\,z\,y$ fails (a), having one $z$; (b),
+ending in $y$; and (c), its left part not being $z$.
 \end{proof}
 
-With $C$ the root step $C\,a\,b\,z\to a\,z\,b$ breaks (b), and with $B$ or $J$ the last argument
-can be buried.
+With $C$, the root step $C\,a\,b\,z\to a\,z\,b$ breaks (b); with $B$ or $J$, the last argument
+can move inside an application.
 
 \begin{lemma}[\lean{HelperTable.B\_of\_spec}, \lean{no\_J\_without\_BJ}]\label{lem:noJ}
 A basis with neither $B$ nor $J$ does not define $J$.
@@ -311,7 +327,8 @@ $\cB\cup\{I\}$ has neither $B$ nor $J$, so it does not define $B$~\citep{si1}.
 
 \begin{lemma}[\lean{CubeInterior.evalMSBCWJ\_bconv}, \lean{no\_T\_in\_SBCWJ}]\label{lem:model}
 A basis $\cB\subseteq\{S,B,C,W,J\}$ does not define $T$; indeed $F\,x\,y=_\cB y\,x$ holds for no
-term $F$ over $\cB$, where $=_\cB$ is the equivalence generated by the $\cB$-step.
+term $F$ over $\cB$ and distinct variables $x$, $y$, where $=_\cB$ is the equivalence generated
+by the $\cB$-step.
 \end{lemma}
 
 \begin{proof}
@@ -325,84 +342,88 @@ value of $F\,x\,y$ is $0$ and that of $y\,x$ is $1$.
 
 \begin{lemma}[\lean{CubeInterior.no\_W\_in\_SBI}]\label{lem:sbi}
 A basis $\cB\subseteq\{S,B,I\}$ does not define $W$: no term $F$ over $\cB$ has
-$F\,x\,y\red_\cB x\,y\,y$.
+$F\,x\,y\red_\cB x\,y\,y$ for distinct variables $x$, $y$.
 \end{lemma}
 
 The Lean proof keeps an invariant of the reducts of $F\,x\,y$ with two clauses. The first is:
 in every subterm $p\,q$ with $x$ in $p$, the term $q$ contains $x$ or $y$. The second is that
-one of the following holds: $x$ occurs twice; $y$ occurs at most once; some subterm $p\,q$ has
-$y$ in $p$ and $x$ in $q$; some subterm has no $x$ and two occurrences of $y$. The term
-$x\,y\,y$ fails the second clause. We do not print the proof that steps preserve the invariant;
-it is a case analysis, in Lean only.
+one of the following holds: $x$ occurs at least twice; $y$ occurs at most once; some subterm
+$p\,q$ has $y$ in $p$ and $x$ in $q$; some subterm has no $x$ and at least two occurrences of
+$y$. The term $F\,x\,y$ satisfies both clauses, and $x\,y\,y$ fails the second. We do not print
+the proof that steps preserve the invariant; it is a case analysis, in Lean only.
 
 \begin{proof}[Proof of Theorem~\ref{thm:table}]
-\emph{If.} A helper in $H$ is defined by itself. The other cases: $B$ and $C$ from $J$ with $T$,
-by Proposition~\ref{prop:terms}(3), and from $J$ with $I$, by Rosser's terms; $C$ from $B$ and
-$T$; $W$ from $T$, from $C$ by Proposition~\ref{prop:terms}(1), and from $I$ and $J$; $T$ from
-$C$ and $I$, and from $I$ and $J$; $J$ from $B$ and $C$ by Proposition~\ref{prop:terms}(2), and
-from $B$ and $T$ by the same with the term for $C$.
+\emph{If.} A helper in $H$ is defined by itself. The other cases are: $B$ and $C$ from $J$ with
+$T$, by Proposition~\ref{prop:terms}(3), and from $J$ with $I$, by Rosser's terms; $C$ from $B$
+and $T$; $W$ from $T$, from $C$ by Proposition~\ref{prop:terms}(1), and from $I$ and $J$; $T$
+from $C$ and $I$, and from $I$ and $J$; $J$ from $B$ and $C$ by
+Proposition~\ref{prop:terms}(2), and from $B$ and $T$ by the same proposition, $c$ being the
+term for $C$.
 
 \emph{Only if.} Suppose the criterion for a helper fails.
 \begin{itemize}
-\item $B$: then $B\notin H$, and either $J\notin H$, which is the case of~\citep{si1}, or
-$T,I\notin H$, which is Lemma~\ref{lem:eden}(2).
-\item $C$: then $C\notin H$. If $T\in H$, then $B,J\notin H$: Lemma~\ref{lem:lastz}. If
-$T\notin H$, then $J\notin H$, the rightmost leaf, or $I\notin H$, Lemma~\ref{lem:eden}(1).
-\item $W$: then $W,T,C\notin H$, and $J\notin H$, Lemma~\ref{lem:sbi}, or $I\notin H$,
-Lemma~\ref{lem:eden}(3).
-\item $T$: then $T\notin H$, and $I\notin H$, Lemma~\ref{lem:model}, or $C,J\notin H$, the
-rightmost leaf.
+\item $B$: then $B\notin H$, and either $J\notin H$ (by~\citep{si1}) or $T,I\notin H$
+(Lemma~\ref{lem:eden}(2)).
+\item $C$: then $C\notin H$. If $T\in H$, then $B,J\notin H$ (Lemma~\ref{lem:lastz}). If
+$T\notin H$, then either $J\notin H$ (rightmost leaf) or $I\notin H$ (Lemma~\ref{lem:eden}(1)).
+\item $W$: then $W,T,C\notin H$, and either $J\notin H$ (Lemma~\ref{lem:sbi}) or $I\notin H$
+(Lemma~\ref{lem:eden}(3)).
+\item $T$: then $T\notin H$, and either $I\notin H$ (Lemma~\ref{lem:model}) or $C,J\notin H$
+(rightmost leaf).
 \item $I$: then $I\notin H$.
-\item $J$: then $J\notin H$, and $B\notin H$, Lemma~\ref{lem:noJ}, or $C,T\notin H$, the
-rightmost leaf.
+\item $J$: then $J\notin H$, and either $B\notin H$ (Lemma~\ref{lem:noJ}) or $C,T\notin H$
+(rightmost leaf).
 \end{itemize}
 \end{proof}
 
 \begin{remark}[Strength]\label{rem:strength}
 Definability here is by reduction. The negative results for $I$ and $T$, and those from the
 rightmost leaf, are proved for conversion. The others are proved for reduction only. Each
-target is a normal form and the rules are confluent, so on paper they extend to conversion;
-confluence is not in Lean for these terms.
+target is a normal form and the rules are confluent, so on paper these results extend to
+conversion; confluence is not in Lean for these terms.
 \end{remark}
 
 \begin{remark}[What is new]\label{rem:new}
 Broda and Damas~\citep{broda-damas} treat complete sets of proper combinators in general, and
 the first paper of this series cites what their theorems give for this family. We know no
-reference for the table, for the term $C\,(S\,(C\,C)\,(C\,C))$, or for the derivation of $B$ and
-$C$ from $T$ and $J$; we have made no search of the literature for them, and they are simple
-enough to be known. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and
-Rosser's terms were already in lean-ski.
+reference for the table, for the term $C\,(S\,(C\,C)\,(C\,C))$, or for the derivations from $T$
+and $J$; we have made no search of the literature for them, and they are simple enough to be
+known. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and Rosser's
+terms were already in lean-ski.
 \end{remark}
 
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
-Theorem~\ref{thm:table}, its corollary, Proposition~\ref{prop:terms} and
+Theorem~\ref{thm:table}, its corollary, Proposition~\ref{prop:terms}, Remark~\ref{rem:noS} and
 Lemmas~\ref{lem:eden}--\ref{lem:noJ} are in \lean{Ski/HelperTable.lean}, at this writing on the
 branch \lean{skiadj/helper-table}. Lemmas~\ref{lem:model} and~\ref{lem:sbi} are in
 \lean{Ski/CubeInterior.lean}, and the results cited from~\citep{si1} in
 \lean{Ski/WeakBases.lean} and \lean{Ski/HelperComplete.lean}.
 
 \begin{itemize}
-\item \emph{Authorship.} The Google Gemini 4 Neon author wrote \lean{WeakBases} and
-\lean{CubeInterior} in a separate session of this research program; the commits to these name
-only the human committer, so the attribution rests on the program's records. The Claude Fable
-author wrote \lean{HelperComplete}, \lean{HelperTable} and this paper.
-\item \emph{Axioms and gate.} \lean{HelperTable} has $48$ theorems, all in the repository's
+\item \emph{Authorship.} Google Gemini 4 Neon wrote \lean{WeakBases} and \lean{CubeInterior} in
+a separate session of this research program; the commits to these files name only the human
+committer, so the attribution rests on the program's records. Claude Fable wrote
+\lean{HelperComplete}, \lean{HelperTable} and this paper.
+\item \emph{Axioms and gate.} \lean{HelperTable} has $52$ theorems, all in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
 \lean{def\_iff} uses both. The package builds with the module.
 \item \emph{Statements.} In Lean a basis is a Boolean function on the seven combinators, with
 $S$ assumed present. The six criteria are one Boolean function \lean{pos} of the helper and the
 six membership bits, and \lean{def\_iff} says that the basis defines the helper if and only if
-\lean{pos} is true. A second function \lean{neg} collects the negative lemmas, and
-\lean{table\_complete} checks by evaluation that exactly one of the two holds in each of the
-$384$ cases. Definability quantifies over all terms $x_i$; the negative results are proved at
-fixed distinct variables. The counts of Corollary~\ref{cor:counts} are \lean{table\_counts}, by
-evaluation.
+\lean{pos} is true; for $S$ itself the statement is empty. A second function \lean{neg} collects
+the negative lemmas, and \lean{table\_complete} checks by evaluation that exactly one of
+\lean{pos} and \lean{neg} holds in each of the $384$ cases. Definability quantifies over all
+terms $x_i$; the negative results are proved at fixed distinct variables.
+\lean{table\_counts} proves the counts of Corollary~\ref{cor:counts} by evaluation. In
+Remark~\ref{rem:noS} the Lean statements are for any basis containing $T$ and $J$, and the
+steps used are those of $T$ and $J$.
 \item \emph{Not in Lean.} The list of the $21$ sets in Corollary~\ref{cor:counts} and
-Table~\ref{tab:all}, which a script prints from the six criteria; the three readings after the
-corollary, as statements; the derivation of the criterion of~\citep{si1} from the table; the
-extension to conversion in Remark~\ref{rem:strength}.
+Table~\ref{tab:all}, which a script prints from the six criteria; statements of the three
+readings after the corollary; the derivation of the criterion of~\citep{si1} from the table;
+the extension to conversion in Remark~\ref{rem:strength}. The invariance of the rightmost leaf
+is in Lean in the weaker form of a two-element model, as~\citep{si1} says.
 \item \emph{Not printed.} The proof of Lemma~\ref{lem:sbi}.
 \end{itemize}
 

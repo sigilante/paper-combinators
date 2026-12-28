@@ -4390,7 +4390,7 @@ for every $n_0$ there is $n>n_0$ with $A_{n-1}\in\{X,U\}$ and $W_{n-1}$ self-dea
 \section*{Part III.\texorpdfstring{\quad}{ } Terms of the SI-series}
 
 The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI4. Their
-entries are kept apart from Part~I, where every term is built from $S$ alone.
+entries are kept apart from Part~I, which covers the papers of the S-series.
 
 \begin{entry}{g:si-basis}{basis, helper; over a basis}{2026-12-28}
 \src{SI1, \S1; SI4, \S1}
@@ -4419,7 +4419,7 @@ $64$ sets. The working name is this glossary's; SI4 lists the sets without namin
 \end{entry}
 
 \begin{entry}{g:si-complete}{complete basis}{2026-12-28}
-\src{SI1, Def.~1 and Thm.~2}
+\src{SI1, Def.~1, Thm.~2 and Cor.~3}
 \lean{\texttt{HelperComplete.Complete}, \texttt{HelperComplete.complete\_iff}}
 A basis that defines $B$, $C$, $W$ and $I$ by reduction. A basis containing $S$ is complete if and
 only if it contains $I$, and either $J$, or $B$ with one of $C$ and $T$; $22$ of the $64$ helper sets
@@ -4447,7 +4447,7 @@ to $I$.
 \begin{entry}{g:si-floor}{floor (of the numerals over $\{S,B,W,I\}$)}{2026-12-28}
 \src{SI3, Thm.~1 and Cor.~2}
 \lean{\texttt{ChurchFloor.floor\_terms}, \texttt{ChurchFloor.no\_pred\_terms}}
-If $F$ is a term over $\{S,B,W,I\}$ and $F\,\overline n\,f\,x\twoheadrightarrow f^k\,x$ for variables
+If $F$ is a term over $\{S,B,W,I\}$ and $F\,\overline n\,f\,x\twoheadrightarrow f^k\,x$ for distinct variables
 $f$, $x$, then $k\ge n$. So no such $F$ computes the predecessor on the numerals $\overline n$. With
 $C$ the bound fails: $B\,B\,(C\,I\,I)\,\overline n\,f\,x\twoheadrightarrow f\,x$. The word ``floor'' is
 the Lean module's; SI3 states the bound without a name. \see{g:si-numeral}, \see{g:si-mark}
@@ -4456,7 +4456,7 @@ the Lean module's; SI3 states the bound without a name. \see{g:si-numeral}, \see
 \begin{entry}{g:si-lastz}{last-argument invariant}{2026-12-28}
 \src{SI4, Lemma~6}
 \lean{\texttt{HelperTable.LastZ}, \texttt{HelperTable.lastZ\_step}}
-For a basis inside $\{S,W,T,I\}$ and $F$ over it, every reduct $t$ of $F\,x\,y\,z$ has $z$ at least
+For a basis inside $\{S,W,T,I\}$ and $F$ over it, every reduct $t$ of $F\,x\,y\,z$, with $x$, $y$, $z$ distinct variables, has $z$ at least
 twice, or is $P\,z$ with $x$ in $P$ and no $z$ in $P$, or is $z\,A$. The term $x\,z\,y$ is none of
 these, so such a basis does not define $C$.
 \end{entry}
@@ -4465,14 +4465,14 @@ these, so such a basis does not define $C$.
 \src{SI3, \S2 and Lemma~3}
 \lean{\texttt{ChurchFloor.M}, \texttt{ChurchFloor.wt}, \texttt{ChurchFloor.P}, \texttt{ChurchFloor.lift}}
 A marked term has leaves $\langle m\rangle$, $m\ge 2$, standing for the numerals $\overline m$, with
-the step $\langle m\rangle\,g\to B\,g\,(\langle m-1\rangle\,g)$. Its weight counts $1$ for a variable,
+the step $\langle m\rangle\,g\to B\,g\,(\langle m-1\rangle\,g)$, where $\langle 1\rangle$ is read as $I$. Its weight counts $1$ for a variable,
 $m-1$ for $\langle m\rangle$ and $0$ for a combinator. Property (P): in every subterm $p\,q$ with a mark
-in $p$, the weight of $q$ is at least $1$. Steps of the erased term lift to marked steps, which
-preserve (P) and never lower the weight. \see{g:si-floor}
+in $p$, the weight of $q$ is at least $1$. Steps of the erased term lift to marked steps; from a term with (P), a marked step
+keeps (P) and does not lower the weight. \see{g:si-floor}
 \end{entry}
 
 \begin{entry}{g:si-model-D}{model $D$ (words and letters); value}{2026-12-28}
-\src{SI2, Def.~1, Lemma~2 and Thm.~3}
+\src{SI2, Def.~1, Lemma~2, Thm.~3 and Remark~6}
 \lean{\texttt{SINoCompose.V}, \texttt{SINoCompose.app\_S}, \texttt{SINoCompose.last\_arg}}
 The disjoint union of a set $A$ of letters and the words over $A$: a word applied to anything gives
 its argument, a letter fixes letters and prepends itself to words. With $S$ and $I$ both the empty
@@ -4495,7 +4495,7 @@ f^n\,x$. Successor is $S\,B$, addition $B\,S\,(B\,B)$ and multiplication $B$. In
 \lean{\texttt{HelperTable.eq\_of\_no\_pred}, \texttt{HelperTable.no\_pred\_C}}
 A term $r$ that no term steps to over a given basis; then only $r$ reduces to $r$, and the basis does
 not define a combinator whose rule has right side $r$. Over a basis inside $\{S,B,W,J\}$ this holds for
-$x\,z\,y$; inside $\{S,C,W,J\}$ for $x\,(y\,z)$; inside $\{S,B,J\}$ for $x\,y\,y$. The rules of $T$ and
+$x\,z\,y$; inside $\{S,C,W,J\}$ for $x\,(y\,z)$; inside $\{S,B,J\}$ for $x\,y\,y$; here $x$, $y$, $z$ are distinct variables. The rules of $T$ and
 $I$ must be absent.
 \end{entry}
 
@@ -4529,8 +4529,8 @@ not define $B$, by reduction.
 \src{SI4, Prop.~3 and Remark~4}
 \lean{\texttt{HelperTable.C\_tj\_spec}, \texttt{HelperTable.B\_tj\_spec}, \texttt{HelperTable.S\_tj\_spec}}
 $R=J\,T$ has $R\,x\,y\,z\twoheadrightarrow y\,z\,x$; $C'=R\,R\,R$ behaves as $C$; $Q=J\,(C'\,T)$ has
-$Q\,x\,y\,z\twoheadrightarrow x\,(z\,y)$; $B'=C'\,(Q\,C')\,Q$ behaves as $B$. This is Rosser's derivation
-from $I$ and $J$ with $T$ given. $T$ and $J$ alone also define $W$ and $S$; they do not define $I$.
+$Q\,x\,y\,z\twoheadrightarrow x\,(z\,y)$; $B'=C'\,(Q\,C')\,Q$ behaves as $B$. This adapts Rosser's derivation
+from $I$ and $J$, with $T$ given. $T$ and $J$ alone also define $W$ and $S$; they do not define $I$.
 \end{entry}
 
 \bibliographystyle{plainnat}

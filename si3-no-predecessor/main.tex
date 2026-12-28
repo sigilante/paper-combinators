@@ -1,0 +1,328 @@
+%% SI3: no predecessor over {S,B,W,I}.  Third paper of the SI-series (S plus non-erasing combinators).
+%% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
+%% Sources: lean-ski, Ski/ChurchFloor.lean (commit d0644e8; on master since lean-ski #220), Ski/SI3Decidability.lean Part 1, Ski/CubeInterior.lean
+%%   Part 2, Ski/WeakBases.lean (on master).
+%% Paper-to-Lean map (binders read at the commit):
+%%   thm:floor ....... ChurchFloor.floor_terms (Lean's churchSBI n is the paper's numeral n + 1)
+%%   cor:pred ........ ChurchFloor.no_pred_terms, no_bounded_test_terms
+%%   lem:marks (1) ... ChurchFloor.num_normal, lift (Lean's num m is the marked numeral m + 2)
+%%   lem:marks (2) ... ChurchFloor.mk_back, wt_mk, P_step, wt_mono
+%%   proof of thm .... ChurchFloor.run, wt_final, em_P, em_wt, vs_closed
+%%   rem:box ......... SI3Decidability.sbwi_church_lower_bound, no_pred_in_SBWI,
+%%                     no_bounded_test_in_SBWI (iterator atom; Lean's proof has its own second clause)
+%%   prop:has ........ WeakBases.churchSBI_spec; CubeInterior.succ_sbi_spec, add_sbi_spec,
+%%                     mul_sbi_spec, Theta_sbi_spec
+%%   prop:C .......... SI3Decidability.absorb_sbci_spec, church_absorb_spec, no_absorb_in_SBWI;
+%%                     ChurchFloor.one_sbci_steps, one_sbci_spec
+%%   rem:pair ........ CubeInterior.no_pair_in_SBWI
+%% NOT IN LEAN, and said so in the text: that I attains the bound (as a statement); the weight proof
+%%   of the black-box version in rem:box (Lean proves that version another way); the reading of
+%%   no_absorb_in_SBWI as an INSTANCE of Lemma lem:marks (Lean proves it by the same invariant (P),
+%%   stated separately as NoClosedRightOfX; SI3Decidability.NoClosedRightOfCn is (P) too); conversion versions.
+%% NOT PRINTED: CubeInterior.no_W_in_SBI and its invariant; CubeInterior Part 3 (three-element
+%%   models for {S,B} and {S,B,C,W,J}); SI3Decidability Part 2 (used in SI2).
+%% REVIEW 2026-12-28: Wizard on 8db71cf found the first draft's theorem (black-box iterator only)
+%%   narrower than its title and proved the version for numeral terms in scratch Lean; that proof is
+%%   now ChurchFloor.floor_terms and the paper is rebuilt on it.  Grammarian's edits applied where
+%%   they still fit.
+%% PRIOR WORK, how far read: thb94 and bdfs04 as read for S19 and SI1 (not reopened); no literature
+%%   search was made for the theorem.
+%% REVIEW 2: Witchhunter on 3cb8628: minor revision, six changes applied (abstract sentence false for F = B;
+%%   Lean proofs misdescribed as different; authorship of B B (C I I) and of (P); S52 cited; scope sentence).
+%% TODO before merge: push the Lean branch first; glossary; README; Hub line.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{d0644e8}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\num}[1]{\overline{#1}}
+\newcommand{\mk}[1]{\langle #1\rangle}
+\newcommand{\wt}[1]{\lvert #1\rvert}
+\newcommand{\iter}{\mathsf{c}}
+
+\title[No Predecessor over $\{S,B,W,I\}$]{The Basis $\bm{\{S,B,W,I\}}$ Has Numerals and a Fixed
+Point but No Predecessor}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The combinators $S$, $B$ and $I$ define every positive Church numeral $\num n$, successor,
+addition, multiplication and a fixed-point combinator. We show that, even with $W$ added, they
+cannot count down: if $F\,\num n\,f\,x$ reduces to $f^k\,x$, where $F$ is a term over $S$, $B$,
+$W$ and $I$ and $f$, $x$ are variables, then $k\ge n$. So for no such $F$ and no $n\ge 2$ does
+$F\,\num n\,f\,x$ reduce to $f^{n-1}\,x$, and no such $F$ sends every $\num n$, applied to $f$
+and $x$, to some $f^k\,x$ with $k$ below a fixed bound.
+The proof marks the numeral, gives each term a weight, and keeps one invariant: a subterm that
+contains the marked numeral is never applied to a term of weight zero. With $C$ the invariant
+fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. The theorem and its
+corollary, and the reductions stated here, are checked in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The result}\label{sec:intro}
+
+The first paper of this series~\citep{si1} finds, among the sets formed from $S$ and the helpers
+$B$, $C$, $W$, $T$, $I$, $J$, the three maximal ones that fail to give the
+$\lambda I$-calculus. One of them is $\{S,B,W,I\}$, with rules
+\[
+  S\,x\,y\,z\to x\,z\,(y\,z),\qquad B\,x\,y\,z\to x\,(y\,z),\qquad W\,x\,y\to x\,y\,y,\qquad I\,x\to x .
+\]
+It fails because it does not define $C$. This paper asks what arithmetic it can do.
+
+Terms are built by application from variables and the four combinators. A step contracts a
+redex at any position, and $\red$ is the reflexive and transitive closure of the step. A term is
+\emph{over} a set of combinators if it has no variables and only those combinators. The
+\emph{numerals} are the terms
+\[
+  \num 1=I,\qquad \num{n+1}=S\,B\,\num n ,
+\]
+over $\{S,B,I\}$; they satisfy $\num n\,f\,x\red f^n\,x$, where $f^0\,x=x$ and
+$f^{j+1}\,x=f\,(f^j\,x)$ (Proposition~\ref{prop:has}). We fix two variables $f$ and $x$.
+
+\begin{theorem}[\lean{ChurchFloor.floor\_terms}]\label{thm:floor}
+Let $F$ be a term over $\{S,B,W,I\}$ and let $n\ge 1$. If $F\,\num n\,f\,x\red f^k\,x$, then
+$k\ge n$.
+\end{theorem}
+
+\begin{corollary}[\lean{no\_pred\_terms}, \lean{no\_bounded\_test\_terms}]\label{cor:pred}
+Let $F$ be a term over $\{S,B,W,I\}$.
+\begin{enumerate}
+\item For no $n\ge 2$ does $F\,\num n\,f\,x\red f^{n-1}\,x$.
+\item For no bound $b$ is it true that for every $n\ge 1$ there is $k\le b$ with
+$F\,\num n\,f\,x\red f^k\,x$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) $n-1<n$. (2) Take $n=b+1$.
+\end{proof}
+
+The second part excludes, for instance, every $F$ with $F\,\num n\,f\,x\red f^c\,x$ for one
+fixed $c$ and all $n$, and any test (for parity, or for $n=2$) with two such answers. The bound
+of the theorem is attained by $F=I$. The statements are for reduction; the terms $f^k\,x$ are
+normal forms and the rules are confluent, so on paper they hold for conversion too. They are
+about the terms $\num n$: we claim nothing for other terms $N$ with $N\,f\,x\red f^n\,x$, or for
+other encodings of numbers.
+
+\section{The proof}\label{sec:proof}
+
+\emph{Marked terms} are built like terms, with one more kind of leaf: a \emph{mark} $\mk m$ for
+each $m\ge 2$. Erasing replaces each $\mk m$ by the numeral $\num m$. Marked terms have the four
+combinator steps and the step
+\[
+  \mk m\,g\to B\,g\,(\mk{m-1}\,g),\qquad\text{where $\mk 1$ is read as the unmarked term $I$,}
+\]
+which erases to the step $S\,B\,\num{m-1}\,g\to B\,g\,(\num{m-1}\,g)$. The \emph{weight} $\wt t$
+of a marked term is the sum over its leaves of: $1$ for a variable, $m-1$ for a mark $\mk m$,
+and $0$ for a combinator. A marked term has property \textup{(P)} if, in each of its subterms
+$p\,q$ in which $p$ contains a mark, $\wt q\ge 1$.
+
+\begin{lemma}\label{lem:marks}
+Let $t$ be a marked term with erasure $e$.
+\begin{enumerate}
+\item If $e\to e'$, then $t\to t'$ for a marked term $t'$ with erasure $e'$
+\textup{(\lean{ChurchFloor.num\_normal}, \lean{lift})}.
+\item If $t$ has \textup{(P)} and $t\to t'$, then $t'$ has \textup{(P)} and $\wt{t'}\ge\wt t$
+\textup{(\lean{P\_step}, \lean{wt\_mono})}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A numeral is a normal form: $S\,B\,\num m$ lacks an argument, $S\,B$ is normal, and $\num m$
+is normal by induction. So the redex contracted in $e$ does not lie inside the erasure of a
+mark. If the head $S$ of the redex is the head of the erasure of a mark $\mk m$, the redex is
+$\num m\,g$ and the step is the erasure of the mark step. If the head is another leaf of the
+erasure of a mark, the whole redex lies inside that erasure, which is excluded. In every other
+case the redex is the erasure of a combinator redex of $t$, whose arguments may contain marks.
+
+(2) \emph{Weight.} A combinator step keeps every argument, so the weight does not fall. For
+the mark step, \textup{(P)} gives $\wt g\ge 1$, and
+$\wt{\mk m\,g}=(m-1)+\wt g\le(m-2)+2\,\wt g=\wt{B\,g\,(\mk{m-1}\,g)}$.
+
+\emph{Property \textup{(P)}.} No step creates a mark where there was none, and a term that
+contains a mark has weight at least $1$. Let $p\,q$ be a subterm of $t'$ with a mark in $p$.
+Either it is a subterm of $t$; or the contractum lies inside $p$ or inside $q$; or the step
+creates it. In the first case there is nothing to prove. In the second, $p\,q$ comes from a
+subterm $p_0\,q_0$ of $t$, where $p_0$ contains a mark, so $\wt{q_0}\ge 1$; and $q$ is $q_0$ or a
+reduct of it, of no smaller weight, because $q_0$ has \textup{(P)}. In the third case we use
+\textup{(P)} for the redex: an argument of the redex has weight at least $1$ if the part of the
+redex to its left contains a mark.
+\begin{itemize}
+\item $S\,a\,b\,d\to a\,d\,(b\,d)$. In $a\,d$ and in $b\,d$: a mark in $a$ or in $b$ is a mark in
+$S\,a\,b$, so $\wt d\ge 1$. In $(a\,d)\,(b\,d)$: a mark in $a\,d$ is in $a$ or in $d$; either way
+$\wt d\ge 1$, so $\wt{b\,d}\ge 1$.
+\item $B\,a\,b\,d\to a\,(b\,d)$. In $b\,d$: a mark in $b$ gives $\wt d\ge 1$. In $a\,(b\,d)$: a
+mark in $a$ gives $\wt b\ge 1$, since $b$ is the argument of $B\,a$.
+\item $W\,a\,d\to a\,d\,d$. A mark in $a$, or in $d$, gives $\wt d\ge 1$.
+\item $\mk m\,g\to B\,g\,(\mk{m-1}\,g)$. Here $\wt g\ge 1$, and $g$ is the argument, or part of
+the argument, of each application created.
+\end{itemize}
+The rule of $I$ creates no application.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:floor}]
+No step lowers the number of occurrences of $f$, so $k\ge 1$; this settles $n=1$.
+
+Let $n\ge 2$. The marked term $F\,\mk n\,f\,x$ erases to $F\,\num n\,f\,x$. It has \textup{(P)}:
+$F$ contains no mark, and the two applications with the mark on the left have the arguments
+$f$ and $x$, of weight $1$. Its weight is $(n-1)+2$. By Lemma~\ref{lem:marks}, the reduction to
+$f^k\,x$ is the erasure of a reduction of marked terms, along which \textup{(P)} holds and the
+weight does not fall. The last marked term erases to $f^k\,x$, which contains no $S$, so it has
+no mark and is $f^k\,x$, of weight $k+1$. Hence $k+1\ge n+1$.
+\end{proof}
+
+\begin{remark}[A black-box iterator]\label{rem:box}
+The same bound holds when the numeral is replaced by an atom $\iter$ with the single rule
+$\iter\,g\,y\to g^n\,y$ \textup{(\lean{SI3Decidability.sbwi\_church\_lower\_bound}, with
+\lean{no\_pred\_in\_SBWI} and \lean{no\_bounded\_test\_in\_SBWI})}. For $n\ge 2$ the proof above adapts: give
+$\iter$ the weight $n-1$ and treat it as the mark; the rule does not lower the weight, since
+$(n-1)+\wt g+\wt y\le n\,\wt g+\wt y$ when $\wt g\ge 1$. For $n=1$ count the occurrences of $f$.
+The Lean proof of that version, which came first, uses property \textup{(P)} in the form ``the
+argument contains $\iter$, $f$ or $x$'' and, in place of the weight, a condition on the numbers
+of occurrences of $\iter$, $f$ and $x$. Property \textup{(P)} is taken from it.
+\end{remark}
+
+Property \textup{(P)} resembles the hereditary right-maximal condition of Trigg, Hindley and
+Bunder~\citep{thb94}, which characterizes the terms definable from $B$, $I$, $W$ and the
+combinator with rule $x\,y\,z\to y\,(x\,z)$ and is closed under
+reduction~\citep{bdfs04}; the first paper notes that this condition already shows that
+$\{S,B,W,I\}$ does not define $C$~\citep{si1}. We have not derived Theorem~\ref{thm:floor} from
+it. For $S$ alone, a paper of the companion series proves a result of the same kind by a size
+inequality: no closed term over $S$ maps a normal-form numeral to one of its own size or
+smaller~\citep{s52}. Neither result gives the other; $I$ and $W$ break that inequality, and the
+numerals here are not terms over $S$. We know no reference for Theorem~\ref{thm:floor}, and we
+have made no search of the literature for it beyond these sources.
+
+\section{What the basis has, and what \texorpdfstring{$C$}{C} adds}\label{sec:has}
+
+Let
+\[
+  A=B\,(S\,I)\,(S\,I\,I),\qquad \Theta=A\,A .
+\]
+
+\begin{proposition}\label{prop:has}
+For all terms $f$, $x$ and all $m,n\ge 1$, by steps of $S$, $B$ and $I$:
+\begin{enumerate}
+\item $\num n\,f\,x\red f^n\,x$ \textup{(\lean{WeakBases.churchSBI\_spec})};
+\item $S\,B\,\num n\,f\,x\red f^{n+1}\,x$, \ $B\,S\,(B\,B)\,\num m\,\num n\,f\,x\red f^{m+n}\,x$ and
+$B\,\num m\,\num n\,f\,x\red f^{mn}\,x$ \textup{(\lean{CubeInterior.succ\_sbi\_spec},
+\lean{add\_sbi\_spec}, \lean{mul\_sbi\_spec})};
+\item $\Theta\,f\red f\,(\Theta\,f)$ \textup{(\lean{CubeInterior.Theta\_sbi\_spec})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $I\,f\,x\to f\,x$, and $S\,B\,\num n\,f\,x\to B\,f\,(\num n\,f)\,x\to f\,(\num n\,f\,x)$.
+(2) The first is (1) for $n+1$. Next,
+$B\,S\,(B\,B)\,\num m\,\num n\,f\,x\to S\,(B\,B\,\num m)\,\num n\,f\,x\to
+B\,B\,\num m\,f\,(\num n\,f)\,x\to B\,(\num m\,f)\,(\num n\,f)\,x\to \num m\,f\,(\num n\,f\,x)$,
+and (1) applies twice. Last, $B\,\num m\,\num n\,f\,x\to\num m\,(\num n\,f)\,x\red
+(\num n\,f)^m\,x$ by (1), and (1) applies $m$ more times, from the inside out.
+(3) $B\,(S\,I)\,(S\,I\,I)\,A\,f\to S\,I\,(S\,I\,I\,A)\,f\to I\,f\,(S\,I\,I\,A\,f)\to
+f\,(S\,I\,I\,A\,f)$, and $S\,I\,I\,A\to I\,A\,(I\,A)\red A\,A$.
+\end{proof}
+
+So $\{S,B,I\}$ has numerals, the three operations and a fixed-point combinator, and by
+Theorem~\ref{thm:floor} even $\{S,B,W,I\}$ has no term that lowers a numeral.
+
+\begin{proposition}\label{prop:C}
+\begin{enumerate}
+\item No term $F$ over $\{S,B,W,I\}$ has $F\,x\,y\red x\,I\,y$ for distinct variables $x$, $y$
+\textup{(\lean{SI3Decidability.no\_absorb\_in\_SBWI})}.
+\item Over $\{S,B,C,I\}$, where $C\,x\,y\,z\to x\,z\,y$: \ $C\,I\,I\,x\,y\red x\,I\,y$, and
+$B\,B\,(C\,I\,I)\,\num n\,f\,x\red f\,x$ for every $n\ge 1$
+\textup{(\lean{absorb\_sbci\_spec}, \lean{ChurchFloor.one\_sbci\_spec})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Treat the variable $x$ as a mark without a step, and let the weight count the occurrences of
+$x$ and $y$. Lemma~\ref{lem:marks}(2) holds with the same proof. The term $F\,x\,y$ has
+\textup{(P)}, and $x\,I\,y$ does not: $x$ is applied to $I$, of weight $0$. This is the Lean
+proof, which states the invariant separately.
+
+(2) $C\,I\,I\,x\,y\to I\,x\,I\,y\to x\,I\,y$. Then
+\begin{align*}
+  B\,B\,(C\,I\,I)\,\num n\,f\,x&\to B\,(C\,I\,I\,\num n)\,f\,x\to C\,I\,I\,\num n\,(f\,x)\\
+  &\red\num n\,I\,(f\,x)\red I^n\,(f\,x)\red f\,x,
+\end{align*}
+by Proposition~\ref{prop:has}(1).
+\end{proof}
+
+The proof of Lemma~\ref{lem:marks}(2) fails at the rule of $C$: in $x\,z\,y$ the term $y$ becomes
+an argument of $x\,z$, and if the mark is in $z$ and not in $x$, nothing gives $y$ a positive
+weight. In $B\,B\,(C\,I\,I)\,\num n\,f\,x$ this is how the numeral comes to be applied to $I$.
+
+\begin{remark}[Pairs]\label{rem:pair}
+No term $F$ at all satisfies $F\,x\,y\,z=z\,x\,y$ by conversion over $\{S,B,W,I\}$, for distinct
+variables $x$, $y$, $z$ \textup{(\lean{CubeInterior.no\_pair\_in\_SBWI})}: conversion over this
+basis fixes the rightmost leaf of a term~\citep{si1}.
+\end{remark}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
+Theorem~\ref{thm:floor}, its corollary, Lemma~\ref{lem:marks} and the last reduction of
+Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box} and the rest of Proposition~\ref{prop:C} are in
+\lean{Ski/SI3Decidability.lean}, and Proposition~\ref{prop:has} and Remark~\ref{rem:pair} in
+\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}.
+
+\begin{itemize}
+\item \emph{Authorship.} The Google Gemini 4 Neon author wrote the three modules on
+\lean{master} in a separate session of this research program. They hold the black-box bound of
+Remark~\ref{rem:box}, property \textup{(P)} in the two forms used there and in
+Proposition~\ref{prop:C}(1), and the terms of Section~\ref{sec:has} other than
+$B\,B\,(C\,I\,I)$. The commits to these name only the human committer, so the attribution rests
+on the program's records. The Claude Fable author wrote \lean{ChurchFloor} and this paper. What
+is new in \lean{ChurchFloor} is the marking of the numeral terms, the weight, and
+$B\,B\,(C\,I\,I)$; the proof for the numerals as terms was found in a review of the paper's
+first draft, which had only the black-box bound.
+\item \emph{Axioms and gate.} Every theorem named in this paper is in the repository's
+\lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
+\lean{floor\_terms} uses both. \lean{ChurchFloor} has $21$ theorems, all in the gate. The
+package builds with all four modules.
+\item \emph{Statements.} In Lean \lean{churchSBI}~$n$ is the numeral $\num{n+1}$ and the mark
+\lean{num}~$m$ is $\mk{m+2}$; the statements are indexed accordingly, so \lean{floor\_terms}
+concludes $n+1\le k$. The variables $f$ and $x$ are those numbered $0$ and $1$.
+\lean{no\_bounded\_test\_terms} is Corollary~\ref{cor:pred}(2) as printed. In
+Remark~\ref{rem:box} the Lean atom is the constant that elsewhere stands for the combinator
+$J$, with its own step relation, and $n$ is a parameter of that relation.
+\item \emph{Proofs that differ.} For the black-box bound of Remark~\ref{rem:box}, Lean uses
+\textup{(P)} with a condition on three counts in place of the weight; the weight argument
+printed in the remark is on paper only. For Proposition~\ref{prop:C}(1), Lean uses \textup{(P)}
+with $x$ as the mark, as printed, stated as an invariant of its own and not as an instance of
+Lemma~\ref{lem:marks}.
+\item \emph{Not in Lean.} That $I$ attains the bound, as a statement; the conversion versions
+mentioned after Corollary~\ref{cor:pred}.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

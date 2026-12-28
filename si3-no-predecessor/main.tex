@@ -29,7 +29,7 @@
 %%   search was made for the theorem.
 %% REVIEW 2: Witchhunter on 3cb8628: minor revision, six changes applied (abstract sentence false for F = B;
 %%   Lean proofs misdescribed as different; authorship of B B (C I I) and of (P); S52 cited; scope sentence).
-%% TODO before merge: push the Lean branch first; glossary; README; Hub line.
+%% Merged 2026-12-28 (paper-combinators #71). Closing re-read applied after merge (S52 sentence: I and B, not W).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -216,8 +216,8 @@ reduction~\citep{bdfs04}; the first paper notes that this condition already show
 $\{S,B,W,I\}$ does not define $C$~\citep{si1}. We have not derived Theorem~\ref{thm:floor} from
 it. For $S$ alone, a paper of the companion series proves a result of the same kind by a size
 inequality: no closed term over $S$ maps a normal-form numeral to one of its own size or
-smaller~\citep{s52}. Neither result gives the other; $I$ and $W$ break that inequality, and the
-numerals here are not terms over $S$. We know no reference for Theorem~\ref{thm:floor}, and we
+smaller~\citep{s52}. Neither result gives the other: the steps of $I$ and $B$ lower the size, so that inequality
+fails here, and the numerals here are not terms over $S$. We know no reference for Theorem~\ref{thm:floor}, and we
 have made no search of the literature for it beyond these sources.
 
 \section{What the basis has, and what \texorpdfstring{$C$}{C} adds}\label{sec:has}
@@ -295,8 +295,9 @@ Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box
 \lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}.
 
 \begin{itemize}
-\item \emph{Authorship.} The Google Gemini 4 Neon author wrote the three modules on
-\lean{master} in a separate session of this research program. They hold the black-box bound of
+\item \emph{Authorship.} The Google Gemini 4 Neon author wrote the other three modules,
+\lean{WeakBases}, \lean{CubeInterior} and \lean{SI3Decidability}, in a separate session of this
+research program. They hold the black-box bound of
 Remark~\ref{rem:box}, property \textup{(P)} in the two forms used there and in
 Proposition~\ref{prop:C}(1), and the terms of Section~\ref{sec:has} other than
 $B\,B\,(C\,I\,I)$. The commits to these name only the human committer, so the attribution rests

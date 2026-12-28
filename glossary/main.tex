@@ -398,6 +398,15 @@ runs descends to head runs, and unlike a head run it carries no condition on the
 \see{g:one-way-taint}
 \end{entry}
 
+\begin{entry}{g:arguments-freeze}{arguments freeze}{2026-12-27}
+\src{S54, Lemma~7}
+\lean{\texttt{FireDecidable.reach\_bot\_depth}}
+For a pure term $t$ of block~$36$ and every $d$, some term of the head run is $f\,\vec L$ with $f$ of
+block~$36$ and $\vec L$ of length $d$, and every later term of the run is $g\,\vec L$ with $g$ of
+block~$36$: a term without head normal form never looks at its last $d$ arguments again.
+\see{g:collapses}, \see{g:frozen}
+\end{entry}
+
 \begin{entry}{g:atom-model}{atom model, real model}{2026-12-15}
 \src{S40, \S2}
 The two settings of S40's decrement question. In the atom model the continuation $Z$, the code $c$ and the rest $N$ of the passenger $e=L_c\,N$ are atoms; in the real model the passenger is the number $e_{l+1}$, $l+1$ racing letters with code $S$ on the atomic base $P$, and $Z$ is still an atom. \see{g:race}, \see{g:passenger}
@@ -533,7 +542,7 @@ status that stays the same when old cells are replaced does not show that they h
 show. \see{g:gap}, \see{g:parity-reader}
 \end{entry}
 
-\begin{entry}{g:certificate}{certificate}{2026-11-26}
+\begin{entry}{g:certificate}{certificate}{2026-12-27}
 \sense{S1, \S4} The tables $c$ ($37\times38$) and $\pi$ ($37$ entries), all at most $10$, found by
 integer programming and checked by kernel evaluation against inequalities~(3) on all pairs and~(4)
 on the $9{,}725$ three-item windows. None exists with every entry at most $9$.
@@ -541,6 +550,11 @@ on the $9{,}725$ three-item windows. None exists with every entry at most $9$.
 \sense{S2, \S6} A list of 7,244 claims about symbolic head reduction: 7,118 run claims and 126 split
 claims. Once the checker is proved sound (S2, Lemma~12), the list settles hypothesis~(A) (S2,
 Prop.~13). \lean{\texttt{HnfCert.checkClaim}, \texttt{HnfCert.claims\_sound}}
+\sense{S54, Def.~4} For an observer $A$ and a letter $a$: a term $t$ is \emph{certified by} a Boolean tree
+automaton $B$ if for some $m$, $B(t_m)$ is true and $A(t_n)\ne a$ for all $n\le m$; $B$ is \emph{sound} if
+every term it accepts is eternal. A semidecidable, sound and complete certificate excludes a witnessing
+package (S54, Thm.~3). \lean{\texttt{FireDecidable.Cert}, \texttt{Univwild.SoundCert}}
+\see{g:package}, \see{g:eternal}
 \end{entry}
 
 \begin{entry}{g:kslot-cert}{certificate with $k$ slots}{2026-12-18}
@@ -622,6 +636,16 @@ $\mathrm{pop}(Z)$, (ii) for $Z=X$, a move to $(W,S\,W)$, (iii) for $Z=U$, to $(W
 $Z=X$, $W=S\,V$, to $(V,D(S\,V))$, and the new state is in $\Gc$. Moves (ii) and (iii), which copy
 the heap into the stack, recur; the notes call the closure $\mathrm{CLOSE}_x$
 (\see{g:wl-close-x}).
+\end{entry}
+
+\begin{entry}{g:collapses}{collapses (a list collapses an automaton); collapse criterion}{2026-12-27}
+\src{S54, Def.~6, Thm.~8}
+\lean{\texttt{FireUnbounded.OutConst}, \texttt{no\_package\_of\_eventual\_outconst}}
+A list $\vec L$ of terms collapses a tree automaton $A$ if the output of $q\cdot\vec L$ is the same for
+all states $q$. The collapse criterion: if every eternal pure term of block~$36$ reaches a term
+$f\,\vec L$ with $f$ of block~$36$ and $\vec L$ collapsing $A$, no package with observer $A$ witnesses
+universality. No list collapses the \textsc{xnor} automaton or the leaves-mod-$4$ automaton (S54,
+Prop.~13). \see{g:arguments-freeze}, \see{g:package}
 \end{entry}
 
 \begin{entry}{g:colour}{colour (of a leaf)}{2026-12-01}
@@ -979,11 +1003,13 @@ refill is in $\Gc$. With S12, Lemma~7 and Thm.~2 it would give CT against every 
 normalize; the notes call it R2 (\see{g:wl-r2}).
 \end{entry}
 
-\begin{entry}{g:eternal}{eternal}{2026-11-30}
-\src{S10, Def.~2}
-\lean{\texttt{S10.Eternal}}
+\begin{entry}{g:eternal}{eternal}{2026-12-27}
+\sense{S10, Def.~2} \lean{\texttt{S10.Eternal}}
 A frame is eternal if every frame on its run is defined and has at least three entries, so the
 run never halts. A clock member that does not fire must be silent and eternal. \see{g:silent}
+\sense{S54, Def.~1} For a tree automaton $A$ and a letter $a$: a term is eternal if it does not fire,
+that is, no term of its head run has observation $a$. Not the sense of S10: an eternal term here may
+have a head normal form. \lean{\texttt{Univwild.Eternal}} \see{g:firing}, \see{g:tree-automaton-observer}
 \end{entry}
 
 \begin{entry}{g:exit-race}{exit of a race, $\mathrm{Exit}(u,c,N,X,\beta)$}{2026-12-15}
@@ -1082,7 +1108,7 @@ Lemma. For each $s$, the reducts of $t$ of size at most $s$ form a finite set co
 $s$, since size never decreases along a reduction.
 \end{entry}
 
-\begin{entry}{g:firing}{firing, $\Fires_n$, $\mathrm{Fire}$}{2026-12-01}
+\begin{entry}{g:firing}{firing, $\Fires_n$, $\mathrm{Fire}$}{2026-12-27}
 \sense{S10, \S1 and Def.~2} A head step fires if its seat is the marker $F=S\,\tw8\,\tw8$, that is, if
 the term is $S\,F\,y\,z\cdots$. $\Fires_n(l)$ says that the frame after $n$ steps from $l$ has seat $F$
 and no earlier one does. \lean{\texttt{S10.FiresAt}}
@@ -1090,6 +1116,10 @@ and no earlier one does. \lean{\texttt{S10.FiresAt}}
 It is not closed under head steps: $S\,F\,S\,S\,S$ fires and its head reduct does not (S20, Cor.~12).
 \lean{\texttt{FireSkip.Fire} (lean-ski 1.27.0)} \see{g:seat}
 \sense{S21, Def.~1} Unrelated to the marker $F$: in a reduction of $t\,D_1\cdots D_k$, the datum $D_j$ (colour $j$) has fired once some step has contracted an $S$ leaf of colour $j$. \see{g:colour}, \see{g:prefix-theorem}
+\sense{S54, Def.~1} For a tree automaton $A$ and a letter $a$, a term $t$ fires if $A(t_n)=a$ for some
+$n\ge0$ along its head run; step $0$ counts. The marker event of S10 and S20 is one such observer, and
+no theorem of S54 covers it. \lean{\texttt{Univwild.Fire}, \texttt{FireSemidec.fire\_iff}}
+\see{g:eternal}, \see{g:tree-automaton-observer}
 \end{entry}
 
 \begin{entry}{g:first-arrival}{first arrival, $N(w)$}{2026-12-05}
@@ -1930,6 +1960,15 @@ $(de)^n$ after $j$ cells (\see{g:output-word}).
 \sense{S28, \S2} $P_1,P_3,P_4$, the same after a block (\see{g:program}).
 \end{entry}
 
+\begin{entry}{g:package}{package; witnesses universality}{2026-12-27}
+\src{S54, Def.~2}
+\lean{\texttt{Univwild.Package}, \texttt{Package.Witnesses}}
+A computable function $e$ from terms to pure terms, a tree automaton $A$ and a letter $a$. It witnesses
+universality if every term $i$ halts exactly when $e(i)$ fires. Whether one exists is open; S54
+excludes it for several classes of observers and constructs none.
+\see{g:tree-automaton-observer}, \see{g:certificate}
+\end{entry}
+
 \begin{entry}{g:parity-reader}{parity reader}{2026-12-05}
 \src{S24, Thm.~1, Thm.~9}
 \lean{\texttt{ParityReader.parity\_reader}, \texttt{ParityReader.parity\_reader\_hr}}
@@ -2571,6 +2610,14 @@ $s_j$ has a two-item hnf $S\,s_{j+1}\,t_{j+1}$ with $t_{j+1}\conv b_{k+j+1}$. $a
 $\Bk$ the only one (S11, Lemma~18, \texttt{S11.lemma18}). \see{g:frakB}
 \end{entry}
 
+\begin{entry}{g:spine-length}{spine length $\ell(t)$}{2026-12-27}
+\src{S53, \S1; S54, \S4}
+\lean{\texttt{FireUnbounded.spineLen}}
+The number $n$ of arguments of the head of $t=S\,a_1\cdots a_n$. Along the head run of a pure term of
+block~$36$ it is both even and odd (S54, Prop.~11); for the twelve-leaf term $w=S\,A\,S\,A$,
+$A=S(SS)(SS)$, it is never $2$ mod~$3$ (S53, Thm.~4). \see{g:left-spine}, \see{g:stage}
+\end{entry}
+
 \begin{entry}{g:spine-pair}{spine pair}{2026-11-28}
 \src{S15, \S4, Lemma~8}
 A pair $p\not\conv q$ of terms without an hnf with $\tau_n(p)\conv\tau_n(q)$ for all $n\ge1$: a
@@ -2607,6 +2654,16 @@ An entry that represents, by its behaviour on two arguments, a list of addresses
 \lean{\texttt{ParityStack.sim}, \texttt{ParityStack.terminates}, \texttt{ParityStack.depth}}
 A list of the instructions push, run and wait, each one or two cells, which act on a stack of return addresses (labels) held in one entry. Head reduction simulates every such program; every one ends, and its stack never holds more labels than it has pushes. Not a
 pushdown automaton: no push depends on data.
+\end{entry}
+
+\begin{entry}{g:stage}{stage (of the run of $w$); state of rank $k$; part}{2026-12-27}
+\src{S53, \S2, Thm.~3}
+\lean{\texttt{SDynamics.State}, \texttt{w12\_stage}, \texttt{stageStep}}
+With $A=S(SS)(SS)$, $E=S\,A$, $B_0=A$, $B_{k+1}=S\,S\,B_k$: a state of rank $k$ is $A\,B_k\,E\,\vec L$.
+Stage $k$ is the run of $11+10k$ head steps from a state of rank $k$ to one of rank $k+1$ with
+$3(k+1)$ more arguments; it consists of $k+1$ parts, each a run of $11$ or $10$ steps that adds three
+arguments. The run of $w=S\,A\,S\,A$ reaches rank $m+1$ at step $s_m=5m^2+16m+12$.
+\see{g:spine-length}
 \end{entry}
 
 \begin{entry}{g:state}{state}{2026-11-26}
@@ -2850,6 +2907,15 @@ $S\,x\,y\,z\to x\,z\,(y\,z)$ and is closed under applying both sides to a common
 set: if the value of the start is in it and that of the target is not, no head run joins them. The
 S45 model has seven elements, $S\mapsto0$, $K,I\mapsto1$, reach set $\{1,4\}$ and sink $3$.
 \see{g:sink}, \see{g:installer}
+\end{entry}
+
+\begin{entry}{g:tree-automaton-observer}{tree automaton (as observer); observation; letter}{2026-12-27}
+\src{S54, Def.~1}
+\lean{\texttt{Univwild.TreeAut}, \texttt{TreeAut.eval}, \texttt{TreeAut.obs}}
+A finite set of states, a state for each of $S,K,I$, an application function on states, and an output
+map to a set $\alpha$. It evaluates a term bottom-up; its observation $A(t)$ is the output of the state
+reached. A letter is an element $a$ of $\alpha$ whose appearance along a head run is the event watched.
+\see{g:firing}, \see{g:package}, \see{g:automaton-35}
 \end{entry}
 
 \begin{entry}{g:tree-equal}{tree equality $\approx$, tree-equal}{2026-11-28}

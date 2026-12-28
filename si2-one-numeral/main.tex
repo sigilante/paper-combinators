@@ -1,0 +1,316 @@
+%% SI2: S and I define only one Church numeral.  Second paper of the SI-series (S plus non-erasing
+%% combinators).
+%% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
+%% Sources: lean-ski, Ski/SINoCompose.lean (commit d5a2c0f; on master since lean-ski #219), Ski/WeakBases.lean, Ski/CubeInterior.lean and
+%%   Ski/SI3Decidability.lean (on master).
+%% Paper-to-Lean map (binders read at the commit):
+%%   lem:model ....... SINoCompose.app_S, eval_closed, eval_bstep, eval_bconv
+%%   thm:last ........ SINoCompose.app_app, last_arg (any terms P, Q, R; any environment)
+%%   cor:none ........ SINoCompose.eval_iterApp, church_iff, no_B, no_C, no_W, no_T, no_K, no_J
+%%   rem:known ....... WeakBases.evalM3_bconv, no_W_in_SI, no_B_in_SI, no_C_in_SI, no_T_in_SI,
+%%                     no_K_in_SI, no_J_in_SI, no_c0_in_SI, no_c2_in_SI (conversion, three-element
+%%                     model), no_church_ge_two_in_SI (reduction)
+%%   rem:finite ...... WeakBases.appM3, evalM3_bconv; that it is a quotient of D is NOT in Lean
+%%   prop:adds (a) ... WeakBases.mockingbird_wsteps, omega_wstep_cycle (one or more steps; the count
+%%                     three is on paper); CubeInterior.omega_no_whnf
+%%   prop:adds (b) ... CubeInterior.iterSI_steps_fib
+%%   rem:sep ......... SI3Decidability.si_five_adjacent_hnf_separations (five pairs, as proved)
+%% NOT IN LEAN, and said so in the text: letter sets other than N; Remark rem:finite's quotient; the
+%%   remark on other self-distributive models.  The theorem cited for S alone is Waldmann's (in
+%%   lean-ski as HeadRec.no_ground_loop; not used here).
+%% REVIEW 2026-12-28: Wizard on b366e33 found the prose glosses of the theorem false
+%%   (S I f x ->> x (f x) has the required value); the title, abstract and glosses were rewritten and
+%%   the Lean theorem restated as (p q) r = q r.  Grammarian edits applied where they do not restore
+%%   a gloss.
+%% PRIOR WORK, how far searched: two web searches 2026-12-28 for {S,I} definability and for
+%%   self-distributive models of S found nothing; Broda--Damas 1997 as read for SI1; Waldmann's
+%%   corollary number is taken from this series' S34, not re-read.
+%% TODO before merge: glossary; README index; Hub line; Witchhunter.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{d5a2c0f}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\val}[1]{[\![#1]\!]}
+\newcommand{\wrd}[1]{\langle #1\rangle}
+\newcommand{\ap}{\cdot}
+
+\title[$S$ and $I$ Define Only One Church Numeral]{$\bm S$ and $\bm I$ Define Only One\\ Church Numeral}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Unlike $S$ alone, the basis $\{S,I\}$, with $I$ the identity, has a term that reduces to itself
+in one or more steps. We show that $\{S,I\}$ still defines the Church numeral $c_n$ only for
+$n=1$, and defines none of $B$, $C$, $W$, $T$, $K$ and $J$, even up to conversion. The proof is
+one model. In it $S$ and $I$ are the same element, the rule of $S$ becomes the self-distributive
+law $(x\,y)\,z=(x\,z)\,(y\,z)$, and in an application of three terms the first is forgotten:
+$(p\,q)\,r=q\,r$. So every term convertible to $F\,f\,x$ has the value of $f\,x$, and for
+suitable values of $f$ and $x$ the term $f^n\,x$ has that value only when $n=1$. The basis also
+has the term $S\,I\,I$, which applies its argument to itself, and a Fibonacci law: $S^kI\,a\,b$
+reduces to $\varphi_{k+2}$, where $\varphi_0=a$, $\varphi_1=b$,
+$\varphi_{n+2}=\varphi_n\,\varphi_{n+1}$ and $S^kI$ is $S$ applied $k$ times to $I$. The theorem,
+its corollary and the reductions stated here are checked in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The model}\label{sec:model}
+
+Terms are built by application from variables and the combinators $S$ and $I$, with rules
+\[
+  S\,x\,y\,z\to x\,z\,(y\,z),\qquad I\,x\to x .
+\]
+A step contracts a redex at any position; $\red$ is the reflexive and transitive closure of the
+step, and $=$, \emph{conversion}, is the equivalence it generates. A term is \emph{closed} if it has
+no variables. The first paper of this series~\citep{si1} asks which combinators, added to $S$,
+give the $\lambda I$-calculus; $I$ by itself does not. This paper asks what $I$ does give.
+A term $F$ \emph{defines} a combinator with rule $X\,x_1\cdots x_n\to r$ if
+$F\,x_1\cdots x_n\red r$; the negative results below exclude even $F\,x_1\cdots x_n=r$, for
+variables $x_i$.
+
+\begin{definition}\label{def:model}
+Fix a set $A$ of \emph{letters}. Let $D$ be the disjoint union of $A$ and the set $A^*$ of
+\emph{words} over $A$; we write a word as $\wrd{a_1\cdots a_n}$, so that the letter $a$ differs
+from the word $\wrd a$. Application on $D$ is
+\[
+  w\ap d=d,\qquad a\ap b=b,\qquad a\ap\wrd{u}=\wrd{a\,u}
+\]
+for a word $w$, any $d\in D$, letters $a,b$ and a word $\wrd u$. So a word acts as the identity,
+and a letter fixes letters and prepends itself to words. Given a value in $D$ for each variable,
+the \emph{value} $\val t\in D$ of a term $t$ is defined by $\val S=\val I=\wrd{}$, the empty word,
+and $\val{t\,u}=\val t\ap\val u$.
+\end{definition}
+
+\begin{lemma}[\lean{SINoCompose.app\_S}, \lean{eval\_bconv}, \lean{eval\_closed}]\label{lem:model}
+For all $x,y,z\in D$,
+\begin{equation}\label{eq:rsd}
+  (x\ap y)\ap z=(x\ap z)\ap(y\ap z).
+\end{equation}
+Hence $t=u$ implies $\val t=\val u$, for every choice of values of the variables. The value of a
+closed term is the empty word.
+\end{lemma}
+
+\begin{proof}
+If $x$ is a word, \eqref{eq:rsd} reads $y\ap z=z\ap(y\ap z)$. This holds when $z$ is a word; when
+$z$ is a letter, $y\ap z=z$ whatever $y$ is, and $z\ap z=z$. Let $x$ be a letter. If $y$ is a
+word, then $x\ap y$ is a word and the left side is $z$; the right side is $(x\ap z)\ap z$, which is
+$z$ because $x\ap z$ is a word when $z$ is one and is $z$ when $z$ is a letter. If $y$ is a
+letter, the left side is $y\ap z$; when $z$ is a word the right side is a word applied to
+$y\ap z$, and when $z$ is a letter both sides are $z$.
+
+Since $\val S$ is a word, $\val{S\,x\,y\,z}=(\val x\ap\val y)\ap\val z$, and by \eqref{eq:rsd} this
+is $\val{x\,z\,(y\,z)}$; also $\val{I\,x}=\val x$. The value is defined by recursion on the term,
+so a step at any position preserves it. A closed term is built from $S$ and $I$, whose value is
+$\wrd{}$, by application, and $\wrd{}\ap\wrd{}=\wrd{}$.
+\end{proof}
+
+Law~\eqref{eq:rsd} is the right self-distributive law; for self-distributivity in general
+see~\citep{dehornoy}. It is what the rule of $S$ says once $S$ acts as the identity. Every set with an operation that satisfies \eqref{eq:rsd}
+and has a left unit $e$ gives values in the same way, with $\val S=\val I=e$; we use only $D$.
+
+\begin{theorem}[\lean{SINoCompose.app\_app}, \lean{last\_arg}]\label{thm:last}
+For all $p,q,r\in D$,
+\[
+  (p\ap q)\ap r=q\ap r .
+\]
+Hence if $P\,Q\,R=t$, for any terms $P$, $Q$, $R$ and $t$, then $\val t=\val{Q\,R}$ for every
+choice of values of the variables.
+\end{theorem}
+
+\begin{proof}
+If $q$ is a letter, then $p\ap q=q$. If $q$ is a word, then $p\ap q$ is a word, either $q$ or
+$q$ with $p$ prepended, and words act as the identity, so both sides are $r$. The second
+statement follows by Lemma~\ref{lem:model}.
+\end{proof}
+
+In particular, if $F\,f_1\cdots f_k\,x=t$ for variables $f_i$ and $x$, then $t$ has the value of
+$f_k\,x$; when $f_k$ has a letter $a$ as its value and $x$ has the empty word, this is $\wrd a$.
+The condition is necessary, not sufficient. It is sharp on iterated applications: if
+$t=g_1\,(g_2\,(\cdots(g_m\,x)))$ with each $g_i$ a variable other than $x$, give distinct
+variables distinct letters $b_i$; the value of $t$ is $\wrd{b_1\cdots b_m}$, so $t$ can only be
+$f_k\,x$. For other terms the value says less: $S\,I\,f\,x\red x\,(f\,x)$, and $x\,(f\,x)$ has
+the value $\wrd a$ too. Table~\ref{tab:values} lists the values of the right-hand sides of the
+usual rules; only $c_1$ has the value the theorem requires.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & rule & value of right side & required\\
+\midrule
+$c_n$ & $F\,f\,x= f^n\,x$ & $\wrd{a^n}$ & $\wrd a$\\
+$B$ & $F\,f\,g\,x= f\,(g\,x)$ & $\wrd{a\,b}$ & $\wrd b$\\
+$C$ & $F\,f\,g\,x= f\,x\,g$ & $b$ & $\wrd b$\\
+$W$ & $F\,f\,x= f\,x\,x$ & $\wrd{}$ & $\wrd a$\\
+$T$ & $F\,f\,x= x\,f$ & $a$ & $\wrd a$\\
+$K$ & $F\,f\,x= f$ & $a$ & $\wrd a$\\
+$J$ & $F\,f\,g\,h\,x= f\,g\,(f\,x\,h)$ & $c$ & $\wrd c$\\
+\bottomrule
+\end{tabular}
+\caption{Values of the right-hand sides when $f$, $g$, $h$ have the letters $a$, $b$, $c$ as
+values and $x$ has $\wrd{}$. The last column is the value of the last variable but one applied
+to $x$. Here $c_n$ is the Church numeral, with $f^0\,x=x$ and
+$f^{n+1}\,x=f\,(f^n\,x)$.}\label{tab:values}
+\end{table}
+
+\begin{corollary}\label{cor:none}
+\begin{enumerate}
+\item Some closed term $F$ has $F\,f\,x=f^n\,x$ if and only if $n=1$
+\textup{(\lean{SINoCompose.church\_iff})}.
+\item No term $F$ satisfies, by conversion, the rule of $B$, $C$, $W$, $T$, $K$ or $J$ in
+Table~\ref{tab:values} \textup{(\lean{no\_B}, \lean{no\_C}, \lean{no\_W}, \lean{no\_T},
+\lean{no\_K}, \lean{no\_J})}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Each row of Table~\ref{tab:values} is a computation in $D$; for instance
+$\val{f\,x\,g}=(a\ap\wrd{})\ap b=\wrd a\ap b=b$, and
+$\val{f\,g\,(f\,x\,h)}=(a\ap b)\ap((a\ap\wrd{})\ap c)=b\ap c=c$. By Theorem~\ref{thm:last} the value
+must be the one in the last column, a one-letter word, so $n=1$ in the first row and the other
+rows are impossible. For $n=1$, take $F=I$: $I\,f\,x\to f\,x$.
+\end{proof}
+
+\begin{remark}[What was known]\label{rem:known}
+The second part of Corollary~\ref{cor:none} is not new. The module \lean{WeakBases} of lean-ski
+already proves it for closed $F$, by conversion, from a three-element model, together with the
+cases $n=0$ and $n=2$ of the first part \textup{(\lean{WeakBases.evalM3\_bconv} and the eight
+results it gives)}; it proves the cases $n\ge 2$ by reduction, from a separate syntactic
+invariant \textup{(\lean{no\_church\_ge\_two\_in\_SI})}. Since $f^n\,x$ is a normal form and
+the rules of $S$ and $I$ are confluent, that result extends to conversion on paper; confluence
+is not in Lean for these terms. For $C$, $T$, $K$ and $J$ the second part is also a case of the
+rightmost-leaf lemma of the first paper~\citep{si1}, and for $B$, by reduction, of its lemma on
+thin terms; a stronger result on composition for $S$ alone is the subject of~\citep{s19}.
+Craig's theorems on the effects of proper combinators, as given by Broda and
+Damas~\citep[Thm.~3.2]{broda-damas}, exclude $K$ but not $B$, because $S$ has a compositive
+effect. What this paper adds is the model $D$ and Theorem~\ref{thm:last}, which give the whole
+corollary at once, for every $n$ and by conversion, with a mechanized proof that does not use
+confluence. We know no reference for the model, and we claim no novelty for the remark that the
+rule of $S$ becomes \eqref{eq:rsd} when $S$ acts as the identity.
+\end{remark}
+
+\begin{remark}[Finite models]\label{rem:finite}
+With one letter $a$, a word is known by its length, and $D$ is $\mathbb N\cup\{a\}$ with
+$a\ap n=n+1$. Lengths may be taken modulo $m$: the model $\mathbb Z/m\cup\{a\}$ excludes $c_n$ for
+$n\not\equiv 1 \pmod m$. For $m=2$ it is the three-element model of Remark~\ref{rem:known}.
+\end{remark}
+
+\begin{remark}[Scope]\label{rem:scope}
+Theorem~\ref{thm:last} is a necessary condition. We do not characterize the rules that
+$\{S,I\}$ defines, and the model cannot: it gives every closed term the same value.
+\end{remark}
+
+\section{What the basis has}\label{sec:adds}
+
+In this section terms are closed, and $a$, $b$, $x$ stand for arbitrary closed terms. Let
+$M=S\,I\,I$ and $\Omega=M\,M$, and write $S^0I=I$, $S^{k+1}I=S\,(S^kI)$. Define the terms
+$\varphi_n=\varphi_n(a,b)$ by
+\[
+  \varphi_0=a,\qquad \varphi_1=b,\qquad \varphi_{n+2}=\varphi_n\,\varphi_{n+1}.
+\]
+A \emph{head step} contracts the redex at the head of the term, if there is one; a term is a
+\emph{weak head normal form} if it has no head step.
+
+\begin{proposition}\label{prop:adds}
+\begin{enumerate}
+\item $M\,x\red x\,x$, and $\Omega$ reduces to itself in three steps
+\textup{(\lean{WeakBases.mockingbird\_wsteps}, \lean{omega\_wstep\_cycle})}. Head reduction of
+$\Omega$ never reaches a weak head normal form \textup{(\lean{CubeInterior.omega\_no\_whnf})}.
+\item $S^kI\,a\,b\red\varphi_{k+2}(a,b)$ by head steps, for every $k\ge 0$
+\textup{(\lean{CubeInterior.iterSI\_steps\_fib})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $S\,I\,I\,x\to I\,x\,(I\,x)\to x\,(I\,x)\to x\,x$, and with $x=M$ this is a cycle. The head
+steps from $\Omega$ are $M\,u\to I\,u\,(I\,u)\to u\,(I\,u)$ with $u\red M$ by head steps, after
+which $u\,(I\,u)\red M\,(I\,u)$ and $I\,u\red M$ again; no term on the way is a weak head normal
+form.
+
+(2) By induction on $k$, for all $a$ and $b$ at once. First, $I\,a\,b\to a\,b=\varphi_2(a,b)$. Then
+$S\,(S^kI)\,a\,b\to S^kI\,b\,(a\,b)\red\varphi_{k+2}(b,a\,b)$, and
+$\varphi_n(b,a\,b)=\varphi_{n+1}(a,b)$ for every $n$, since both sides satisfy the same recurrence
+and agree at $n=0$ and $n=1$.
+\end{proof}
+
+The cycle of $\Omega$ is new with $I$: no closed term over $S$ alone reduces, in one or more
+steps, to a term that contains it~\citep[Cor.~17]{waldmann-ic}; see also~\citep{s7}. We do not
+claim that the Fibonacci law is new with $I$. The model of
+Section~\ref{sec:model} cannot tell the terms of this section apart: $M$, $\Omega$ and every
+$S^kI$ have the value $\wrd{}$. So with $I$ the basis has a term that returns to itself, and it
+still defines neither $B$ nor any Church numeral other than $c_1$.
+
+\begin{remark}[Separating the tower]\label{rem:sep}
+For five values of $k$, Lean separates $S^kI$ from $S^{k+1}I$ by a pair of arguments
+\textup{(\lean{SI3Decidability.si\_five\_adjacent\_hnf\_separations})}: head reduction of
+$S^kI\,a\,b$ reaches a weak head normal form, and that of $S^{k+1}I\,a\,b$ does not, for
+\[
+  (k,a,b)=(0,I,M),\quad (3,S,I),\quad (4,S,S\,S),\quad (5,S,S),\quad (6,I,S).
+\]
+We claim nothing for other $k$.
+\end{remark}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
+For Section~\ref{sec:model} see \lean{Ski/SINoCompose.lean}; for Section~\ref{sec:adds} see \lean{Ski/WeakBases.lean},
+\lean{Ski/CubeInterior.lean} and \lean{Ski/SI3Decidability.lean}, all on \lean{master}.
+What is not in Lean is listed below.
+
+\begin{itemize}
+\item \emph{Authorship.} The Claude Fable author wrote \lean{SINoCompose} for this paper. The
+Google Gemini 4 Neon author, in a separate session of this research program, wrote the other
+three modules; the commits to these name only the human committer, so the attribution rests on
+the program's records.
+\item \emph{Axioms and gate.} \lean{SINoCompose} has $15$ theorems. All are named in the
+repository's \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
+\lean{church\_iff} uses \lean{propext} alone. The declarations cited in
+Section~\ref{sec:adds} and Remark~\ref{rem:known} are in the same gate. The package builds with
+all four modules.
+\item \emph{Statements.} In \lean{SINoCompose} the letters are the natural numbers, terms are
+those of \lean{WeakBases} over its seven combinators, and steps and conversion are those of the
+basis $\{S,I\}$. The first row of Table~\ref{tab:values} is \lean{eval\_iterApp}; each other row
+is inside the proof of the declaration named in Corollary~\ref{cor:none}. In
+Section~\ref{sec:adds} the Lean terms are closed terms over $S$, $K$ and $I$, and $a$, $b$, $x$
+range over all of them. \lean{mockingbird\_wsteps} and \lean{omega\_wstep\_cycle} use steps at
+any position, and the second states a cycle of one or more steps; the count of three is on
+paper. The other declarations of that section use head steps.
+\item \emph{Not in Lean.} Sets of letters other than the natural numbers; the remark after
+Lemma~\ref{lem:model} on other models; the paragraph after Theorem~\ref{thm:last}, on the value
+of an iterated application of several variables; the extension by confluence in
+Remark~\ref{rem:known}; Remark~\ref{rem:finite}, except the invariance of the three-element
+model (not its relation to $D$).
+\item \emph{Cited, not used.} Waldmann's theorem on $S$ alone is also in lean-ski, as
+\lean{HeadRec.no\_ground\_loop}, in the same gate.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

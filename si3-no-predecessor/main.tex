@@ -1,0 +1,291 @@
+%% SI3: no predecessor over {S,B,W,I}.  Third paper of the SI-series (S plus non-erasing combinators).
+%% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
+%% Sources: lean-ski, Ski/SI3Decidability.lean Part 1, Ski/CubeInterior.lean Part 2, Ski/WeakBases.lean
+%%   (on master) and Ski/ChurchFloor.lean (branch skiadj/church-floor, commit 0517bea; NOT yet on
+%%   master: update \leancommit on merge).
+%% Paper-to-Lean map (binders read at the commit):
+%%   lem:inv (a) ..... SI3Decidability.cnCount_zero_step
+%%   lem:inv (b) ..... SI3Decidability.hasActive_of_noClosed_cnStep
+%%   lem:inv (c) ..... SI3Decidability.noClosedRightOfCn_step
+%%   thm:floor ....... SI3Decidability.sbwi_church_lower_bound (Lean carries a second invariant clause,
+%%                     SBWIChurchInv, where the paper argues from the last iterator step; n = 1 is
+%%                     cnStep_varCount_mono)
+%%   cor:pred ........ SI3Decidability.no_pred_in_SBWI, no_bounded_test_in_SBWI
+%%   prop:has ........ WeakBases.churchSBI_spec; CubeInterior.succ_sbi_spec, add_sbi_spec,
+%%                     mul_sbi_spec, Theta_sbi_spec (Lean's churchSBI n is the paper's numeral n + 1)
+%%   prop:C .......... SI3Decidability.absorb_sbci_spec, church_absorb_spec, no_absorb_in_SBWI;
+%%                     ChurchFloor.one_sbci_steps, one_sbci_spec
+%%   rem:pair ........ CubeInterior.no_pair_in_SBWI
+%% NOT IN LEAN, and said so in the text: the theorem for the closed numeral terms in place of the
+%%   iterator atom; that F = I attains the bound in the iterator calculus; the reading of
+%%   no_absorb_in_SBWI as Lemma lem:inv without the iterator rule (Lean has a parallel invariant,
+%%   NoClosedRightOfX); the second sentence of Proposition prop:C(2) in the iterator calculus.
+%% NOT PRINTED: CubeInterior.no_W_in_SBI and its invariant; CubeInterior Part 3 (three-element
+%%   models for {S,B} and {S,B,C,W,J}); SI3Decidability Part 2 (used in SI2).
+%% PRIOR WORK, how far read: thb94 and bdfs04 as read for S19 and SI1 (not reopened); no search made
+%%   for the theorem itself beyond those.
+%% TODO before merge: Wizard, Grammarian, Witchhunter; glossary; README index; Hub line.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{0517bea}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\iter}{\mathsf{c}}
+\newcommand{\num}[1]{\overline{#1}}
+
+\title[No Predecessor over $\{S,B,W,I\}$]{The Basis $\bm{\{S,B,W,I\}}$ Has Numerals and a Fixed
+Point but No Predecessor}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The combinators $S$, $B$ and $I$ define every positive Church numeral, successor, addition,
+multiplication and a fixed-point combinator. We show that, even with $W$ added, they do not
+define the predecessor, in this sense. Let $\iter$ be an atom with the rule
+$\iter\,g\,y\to g^n\,y$, an iterator given as a black box. If a term $F$ over $S$, $B$, $W$ and
+$I$ reduces $F\,\iter\,f\,x$ to $f^k\,x$, then $k\ge n$. So no such $F$ lowers an iterator, and
+none maps all iterators into a bounded range. The proof is one invariant: in a reduct of
+$F\,\iter\,f\,x$, a subterm that contains $\iter$ is never applied to a term free of $\iter$, $f$ and
+$x$. The combinator $C$ breaks the invariant, and $B\,B\,(C\,I\,I)$ sends every numeral to the
+first. The theorem is proved for the black-box iterator and not for the numerals as terms. The
+statements are checked in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The result}\label{sec:intro}
+
+The first paper of this series~\citep{si1} finds three maximal sets of non-erasing combinators
+that, with $S$, fail to give the $\lambda I$-calculus. One of them is $\{S,B,W,I\}$, with rules
+\[
+  S\,x\,y\,z\to x\,z\,(y\,z),\qquad B\,x\,y\,z\to x\,(y\,z),\qquad W\,x\,y\to x\,y\,y,\qquad I\,x\to x .
+\]
+It fails because it does not define $C$. This paper asks what arithmetic it does.
+
+Fix $n\ge 1$. Terms are built by application from variables, the four combinators and one more
+atom $\iter$, the \emph{iterator}, with the rule
+\[
+  \iter\,g\,y\to g^n\,y,\qquad\text{where } g^0\,y=y,\quad g^{j+1}\,y=g\,(g^j\,y).
+\]
+A step contracts a redex of one of the five rules at any position, and $\red$ is the reflexive
+and transitive closure of the step. A term is \emph{over} a set of combinators if it has no
+variables, no $\iter$, and only those combinators. We fix two variables $f$ and $x$.
+
+\begin{theorem}[\lean{SI3Decidability.sbwi\_church\_lower\_bound}]\label{thm:floor}
+Let $F$ be a term over $\{S,B,W,I\}$. If $F\,\iter\,f\,x\red f^k\,x$, then $k\ge n$.
+\end{theorem}
+
+\begin{corollary}[\lean{no\_pred\_in\_SBWI}, \lean{no\_bounded\_test\_in\_SBWI}]\label{cor:pred}
+Let $F$ be a term over $\{S,B,W,I\}$.
+\begin{enumerate}
+\item For no $n\ge 2$ does $F\,\iter\,f\,x\red f^{n-1}\,x$.
+\item For no bound $b$ is it true that for every $n\ge 2$ there is $k\le b$ with
+$F\,\iter\,f\,x\red f^k\,x$.
+\end{enumerate}
+\end{corollary}
+
+In each statement the rule of $\iter$ is the one for the $n$ in question. The second part excludes,
+for instance, a test for parity or for $n=2$ whose two answers are fixed numerals, and every
+constant map.
+
+\begin{remark}[Scope: the iterator is a black box]\label{rem:scope}
+The atom $\iter$ has no rule until it has two arguments. The positive numerals are also terms over
+$\{S,B,I\}$ (Proposition~\ref{prop:has}), and such a term has steps of its own with one argument.
+Theorem~\ref{thm:floor} is not proved for those terms in place of $\iter$.
+\end{remark}
+
+\section{The invariant}\label{sec:inv}
+
+Call a term \emph{live} if it contains $\iter$, $f$ or $x$. Say that a term $t$ has property
+\textup{(P)} if, in every subterm $p\,q$ of $t$ in which $p$ contains $\iter$, the argument $q$ is
+live.
+
+\begin{lemma}\label{lem:inv}
+Let $t\to u$.
+\begin{enumerate}
+\item If $t$ does not contain $\iter$, neither does $u$
+\textup{(\lean{SI3Decidability.cnCount\_zero\_step})}.
+\item If $t$ has \textup{(P)} and is live, then $u$ is live
+\textup{(\lean{hasActive\_of\_noClosed\_cnStep})}.
+\item If $t$ has \textup{(P)}, so does $u$ \textup{(\lean{noClosedRightOfCn\_step})}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) No rule has $\iter$ on its right side without having it on its left.
+
+(2) Each of the four combinator rules keeps every argument, and the iterator rule keeps $g$ and
+$y$, because $n\ge 1$. So an occurrence of $\iter$, $f$ or $x$ in $t$ survives in $u$ unless it is
+the $\iter$ of the contracted redex $\iter\,g\,y$. In that case $g$ is live by \textup{(P)}, being the
+argument of $\iter$, and $g$ survives.
+
+(3) Let $p\,q$ be a subterm of $u$ with $\iter$ in $p$. If $p\,q$ lies inside an argument of the
+contracted redex, it is a subterm of $t$. If the contracted redex lies inside $p$ or inside $q$,
+then $p\,q$ comes from a subterm $p_0\,q_0$ of $t$, which has \textup{(P)}, with $p_0\to p$ and $q_0=q$, or $p_0=p$ and
+$q_0\to q$; by (1) $p_0$ contains $\iter$, so $q_0$ is live, and $q$ is live by (2). There remain the
+applications that the rule creates. In each case below, an argument of the contracted redex is
+live whenever the part of the redex to its left contains $\iter$.
+\begin{itemize}
+\item $S\,a\,b\,d\to a\,d\,(b\,d)$. In $a\,d$ and in $b\,d$: if $\iter$ is in $a$ or in $b$, it is
+in $S\,a\,b$, so $d$ is live. In $(a\,d)\,(b\,d)$: if $\iter$ is in $a$ then $d$ is live, and if
+$\iter$ is in $d$ then $d$ is live; either way $b\,d$ is live.
+\item $B\,a\,b\,d\to a\,(b\,d)$. In $b\,d$: if $\iter$ is in $b$, then $d$ is live. In
+$a\,(b\,d)$: if $\iter$ is in $a$, then $b$ is live, being the argument of $B\,a$, so $b\,d$ is
+live.
+\item $W\,a\,d\to a\,d\,d$. If $\iter$ is in $a$, then $d$ is live; if $\iter$ is in $d$, then $d$ is
+live.
+\item $\iter\,g\,y\to g\,(g\,(\cdots(g\,y)))$. The argument $y$ is live, and each created
+application is $g$ applied to a term that contains $y$.
+\end{itemize}
+The rule of $I$ creates no application.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:floor}]
+The term $F\,\iter\,f\,x$ has \textup{(P)}: $F$ does not contain $\iter$, and the arguments $f$ and
+$x$ are live. By Lemma~\ref{lem:inv}(3) every term of the reduction has \textup{(P)}. No rule
+lowers the number of occurrences of $f$, or of $x$, since each keeps its arguments and $n\ge 1$.
+For $n=1$ this gives $k\ge 1$. Let $n\ge 2$. The term $f^k\,x$ does not contain $\iter$, and only the
+iterator rule removes an occurrence of $\iter$, so some step contracts $\iter\,g\,y$ in a term with
+exactly one $\iter$. By \textup{(P)} $g$ is live, and $g$ does not contain $\iter$, so $g$ contains
+$f$ or $x$. After the step the term has $n$ occurrences of $f$ or $n$ of $x$, at least. The
+second is impossible, because $f^k\,x$ has one $x$ and $n\ge 2$. So $k\ge n$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:pred}]
+(1) $n-1<n$. (2) Take $n=b+2$.
+\end{proof}
+
+Property \textup{(P)} resembles the hereditary right-maximal condition of Trigg, Hindley and
+Bunder~\citep{thb94}, which characterizes the terms definable from $B$, $I$, $W$ and the
+combinator with rule $x\,y\,z\to y\,(x\,z)$ and is closed under
+reduction~\citep{bdfs04}; the first paper notes that this condition already shows that $\{S,B,W,I\}$ does
+not define $C$~\citep{si1}. We have not derived Theorem~\ref{thm:floor} from it, and we know no
+reference for the theorem.
+
+\section{What the basis has, and what \texorpdfstring{$C$}{C} adds}\label{sec:has}
+
+In this section there is no iterator atom. Define the numerals $\num 1=I$ and
+$\num{n+1}=S\,B\,\num n$, terms over $\{S,B,I\}$, and let
+\[
+  A=B\,(S\,I)\,(S\,I\,I),\qquad \Theta=A\,A .
+\]
+
+\begin{proposition}\label{prop:has}
+For all terms $f$, $x$ and all $m,n\ge 1$, by steps of $S$, $B$ and $I$:
+\begin{enumerate}
+\item $\num n\,f\,x\red f^n\,x$ \textup{(\lean{WeakBases.churchSBI\_spec})};
+\item $S\,B\,\num n\,f\,x\red f^{n+1}\,x$, \ $B\,S\,(B\,B)\,\num m\,\num n\,f\,x\red f^{m+n}\,x$ and
+$B\,\num m\,\num n\,f\,x\red f^{mn}\,x$ \textup{(\lean{CubeInterior.succ\_sbi\_spec},
+\lean{add\_sbi\_spec}, \lean{mul\_sbi\_spec})};
+\item $\Theta\,f\red f\,(\Theta\,f)$ \textup{(\lean{CubeInterior.Theta\_sbi\_spec})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $I\,f\,x\to f\,x$, and $S\,B\,\num n\,f\,x\to B\,f\,(\num n\,f)\,x\to f\,(\num n\,f\,x)$.
+(2) The first is (1) for $n+1$. Next,
+$B\,S\,(B\,B)\,\num m\,\num n\,f\,x\to S\,(B\,B\,\num m)\,\num n\,f\,x\to
+B\,B\,\num m\,f\,(\num n\,f)\,x\to B\,(\num m\,f)\,(\num n\,f)\,x\to \num m\,f\,(\num n\,f\,x)$,
+and (1) applies twice. Last, $B\,\num m\,\num n\,f\,x\to\num m\,(\num n\,f)\,x\red
+(\num n\,f)^m\,x$ by (1), and (1) applies $m$ more times, from the inside out.
+(3) $B\,(S\,I)\,(S\,I\,I)\,A\,f\to S\,I\,(S\,I\,I\,A)\,f\to I\,f\,(S\,I\,I\,A\,f)\to
+f\,(S\,I\,I\,A\,f)$, and $S\,I\,I\,A\to I\,A\,(I\,A)\red A\,A$.
+\end{proof}
+
+So the basis has numerals, the three operations and a fixed-point combinator; by
+Theorem~\ref{thm:floor} it has no way down from a black-box iterator. The bound of the theorem
+is attained: $I\,\iter\,f\,x\red f^n\,x$.
+
+\begin{proposition}\label{prop:C}
+\begin{enumerate}
+\item No term $F$ over $\{S,B,W,I\}$ has $F\,x\,y\red x\,I\,y$ for variables $x$, $y$
+\textup{(\lean{SI3Decidability.no\_absorb\_in\_SBWI})}.
+\item Over $\{S,B,C,I\}$, where $C\,x\,y\,z\to x\,z\,y$: \ $C\,I\,I\,x\,y\red x\,I\,y$, and
+$B\,B\,(C\,I\,I)\,\num n\,f\,x\red f\,x$ for every $n\ge 1$
+\textup{(\lean{absorb\_sbci\_spec}, \lean{ChurchFloor.one\_sbci\_spec})}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Read Lemma~\ref{lem:inv} with the variable $x$ in place of $\iter$ and without the iterator
+rule, and call a term live if it contains $x$ or $y$. Parts (1) to (3) hold with the same proofs.
+The term $F\,x\,y$ has \textup{(P)}, and $x\,I\,y$ does not: $x$ is applied to $I$.
+
+(2) $C\,I\,I\,x\,y\to I\,x\,I\,y\to x\,I\,y$. Then
+\begin{align*}
+  B\,B\,(C\,I\,I)\,\num n\,f\,x&\to B\,(C\,I\,I\,\num n)\,f\,x\to C\,I\,I\,\num n\,(f\,x)\\
+  &\red\num n\,I\,(f\,x)\red I^n\,(f\,x)\red f\,x,
+\end{align*}
+by Proposition~\ref{prop:has}(1).
+\end{proof}
+
+The rule of $C$ is where the proof of Lemma~\ref{lem:inv}(3) fails: in $x\,z\,y$ the argument $y$
+of $C\,x$ becomes an argument of $x\,z$, and nothing made it live. The term $B\,B\,(C\,I\,I)$
+uses this to hand the numeral the constant $I$.
+
+\begin{remark}[Pairs]\label{rem:pair}
+No term $F$ at all satisfies $F\,x\,y\,z=z\,x\,y$ by conversion over $\{S,B,W,I\}$
+\textup{(\lean{CubeInterior.no\_pair\_in\_SBWI})}: conversion over this basis fixes the rightmost
+leaf of a term~\citep{si1}.
+\end{remark}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}:
+Sections~\ref{sec:intro} and~\ref{sec:inv} in \lean{Ski/SI3Decidability.lean},
+Proposition~\ref{prop:has} in \lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}, and the
+last reduction of Proposition~\ref{prop:C} in \lean{Ski/ChurchFloor.lean}. The first three
+modules are on \lean{master}; the fourth, at this writing, is on the branch
+\lean{skiadj/church-floor}. What is not in Lean is listed below.
+
+\begin{itemize}
+\item \emph{Authorship.} The Google Gemini 4 Neon author, in a separate session of this research
+program, wrote the first three modules; the commits to these name only the human committer, so
+the attribution rests on the program's records. The Claude Fable author wrote \lean{ChurchFloor}
+and the proofs printed here.
+\item \emph{Axioms and gate.} Every declaration named in this paper is in the repository's
+\lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}.
+\lean{ChurchFloor} has $4$ theorems. The package builds with all four modules.
+\item \emph{Statements.} In Lean the iterator atom is the constant that elsewhere stands for the
+combinator $J$, with its own step relation for the five rules; $n$ is a parameter of that
+relation; $f$ and $x$ are the variables numbered $0$ and $1$. \lean{churchSBI}~$n$ is the numeral
+$\num{n+1}$, and the Lean statements of Proposition~\ref{prop:has} are indexed accordingly. The
+Lean proof of Theorem~\ref{thm:floor} carries, with \textup{(P)}, a second clause on the numbers
+of occurrences of $\iter$, $f$ and $x$; the printed proof argues from the last iterator step
+instead. \lean{no\_pred\_in\_SBWI} is Corollary~\ref{cor:pred}(1) with $n+2$ for $n$.
+\item \emph{Not in Lean.} Theorem~\ref{thm:floor} for the numerals as terms
+(Remark~\ref{rem:scope}); that $I$ attains the bound; the reduction
+$B\,B\,(C\,I\,I)\,\iter\,f\,x\red f\,x$ in the iterator calculus, which the text does not claim.
+The proof of Proposition~\ref{prop:C}(1) printed here reuses Lemma~\ref{lem:inv}; Lean proves it
+from a separate invariant of the same form.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

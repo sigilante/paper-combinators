@@ -22,8 +22,9 @@
 %%                     HelperComplete.C_bt_spec; WeakBases.W_st_spec
 %% NOT IN LEAN, and said so: the list of closed sets and Table tab:all.
 %% LATER COMMIT c45f3ce (\confcommit): rem:strength ... BConfluence.church_rosser, ConvUpgrade.defconv_iff
-%% PRIOR WORK, how far read: Broda--Damas 1997 as read for SI1; no search made for the terms
-%%   W = C (S (C C) (C C)) or the derivation from T and J.
+%% PRIOR WORK, how far read: Broda--Damas 1997 as read for SI1; W = C (S (C C) (C C)) is Smullyan 1985, ch. 12,
+%%   solution to Problem 14 (read 2026-12-28 in a downloaded copy); for the derivation from T and J a few
+%%   web searches found nothing; Rosser 1935, Church 1941, Curry--Feys not opened.
 %% HOW FOUND: the table was 168/192 from existing theorems; the 24 open cells were closed in one
 %%   brainstorming pass (Poet), each answer re-derived by hand and then mechanized.
 %%   rem:noS ......... HelperTable.G_tj_spec, W_tj_spec, S_tj_spec, S_tj_inBasis
@@ -207,7 +208,7 @@ those it does not. Sets are written without braces and commas.}\label{tab:all}
 \begin{proposition}\label{prop:terms}
 In each case the reduction holds for all terms $x,y,z,w$, by steps of the combinators named.
 \begin{enumerate}
-\item \textup{($S$, $C$; \lean{HelperTable.W\_sc\_spec})}
+\item \textup{($S$, $C$; Smullyan~\citep{smullyan}; \lean{HelperTable.W\_sc\_spec})}
 \[ C\,(S\,(C\,C)\,(C\,C))\,x\,y\red x\,y\,y. \]
 \item \textup{($S$, $B$, and a term $c$ with $c\,x\,y\,z\red x\,z\,y$; \lean{J\_of\_spec})}
 \[ S\,(B\,c\,(B\,(B\,B)\,(B\,B)))\,c\,x\,y\,z\,w\red x\,y\,(x\,w\,z). \]
@@ -432,10 +433,11 @@ Theorem~\ref{thm:table} for definability by conversion at distinct variables.
 
 \begin{remark}[What is new]\label{rem:new}
 Broda and Damas~\citep{broda-damas} treat complete sets of proper combinators in general, and
-the first paper of this series cites what their theorems give for this family. We know no
-reference for the table, for the term $C\,(S\,(C\,C)\,(C\,C))$, or for the derivations from $T$
-and $J$; we have made no search of the literature for them, and they are simple enough to be
-known. The row $H=\{I\}$ of the table is in the second paper of this series~\citep{si2}, by conversion. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and Rosser's
+the first paper of this series cites what their theorems give for this family. The term
+$C\,(S\,(C\,C)\,(C\,C))$ for $W$ is Smullyan's~\citep[Chapter~12, solution to Problem~14]{smullyan},
+who also gives $S\,T$ there. We know no reference for the table or for the derivations from $T$
+and $J$: a few web searches found none, we have not read Rosser's papers or the standard
+treatises for them, and they are simple enough to be known. The row $H=\{I\}$ of the table is in the second paper of this series~\citep{si2}, by conversion. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and Rosser's
 terms were already in lean-ski.
 \end{remark}
 

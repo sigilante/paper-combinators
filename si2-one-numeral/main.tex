@@ -15,6 +15,7 @@
 %%                     three is on paper); CubeInterior.omega_no_whnf
 %%   prop:adds (b) ... CubeInterior.iterSI_steps_fib
 %%   rem:sep ......... SI3Decidability.si_five_adjacent_hnf_separations (five pairs, as proved)
+%% LATER COMMIT c45f3ce (\confcommit): rem:known ... BConfluence.church_rosser, ConvUpgrade.no_church_ge_two_in_SI_conv
 %% NOT IN LEAN, and said so in the text: letter sets other than N; Remark rem:finite's quotient; the
 %%   remark on other self-distributive models.  The theorem cited for S alone is Waldmann's (in
 %%   lean-ski as HeadRec.no_ground_loop; not used here).
@@ -306,7 +307,8 @@ is inside the proof of the declaration named in Corollary~\ref{cor:none}. In
 Section~\ref{sec:adds} the Lean terms are closed terms over $S$, $K$ and $I$, and $a$, $b$, $x$
 range over all of them. \lean{mockingbird\_wsteps} and \lean{omega\_wstep\_cycle} use steps at
 any position, and the second states a cycle of one or more steps; the count of three is on
-paper. The other declarations of that section use head steps.
+paper. The other declarations of that section use head steps. The conversion statement of
+Remark~\ref{rem:known} is at the later commit \lean{\confcommit}, not at \lean{\leancommit}.
 \item \emph{Not in Lean.} Sets of letters other than the natural numbers; the remark after
 Lemma~\ref{lem:model} on other models; the paragraph after Theorem~\ref{thm:last}, on the value
 of an iterated application of several variables; Remark~\ref{rem:finite}, except the invariance of the three-element

@@ -20,7 +20,8 @@
 %%   cited from SI1 .. WeakBases.no_I_without_I; HelperComplete.no_C_without_CTJ, no_B_without_BJ;
 %%                     WeakBases.evalM2_bconv (T and J inside {S,B,W,I}); the Rosser terms *_ij;
 %%                     HelperComplete.C_bt_spec; WeakBases.W_st_spec
-%% NOT IN LEAN, and said so: the list of closed sets and Table tab:all; conversion versions.
+%% NOT IN LEAN, and said so: the list of closed sets and Table tab:all.
+%% LATER COMMIT c45f3ce (\confcommit): rem:strength ... BConfluence.church_rosser, ConvUpgrade.defconv_iff
 %% PRIOR WORK, how far read: Broda--Damas 1997 as read for SI1; no search made for the terms
 %%   W = C (S (C C) (C C)) or the derivation from T and J.
 %% HOW FOUND: the table was 168/192 from existing theorems; the 24 open cells were closed in one
@@ -385,7 +386,7 @@ $T\notin H$, then either $J\notin H$ (rightmost leaf) or $I\notin H$ (Lemma~\ref
 
 \begin{remark}[Strength]\label{rem:strength}
 Definability here is by reduction. The negative results for $I$ and $T$, and those from the
-rightmost leaf, are proved for conversion. The others are proved for reduction only. Each
+rightmost leaf, are proved for conversion. The others are proved here for reduction only. Each
 target is a normal form and the rules are left-linear and do not overlap, hence confluent, so these results extend to
 conversion. This is in Lean at the later commit \lean{\confcommit}: confluence is
 \lean{BConfluence.church\_rosser}, and \lean{ConvUpgrade.defconv\_iff} is

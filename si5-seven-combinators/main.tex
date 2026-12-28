@@ -25,7 +25,9 @@
 %%   the other 2 of the 19 ({J}, {W,J} for S) fall under the {C,W,J} and {B,W,J} arguments.
 %% REVIEW: Wizard + Grammarian on f705294: table and all rows right; abstract ("all concern S") and
 %%   Lemma three ("are" -> inclusion) were false as written; SI4 lemmas need "adding S is harmless".
-%% PRIOR WORK, how far read: as SI4; no search made for W from C and J.
+%% PRIOR WORK, how far read: as SI4; Broda--Damas Thm 3.2(2) and 5.2 re-read in the downloaded text
+%%   2026-12-28 for the credits to Craig; no search made for W from C and J.
+%% REVIEW 2: Witchhunter on d3aef4a: minor revision (credit to Craig for two lemmas; scope sentence).
 %% TODO before merge: Grammarian, Witchhunter; glossary; README; Hub line.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
@@ -71,11 +73,13 @@ For every set of the combinators $S$, $B$, $C$, $W$, $T$, $I$, $J$ and each of t
 decide whether the set defines it by reduction. The answer is a list of minimal defining sets:
 for instance $S$ is definable exactly from the sets that contain one of $\{S\}$, $\{I,J\}$,
 $\{T,J\}$, $\{B,C,J\}$, $\{B,C,W\}$, $\{B,W,T\}$. The fourth paper of this
-series did this for sets that contain $S$; here $S$ is not assumed. The new defining term is
-for $W$ from $C$ and $J$ alone. The new negative results are mostly for $S$ and use five
-methods: a count of variables, which also serves for $W$ and $J$; two invariants of reducts; a
-proof that no step creates the subterm $y\,z$ as an argument; and, for sets inside $\{B,W,J\}$,
-a list of the only three terms that can reduce to $x\,z\,(y\,z)$. In $170$ of the $448$ pairs of
+series did this for sets that contain $S$; here $S$ is not assumed. The defining term not in the earlier papers is
+for $W$ from $C$ and $J$ alone. The negative results added here are mostly for $S$ and use five
+methods. Two are cases of theorems of Craig: a count of variables, which also serves for $W$ and
+$J$, and the fact that only $S$, $B$ and $J$ form a compound argument. Three are not: an
+invariant on the order of variables; a proof that no step creates the subterm $y\,z$ as an
+argument; and, for sets inside $\{B,W,J\}$, a list of the only three terms that can reduce to
+$x\,z\,(y\,z)$. In $170$ of the $448$ pairs of
 a set and a combinator outside it the set defines the combinator, and $47$ of the $128$ sets
 define nothing outside themselves. The criteria and the counts are checked in Lean~4, for reduction and for
 conversion.
@@ -254,6 +258,9 @@ the number of occurrences of every variable, whereas the right sides of the rule
 and $J$ repeat one.
 \end{proof}
 
+This is a case of Craig's theorem on duplicative effect~\citep[Thm.~5.2]{broda-damas}; the first
+paper of this series notes the case of $W$~\citep{si1}.
+
 \begin{lemma}[\lean{FullTable.argOne\_step}, \lean{not\_defS\_noBJ}]\label{lem:onevar}
 Let $\cB\subseteq\{C,W,T,I\}$. In every reduct of $F\,x\,y\,z$, each argument contains at most
 one of the variables $x$, $y$, $z$. So $\cB$ does not define $S$.
@@ -268,6 +275,12 @@ lies in the right side of the rule; and in $a\,c\,b$, $a\,b\,b$, $b\,a$ and $a$ 
 is, or lies inside, one of $a$, $b$, $c$. So the property passes to every reduct. The argument
 $y\,z$ of $x\,z\,(y\,z)$ contains two variables.
 \end{proof}
+
+This is a case of Craig's theorem on compositive effect~\citep[Thm.~3.2(2)]{broda-damas}: a
+combinator has such an effect when the right side of its rule has parentheses, as those of $S$,
+$B$ and $J$ have and those of $C$, $W$, $T$ and $I$ have not. The first paper applies the same
+theorem to $B$~\citep{si1}. Craig's theorems do not decide the three cases that follow, where
+the basis has $B$ or $J$.
 
 \begin{lemma}[\lean{FullTable.scan\_step}, \lean{not\_defS\_noCTJ}]\label{lem:first}
 Let $\cB\subseteq\{B,W,I\}$. In every reduct of $F\,x\,y\,z$, read from left to right, an
@@ -353,10 +366,13 @@ of $X$ at distinct variables \textup{(\lean{FullTable.conv7\_iff}, with \lean{de
 \end{remark}
 
 \begin{remark}[What is new]\label{rem:new}
-With~\citep{si4} this settles definability among these seven combinators. We know no reference
-for the term of Proposition~\ref{prop:terms}(1) or for the table; we have made no search of the
-literature for them, and the term is simple enough to be known. The term of
-Proposition~\ref{prop:terms}(2) is the classical one for $S$ from $B$, $C$ and $W$. The
+Theorem~\ref{thm:table}, whose proof uses results of~\citep{si1,si4}, settles definability among
+these seven combinators, by reduction and by conversion. Lemmas~\ref{lem:linear}
+and~\ref{lem:onevar} are cases of Craig's theorems, as noted after them. We know no reference
+for the term of Proposition~\ref{prop:terms}(1), for Lemmas~\ref{lem:first}--\ref{lem:three} or
+for the table; we have made no search of the literature for them, and the term is simple enough
+to be known. The term of Proposition~\ref{prop:terms}(2) is the usual one for $S$ from $B$, $C$
+and $W$, printed in~\citep{si1}. The
 combinator $K$ and other erasing combinators are outside the family.
 \end{remark}
 
@@ -373,7 +389,10 @@ modules on \lean{master}.
 \lean{HelperTable}, \lean{HelperComplete}, \lean{BConfluence} and \lean{ConvUpgrade} that it
 uses. Google Gemini 4 Neon, in a separate session of this research program, wrote
 \lean{WeakBases} and \lean{CubeInterior}, which the cited results use; the commits to those
-files name only the human committer, so the attribution rests on the program's records.
+files name only the human committer, so the attribution rests on the program's records. The
+term of Proposition~\ref{prop:terms}(1) and the arguments of Lemmas~\ref{lem:argyz}
+and~\ref{lem:three} were proposed in a brainstorming pass of the Claude Fable author and
+re-derived by hand before they were put into Lean.
 \item \emph{Axioms and gate.} \lean{FullTable} has $46$ theorems, all in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
 \lean{def7\_iff} uses both. The package builds with the module.

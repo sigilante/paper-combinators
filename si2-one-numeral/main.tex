@@ -72,12 +72,13 @@ Unlike $S$ alone, the basis $\{S,I\}$, with $I$ the identity, has a term that re
 in one or more steps. We show that $\{S,I\}$ still defines the Church numeral $c_n$ only for
 $n=1$, and defines none of $B$, $C$, $W$, $T$, $K$ and $J$, even up to conversion. The proof is
 one model. In it $S$ and $I$ are the same element, the rule of $S$ becomes the self-distributive
-law $(x\,y)\,z=(x\,z)\,(y\,z)$, and the head of an application is forgotten: $(p\,q)\,r=q\,r$.
-So every term convertible to $F\,f\,x$ has the value of $f\,x$, and $f^n\,x$ has that value only
-for $n=1$. What $I$ does add includes the term $S\,I\,I$, which applies its argument to itself,
-and a Fibonacci law: $S^kI\,a\,b$ reduces to $\varphi_{k+2}$, where $\varphi_0=a$,
-$\varphi_1=b$, $\varphi_{n+2}=\varphi_n\,\varphi_{n+1}$ and $S^kI$ is $S$ applied $k$ times to
-$I$. The statements are checked in Lean~4.
+law $(x\,y)\,z=(x\,z)\,(y\,z)$, and in an application of three terms the first is forgotten:
+$(p\,q)\,r=q\,r$. So every term convertible to $F\,f\,x$ has the value of $f\,x$, and for
+suitable values of $f$ and $x$ the term $f^n\,x$ has that value only when $n=1$. The basis also
+has the term $S\,I\,I$, which applies its argument to itself, and a Fibonacci law: $S^kI\,a\,b$
+reduces to $\varphi_{k+2}$, where $\varphi_0=a$, $\varphi_1=b$,
+$\varphi_{n+2}=\varphi_n\,\varphi_{n+1}$ and $S^kI$ is $S$ applied $k$ times to $I$. The theorem,
+its corollary and the reductions stated here are checked in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -91,6 +92,9 @@ A step contracts a redex at any position; $\red$ is the reflexive and transitive
 step, and $=$, \emph{conversion}, is the equivalence it generates. A term is \emph{closed} if it has
 no variables. The first paper of this series~\citep{si1} asks which combinators, added to $S$,
 give the $\lambda I$-calculus; $I$ by itself does not. This paper asks what $I$ does give.
+A term $F$ \emph{defines} a combinator with rule $X\,x_1\cdots x_n\to r$ if
+$F\,x_1\cdots x_n\red r$; the negative results below exclude even $F\,x_1\cdots x_n=r$, for
+variables $x_i$.
 
 \begin{definition}\label{def:model}
 Fix a set $A$ of \emph{letters}. Let $D$ be the disjoint union of $A$ and the set $A^*$ of
@@ -128,8 +132,8 @@ so a step at any position preserves it. A closed term is built from $S$ and $I$,
 $\wrd{}$, by application, and $\wrd{}\ap\wrd{}=\wrd{}$.
 \end{proof}
 
-Law~\eqref{eq:rsd} is right self-distributivity~\citep{dehornoy}. It is what the rule of $S$
-says once $S$ acts as the identity. Every set with an operation that satisfies \eqref{eq:rsd}
+Law~\eqref{eq:rsd} is the right self-distributive law; for self-distributivity in general
+see~\citep{dehornoy}. It is what the rule of $S$ says once $S$ acts as the identity. Every set with an operation that satisfies \eqref{eq:rsd}
 and has a left unit $e$ gives values in the same way, with $\val S=\val I=e$; we use only $D$.
 
 \begin{theorem}[\lean{SINoCompose.app\_app}, \lean{last\_arg}]\label{thm:last}
@@ -149,11 +153,12 @@ statement follows by Lemma~\ref{lem:model}.
 
 In particular, if $F\,f_1\cdots f_k\,x=t$ for variables $f_i$ and $x$, then $t$ has the value of
 $f_k\,x$; when $f_k$ has a letter $a$ as its value and $x$ has the empty word, this is $\wrd a$.
-An iterated application $g_1\,(g_2\,(\cdots(g_m\,x)))$ of variables with letters $b_1,\dots,b_m$
-has the value $\wrd{b_1\cdots b_m}$, so with distinct letters the only such $t$ is $f_k\,x$. For
-other terms the value says less: $S\,I\,f\,x\red x\,(f\,x)$, and $x\,(f\,x)$ has the value
-$\wrd a$ too. Table~\ref{tab:values} lists the values of the right-hand sides of the usual rules;
-only $c_1$ has the value the theorem requires.
+The condition is necessary, not sufficient. It is sharp on iterated applications: if
+$t=g_1\,(g_2\,(\cdots(g_m\,x)))$ with each $g_i$ a variable other than $x$, give distinct
+variables distinct letters $b_i$; the value of $t$ is $\wrd{b_1\cdots b_m}$, so $t$ can only be
+$f_k\,x$. For other terms the value says less: $S\,I\,f\,x\red x\,(f\,x)$, and $x\,(f\,x)$ has
+the value $\wrd a$ too. Table~\ref{tab:values} lists the values of the right-hand sides of the
+usual rules; only $c_1$ has the value the theorem requires.
 
 \begin{table}[h]
 \centering
@@ -199,14 +204,17 @@ The second part of Corollary~\ref{cor:none} is not new. The module \lean{WeakBas
 already proves it for closed $F$, by conversion, from a three-element model, together with the
 cases $n=0$ and $n=2$ of the first part \textup{(\lean{WeakBases.evalM3\_bconv} and the eight
 results it gives)}; it proves the cases $n\ge 2$ by reduction, from a separate syntactic
-invariant \textup{(\lean{no\_church\_ge\_two\_in\_SI})}. For $C$, $T$ and $J$ the second part is
-also a case of the rightmost-leaf lemma of the first paper~\citep{si1}, and for $B$, by
-reduction, of its lemma on thin terms; a stronger result on composition for $S$ alone is the
-subject of~\citep{s19}. Craig's theorems on the effects of proper combinators, as given by Broda
-and Damas~\citep[Thm.~3.2]{broda-damas}, exclude $K$ but not $B$, because $S$ has a compositive
-effect. What this paper adds is the model $D$, Theorem~\ref{thm:last}, and the first part of the
-corollary for every $n$ by conversion. We know no reference for these, and we claim no novelty
-for the remark that the rule of $S$ becomes \eqref{eq:rsd} when $S$ acts as the identity.
+invariant \textup{(\lean{no\_church\_ge\_two\_in\_SI})}. Since $f^n\,x$ is a normal form and
+the rules of $S$ and $I$ are confluent, that result extends to conversion on paper; confluence
+is not in Lean for these terms. For $C$, $T$, $K$ and $J$ the second part is also a case of the
+rightmost-leaf lemma of the first paper~\citep{si1}, and for $B$, by reduction, of its lemma on
+thin terms; a stronger result on composition for $S$ alone is the subject of~\citep{s19}.
+Craig's theorems on the effects of proper combinators, as given by Broda and
+Damas~\citep[Thm.~3.2]{broda-damas}, exclude $K$ but not $B$, because $S$ has a compositive
+effect. What this paper adds is the model $D$ and Theorem~\ref{thm:last}, which give the whole
+corollary at once, for every $n$ and by conversion, with a mechanized proof that does not use
+confluence. We know no reference for the model, and we claim no novelty for the remark that the
+rule of $S$ becomes \eqref{eq:rsd} when $S$ acts as the identity.
 \end{remark}
 
 \begin{remark}[Finite models]\label{rem:finite}
@@ -220,7 +228,7 @@ Theorem~\ref{thm:last} is a necessary condition. We do not characterize the rule
 $\{S,I\}$ defines, and the model cannot: it gives every closed term the same value.
 \end{remark}
 
-\section{What the identity adds}\label{sec:adds}
+\section{What the basis has}\label{sec:adds}
 
 In this section terms are closed, and $a$, $b$, $x$ stand for arbitrary closed terms. Let
 $M=S\,I\,I$ and $\Omega=M\,M$, and write $S^0I=I$, $S^{k+1}I=S\,(S^kI)$. Define the terms
@@ -254,7 +262,8 @@ and agree at $n=0$ and $n=1$.
 \end{proof}
 
 The cycle of $\Omega$ is new with $I$: no closed term over $S$ alone reduces, in one or more
-steps, to a term that contains it~\citep[Cor.~17]{waldmann-ic}. The model of
+steps, to a term that contains it~\citep[Cor.~17]{waldmann-ic}; see also~\citep{s7}. We do not
+claim that the Fibonacci law is new with $I$. The model of
 Section~\ref{sec:model} cannot tell the terms of this section apart: $M$, $\Omega$ and every
 $S^kI$ have the value $\wrd{}$. So with $I$ the basis has a term that returns to itself, and it
 still defines neither $B$ nor any Church numeral other than $c_1$.
@@ -296,8 +305,12 @@ range over all of them. \lean{mockingbird\_wsteps} and \lean{omega\_wstep\_cycle
 any position, and the second states a cycle of one or more steps; the count of three is on
 paper. The other declarations of that section use head steps.
 \item \emph{Not in Lean.} Sets of letters other than the natural numbers; the remark after
-Lemma~\ref{lem:model} on other models; Remark~\ref{rem:finite}, except the invariance of the
-three-element model (not its relation to $D$). The theorem on $S$ alone is cited, not used.
+Lemma~\ref{lem:model} on other models; the paragraph after Theorem~\ref{thm:last}, on the value
+of an iterated application of several variables; the extension by confluence in
+Remark~\ref{rem:known}; Remark~\ref{rem:finite}, except the invariance of the three-element
+model (not its relation to $D$).
+\item \emph{Cited, not used.} Waldmann's theorem on $S$ alone is also in lean-ski, as
+\lean{HeadRec.no\_ground\_loop}, in the same gate.
 \end{itemize}
 
 \bibliographystyle{plainnat}

@@ -1,7 +1,6 @@
 %% SI4: which helpers define which.  Fourth paper of the SI-series (S plus non-erasing combinators).
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski, Ski/HelperTable.lean (branch skiadj/helper-table, commit b10af77; NOT yet on
-%%   master: update \leancommit on merge); Ski/HelperComplete.lean, Ski/WeakBases.lean,
+%% Sources: lean-ski, Ski/HelperTable.lean (commit b10af77; on master since lean-ski #221); Ski/HelperComplete.lean, Ski/WeakBases.lean,
 %%   Ski/CubeInterior.lean.
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:table ....... HelperTable.def_iff (with pos, neg, pos_sound, neg_sound, table_complete)
@@ -402,10 +401,10 @@ terms were already in lean-ski.
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
 Theorem~\ref{thm:table}, its corollary, Proposition~\ref{prop:terms}, Remark~\ref{rem:noS} and
-Lemmas~\ref{lem:eden}--\ref{lem:noJ} are in \lean{Ski/HelperTable.lean}, at this writing on the
-branch \lean{skiadj/helper-table}. Lemmas~\ref{lem:model} and~\ref{lem:sbi} are in
+Lemmas~\ref{lem:eden}--\ref{lem:noJ} are in \lean{Ski/HelperTable.lean}. Lemmas~\ref{lem:model} and~\ref{lem:sbi} are in
 \lean{Ski/CubeInterior.lean}, and the results cited from~\citep{si1} in
-\lean{Ski/WeakBases.lean} and \lean{Ski/HelperComplete.lean}.
+\lean{Ski/WeakBases.lean} and \lean{Ski/HelperComplete.lean}. All four modules are on
+\lean{master}.
 
 \begin{itemize}
 \item \emph{Authorship.} Google Gemini 4 Neon wrote \lean{WeakBases} and \lean{CubeInterior} in

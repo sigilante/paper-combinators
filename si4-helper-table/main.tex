@@ -28,7 +28,7 @@
 %%   rem:noS ......... HelperTable.G_tj_spec, W_tj_spec, S_tj_spec, S_tj_inBasis
 %% REVIEW: Wizard + Grammarian on 960bd79 (applied in d8437c3); Witchhunter on d8437c3: minor revision,
 %%   seven changes applied (false sentence on fixed variables; 'basis' vs Remark noS; credits; lem:sbi dependence).
-%% TODO before merge: push the Lean branch first; glossary; README; Hub line.
+%% Merged 2026-12-28 (paper-combinators #72). Closing re-read applied after merge (Remark noS wording).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -126,7 +126,7 @@ letter stands for the statement that it lies in $H$. Then $\cB$ defines
 \end{theorem}
 
 The line for $W$ at $H=\{I\}$ and $H=\{B,I\}$ rests on Lemma~\ref{lem:sbi}, whose proof is
-given only in Lean.
+given only in Lean; for $H=\{I\}$ see also~\citep{si2}.
 
 \begin{corollary}[\lean{HelperTable.table\_counts}]\label{cor:counts}
 Of the $192$ pairs $(H,X)$ with $X\notin H$, the basis $\{S\}\cup H$ defines $X$ in $78$. Exactly
@@ -255,7 +255,7 @@ $G=C'\,(C'\,(C'\,(B'\,J\,T)\,(C'\,C'))\,C')\,R$. Then $G\,y\red J\,(T\,y)\,(C'\,
 \end{align*}
 So $W'=C'\,G$ has $W'\,x\,y\red x\,y\,y$, and $S'=B'\,(B'\,(B'\,W')\,C')\,(B'\,B')$ has
 $S'\,x\,y\,z\red x\,z\,(y\,z)$, by steps of $T$ and $J$ only \textup{(\lean{HelperTable.G\_tj\_spec},
-\lean{W\_tj\_spec}, \lean{S\_tj\_spec}, \lean{S\_tj\_inBasis})}. Here $S'$ is the term for $S$ in the table of~\citep{si1}, with the primed terms. The set $\{T,J\}$, which is not a basis in the sense of Section~\ref{sec:intro}, therefore defines $S$, $B$, $C$ and
+\lean{W\_tj\_spec}, \lean{S\_tj\_spec}, \lean{S\_tj\_inBasis})}. Here $S'$ is the term for $S$ in the table of~\citep{si1}, with the primed terms. The basis $\{T,J\}$, which does not contain $S$, therefore defines $S$, $B$, $C$ and
 $W$; it does not define $I$~\citep{si1}.
 \end{remark}
 

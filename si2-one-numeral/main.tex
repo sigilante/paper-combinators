@@ -25,7 +25,7 @@
 %% PRIOR WORK, how far searched: two web searches 2026-12-28 for {S,I} definability and for
 %%   self-distributive models of S found nothing; Broda--Damas 1997 as read for SI1; Waldmann's
 %%   corollary number is taken from this series' S34, not re-read.
-%% TODO before merge: glossary; README index; Hub line; Witchhunter.
+%% Merged 2026-12-28 (paper-combinators #70). Closing re-read applied after merge (sharpness sentence; distinct variables).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -93,7 +93,7 @@ no variables. The first paper of this series~\citep{si1} asks which combinators,
 give the $\lambda I$-calculus; $I$ by itself does not. This paper asks what $I$ does give.
 A term $F$ \emph{defines} a combinator with rule $X\,x_1\cdots x_n\to r$ if
 $F\,x_1\cdots x_n\red r$; the negative results below exclude even $F\,x_1\cdots x_n=r$, for
-variables $x_i$.
+distinct variables $x_i$.
 
 \begin{definition}\label{def:model}
 Fix a set $A$ of \emph{letters}. Let $D$ be the disjoint union of $A$ and the set $A^*$ of
@@ -150,9 +150,11 @@ $q$ with $p$ prepended, and words act as the identity, so both sides are $r$. Th
 statement follows by Lemma~\ref{lem:model}.
 \end{proof}
 
-In particular, if $F\,f_1\cdots f_k\,x=t$ for variables $f_i$ and $x$, then $t$ has the value of
+In particular, if $F\,f_1\cdots f_k\,x=t$ for distinct variables $f_i$ and $x$, then $t$ has the value of
 $f_k\,x$; when $f_k$ has a letter $a$ as its value and $x$ has the empty word, this is $\wrd a$.
-The condition is necessary, not sufficient. It is sharp on iterated applications: if
+The condition is necessary, not sufficient: for $k\ge 2$ it allows $t=f_k\,x$, which no $F$ reduces
+to, because $S$ and $I$ do not erase and $f_1$ must remain. Among iterated applications it allows
+nothing else: if
 $t=g_1\,(g_2\,(\cdots(g_m\,x)))$ with each $g_i$ a variable other than $x$, give distinct
 variables distinct letters $b_i$; the value of $t$ is $\wrd{b_1\cdots b_m}$, so $t$ can only be
 $f_k\,x$. For other terms the value says less: $S\,I\,f\,x\red x\,(f\,x)$, and $x\,(f\,x)$ has

@@ -24,7 +24,8 @@
 %% LATER COMMIT c45f3ce (\confcommit): rem:strength ... BConfluence.church_rosser, ConvUpgrade.defconv_iff
 %% PRIOR WORK, how far read: Broda--Damas 1997 as read for SI1; W = C (S (C C) (C C)) is Smullyan 1985, ch. 12,
 %%   solution to Problem 14 (read 2026-12-28 in a downloaded copy); for the derivation from T and J a few
-%%   web searches found nothing; Rosser 1935, Church 1941, Curry--Feys not opened.
+%%   web searches found nothing; Church 1941 sections 12--15 read 2026-12-28 (archive.org scan): gamma = JT(JT)(JT),
+%%   beta = gamma(JI gamma)(JI), omega from gamma, beta, J, T; Rosser 1935, Curry--Feys NOT opened (no access).
 %% HOW FOUND: the table was 168/192 from existing theorems; the 24 open cells were closed in one
 %%   brainstorming pass (Poet), each answer re-derived by hand and then mechanized.
 %%   rem:noS ......... HelperTable.G_tj_spec, W_tj_spec, S_tj_spec, S_tj_inBasis
@@ -441,7 +442,12 @@ have not read Rosser's papers or the standard treatises for them, nor checked wh
 book says of $J$, and they are simple enough to be known. In Church's proof that $I$ and $J$
 suffice~\citep[\S12]{church1941}, $T$ is $J\,I\,I$, and the rules of abstraction use $I$ for
 $\lambda x.x$, in $T$ and in the term $J\,I$; he shows that $I$ is independent of $J$
-\citep[\S13]{church1941} and does not consider $T$ with $J$. Of that book we read \S\S12--13. The row $H=\{I\}$ of the table is in the second paper of this series~\citep{si2}, by conversion. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and Rosser's
+\citep[\S13]{church1941}. His terms \citep[\S15]{church1941} are $\gamma=J\,T\,(J\,T)\,(J\,T)$
+for $C$, which is the $C'$ of Proposition~\ref{prop:terms}(3);
+$\beta=\gamma\,(J\,I\,\gamma)\,(J\,I)$ for $B$, which is our $B'$ with $J\,I$ in the place of
+$Q=J\,(C'\,T)$; and a term for $W$ built from $\gamma$, $\beta$, $J$ and $T$. So the one change
+that removes $I$ is $J\,(C'\,T)$ for $J\,I$; Church does not make it or consider $T$ with $J$
+alone. Of that book we read \S\S12--15. The row $H=\{I\}$ of the table is in the second paper of this series~\citep{si2}, by conversion. The invariant of Lemma~\ref{lem:sbi}, the model of Lemma~\ref{lem:model} and Rosser's
 terms were already in lean-ski.
 \end{remark}
 

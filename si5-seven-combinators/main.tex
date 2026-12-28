@@ -1,6 +1,6 @@
 %% SI5: which of seven combinators define which.  Fifth paper of the SI-series.
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski, Ski/FullTable.lean (branch skiadj/full-table, commit 5274103, lean-ski PR #223;
+%% Sources: lean-ski, Ski/FullTable.lean (branch skiadj/full-table, commit 5cd4315, lean-ski PR #223;
 %%   NOT yet on master: update \leancommit on merge); Ski/HelperTable.lean, Ski/BConfluence.lean,
 %%   Ski/ConvUpgrade.lean and the modules they use (on master).
 %% Paper-to-Lean map (binders read at the commit):
@@ -39,9 +39,10 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 \usepackage{booktabs}
+\usepackage{tikz}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{5274103}
+\newcommand{\leancommit}{5cd4315}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -142,6 +143,193 @@ in $170$ of them. Exactly $47$ of the $128$ bases define no combinator outside t
 \end{gathered}
 \]
 \end{corollary}
+
+\begin{corollary}[\lean{FullTable.complete7\_iff}]\label{cor:complete}
+A basis $\cB$ defines all seven combinators if and only if it contains $I$, one of $C$, $T$, $J$, one of $S$, $W$, $J$, and one of $B$, $J$. Equivalently:
+if and only if it lies in none of the four bases
+\[ \{S,B,W,I\},\quad \{B,C,T,I\},\quad \{S,C,W,T,I\},\quad \{S,B,C,W,T,J\}. \]
+\end{corollary}
+
+\begin{proof}
+By the theorem, each of the four conditions is necessary: the first for $I$, the second for
+$C$, the third for $W$, the fourth for $B$. Given all four, either $J$ is in $\cB$, and then
+$I$ and $J$ define the rest; or $B$ is, with $C$ or $T$ and with $S$ or $W$. Then the lines of the theorem give, in turn:
+$C$ from $B$ and $T$, or $T$ from $C$ and $I$; $S$ from $B$, $C$ and $W$, or $W$ from $S$ and
+$C$; and $J$ from $S$, $B$ and $C$. The four bases are the sets of combinators that
+fail one condition each.
+\end{proof}
+
+Figure~\ref{fig:hasse} orders the $47$ bases of Corollary~\ref{cor:counts} by inclusion. The
+intersection of two of them is one of them, so they form a lattice, and the four bases of
+Corollary~\ref{cor:complete} are its elements just below the top.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  c/.style={font=\small,inner sep=1.5pt},
+  cs/.style={font=\small,inner sep=1.5pt,draw,rounded corners=1pt},
+  e/.style={line width=0.25pt,black!45}]
+\node[c] (n0) at (0.00,0.00) {$\emptyset$};
+\node[c] (nJ) at (-2.85,2.00) {$J$};
+\node[c] (nB) at (-1.90,2.00) {$B$};
+\node[cs] (nS) at (-0.95,2.00) {$S$};
+\node[c] (nW) at (0.00,2.00) {$W$};
+\node[c] (nC) at (0.95,2.00) {$C$};
+\node[c] (nI) at (1.90,2.00) {$I$};
+\node[c] (nT) at (2.85,2.00) {$T$};
+\node[c] (nBJ) at (-7.47,4.00) {$BJ$};
+\node[cs] (nSJ) at (-6.32,4.00) {$SJ$};
+\node[c] (nWJ) at (-5.17,4.00) {$WJ$};
+\node[cs] (nSB) at (-4.02,4.00) {$SB$};
+\node[c] (nBW) at (-2.88,4.00) {$BW$};
+\node[c] (nBC) at (-1.72,4.00) {$BC$};
+\node[c] (nBI) at (-0.57,4.00) {$BI$};
+\node[cs] (nSW) at (0.57,4.00) {$SW$};
+\node[cs] (nSI) at (1.72,4.00) {$SI$};
+\node[c] (nCW) at (2.88,4.00) {$CW$};
+\node[c] (nWI) at (4.02,4.00) {$WI$};
+\node[c] (nCT) at (5.17,4.00) {$CT$};
+\node[c] (nWT) at (6.32,4.00) {$WT$};
+\node[c] (nTI) at (7.47,4.00) {$TI$};
+\node[cs] (nSBJ) at (-9.42,6.00) {$SBJ$};
+\node[c] (nBWJ) at (-7.97,6.00) {$BWJ$};
+\node[cs] (nSWJ) at (-6.52,6.00) {$SWJ$};
+\node[cs] (nSBW) at (-5.08,6.00) {$SBW$};
+\node[c] (nCWJ) at (-3.62,6.00) {$CWJ$};
+\node[cs] (nSBI) at (-2.17,6.00) {$SBI$};
+\node[c] (nBWI) at (-0.72,6.00) {$BWI$};
+\node[cs] (nSCW) at (0.72,6.00) {$SCW$};
+\node[c] (nBCT) at (2.17,6.00) {$BCT$};
+\node[cs] (nSWI) at (3.62,6.00) {$SWI$};
+\node[cs] (nSWT) at (5.08,6.00) {$SWT$};
+\node[c] (nCTI) at (6.52,6.00) {$CTI$};
+\node[c] (nCWT) at (7.97,6.00) {$CWT$};
+\node[c] (nWTI) at (9.42,6.00) {$WTI$};
+\node[cs] (nSBWJ) at (-5.25,8.00) {$SBWJ$};
+\node[cs] (nSCWJ) at (-3.50,8.00) {$SCWJ$};
+\node[cs] (nSBWI) at (-1.75,8.00) {$SBWI$};
+\node[c] (nBCTI) at (0.00,8.00) {$BCTI$};
+\node[cs] (nSCWT) at (1.75,8.00) {$SCWT$};
+\node[cs] (nSWTI) at (3.50,8.00) {$SWTI$};
+\node[c] (nCWTI) at (5.25,8.00) {$CWTI$};
+\node[cs] (nSBCWJ) at (-1.02,10.00) {$SBCWJ$};
+\node[cs] (nSCWTI) at (1.02,10.00) {$SCWTI$};
+\node[cs] (nSBCWTJ) at (0.00,12.00) {$SBCWTJ$};
+\node[cs] (nSBCWTIJ) at (0.00,14.00) {$SBCWTIJ$};
+\draw[e] (n0.north) -- (nS.south);
+\draw[e] (n0.north) -- (nB.south);
+\draw[e] (n0.north) -- (nC.south);
+\draw[e] (n0.north) -- (nW.south);
+\draw[e] (n0.north) -- (nT.south);
+\draw[e] (n0.north) -- (nI.south);
+\draw[e] (n0.north) -- (nJ.south);
+\draw[e] (nS.north) -- (nSB.south);
+\draw[e] (nS.north) -- (nSW.south);
+\draw[e] (nS.north) -- (nSI.south);
+\draw[e] (nS.north) -- (nSJ.south);
+\draw[e] (nB.north) -- (nSB.south);
+\draw[e] (nB.north) -- (nBC.south);
+\draw[e] (nB.north) -- (nBW.south);
+\draw[e] (nB.north) -- (nBI.south);
+\draw[e] (nB.north) -- (nBJ.south);
+\draw[e] (nC.north) -- (nBC.south);
+\draw[e] (nC.north) -- (nCW.south);
+\draw[e] (nC.north) -- (nCT.south);
+\draw[e] (nW.north) -- (nSW.south);
+\draw[e] (nW.north) -- (nBW.south);
+\draw[e] (nW.north) -- (nCW.south);
+\draw[e] (nW.north) -- (nWT.south);
+\draw[e] (nW.north) -- (nWI.south);
+\draw[e] (nW.north) -- (nWJ.south);
+\draw[e] (nT.north) -- (nCT.south);
+\draw[e] (nT.north) -- (nWT.south);
+\draw[e] (nT.north) -- (nTI.south);
+\draw[e] (nI.north) -- (nSI.south);
+\draw[e] (nI.north) -- (nBI.south);
+\draw[e] (nI.north) -- (nWI.south);
+\draw[e] (nI.north) -- (nTI.south);
+\draw[e] (nJ.north) -- (nSJ.south);
+\draw[e] (nJ.north) -- (nBJ.south);
+\draw[e] (nJ.north) -- (nWJ.south);
+\draw[e] (nSB.north) -- (nSBW.south);
+\draw[e] (nSB.north) -- (nSBI.south);
+\draw[e] (nSB.north) -- (nSBJ.south);
+\draw[e] (nSW.north) -- (nSBW.south);
+\draw[e] (nSW.north) -- (nSCW.south);
+\draw[e] (nSW.north) -- (nSWT.south);
+\draw[e] (nSW.north) -- (nSWI.south);
+\draw[e] (nSW.north) -- (nSWJ.south);
+\draw[e] (nSI.north) -- (nSBI.south);
+\draw[e] (nSI.north) -- (nSWI.south);
+\draw[e] (nSJ.north) -- (nSBJ.south);
+\draw[e] (nSJ.north) -- (nSWJ.south);
+\draw[e] (nBC.north) -- (nBCT.south);
+\draw[e] (nBC.north) -- (nSBCWJ.south);
+\draw[e] (nBW.north) -- (nSBW.south);
+\draw[e] (nBW.north) -- (nBWI.south);
+\draw[e] (nBW.north) -- (nBWJ.south);
+\draw[e] (nBI.north) -- (nSBI.south);
+\draw[e] (nBI.north) -- (nBWI.south);
+\draw[e] (nBI.north) -- (nBCTI.south);
+\draw[e] (nBJ.north) -- (nSBJ.south);
+\draw[e] (nBJ.north) -- (nBWJ.south);
+\draw[e] (nCW.north) -- (nSCW.south);
+\draw[e] (nCW.north) -- (nCWT.south);
+\draw[e] (nCW.north) -- (nCWJ.south);
+\draw[e] (nCT.north) -- (nBCT.south);
+\draw[e] (nCT.north) -- (nCWT.south);
+\draw[e] (nCT.north) -- (nCTI.south);
+\draw[e] (nWT.north) -- (nSWT.south);
+\draw[e] (nWT.north) -- (nCWT.south);
+\draw[e] (nWT.north) -- (nWTI.south);
+\draw[e] (nWI.north) -- (nSWI.south);
+\draw[e] (nWI.north) -- (nBWI.south);
+\draw[e] (nWI.north) -- (nWTI.south);
+\draw[e] (nWJ.north) -- (nSWJ.south);
+\draw[e] (nWJ.north) -- (nBWJ.south);
+\draw[e] (nWJ.north) -- (nCWJ.south);
+\draw[e] (nTI.north) -- (nCTI.south);
+\draw[e] (nTI.north) -- (nWTI.south);
+\draw[e] (nSBW.north) -- (nSBWI.south);
+\draw[e] (nSBW.north) -- (nSBWJ.south);
+\draw[e] (nSBI.north) -- (nSBWI.south);
+\draw[e] (nSBJ.north) -- (nSBWJ.south);
+\draw[e] (nSCW.north) -- (nSCWT.south);
+\draw[e] (nSCW.north) -- (nSCWJ.south);
+\draw[e] (nSWT.north) -- (nSCWT.south);
+\draw[e] (nSWT.north) -- (nSWTI.south);
+\draw[e] (nSWI.north) -- (nSBWI.south);
+\draw[e] (nSWI.north) -- (nSWTI.south);
+\draw[e] (nSWJ.north) -- (nSBWJ.south);
+\draw[e] (nSWJ.north) -- (nSCWJ.south);
+\draw[e] (nBCT.north) -- (nBCTI.south);
+\draw[e] (nBCT.north) -- (nSBCWTJ.south);
+\draw[e] (nBWI.north) -- (nSBWI.south);
+\draw[e] (nBWJ.north) -- (nSBWJ.south);
+\draw[e] (nCWT.north) -- (nSCWT.south);
+\draw[e] (nCWT.north) -- (nCWTI.south);
+\draw[e] (nCWJ.north) -- (nSCWJ.south);
+\draw[e] (nCTI.north) -- (nBCTI.south);
+\draw[e] (nCTI.north) -- (nCWTI.south);
+\draw[e] (nWTI.north) -- (nSWTI.south);
+\draw[e] (nWTI.north) -- (nCWTI.south);
+\draw[e] (nSBWI.north) -- (nSBCWTIJ.south);
+\draw[e] (nSBWJ.north) -- (nSBCWJ.south);
+\draw[e] (nSCWT.north) -- (nSCWTI.south);
+\draw[e] (nSCWT.north) -- (nSBCWTJ.south);
+\draw[e] (nSCWJ.north) -- (nSBCWJ.south);
+\draw[e] (nSWTI.north) -- (nSCWTI.south);
+\draw[e] (nBCTI.north) -- (nSBCWTIJ.south);
+\draw[e] (nCWTI.north) -- (nSCWTI.south);
+\draw[e] (nSBCWJ.north) -- (nSBCWTJ.south);
+\draw[e] (nSCWTI.north) -- (nSBCWTIJ.south);
+\draw[e] (nSBCWTJ.north) -- (nSBCWTIJ.south);
+\end{tikzpicture}}
+\caption{The $47$ bases that define no combinator outside themselves, ordered by inclusion;
+a line joins two with none between. Those with $S$ are boxed: they are the $21$ sets
+of~\citep{si4}.}\label{fig:hasse}
+\end{figure}
 
 Table~\ref{tab:all} lists, for every basis, the combinators outside it that it defines. When
 $S$ is in the basis the lines of the theorem for the other six reduce to the criteria
@@ -394,7 +582,7 @@ files name only the human committer, so the attribution rests on the program's r
 term of Proposition~\ref{prop:terms}(1) and the arguments of Lemmas~\ref{lem:argyz}
 and~\ref{lem:three} were proposed in a brainstorming pass of the Claude Fable author and
 re-derived by hand before they were put into Lean.
-\item \emph{Axioms and gate.} \lean{FullTable} has $46$ theorems, all in the repository's
+\item \emph{Axioms and gate.} \lean{FullTable} has $47$ theorems, all in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
 \lean{def7\_iff} uses both. The package builds with the module.
 \item \emph{Statements.} In Lean a basis is a Boolean function on the seven combinators. The
@@ -408,7 +596,8 @@ Lemma~\ref{lem:first} Lean replaces the sequence of occurrences by a three-state
 term's leaves. \lean{closure3} is Lemma~\ref{lem:three} as stated: an inclusion, not an
 equality.
 \item \emph{Not in Lean.} The list of the $47$ bases in Corollary~\ref{cor:counts} and
-Table~\ref{tab:all}, which a script prints from the criteria; the agreement of the criteria
+Table~\ref{tab:all}, which a script prints from the criteria; Figure~\ref{fig:hasse} and the
+sentence before it (closure under intersection, and the $108$ lines of the figure), computed by a second script from the criteria; the agreement of the criteria
 with those of~\citep{si4} when $S$ is present, checked by evaluation outside the repository;
 and the second reading after the corollary, which no theorem states as such.
 \end{itemize}

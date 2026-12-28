@@ -7,6 +7,8 @@
 %%   thm:table ....... FullTable.def7_iff (pos7, neg7, pos7_sound, neg7_sound); conv7_iff for conversion
 %%   cor:counts ...... FullTable.table7_counts (128; 448; 170; 47).  The LIST of 47 and Table tab:all
 %%                     are printed by notes/checks/si4/table7c.py from the criteria, NOT by Lean.
+%%   cor:complete .... FullTable.complete7_iff (first form only; the four bases are NOT in Lean).
+%%                     Figure fig:hasse: notes/checks/si4/hasse7.py, NOT Lean.
 %%   prop:terms (1) .. FullTable.CC_spec, CCC_spec, P_cj_spec, core_cj, G_cj_spec, W_cj_spec
 %%   prop:terms (2) .. FullTable.S_of_spec
 %%   prop:terms (3) .. FullTable.J_of2_spec
@@ -155,13 +157,14 @@ By the theorem, each of the four conditions is necessary: the first for $I$, the
 $C$, the third for $W$, the fourth for $B$. Given all four, either $J$ is in $\cB$, and then
 $I$ and $J$ define the rest; or $B$ is, with $C$ or $T$ and with $S$ or $W$. Then the lines of the theorem give, in turn:
 $C$ from $B$ and $T$, or $T$ from $C$ and $I$; $S$ from $B$, $C$ and $W$, or $W$ from $S$ and
-$C$; and $J$ from $S$, $B$ and $C$. The four bases are the sets of combinators that
-fail one condition each.
+$C$; and $J$ from $S$, $B$ and $C$. For each condition, the largest set that fails it is one of the
+four bases: the sets without $I$; without $C$, $T$, $J$; without $S$, $W$, $J$; without $B$,
+$J$. So a basis fails a condition exactly when it lies in that set.
 \end{proof}
 
 Figure~\ref{fig:hasse} orders the $47$ bases of Corollary~\ref{cor:counts} by inclusion. The
-intersection of two of them is one of them, so they form a lattice, and the four bases of
-Corollary~\ref{cor:complete} are its elements just below the top.
+full set is one of them, and so is the intersection of any two; so they form a lattice. The
+four bases of Corollary~\ref{cor:complete} are the four that a line joins to the top.
 
 \begin{figure}[t]
 \centering
@@ -171,51 +174,51 @@ Corollary~\ref{cor:complete} are its elements just below the top.
   cs/.style={font=\small,inner sep=1.5pt,draw,rounded corners=1pt},
   e/.style={line width=0.25pt,black!45}]
 \node[c] (n0) at (0.00,0.00) {$\emptyset$};
-\node[c] (nJ) at (-2.85,2.00) {$J$};
-\node[c] (nB) at (-1.90,2.00) {$B$};
 \node[cs] (nS) at (-0.95,2.00) {$S$};
-\node[c] (nW) at (0.00,2.00) {$W$};
+\node[c] (nB) at (-1.90,2.00) {$B$};
 \node[c] (nC) at (0.95,2.00) {$C$};
-\node[c] (nI) at (1.90,2.00) {$I$};
+\node[c] (nW) at (0.00,2.00) {$W$};
 \node[c] (nT) at (2.85,2.00) {$T$};
-\node[c] (nBJ) at (-7.47,4.00) {$BJ$};
-\node[cs] (nSJ) at (-6.32,4.00) {$SJ$};
-\node[c] (nWJ) at (-5.17,4.00) {$WJ$};
+\node[c] (nI) at (1.90,2.00) {$I$};
+\node[c] (nJ) at (-2.85,2.00) {$J$};
 \node[cs] (nSB) at (-4.02,4.00) {$SB$};
-\node[c] (nBW) at (-2.88,4.00) {$BW$};
-\node[c] (nBC) at (-1.72,4.00) {$BC$};
-\node[c] (nBI) at (-0.57,4.00) {$BI$};
 \node[cs] (nSW) at (0.57,4.00) {$SW$};
 \node[cs] (nSI) at (1.72,4.00) {$SI$};
+\node[cs] (nSJ) at (-6.32,4.00) {$SJ$};
+\node[c] (nBC) at (-1.72,4.00) {$BC$};
+\node[c] (nBW) at (-2.88,4.00) {$BW$};
+\node[c] (nBI) at (-0.57,4.00) {$BI$};
+\node[c] (nBJ) at (-7.47,4.00) {$BJ$};
 \node[c] (nCW) at (2.88,4.00) {$CW$};
-\node[c] (nWI) at (4.02,4.00) {$WI$};
 \node[c] (nCT) at (5.17,4.00) {$CT$};
 \node[c] (nWT) at (6.32,4.00) {$WT$};
+\node[c] (nWI) at (4.02,4.00) {$WI$};
+\node[c] (nWJ) at (-5.17,4.00) {$WJ$};
 \node[c] (nTI) at (7.47,4.00) {$TI$};
-\node[cs] (nSBJ) at (-9.42,6.00) {$SBJ$};
-\node[c] (nBWJ) at (-7.97,6.00) {$BWJ$};
-\node[cs] (nSWJ) at (-6.52,6.00) {$SWJ$};
 \node[cs] (nSBW) at (-5.08,6.00) {$SBW$};
-\node[c] (nCWJ) at (-3.62,6.00) {$CWJ$};
 \node[cs] (nSBI) at (-2.17,6.00) {$SBI$};
-\node[c] (nBWI) at (-0.72,6.00) {$BWI$};
+\node[cs] (nSBJ) at (-9.42,6.00) {$SBJ$};
 \node[cs] (nSCW) at (0.72,6.00) {$SCW$};
-\node[c] (nBCT) at (2.17,6.00) {$BCT$};
-\node[cs] (nSWI) at (3.62,6.00) {$SWI$};
 \node[cs] (nSWT) at (5.08,6.00) {$SWT$};
-\node[c] (nCTI) at (6.52,6.00) {$CTI$};
+\node[cs] (nSWI) at (3.62,6.00) {$SWI$};
+\node[cs] (nSWJ) at (-6.52,6.00) {$SWJ$};
+\node[c] (nBCT) at (2.17,6.00) {$BCT$};
+\node[c] (nBWI) at (-0.72,6.00) {$BWI$};
+\node[c] (nBWJ) at (-7.97,6.00) {$BWJ$};
 \node[c] (nCWT) at (7.97,6.00) {$CWT$};
+\node[c] (nCWJ) at (-3.62,6.00) {$CWJ$};
+\node[c] (nCTI) at (6.52,6.00) {$CTI$};
 \node[c] (nWTI) at (9.42,6.00) {$WTI$};
-\node[cs] (nSBWJ) at (-5.25,8.00) {$SBWJ$};
-\node[cs] (nSCWJ) at (-3.50,8.00) {$SCWJ$};
 \node[cs] (nSBWI) at (-1.75,8.00) {$SBWI$};
-\node[c] (nBCTI) at (0.00,8.00) {$BCTI$};
+\node[cs] (nSBWJ) at (-5.25,8.00) {$SBWJ$};
 \node[cs] (nSCWT) at (1.75,8.00) {$SCWT$};
+\node[cs] (nSCWJ) at (-3.50,8.00) {$SCWJ$};
 \node[cs] (nSWTI) at (3.50,8.00) {$SWTI$};
+\node[c] (nBCTI) at (0.00,8.00) {$BCTI$};
 \node[c] (nCWTI) at (5.25,8.00) {$CWTI$};
-\node[cs] (nSBCWJ) at (-1.02,10.00) {$SBCWJ$};
-\node[cs] (nSCWTI) at (1.02,10.00) {$SCWTI$};
-\node[cs] (nSBCWTJ) at (0.00,12.00) {$SBCWTJ$};
+\node[cs] (nSBCWJ) at (-3.00,10.00) {$SBCWJ$};
+\node[cs] (nSCWTI) at (3.00,10.00) {$SCWTI$};
+\node[cs] (nSBCWTJ) at (-1.80,12.00) {$SBCWTJ$};
 \node[cs] (nSBCWTIJ) at (0.00,14.00) {$SBCWTIJ$};
 \draw[e] (n0.north) -- (nS.south);
 \draw[e] (n0.north) -- (nB.south);
@@ -265,13 +268,13 @@ Corollary~\ref{cor:complete} are its elements just below the top.
 \draw[e] (nSJ.north) -- (nSBJ.south);
 \draw[e] (nSJ.north) -- (nSWJ.south);
 \draw[e] (nBC.north) -- (nBCT.south);
-\draw[e] (nBC.north) -- (nSBCWJ.south);
+\draw[e] plot[smooth,tension=0.6] coordinates {(nBC.north) (-2.90,6.00) (-2.62,8.00) (nSBCWJ.south)};
 \draw[e] (nBW.north) -- (nSBW.south);
 \draw[e] (nBW.north) -- (nBWI.south);
 \draw[e] (nBW.north) -- (nBWJ.south);
 \draw[e] (nBI.north) -- (nSBI.south);
 \draw[e] (nBI.north) -- (nBWI.south);
-\draw[e] (nBI.north) -- (nBCTI.south);
+\draw[e] plot[smooth,tension=0.6] coordinates {(nBI.north) (0.00,6.00) (nBCTI.south)};
 \draw[e] (nBJ.north) -- (nSBJ.south);
 \draw[e] (nBJ.north) -- (nBWJ.south);
 \draw[e] (nCW.north) -- (nSCW.south);
@@ -327,7 +330,7 @@ Corollary~\ref{cor:complete} are its elements just below the top.
 \draw[e] (nSBCWTJ.north) -- (nSBCWTIJ.south);
 \end{tikzpicture}}
 \caption{The $47$ bases that define no combinator outside themselves, ordered by inclusion;
-a line joins two with none between. Those with $S$ are boxed: they are the $21$ sets
+a line joins two with none between; some lines skip a row. Those with $S$ are boxed: they are the $21$ sets
 of~\citep{si4}.}\label{fig:hasse}
 \end{figure}
 
@@ -559,8 +562,9 @@ Theorem~\ref{thm:table}, whose proof uses results of~\citep{si1,si4}, settles de
 these seven combinators, by reduction and by conversion. Lemmas~\ref{lem:linear}
 and~\ref{lem:onevar} are cases of Craig's theorems, as noted after them. We know no reference
 for the term of Proposition~\ref{prop:terms}(1), for Lemmas~\ref{lem:first}--\ref{lem:three} or
-for the table: a few web searches for the term found none, we have not read Rosser's papers
-or the standard treatises for it, and it is simple enough to be known. The term of Proposition~\ref{prop:terms}(2) is the usual one for $S$ from $B$, $C$
+for the table. For the term, a few web searches found none; we have not read Rosser's
+papers or the standard treatises for it, nor checked what Smullyan's book says of $J$, and
+the term is simple enough to be known. For the lemmas and the table we made no search. The term of Proposition~\ref{prop:terms}(2) is the usual one for $S$ from $B$, $C$
 and $W$, printed in~\citep{si1}. The
 combinator $K$ and other erasing combinators are outside the family.
 \end{remark}
@@ -568,7 +572,8 @@ combinator $K$ and other erasing combinators are outside the family.
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
-Theorem~\ref{thm:table}, the counts of its corollary, Proposition~\ref{prop:terms} and
+Theorem~\ref{thm:table}, the counts of Corollary~\ref{cor:counts}, the first form of
+Corollary~\ref{cor:complete}, Proposition~\ref{prop:terms} and
 Lemmas~\ref{lem:linear}--\ref{lem:three} are in \lean{Ski/FullTable.lean}, at this writing on the
 branch \lean{skiadj/full-table}. Confluence and the results cited from~\citep{si1,si4} are in
 modules on \lean{master}.
@@ -599,7 +604,8 @@ equality.
 Table~\ref{tab:all}, which a script prints from the criteria; Figure~\ref{fig:hasse} and the
 sentence before it (closure under intersection, and the $108$ lines of the figure), computed by a second script from the criteria; the agreement of the criteria
 with those of~\citep{si4} when $S$ is present, checked by evaluation outside the repository;
-and the second reading after the corollary, which no theorem states as such.
+the second form of Corollary~\ref{cor:complete}, by the four bases;
+and the second of the two readings before Table~\ref{tab:all}, which no theorem states as such.
 \end{itemize}
 
 \bibliographystyle{plainnat}

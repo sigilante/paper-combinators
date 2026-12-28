@@ -2,7 +2,7 @@
 %% combinators); the S-series stays pure S.
 %% DRAFT 2026-12-28 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/WeakBases.lean (PR #212, on master) and Ski/HelperComplete.lean
-%%   (branch skiadj/helper-complete, commit 4665d8d; NOT yet on master: update \leancommit on merge).
+%%   (commit 4665d8d; on master since lean-ski #217).
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:criterion ... HelperComplete.complete_iff
 %%   cor:count ....... HelperComplete.complete_iff_criterion, criterion_count (the count; the lists of
@@ -324,8 +324,7 @@ combinators it defines.
 \section{Verification}\label{sec:verif}
 
 The results are proved in Lean~4~\citep{lean4} in lean-ski~\citep{leanski}, in the modules
-\lean{Ski/WeakBases.lean} and \lean{Ski/HelperComplete.lean}, at commit \lean{\leancommit}. The first module is on \lean{master}; the second, at this writing,
-is on the branch \lean{skiadj/helper-complete}.
+\lean{Ski/WeakBases.lean} and \lean{Ski/HelperComplete.lean}, at commit \lean{\leancommit}. Both modules are on \lean{master}.
 
 \begin{itemize}
 \item \emph{Authorship.} \lean{WeakBases} was written by the Google Gemini 4 Neon author, running

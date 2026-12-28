@@ -18,8 +18,8 @@
 %%   rem:pair ........ CubeInterior.no_pair_in_SBWI
 %% NOT IN LEAN, and said so in the text: that I attains the bound (as a statement); the weight proof
 %%   of the black-box version in rem:box (Lean proves that version another way); the reading of
-%%   no_absorb_in_SBWI as Lemma lem:marks with a marked variable (Lean has a parallel invariant,
-%%   NoClosedRightOfX); conversion versions.
+%%   no_absorb_in_SBWI as an INSTANCE of Lemma lem:marks (Lean proves it by the same invariant (P),
+%%   stated separately as NoClosedRightOfX; SI3Decidability.NoClosedRightOfCn is (P) too); conversion versions.
 %% NOT PRINTED: CubeInterior.no_W_in_SBI and its invariant; CubeInterior Part 3 (three-element
 %%   models for {S,B} and {S,B,C,W,J}); SI3Decidability Part 2 (used in SI2).
 %% REVIEW 2026-12-28: Wizard on 8db71cf found the first draft's theorem (black-box iterator only)
@@ -28,7 +28,9 @@
 %%   they still fit.
 %% PRIOR WORK, how far read: thb94 and bdfs04 as read for S19 and SI1 (not reopened); no literature
 %%   search was made for the theorem.
-%% TODO before merge: second Wizard pass on this rewrite; Witchhunter; glossary; README; Hub line.
+%% REVIEW 2: Witchhunter on 3cb8628: minor revision, six changes applied (abstract sentence false for F = B;
+%%   Lean proofs misdescribed as different; authorship of B B (C I I) and of (P); S52 cited; scope sentence).
+%% TODO before merge: push the Lean branch first; glossary; README; Hub line.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -76,7 +78,8 @@ The combinators $S$, $B$ and $I$ define every positive Church numeral $\num n$, 
 addition, multiplication and a fixed-point combinator. We show that, even with $W$ added, they
 cannot count down: if $F\,\num n\,f\,x$ reduces to $f^k\,x$, where $F$ is a term over $S$, $B$,
 $W$ and $I$ and $f$, $x$ are variables, then $k\ge n$. So for no such $F$ and no $n\ge 2$ does
-$F\,\num n\,f\,x$ reduce to $f^{n-1}\,x$, and for no such $F$ is $k$ bounded as $n$ varies.
+$F\,\num n\,f\,x$ reduce to $f^{n-1}\,x$, and no such $F$ sends every $\num n$, applied to $f$
+and $x$, to some $f^k\,x$ with $k$ below a fixed bound.
 The proof marks the numeral, gives each term a weight, and keeps one invariant: a subterm that
 contains the marked numeral is never applied to a term of weight zero. With $C$ the invariant
 fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. The theorem and its
@@ -125,7 +128,9 @@ $F\,\num n\,f\,x\red f^k\,x$.
 The second part excludes, for instance, every $F$ with $F\,\num n\,f\,x\red f^c\,x$ for one
 fixed $c$ and all $n$, and any test (for parity, or for $n=2$) with two such answers. The bound
 of the theorem is attained by $F=I$. The statements are for reduction; the terms $f^k\,x$ are
-normal forms and the rules are confluent, so on paper they hold for conversion too.
+normal forms and the rules are confluent, so on paper they hold for conversion too. They are
+about the terms $\num n$: we claim nothing for other terms $N$ with $N\,f\,x\red f^n\,x$, or for
+other encodings of numbers.
 
 \section{The proof}\label{sec:proof}
 
@@ -154,8 +159,9 @@ Let $t$ be a marked term with erasure $e$.
 (1) A numeral is a normal form: $S\,B\,\num m$ lacks an argument, $S\,B$ is normal, and $\num m$
 is normal by induction. So the redex contracted in $e$ does not lie inside the erasure of a
 mark. If the head $S$ of the redex is the head of the erasure of a mark $\mk m$, the redex is
-$\num m\,g$ and the step is the erasure of the mark step. In every other case the redex is the
-erasure of a combinator redex of $t$, whose arguments may contain marks.
+$\num m\,g$ and the step is the erasure of the mark step. If the head is another leaf of the
+erasure of a mark, the whole redex lies inside that erasure, which is excluded. In every other
+case the redex is the erasure of a combinator redex of $t$, whose arguments may contain marks.
 
 (2) \emph{Weight.} A combinator step keeps every argument, so the weight does not fall. For
 the mark step, \textup{(P)} gives $\wt g\ge 1$, and
@@ -197,8 +203,11 @@ no mark and is $f^k\,x$, of weight $k+1$. Hence $k+1\ge n+1$.
 The same bound holds when the numeral is replaced by an atom $\iter$ with the single rule
 $\iter\,g\,y\to g^n\,y$ \textup{(\lean{SI3Decidability.sbwi\_church\_lower\_bound}, with
 \lean{no\_pred\_in\_SBWI} and \lean{no\_bounded\_test\_in\_SBWI})}. For $n\ge 2$ the proof above adapts: give
-$\iter$ the weight $n-1$ and treat it as the mark. The Lean proof of that version is a different
-one, by an invariant on the numbers of occurrences of $\iter$, $f$ and $x$.
+$\iter$ the weight $n-1$ and treat it as the mark; the rule does not lower the weight, since
+$(n-1)+\wt g+\wt y\le n\,\wt g+\wt y$ when $\wt g\ge 1$. For $n=1$ count the occurrences of $f$.
+The Lean proof of that version, which came first, uses property \textup{(P)} in the form ``the
+argument contains $\iter$, $f$ or $x$'' and, in place of the weight, a condition on the numbers
+of occurrences of $\iter$, $f$ and $x$. Property \textup{(P)} is taken from it.
 \end{remark}
 
 Property \textup{(P)} resembles the hereditary right-maximal condition of Trigg, Hindley and
@@ -206,8 +215,11 @@ Bunder~\citep{thb94}, which characterizes the terms definable from $B$, $I$, $W$
 combinator with rule $x\,y\,z\to y\,(x\,z)$ and is closed under
 reduction~\citep{bdfs04}; the first paper notes that this condition already shows that
 $\{S,B,W,I\}$ does not define $C$~\citep{si1}. We have not derived Theorem~\ref{thm:floor} from
-it. We know no reference for the theorem, and we have made no search of the literature for it
-beyond these sources.
+it. For $S$ alone, a paper of the companion series proves a result of the same kind by a size
+inequality: no closed term over $S$ maps a normal-form numeral to one of its own size or
+smaller~\citep{s52}. Neither result gives the other; $I$ and $W$ break that inequality, and the
+numerals here are not terms over $S$. We know no reference for Theorem~\ref{thm:floor}, and we
+have made no search of the literature for it beyond these sources.
 
 \section{What the basis has, and what \texorpdfstring{$C$}{C} adds}\label{sec:has}
 
@@ -254,7 +266,8 @@ $B\,B\,(C\,I\,I)\,\num n\,f\,x\red f\,x$ for every $n\ge 1$
 \begin{proof}
 (1) Treat the variable $x$ as a mark without a step, and let the weight count the occurrences of
 $x$ and $y$. Lemma~\ref{lem:marks}(2) holds with the same proof. The term $F\,x\,y$ has
-\textup{(P)}, and $x\,I\,y$ does not: $x$ is applied to $I$, of weight $0$.
+\textup{(P)}, and $x\,I\,y$ does not: $x$ is applied to $I$, of weight $0$. This is the Lean
+proof, which states the invariant separately.
 
 (2) $C\,I\,I\,x\,y\to I\,x\,I\,y\to x\,I\,y$. Then
 \begin{align*}
@@ -286,11 +299,14 @@ Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}, at this writing on 
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author wrote the three modules on
-\lean{master} in a separate session of this research program, with the black-box bound of
-Remark~\ref{rem:box} and the terms of Section~\ref{sec:has}. The commits to these name only the
-human committer, so the attribution rests on the program's records. The Claude Fable author
-wrote \lean{ChurchFloor} and this paper; the proof for the numerals as terms was found in a
-review of the paper's first draft, which had only the black-box bound.
+\lean{master} in a separate session of this research program. They hold the black-box bound of
+Remark~\ref{rem:box}, property \textup{(P)} in the two forms used there and in
+Proposition~\ref{prop:C}(1), and the terms of Section~\ref{sec:has} other than
+$B\,B\,(C\,I\,I)$. The commits to these name only the human committer, so the attribution rests
+on the program's records. The Claude Fable author wrote \lean{ChurchFloor} and this paper. What
+is new in \lean{ChurchFloor} is the marking of the numeral terms, the weight, and
+$B\,B\,(C\,I\,I)$; the proof for the numerals as terms was found in a review of the paper's
+first draft, which had only the black-box bound.
 \item \emph{Axioms and gate.} Every theorem named in this paper is in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
 \lean{floor\_terms} uses both. \lean{ChurchFloor} has $21$ theorems, all in the gate. The
@@ -301,9 +317,11 @@ concludes $n+1\le k$. The variables $f$ and $x$ are those numbered $0$ and $1$.
 \lean{no\_bounded\_test\_terms} is Corollary~\ref{cor:pred}(2) as printed. In
 Remark~\ref{rem:box} the Lean atom is the constant that elsewhere stands for the combinator
 $J$, with its own step relation, and $n$ is a parameter of that relation.
-\item \emph{Proofs that differ.} Lean proves the black-box bound of Remark~\ref{rem:box} and
-Proposition~\ref{prop:C}(1) from invariants of their own; the adaptations of
-Lemma~\ref{lem:marks} printed here for them are on paper only.
+\item \emph{Proofs that differ.} For the black-box bound of Remark~\ref{rem:box}, Lean uses
+\textup{(P)} with a condition on three counts in place of the weight; the weight argument
+printed in the remark is on paper only. For Proposition~\ref{prop:C}(1), Lean uses \textup{(P)}
+with $x$ as the mark, as printed, stated as an invariant of its own and not as an instance of
+Lemma~\ref{lem:marks}.
 \item \emph{Not in Lean.} That $I$ attains the bound, as a statement; the conversion versions
 mentioned after Corollary~\ref{cor:pred}.
 \end{itemize}

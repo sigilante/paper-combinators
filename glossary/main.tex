@@ -4390,8 +4390,8 @@ for every $n_0$ there is $n>n_0$ with $A_{n-1}\in\{X,U\}$ and $W_{n-1}$ self-dea
 \section*{Part III.\texorpdfstring{\quad}{ } Terms of the SI-series}
 
 The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI5. SI5 drops the
-assumption that $S$ is present. Their
-entries are kept apart from Part~I, which covers the papers of the S-series.
+assumption that $S$ is present. The
+entries for these papers are kept apart from Part~I, which covers the papers of the S-series.
 
 \begin{entry}{g:si-basis}{basis, helper; over a basis}{2026-12-28}
 \src{SI1, \S1; SI4, \S1}
@@ -4428,15 +4428,6 @@ by scripts from the criteria. The working name is this glossary's. \see{g:si-clo
 A set $H$ of helpers such that $\{S\}\cup H$ defines no helper outside $H$. There are $21$ among the
 $64$ sets. The working name is this glossary's; SI4 lists the sets without naming them.
 \see{g:si-table}
-\end{entry}
-
-\begin{entry}{g:si-cj}{$W$ from $C$ and $J$; the terms $P$, $G$}{2026-12-28}
-\src{SI5, Prop.~4(1)}
-\lean{\texttt{FullTable.W\_cj\_spec}}
-With $P=J\,C\,(C\,J)$ and $G=C\,(C\,(C\,(C\,P\,C)\,C)\,C)\,C$, the term $C\,G$ behaves as $W$:
-$C\,G\,x\,y\twoheadrightarrow x\,y\,y$, by steps of $C$ and $J$ only. Hence $\{B,C,J\}$ defines $S$
-without $I$ or $T$. No source is known for the term; the extent of the check is in SI5, Remark~11.
-\see{g:si-min-set}
 \end{entry}
 
 \begin{entry}{g:si-complete}{complete basis}{2026-12-28}
@@ -4526,6 +4517,17 @@ conversion (SI2, Cor.~4). The three-element model of \texttt{WeakBases} is $D$ w
 word lengths modulo $2$.
 \end{entry}
 
+\begin{entry}{g:si-s-negatives}{no $S$: the five arguments}{2026-12-28}
+\src{SI5, Lemmas~5--9}
+\lean{\texttt{FullTable.varCount\_eq\_step}, \texttt{FullTable.argOne\_step}, \texttt{FullTable.scan\_step}, \texttt{FullTable.argYZ\_back}, \texttt{FullTable.closure3}}
+Five ways a set fails to define $S$. (1) Inside $\{B,C,T,I\}$: every step keeps the number of variable
+occurrences, and $x\,z\,(y\,z)$ has four where $F\,x\,y\,z$ has three. (2) Inside $\{C,W,T,I\}$: every argument holds at most one
+variable. (3) Inside $\{B,W,I\}$: the first $y$ stays before the first $z$. (4) Inside
+$\{C,W,J\}$: no step creates $y\,z$ as an argument. (5) Inside $\{B,W,J\}$: at most three terms,
+listed in SI5, reduce to $x\,z\,(y\,z)$, and none is $F\,x\,y\,z$. The first two are cases of theorems of Craig, as
+SI5 notes. \see{g:si-min-set}
+\end{entry}
+
 \begin{entry}{g:si-numeral}{numerals $\overline n$ (terms over $\{S,B,I\}$)}{2026-12-28}
 \src{SI3, \S1 and Prop.~5}
 \lean{\texttt{WeakBases.churchSBI}, \texttt{WeakBases.churchSBI\_spec}}
@@ -4561,17 +4563,6 @@ $J$ iff $J$ or ($B$ and ($C$ or $T$)). Of the $192$ cells with the helper outsid
 definable. \see{g:si-closed-set}, \see{g:si-tj}
 \end{entry}
 
-\begin{entry}{g:si-s-negatives}{no $S$: the five arguments}{2026-12-28}
-\src{SI5, Lemmas~5--9}
-\lean{\texttt{FullTable.varCount\_eq\_step}, \texttt{argOne\_step}, \texttt{scan\_step}, \texttt{argYZ\_back}, \texttt{closure3}}
-Five ways a set fails to define $S$. (1) Inside $\{B,C,T,I\}$: every step keeps the number of variable
-occurrences, and $x\,z\,(y\,z)$ has four where $F\,x\,y\,z$ has three. (2) Inside $\{C,W,T,I\}$: every argument holds at most one
-variable. (3) Inside $\{B,W,I\}$: the first $y$ stays before the first $z$. (4) Inside
-$\{C,W,J\}$: no step creates $y\,z$ as an argument. (5) Inside $\{B,W,J\}$: at most three terms,
-listed in SI5, reduce to $x\,z\,(y\,z)$, and none is $F\,x\,y\,z$. The first two are cases of theorems of Craig, as
-SI5 notes. \see{g:si-min-set}
-\end{entry}
-
 \begin{entry}{g:si-thin}{thin term}{2026-12-28}
 \src{SI1, Lemma~6}
 \lean{\texttt{WeakBases.RightVarLe1}, \texttt{HelperComplete.no\_B\_without\_BJ}}
@@ -4585,9 +4576,19 @@ not define $B$, by reduction.
 \lean{\texttt{HelperTable.C\_tj\_spec}, \texttt{HelperTable.B\_tj\_spec}, \texttt{HelperTable.S\_tj\_spec}}
 $R=J\,T$ has $R\,x\,y\,z\twoheadrightarrow y\,z\,x$; $C'=R\,R\,R$ behaves as $C$; $Q=J\,(C'\,T)$ has
 $Q\,x\,y\,z\twoheadrightarrow x\,(z\,y)$; $B'=C'\,(Q\,C')\,Q$ behaves as $B$. $C'$ is Church's $\gamma$, and $B'$ is his $\beta=\gamma\,(J\,I\,\gamma)\,(J\,I)$ with $Q$ in the place of $J\,I$
-(Church 1941, \S15). With $T$ given (in Church $T$ is $J\,I\,I$), that one change removes $I$. SI4
+\citep[\S15]{church1941}. With $T$ given (in Church $T$ is $J\,I\,I$), that one change removes $I$. SI4
 describes the derivation as adapted from Rosser's, from $I$ and $J$. $T$ and $J$ alone also define $W$ and $S$; they do not define $I$.
 \end{entry}
+
+\begin{entry}{g:si-cj}{$W$ from $C$ and $J$; the terms $P$, $G$}{2026-12-28}
+\src{SI5, Prop.~4(1)}
+\lean{\texttt{FullTable.W\_cj\_spec}}
+With $P=J\,C\,(C\,J)$ and $G=C\,(C\,(C\,(C\,P\,C)\,C)\,C)\,C$, the term $C\,G$ behaves as $W$:
+$C\,G\,x\,y\twoheadrightarrow x\,y\,y$, by steps of $C$ and $J$ only. Hence $\{B,C,J\}$ defines $S$
+without $I$ or $T$. No source is known for the term; the extent of the check is in SI5, Remark~11.
+\see{g:si-min-set}
+\end{entry}
+
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

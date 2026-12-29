@@ -1,11 +1,12 @@
 %% S55: post-S51 walls of Open Question A6 and non-normalizing fold = 36 separation.
 %% DRAFT 2026-12-29 (kiri); REVISED 2026-12-30 (skiadj) against the binders at lean-ski master
-%% 364753d.  Binder-level digest: notes/A6-S55-DIGEST.md of the program (not in this repo).
-%% Sources in lean-ski (all on master at 364753d):
+%% 625b016 (first pass at 364753d).  Binder-level digest: notes/A6-S55-DIGEST.md of the program (not in this repo).
+%% Sources in lean-ski (all on master at 625b016):
 %%   Ski/A6Walls.lean     (#209, 7f097e3)   29 theorems
 %%   Ski/ClassicOpen.lean (#211, 218ee70)   16 theorems
 %%   Ski/A6Close2.lean    (#224, 0d60d5a)   22 theorems, 1 definition
 %%   Ski/A6Wall2Diag.lean (#230, 70171c5)   34 theorems, 10 definitions
+%%   Ski/ClassicOpen2.lean (#233, 625b016)  18 theorems, 6 definitions
 %% OVERLAP with S51 (on master): thm:tower, thm:blk14_29, thm:dead10 and the spine half of
 %%   thm:blk16_24 are STATED in S51 with the same Lean names and no proof.  New here: everything
 %%   from ClassicOpen, A6Close2, A6Wall2Diag.
@@ -17,6 +18,11 @@
 %%   thm:nested (diag_fp_treeTooth?_conv, diag_fp_treeToothFold?_eq_36,
 %%   diag_fp_not_conv_of_sz_le_9, diag_fp_not_conv_dynamics; no_diag_fp_wsteps,
 %%   no_left_comb_wsteps).
+%% Added later on 2026-12-30 from ClassicOpen2: thm:w32 is now five blocks (no_S_St_w_v_w22,
+%%   no_S_St_w_v_33), no_fp_block21_y4, thm:nested(2) at ten leaves (diag_fp_not_conv_of_sz_le_10),
+%%   thm:treeconv (treeTooth?_conv, treeToothFold?_conv, not_conv_of_treeToothFold?_ne), and the
+%%   eight classes of the fifteen 8-leaf terms (bot8_reps_pairwise_not_conv,
+%%   bot8_exact_conv_partition).  Witchhunter on 221fe7e: minor revision, applied.
 %% Paper-to-Lean map (gate Ski/Audit.lean):
 %%   thm:tower ....... A6Walls.no_S_S_iterS_S_t_v, A6Walls.no_S_S_SS_t_v,
 %%                     A6Walls.no_S_S_tower_succ_t_v, A6Walls.no_fp_S_SS_tower
@@ -69,7 +75,7 @@
 \newcommand{\hred}{\twoheadrightarrow_h}
 \newcommand{\conv}{=_\beta}
 \newcommand{\sz}[1]{\lvert#1\rvert}
-\newcommand{\fold}{\mathrm{fold}}
+\newcommand{\fold}{\operatorname{fold}}
 
 \title[Three walls for pointwise fixed points in pure S]{Pointwise Fixed Points in Closed Pure $\bm S$: Three Walls,
 and Separating Terms Without Head Normal Form}
@@ -150,9 +156,9 @@ The Lean~4 theorems are in five modules of~\citep{leanski}: \lean{Ski.A6Walls},
 of~\citep{s51} already states, without proof and with the same Lean names,
 Theorems~\ref{thm:tower}, \ref{thm:blk14_29} and~\ref{thm:dead10} and the statements about
 spines in Theorem~\ref{thm:blk16_24}; we repeat them because later theorems, or
-Section~\ref{sec:open}, use them. The other Lean theorems are new here, but three have content
+Section~\ref{sec:open}, use them. The other Lean theorems are new here, but four have content
 already in the series: Theorem~\ref{thm:diag_spine}(1) is in~\citep{s9,s51}, and
-Theorems~\ref{thm:infnf} and~\ref{thm:tooth}(2) mechanize consequences of~\citep{s6}. The proofs
+Theorems~\ref{thm:infnf}, \ref{thm:tooth}(2) and~\ref{thm:treeconv} mechanize consequences of~\citep{s6}; the last iterates along a path the tooth lemma of~\citep{s11}. The proofs
 are in Lean; what we print under ``proof structure'' describes them and does not replace them.
 Neither Question~A6 nor the word problem on block~$36$, that is, deciding $\conv$ there, is
 settled; Section~\ref{sec:open} says what survives.
@@ -217,7 +223,7 @@ three reduces to $f_1=S\,(S\,S)\,(S\,(S\,S))$ and falls to Theorem~\ref{thm:towe
 block~$29$, the pair $(2,4)$ is $f_2$ and falls to Theorem~\ref{thm:tower} at $k=2$.
 
 On Wall~1, call a block of $y$ \emph{dead} if no $f\red S\,S\,y$ with $y$ in it has a fixed
-point. The list of~\citep{s51} grows from nine to ten:
+point. The paper~\citep{s51} lists these ten blocks; the tenth, $\fold y=3$, came with \lean{Ski.A6Walls}:
 
 \begin{theorem}[ten dead blocks of $y$ for $S\,S\,y$]\label{thm:dead10}
 If $f,y,t\in\Ter$ satisfy $f\red S\,S\,y$ and $\fold y\in\{0,1,2,3,4,5,8,11,17,19\}$, then
@@ -433,6 +439,13 @@ the terms $w_9$ and $W_8$ agree at $d=0,1$ and differ only at $d=3$. Apply
 Theorem~\ref{thm:tooth}(3) to every pair.
 \end{proof}
 
+The terms $W_8$ and $X_T$ are two of the fifteen terms with eight leaves in block~$36$. Those
+fifteen fall into eight classes under conversion: eight of them are pairwise not convertible,
+separated by tooth folds at depths below five, and each of the fifteen is convertible to exactly
+one of the eight (\lean{ClassicOpen2.bot8\_reps\_pairwise\_not\_conv},
+\lean{ClassicOpen2.bot8\_exact\_conv\_partition}; see also~\citep{s56}). So for these fifteen terms
+conversion is decided: by tooth folds where they differ, and otherwise by a head reduction of at most two steps.
+
 \section{Wall 3: blocks 16 and 24, and \texorpdfstring{$p\,p\conv p$}{p p = p}}\label{sec:wall3}
 
 The spine and its tooth folds also restrict the fixed points of Wall~3.
@@ -523,8 +536,8 @@ eight paths $(0)$, $(1)$, $(2)$, $(3)$, $(4)$, $(6)$, $(7)$, $(2,1)$
 $w_{12}$ and along $(0)$ for $w_8$ and $e_{11}$.
 \end{proof}
 
-The invariance in part~(1) is an instance of a general one, which extends
-Theorem~\ref{thm:tooth} from the spine to nested paths.
+Part~(1) uses $p\,p\conv p$. For arbitrary convertible terms Lean proves the following, which extends
+Theorem~\ref{thm:tooth}(2),~(3) from the spine to nested paths.
 
 \begin{theorem}[invariance of nested teeth]\label{thm:treeconv}
 Let $u,v\in\Ter$ with $u\conv v$, and take a path and two values of the fuel. If
@@ -556,10 +569,10 @@ or to $p$ applied to any nonempty list of terms (\lean{A6Wall2Diag.no\_diag\_fp\
 \item[(a)] \emph{Question~A6.} Neither a fixed point $f\,t\conv t$ nor a proof that there is none. For $\fold t=25$ one shape survives~\citep{s51}: $f=S\,x$ with $\fold x=12$ and $x\red S\,S\,c$, $c$ not normalizing; nothing here bears on it.
 \item[(b)] \emph{Wall~1.} Theorem~\ref{thm:dead10} leaves $28$ blocks of $y$ for $f\red S\,S\,y$,
   and \lean{A6Close.no\_S\_t\_v\_restricts\_v}~\citep{s51} leaves $\fold v\in\{25,31,34,36\}$ for
-  $t\conv S\,t\,v$.
+  $t\conv S\,t\,v$.  Among the $28$ blocks, normalizing $y$ with a head normal form $S\,n$ are excluded~\citep{s51}.
 \item[(c)] \emph{Wall~2.} Block~$29$: only $f=S\,(S\,S)\,(S\,x)$ with $\fold x=12$ and $x$ not
   normalizing (Theorem~\ref{thm:norm}). Block~$21$: only $f=S\,(S\,S)\,x$ with $\fold x=12$
-  (Theorem~\ref{thm:blk21_12}). Block~$14$: only $S\,(S\,(S\,(S\,S)))\,S$, whose fixed points
+  (Theorem~\ref{thm:blk21_12}) and $x$ not reducing to $S\,S\,(S\,(S\,(S\,S)))$ (the remark after Theorem~\ref{thm:w32}). Block~$14$: only $S\,(S\,(S\,(S\,S)))\,S$, whose fixed points
   satisfy $t\conv S\,(S\,t\,u_1)\,v$ with $\fold u_1=36$; this is one of the five blocks that
   Theorem~\ref{thm:w32} leaves. Block~$15$: only $S\,(S\,(S\,S))\,S$, with the spine of
   Theorem~\ref{thm:bridges}(1). The other blocks of $f$ in this wall,
@@ -569,9 +582,9 @@ or to $p$ applied to any nonempty list of terms (\lean{A6Wall2Diag.no\_diag\_fp\
   and~\ref{thm:nested} give necessary conditions, not contradictions. A diagonal fixed point $p$
   would have at least eleven leaves, and every computed nested tooth would be convertible to $p$; we do
   not exclude such a term.
-\item[(e)] \emph{The word problem on block~$36$.} Theorem~\ref{thm:tooth} is a sound test for
-  non-convertibility and not a decision procedure: it says nothing about two terms whose
-  computed tooth folds agree along every path (Theorem~\ref{thm:treeconv}), nor when the fuel runs out.
+\item[(e)] \emph{The word problem on block~$36$.} Theorems~\ref{thm:tooth} and~\ref{thm:treeconv} are sound tests for
+  non-convertibility and not decision procedures: they say nothing about two terms whose
+  computed tooth folds agree along every path , nor when the fuel runs out.
 \end{enumerate}
 
 \section{Verification}\label{sec:verif}
@@ -618,7 +631,7 @@ Thm.~\ref{thm:treeconv} & \lean{ClassicOpen2} & \lean{spineTooth?\_conv}, \lean{
   research program, wrote the five modules and the first version of this paper. A Claude Fable
   session of the program revised the paper against the Lean statements and added
   Theorems~\ref{thm:norm}, \ref{thm:w32}, \ref{thm:nested} and~\ref{thm:treeconv} and Corollary~\ref{cor:self} from
-  the last two modules. The commits name only the human committer, so this rests on the sessions'
+  the last two modules. The Lean commits name only the human committer, so this rests on the sessions'
   own records.
 \item \emph{Statements.} Every numbered theorem was compared with the hypotheses and conclusion
   of the Lean theorems named, not with their comments. The Lean names say more than the
@@ -637,16 +650,16 @@ Thm.~\ref{thm:treeconv} & \lean{ClassicOpen2} & \lean{spineTooth?\_conv}, \lean{
   certificates on the $38\times38$ table, the sixteen entries of Table~\ref{tab:canon}, and, for
   Theorem~\ref{thm:nested}, nested teeth on every term of block~$36$ with eight, nine or ten leaves.
 \item \emph{Not in Lean.} The counts of pairs for blocks~$14$ and~$21$ are upper bounds in the
-  certificates (``at most these pairs''). That $W_8$ and $X_T$ are in block~$36$, that the terms
+  certificates (``at most these pairs''). That $W_8$ and $X_T$ are in block~$36$ is in Lean in another module (they are two of the fifteen terms of \lean{SDynamicsSharp.bot8Terms\_eq\_filter}). That the terms
   named for blocks~$14$, $15$, $16$ and~$24$ are in those blocks, and that the three terms after
   Theorem~\ref{thm:norm} are in block~$30$ are table evaluations that the Claude Fable session
   ran in Lean outside the repository, as it did the instance $w_{12}$ of
   Corollary~\ref{cor:self}. The sentence after Theorem~\ref{thm:blk16_24} and
   Corollary~\ref{cor:self} are drawn by hand from the theorems cited.
-\item \emph{Not read.} The descents behind Theorems~\ref{thm:blk21_12}, \ref{thm:norm}
-  and~\ref{thm:w32}, about $1{,}700$ lines of Lean, were not re-derived by hand; a reviewing session read some of them for structure, and neither author
-  session read them line by line. What we print about the first is the Gemini author's
-  description. We did not read the literature outside this series, and we claim no statement
+\item \emph{Not read.} The descents behind Theorems~\ref{thm:tower}, \ref{thm:blk29_12}, \ref{thm:norm}, \ref{thm:blk21_12}
+  and~\ref{thm:w32}, about $3{,}100$ lines of Lean in all, were not re-derived by hand; a reviewing session read some of them for structure, and neither author
+  session read them line by line. What we print about those of Theorems~\ref{thm:tower}, \ref{thm:blk29_12} and~\ref{thm:blk21_12} is the Gemini author's
+  description, which a reviewing session found to agree with the Lean for the first two. We did not read the literature outside this series, and we claim no statement
   here as new beyond the series.
 \end{itemize}
 

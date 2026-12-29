@@ -49,7 +49,7 @@
 \usepackage{array}
 
 %% The lean-ski commits this paper rests on.
-\newcommand{\leancommit}{364753d}
+\newcommand{\leancommit}{625b016}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -88,15 +88,15 @@ An earlier paper of this series~\citep{s51} left, besides one case that we do no
 families of cases, which we call walls. We report Lean~4 theorems on each. The terms fall
 into $38$ blocks, the values of a finite model. First:
 $t\not\conv S\,(S\,c\,t)\,v$ for all $t,v$ and every normalizing $c$, so no normalizing $f$ of
-block~$29$ has a fixed point; and $t\not\conv S\,(S\,t\,w)\,v$ unless $w$ lies in one of six
+block~$29$ has a fixed point; and $t\not\conv S\,(S\,t\,w)\,v$ unless $w$ lies in one of five
 blocks. A fixed point with $f$ in block~$21$ forces $f=S\,(S\,S)\,x$ with $x$ in block~$12$. For
 the one term left in each of blocks~$14$ and~$15$, a fixed point yields a relation with a term
 without head normal form. Second, for terms without head normal form we split off arguments
 along a chain of splits that head reduction determines; the blocks of these arguments, where a bounded computation
 finds them, are invariant under conversion, and they separate six such terms pairwise. Third, if
 $p\,p\conv p$, then every argument found along every nested path of such splits is convertible
-to $p$. So $p$ is convertible to no term with at most nine leaves; and no term with at most nine
-leaves, and none of four larger named terms, $w_{12}$ of~\citep{s53} among them, satisfies
+to $p$. So $p$ is convertible to no term with at most ten leaves; and no term with at most ten
+leaves, and none of three larger named terms, $w_{12}$ of~\citep{s53} among them, satisfies
 $w\,w\conv w$. The question itself stays open. Section~\ref{sec:verif} says which statements
 repeat earlier papers, what was built and what was not read.
 \end{abstract}
@@ -145,8 +145,8 @@ shape, on which nothing here bears (Section~\ref{sec:open}). The rest we group i
   up to $\conv$, terms of block~$36$.
 \end{itemize}
 
-The Lean~4 theorems are in four modules of~\citep{leanski}: \lean{Ski.A6Walls},
-\lean{Ski.ClassicOpen}, \lean{Ski.A6Close2} and \lean{Ski.A6Wall2Diag}. The current version
+The Lean~4 theorems are in five modules of~\citep{leanski}: \lean{Ski.A6Walls},
+\lean{Ski.ClassicOpen}, \lean{Ski.A6Close2}, \lean{Ski.A6Wall2Diag} and \lean{Ski.ClassicOpen2}. The current version
 of~\citep{s51} already states, without proof and with the same Lean names,
 Theorems~\ref{thm:tower}, \ref{thm:blk14_29} and~\ref{thm:dead10} and the statements about
 spines in Theorem~\ref{thm:blk16_24}; we repeat them because later theorems, or
@@ -312,15 +312,15 @@ certificate \lean{a6Close2CertB}, three size bounds (\lean{lemma\_S\_f6\_sz},
 \lean{shape7}, \lean{shape17\_head}, \lean{shape26}, \lean{fold26\_step\_S\_SS} and
 \lean{fold17\_S\_not\_S\_SS}.
 
-\begin{theorem}[$S\,(S\,t\,w)\,v$ outside six blocks]\label{thm:w32}
-Let $t,v,w\in\Ter$ with $\fold w\notin\{22,25,30,31,34,36\}$. Then
+\begin{theorem}[$S\,(S\,t\,w)\,v$ outside five blocks]\label{thm:w32}
+Let $t,v,w\in\Ter$ with $\fold w\notin\{25,30,31,34,36\}$. Then
 $t\not\conv S\,(S\,t\,w)\,v$.
-\textup{(\lean{A6Wall2Diag.no\_S\_St\_w\_v\_of\_not\_col31}, \lean{A6Wall2Diag.no\_S\_St\_w\_v\_32}.)}
+\textup{(\lean{A6Wall2Diag.no\_S\_St\_w\_v\_of\_not\_col31}, \lean{A6Wall2Diag.no\_S\_St\_w\_v\_32}, \lean{ClassicOpen2.no\_S\_St\_w\_v\_w22}, \lean{ClassicOpen2.no\_S\_St\_w\_v\_33}.)}
 \end{theorem}
 
-This contains both parts of Theorem~\ref{thm:blk21_12}. The first Lean theorem also assumes that
-$\fold w$ is neither $12$ nor $27$; the second supplies those two cases from
-Theorem~\ref{thm:blk21_12}. We have not read the proof of the first by hand.
+This contains both parts of Theorem~\ref{thm:blk21_12}. It is assembled from four Lean theorems: the first also assumes that
+$\fold w$ is none of $12$, $22$, $27$; the second supplies $12$ and $27$ from
+Theorem~\ref{thm:blk21_12}; the third is the case $\fold w=22$, and the fourth joins them. We have not read the proofs of the first and third by hand. One more case of block~$21$ falls with it: if $x\red S\,S\,(S\,(S\,(S\,S)))$, then $S\,(S\,S)\,x$ has no pointwise fixed point (\lean{ClassicOpen2.no\_fp\_block21\_y4}); such $x$ are in block~$12$.
 
 \lean{Ski.A6Close2} also relates the one term left in each of blocks~$15$ and~$14$ to block~$36$,
 through $u_1 = t\,(S\,t)$.
@@ -503,13 +503,13 @@ Let $p\in\Ter$ with $p\,p\conv p$.
 \item For every path, every \lean{fuel} and every $u\in\Ter$ with $u\conv p$: if
   \lean{treeTooth? fuel path u = some w}, then $w\conv p$; so if
   \lean{treeToothFold? fuel path u = some b}, then $b=36$.
-\item $p$ is convertible to no term of $\Ter$ with at most nine leaves.
+\item $p$ is convertible to no term of $\Ter$ with at most ten leaves.
 \item $p$ is convertible to none of $w_{12}$, $w_8=S\,S\,S\,(S\,S)\,S\,S\,S$ and
   $e_{11}=S\,S\,S\,(S\,(S\,S\,(S\,(S\,(S\,S)))))\,S$ of~\citep{s53,s56}. (The term $w_8$ is not
   the $W_8$ of Table~\ref{tab:canon}.)
 \end{enumerate}
 \textup{(\lean{A6Wall2Diag.diag\_fp\_treeTooth?\_conv}, \lean{A6Wall2Diag.diag\_fp\_treeToothFold?\_eq\_36},
-\lean{A6Wall2Diag.diag\_fp\_not\_conv\_of\_sz\_le\_9}, \lean{A6Wall2Diag.diag\_fp\_not\_conv\_dynamics}.)}
+\lean{A6Wall2Diag.diag\_fp\_not\_conv\_of\_sz\_le\_9}, \lean{ClassicOpen2.diag\_fp\_not\_conv\_of\_sz\_le\_10}, \lean{A6Wall2Diag.diag\_fp\_not\_conv\_dynamics}.)}
 \end{theorem}
 
 \begin{proof}[Proof structure]
@@ -519,17 +519,25 @@ leaves~\citep{s56}. For eight and nine leaves Lean lists all terms
 (\lean{A6Wall2Diag.mem\_termsOfSize} proves the list complete). The kernel checks that each
 listed term of block~$36$ has, with fuel~$30$, a tooth of fold other than~$36$ along one of the
 eight paths $(0)$, $(1)$, $(2)$, $(3)$, $(4)$, $(6)$, $(7)$, $(2,1)$
-(\lean{A6Wall2Diag.sz89DiagCertB\_eq}). (3) The same check succeeds along the path $(1,1)$ for
+(\lean{A6Wall2Diag.sz89DiagCertB\_eq}). For ten leaves it checks the same with fuel~$25$ along eighteen paths, of length up to three (\lean{ClassicOpen2.sz10DiagCertB\_eq}). (3) The same check succeeds along the path $(1,1)$ for
 $w_{12}$ and along $(0)$ for $w_8$ and $e_{11}$.
 \end{proof}
 
-Lean proves the invariance in part~(1) for diagonal fixed points only. For arbitrary convertible
-terms it has the invariance along the spine (Theorem~\ref{thm:tooth}) and not along nested
-paths.
+The invariance in part~(1) is an instance of a general one, which extends
+Theorem~\ref{thm:tooth} from the spine to nested paths.
+
+\begin{theorem}[invariance of nested teeth]\label{thm:treeconv}
+Let $u,v\in\Ter$ with $u\conv v$, and take a path and two values of the fuel. If
+\lean{treeTooth? fu path u = some wu} and \lean{treeTooth? fv path v = some wv}, then
+$w_u\conv w_v$. So if \lean{treeToothFold?} returns $b_u$ on $u$ and $b_v$ on $v$ along the same
+path, then $b_u=b_v$; and if it returns different values, then $u\not\conv v$.
+\textup{(\lean{ClassicOpen2.treeTooth?\_conv}, \lean{ClassicOpen2.treeToothFold?\_conv},
+\lean{ClassicOpen2.not\_conv\_of\_treeToothFold?\_ne}.)}
+\end{theorem}
 
 \begin{corollary}\label{cor:self}
-No term $v\in\Ter$ with at most nine leaves satisfies $v\,v\conv v$, and neither does $w_{12}$,
-$t_{13}$, $w_{10}$ or $e_{11}$.
+No term $v\in\Ter$ with at most ten leaves satisfies $v\,v\conv v$, and neither does $w_{12}$,
+$t_{13}$ or $e_{11}$.
 \end{corollary}
 
 \begin{proof}
@@ -552,26 +560,25 @@ or to $p$ applied to any nonempty list of terms (\lean{A6Wall2Diag.no\_diag\_fp\
 \item[(c)] \emph{Wall~2.} Block~$29$: only $f=S\,(S\,S)\,(S\,x)$ with $\fold x=12$ and $x$ not
   normalizing (Theorem~\ref{thm:norm}). Block~$21$: only $f=S\,(S\,S)\,x$ with $\fold x=12$
   (Theorem~\ref{thm:blk21_12}). Block~$14$: only $S\,(S\,(S\,(S\,S)))\,S$, whose fixed points
-  satisfy $t\conv S\,(S\,t\,u_1)\,v$ with $\fold u_1=36$; this is one of the six blocks that
+  satisfy $t\conv S\,(S\,t\,u_1)\,v$ with $\fold u_1=36$; this is one of the five blocks that
   Theorem~\ref{thm:w32} leaves. Block~$15$: only $S\,(S\,(S\,S))\,S$, with the spine of
   Theorem~\ref{thm:bridges}(1). The other blocks of $f$ in this wall,
   namely $9,18,22,27,28,30$, are open (\citep{s51} notes that in $9,18,27,28$ the term $f$ is not normalizing); in block~$30$ the terms $S\,(S\,S)\,(S\,c)$ with $c$
   normalizing are excluded.
 \item[(d)] \emph{Wall~3.} Theorems~\ref{thm:blk16_24}, \ref{thm:diag_spine}
   and~\ref{thm:nested} give necessary conditions, not contradictions. A diagonal fixed point $p$
-  would have at least ten leaves, and every computed nested tooth would be convertible to $p$; we do
+  would have at least eleven leaves, and every computed nested tooth would be convertible to $p$; we do
   not exclude such a term.
 \item[(e)] \emph{The word problem on block~$36$.} Theorem~\ref{thm:tooth} is a sound test for
   non-convertibility and not a decision procedure: it says nothing about two terms whose
-  computed tooth folds agree at every depth, nor when the fuel runs out. For nested paths we
-  have no invariance outside diagonal fixed points.
+  computed tooth folds agree along every path (Theorem~\ref{thm:treeconv}), nor when the fuel runs out.
 \end{enumerate}
 
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit} of
-\lean{master}, in four modules: \lean{Ski/A6Walls.lean} ($29$ theorems),
-\lean{Ski/ClassicOpen.lean} ($16$), \lean{Ski/A6Close2.lean} ($22$) and
+\lean{master}, in five modules: \lean{Ski/A6Walls.lean} ($29$ theorems),
+\lean{Ski/ClassicOpen.lean} ($16$), \lean{Ski/A6Close2.lean} ($22$), \lean{Ski/ClassicOpen2.lean} ($18$) and
 \lean{Ski/A6Wall2Diag.lean} ($34$). Table~\ref{tab:map} maps the results to them.
 
 \begin{table}[t]
@@ -591,6 +598,7 @@ Thm.~\ref{thm:blk29_12} & \lean{ClassicOpen} & \lean{no\_S\_S\_SSS\_t\_v}, \lean
 Thm.~\ref{thm:norm} & \lean{A6Wall2Diag} & \lean{no\_S\_S\_c\_t\_v\_norm\_ge3}, \lean{no\_S\_S\_c\_t\_v\_norm}, \lean{no\_fp\_S\_SS\_Sc\_norm}, \lean{no\_fp\_block29\_norm} \\
 Thm.~\ref{thm:blk21_12} & \lean{A6Close2} & \lean{no\_S\_St\_w\_v\_w27}, \lean{no\_S\_St\_w\_v\_w12}, \lean{no\_fp\_block21\_1\_3}, \lean{no\_fp\_block21\_1\_6}, \lean{block21\_exact\_12} \\
 Thm.~\ref{thm:w32} & \lean{A6Wall2Diag} & \lean{no\_S\_St\_w\_v\_of\_not\_col31}, \lean{no\_S\_St\_w\_v\_32} \\
+ & \lean{ClassicOpen2} & \lean{no\_S\_St\_w\_v\_w22}, \lean{no\_S\_St\_w\_v\_33}, \lean{no\_fp\_block21\_y4} \\
 Thm.~\ref{thm:bridges} & \lean{A6Close2} & \lean{block15\_forces\_bot\_left\_comb}, \lean{block14\_exact\_S\_St\_w\_v} \\
 Thm.~\ref{thm:infnf} & \lean{ClassicOpen} & \lean{infNF\_cut\_conv} \\
 Thm.~\ref{thm:tooth} & \lean{ClassicOpen} & \lean{firstStable?\_sound}, \lean{toothFold?\_conv}, \lean{not\_conv\_of\_toothFold?\_ne} \\
@@ -599,16 +607,18 @@ Thm.~\ref{thm:blk16_24} & \lean{A6Walls} & \lean{block16\_spine}, \lean{block24\
  & \lean{ClassicOpen} & \lean{block16\_tooth2\_fold}, \lean{block24\_tooth2\_fold} \\
 Thm.~\ref{thm:diag_spine} & \lean{A6Close2} & \lean{no\_diag\_fp\_of\_hnf}, \lean{diag\_fp\_forces\_bot\_and\_self\_tooth}, \lean{diag\_fp\_toothFold?\_eq\_36}, \lean{diag\_fp\_not\_conv\_of\_toothFold?\_ne}, \lean{diag\_fp\_not\_conv\_canonical} \\
 Thm.~\ref{thm:nested} & \lean{A6Wall2Diag} & \lean{diag\_fp\_treeTooth?\_conv}, \lean{diag\_fp\_treeToothFold?\_eq\_36}, \lean{diag\_fp\_not\_conv\_of\_sz\_le\_9}, \lean{diag\_fp\_not\_conv\_dynamics} \\
+ & \lean{ClassicOpen2} & \lean{sz10DiagCertB\_eq}, \lean{diag\_fp\_not\_conv\_of\_sz\_le\_10} \\
+Thm.~\ref{thm:treeconv} & \lean{ClassicOpen2} & \lean{spineTooth?\_conv}, \lean{treeTooth?\_conv}, \lean{treeToothFold?\_conv}, \lean{not\_conv\_of\_treeToothFold?\_ne} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-  research program, wrote the four modules and the first version of this paper. A Claude Fable
+  research program, wrote the five modules and the first version of this paper. A Claude Fable
   session of the program revised the paper against the Lean statements and added
-  Theorems~\ref{thm:norm}, \ref{thm:w32} and~\ref{thm:nested} and Corollary~\ref{cor:self} from
-  the fourth module. The commits name only the human committer, so this rests on the sessions'
+  Theorems~\ref{thm:norm}, \ref{thm:w32}, \ref{thm:nested} and~\ref{thm:treeconv} and Corollary~\ref{cor:self} from
+  the last two modules. The commits name only the human committer, so this rests on the sessions'
   own records.
 \item \emph{Statements.} Every numbered theorem was compared with the hypotheses and conclusion
   of the Lean theorems named, not with their comments. The Lean names say more than the
@@ -618,14 +628,14 @@ Thm.~\ref{thm:nested} & \lean{A6Wall2Diag} & \lean{diag\_fp\_treeTooth?\_conv}, 
   that a first stable split with the stated properties exists. The tooth
   theorems speak of teeth that the bounded computation returns; no Lean theorem says that it
   returns one at every depth.
-\item \emph{Axioms and gate.} Every theorem of the four modules is listed in the gate, which
+\item \emph{Axioms and gate.} Every theorem of the five modules is listed in the gate, which
   admits only \lean{propext} and \lean{Quot.sound}. The Claude Fable session built the package at
-  commit \lean{\leancommit} and printed the axioms of sixteen theorems, at least one behind each
-  row of Table~\ref{tab:map} except those of Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}. None of the sixteen uses an
+  commit \lean{\leancommit} and printed the axioms of twenty-five theorems, at least one behind each
+  row of Table~\ref{tab:map} except those of Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}. None of the twenty-five uses an
   axiom other than \lean{propext} and \lean{Quot.sound}.
 \item \emph{Computations.} Finite tables and runs are evaluated by Lean's kernel: the
   certificates on the $38\times38$ table, the sixteen entries of Table~\ref{tab:canon}, and, for
-  Theorem~\ref{thm:nested}, nested teeth with fuel~$30$ on every term of block~$36$ with eight or nine leaves.
+  Theorem~\ref{thm:nested}, nested teeth on every term of block~$36$ with eight, nine or ten leaves.
 \item \emph{Not in Lean.} The counts of pairs for blocks~$14$ and~$21$ are upper bounds in the
   certificates (``at most these pairs''). That $W_8$ and $X_T$ are in block~$36$, that the terms
   named for blocks~$14$, $15$, $16$ and~$24$ are in those blocks, and that the three terms after
@@ -634,7 +644,7 @@ Thm.~\ref{thm:nested} & \lean{A6Wall2Diag} & \lean{diag\_fp\_treeTooth?\_conv}, 
   Corollary~\ref{cor:self}. The sentence after Theorem~\ref{thm:blk16_24} and
   Corollary~\ref{cor:self} are drawn by hand from the theorems cited.
 \item \emph{Not read.} The descents behind Theorems~\ref{thm:blk21_12}, \ref{thm:norm}
-  and~\ref{thm:w32}, about $1{,}400$ lines of Lean, were not re-derived by hand; a reviewing session read some of them for structure, and neither author
+  and~\ref{thm:w32}, about $1{,}700$ lines of Lean, were not re-derived by hand; a reviewing session read some of them for structure, and neither author
   session read them line by line. What we print about the first is the Gemini author's
   description. We did not read the literature outside this series, and we claim no statement
   here as new beyond the series.

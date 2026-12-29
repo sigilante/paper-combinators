@@ -21,14 +21,15 @@
 %%   invariants for {B,J,K} and {W,T,I,K} and the sixteen-element matrix were proposed in one
 %%   brainstorming pass (Poet), checked by hand and by evaluation, then put into Lean.  No search
 %%   program was run.
-%% PRIOR WORK (2026-12-29): only Hindley NDJFL 1993 (read for SI6; PDF in refs/).  NOT read or
-%%   traced: Schoenfinkel 1924 and Curry--Feys for the five terms; Broda--Damas for whether Craig's
-%%   theorems cover bases with K; Hindley--Meredith 1990, Trigg--Hindley--Bunder 1994, Bunder on
-%%   restricted sets of combinators, for the tables; any source for the sixteen-value matrix.
+%% PRIOR WORK (2026-12-29): read: Karpenko, Studia Logica 66 (2000), in the author's manuscript
+%%   (PDF in refs/); Hindley NDJFL 1993 (PDF in refs/); Broda--Damas Thms 3.2, 5.2 (statements).
+%%   NOT read: Schoenfinkel 1924, Curry--Feys (the five terms); Hindley--Meredith 1990,
+%%   Trigg--Hindley--Bunder 1994, Bunder on restricted sets (the tables).  Web searches for the
+%%   tables, the sixteen-value matrix and "C from B, W, K" found nothing else.
 %% REVIEW: Wizard on Lean 1b9074a (sound; docstrings, Hil8); Grammarian and Wizard on the paper
 %%   56d2c9d (applied); Witchhunter on b9158d8 (minor revision for a draft PR; applied).
-%% BLOCKS A MERGE (Witchhunter): the literature above; the Lean branch on master; a re-review of
-%%   the prior-work remark.
+%% BLOCKS A MERGE (Witchhunter): the Lean branch on master; a re-review of the prior-work remark
+%%   (rewritten 2026-12-29 after Karpenko was found).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -256,8 +257,9 @@ none, and no step adds a variable to an argument; the right-hand sides have the 
 $y\,z$, $y\,z$ and $x\,w\,z$.
 \end{proof}
 
-Without $K$ these are cases of Craig's theorems on duplicative and compositive
-effect~\citep[Thms.~5.2, 3.2(2)]{broda-damas}, as noted in~\citep{si5}.
+These are cases of Craig's theorems on duplicative and compositive
+effect~\citep[Thms.~5.2, 3.2(2)]{broda-damas}, which do not need the absence of $K$; the
+cases without $K$ are in~\citep{si5}.
 
 \begin{lemma}[\lean{not\_defI\_BJK}, \lean{not\_def\_BJK}, \lean{not\_defI\_TK}]\label{lem:root}
 \textup{(a)} A basis inside $\{B,J,K\}$ defines none of $I$, $W$, $C$, $S$, $T$.
@@ -362,13 +364,35 @@ $J\,I\,I$). Lemma~\ref{lem:mat16} shows that a term for $T$ would not have the p
 $\{J,K\}$ defines $B$; by Lemma~\ref{lem:root} it defines none of $S$, $C$, $W$, $T$, $I$.
 \end{remark}
 
-\begin{remark}[Prior work; incomplete]\label{rem:new}
+\begin{remark}[Prior work, as far as read]\label{rem:new}
+The idea of this paper, a lattice of the logics given by the subsets of a set of combinator
+types, is Karpenko's~\citep{karpenko2000}. He takes the formulas of $I$, $B$, $C$, $W$ and
+$K_1$, where $K_1$ is $(p\imp q)\imp r\imp p\imp q$, an instance of the type of $K$; proves them
+independent by five matrices on three values, which he takes from Soboci\'nski, from Anderson
+and Belnap and from Lemmon and others; and so gets a Boolean lattice of $32$ logics, with
+intuitionistic implication at the top. He notes that the sets $\{B,C,W,K\}$, $\{B',W,K\}$ and
+$\{S,K\}$ are equivalent, that $W$ and $K$ prove $I$, and credits the logic of $B$, $C$, $K$ to
+Tarski (1934) before Meredith. Our axioms are not independent, and we have $S$, $T$, $J$ and
+the whole of $K$, which is why $256$ sets give $84$ logics and not $256$. With the whole of
+$K$ his matrices do not serve for Lemma~\ref{lem:mat16}: the one that refutes $C$ validates
+$K_1$ and, by our evaluation, not the type of $K$. One of the five is the chain of \L
+ukasiewicz used in~\citep{si6}.
+
 Hindley~\citep{hindley93} defines the logic of a set of formulas by detachment and
 substitution, treats those of $B$, $C$, $K$ and of $B$, $C$, $I$, states that intuitionistic
 implication is the logic of $B$, $C$, $K$, $W$, and gives relevant implication the axioms $B$,
-$C$, $I$, $W$. We have not traced the terms of Proposition~\ref{prop:terms} to their authors;
-we believe they are standard and do not claim them. We have not searched for the tables, nor
-for the matrix of Lemma~\ref{lem:mat16}. This paper claims no novelty for any statement.
+$C$, $I$, $W$. Lemma~\ref{lem:count} is Craig's, as said after it. Craig's theorems, as
+reported in~\citep{broda-damas}, have no part for combinators that exchange arguments, and we
+found no source for the question of Remark~\ref{rem:open}.
+
+We read~\citep{karpenko2000} in the author's manuscript, \citep{hindley93}, and the statements
+of the theorems in~\citep{broda-damas}. We have not traced the terms of
+Proposition~\ref{prop:terms} to their authors; they are the usual ones for Curry's basis $B$,
+$C$, $K$, $W$ and for $S$, $K$, and we do not claim them. We did not read Curry and Feys,
+Sch\"onfinkel, Hindley and Meredith~\citep{hm90}, Trigg, Hindley and Bunder~\citep{thb94}, or
+Bunder on restricted sets of combinators; a few web searches for the tables, for the
+sixteen-value matrix and for the open question found nothing else. We do not claim that any
+statement here is new.
 \end{remark}
 
 \section{Verification}\label{sec:verif}
@@ -409,7 +433,8 @@ matrix of Lemma~\ref{lem:mat16} is a table of $256$ values in Lean.
 \item \emph{Not in Lean.} The following are not in Lean: the lists of minimal sets in the three
 theorems, the count $84$, the list of the $13$ logics and the sentences on the named logics in
 Corollary~\ref{cor:counts}, all of which the script \lean{checks/final.py}, kept with this
-paper, computes from the rules; that the logics
+paper, computes from the rules; the evaluation of Karpenko's matrices in
+Remark~\ref{rem:new} (\lean{checks/karpenko.py}); that the logics
 named there are intuitionistic and relevant implication, for which see~\citep{hindley93}; and Remark~\ref{rem:open}.
 \end{itemize}
 

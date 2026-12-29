@@ -4606,9 +4606,10 @@ $S$, $BCW$, $BWT$; for $B$: $B$; for $C$: $C$, $BT$; for $W$: $W$, $SC$, $ST$; f
 $I$: $I$; for $J$: $J$, $SBC$, $BCW$, $SBT$, $BWT$. These are the lists of the untyped table with every
 set that contains $J$ removed, except $\{J\}$. In $86$ of the $448$ pairs the answer is yes, so $84$
 of the $170$ untyped definitions are lost; $71$ sets define nothing outside themselves; $18$ define
-all seven (this count is by hand and by script). The same holds for conversion. By a proof that is
-not in Lean, the table also says which of the seven types are theorems of the logic whose axioms are
-the types of the set, with detachment. \see{g:si-min-set}, \see{g:si-tdef}, \see{g:si-wt}
+all seven (this count is by hand and by script). The same holds for conversion. The table also
+says which of the seven types are theorems of the logic whose axioms are the types of the set, with
+substitution and detachment (\texttt{TypedTable.thm7\_iff}, \texttt{hil7\_iff}); the $128$ sets give
+$71$ logics (this count is not in Lean). \see{g:si-min-set}, \see{g:si-tdef}, \see{g:si-wt}
 \end{entry}
 
 \begin{entry}{g:si-wt}{weight of a type; the weight lemma}{2026-12-29}

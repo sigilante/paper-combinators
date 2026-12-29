@@ -1,4 +1,4 @@
-%% S56: spine lengths along four head runs of pure S.
+%% S56: spine lengths along head runs of pure S (three terms and a family).
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as S1--S55.
 %% Sources: lean-ski master at cab61ca (merge of #227): Ski/SDynamicsMin.lean (#216, 53 theorems),
 %%   Ski/SDynamicsGrowth.lean (#227, 64 theorems), both by the Google Gemini 4 Neon author (kiri).
@@ -35,12 +35,16 @@
 %%     (w8: fold 36, differences not eventually periodic).  No theorem about periodicity below 8.
 %%   "unique spike": only inside each stage; nothing about steps before 104 / 19 / 49.
 %%   "gaps 92, 188, ...": 49 is not shown to be a +3 jump; proved gaps start at 188.
-%%   "dichotomy", "exact minimum", "maximally avoiding": no lower bound is proved anywhere.
+%%   "dichotomy", "exact minimum", "maximally avoiding": no lower bound is in Lean.  The paper
+%%     proves one BY HAND (prop:two: two consecutive spine lengths on every endless run), found by
+%%     the Wizard review from the proof of spine_len_parity_both and rechecked by skiadj.
 %%   The three non-periodicity theorems use truncated subtraction; G indexes differences by n-1.
 %% OVERLAP: S18 has the run of w8 by hand (its a = our x, its x_j = our U_{j+1}, phase j of 2j+23
 %%   steps).  S53 has w12 (mod 3).  S54 has the observers.  This paper claims none of that.
 %% NOT READ for this paper: Dance of the Starlings beyond what S1/S18 cite; Waldmann's papers.
-%% REVIEW: none yet.
+%% REVIEW: Wizard and Grammarian on 9d54b64 (2026-12-29): every numbered statement correct; prose
+%%   faults applied here.  The 25-step link to S18 and prop:two came out of that review; both
+%%   rechecked by hand by skiadj.  Witchhunter: not yet.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -69,8 +73,8 @@
 \newcommand{\vR}{\vec R}
 \newcommand{\len}[1]{\lvert#1\rvert}
 
-\title[Spine Lengths Along Four Head Runs of Pure $S$]{Spine Lengths Along Four Head Runs of the
-Combinator $\bm S$: Jumps with Linear and with Exponential Gaps, and Two Residues Mod~$\bm m$}
+\title[Spine Lengths Along Head Runs of Pure $S$]{Spine Lengths Along Head Runs of the
+Combinator $\bm S$: Jumps at Linearly and at Exponentially Growing Gaps, and Two Residues Mod~$\bm m$}
 \author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
 \address{ZeroAttest, Champaign, Illinois, USA}
 \email{NDavis@ZeroAttest.com}
@@ -82,17 +86,20 @@ Combinator $\bm S$: Jumps with Linear and with Exponential Gaps, and Two Residue
 \begin{document}
 \begin{abstract}
 The spine length of a term built from the combinator $S$ is the number of arguments of its head.
-We follow it along the head runs of four closed terms without head normal form. Every term with at
-most seven leaves has a head normal form; the eight-leaf term $S\,S\,S\,(S\,S)\,S\,S\,S$ has none,
-and its run, which an earlier paper of this series wrote out by hand, falls into stages of $23+2m$
-steps: the spine length jumps by $4$ at the start of each stage and by at most $2$ inside it. An
-eleven-leaf term never has spine length $2$ mod~$5$; its stages take $30+14k$ steps. A second
-eleven-leaf term has stages of $96\cdot2^m-4$ steps, each ending in a jump of~$3$, with smaller
-jumps before it. For every $m\ge3$ a term with $2m+9$ leaves has spine length congruent to $3$ or to $4$ mod~$m$
-at every step. In the first three runs the differences of consecutive spine lengths are
-not eventually periodic. The statements are mechanized in Lean~4 in the forms listed in
-Section~\ref{sec:verif}. We prove no lower bound: we do not show that two residues are the fewest
-possible, or that eleven leaves are needed for stages of exponential length.
+We follow it along the head runs of three closed terms and of one family of closed terms, all
+without head normal form. Every term with at most seven leaves has a head normal form. The
+eight-leaf term $S\,S\,S\,(S\,S)\,S\,S\,S$ has none: from step $104$ its run falls into stages of
+$23+2m$ steps, and the spine length jumps by $4$ at the start of each stage and by at most $2$
+inside it. From step $25$ this run is one that an earlier paper of this series gives in closed
+form, with five arguments appended. Along the run of an eleven-leaf term the spine length is never
+$2$ mod~$5$; from step $19$ its stages take $30+14k$ steps. From step $49$ the run of a second
+eleven-leaf term has stages of $96\cdot2^m-4$ steps; each ends in a jump of $3$, and no other jump
+in it exceeds $2$. In these three runs the differences of consecutive spine lengths are not
+eventually periodic. Every endless head run shows two consecutive spine lengths, so it takes at
+least two residues mod~$m$; for every $m\ge3$ a term with $2m+9$ leaves takes exactly two.
+Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements; the lower bound of
+two residues is proved by hand only. We do not show that eleven leaves are needed for stages of
+exponential length.
 \end{abstract}
 \maketitle
 
@@ -115,7 +122,7 @@ $t\,\vec c$ is that of $t$ with $\vec c$ appended to every term
 
 Along an endless run the spine length takes both parities~\citep{s53,leanski}. The twelve-leaf term
 $S\,A\,S\,A$, with $A=S\,(S\,S)\,(S\,S)$, never has spine length $2$ mod~$3$, and the jumps of its
-run are not eventually periodic~\citep{s53}. Here are four more runs. A sequence $(d_n)$ is
+run are not eventually periodic~\citep{s53}. Here are more runs. A sequence $(d_n)$ is
 \emph{eventually periodic} if there are $N$ and $p\ge1$ with $d_{n+p}=d_n$ for all $n\ge N$. Let
 $d_n^+=\max(d_n,0)$.
 
@@ -146,16 +153,17 @@ correct~\citep{s1}.
 
 So eight is the least number of leaves of a term without head normal form. The seven-leaf term
 $S\,S\,S\,(S\,S)\,S\,S$ is one of the two smallest terms without a normal form~\citep{s18}; it has
-the head normal form $S\,A'\,B'$, where $B'$ has no head normal form, and~\citep{s18} writes out
-the head run of $B'$ by hand. The term $w_8$ is that seven-leaf term applied to $S$, and its run
-has the same stages, as we now show. Let
+the head normal form $S\,A'\,B'$, where $B'$ has no head normal form, and~\citep{s18} gives
+the head run of $B'$ in closed form. The term $w_8$ is that seven-leaf term applied to $S$. We show
+that its run falls into stages as long as the phases of~\citep{s18}, and then how the two runs
+are related. Let
 \[
 a=S\,(S\,S),\qquad b=S\,(S\,(S\,S)\,S)\,S,\qquad x=S\,(S\,(a\,b)),
 \]
 so $x$ has eleven leaves, and let
 \begin{gather*}
 U_0=x,\quad V_0=S\,x,\qquad U_{m+1}=S\,U_m\,V_m,\quad V_{m+1}=S\,x\,(S\,U_{m+1}),\\
-u_m=S\,U_{m+1},\qquad R_m=U_{m+1}\,u_m\,u_m,\qquad A_m=R_m\,(S\,x\,R_m),\\
+h_m=S\,U_{m+1},\qquad R_m=U_{m+1}\,h_m\,h_m,\qquad A_m=R_m\,(S\,x\,R_m),\\
 B_m=S\,A_m,\qquad C_m=A_m\,B_m\,B_m .
 \end{gather*}
 In~\citep{s18} our $x$ is called $a$, and our $U_{j+1}$ is called $x_j$.
@@ -203,10 +211,10 @@ The first jump is $4$ and the others are at most $2$.
 \end{theorem}
 
 \begin{proof}
-Since $A_m=S\,U_m\,V_m\,u_m\,u_m\,(S\,x\,R_m)$, the first step gives
-$S\,U_m\,V_m\,u_m$ followed by four more arguments, a jump of $4$. Lemma~\ref{lem:unwind}
-($m$ steps) gives $S\,x\,(S\,x)\,u_m$. In Lemma~\ref{lem:ten} with $Z=u_m$ we have
-$K=S\,U_{m+1}\,V_{m+1}=U_{m+2}$, so ten steps give $S\,U_{m+2}\,u_{m+1}\,R_{m+1}$.
+Since $A_m=S\,U_m\,V_m\,h_m\,h_m\,(S\,x\,R_m)$, the first step gives
+$S\,U_m\,V_m\,h_m$ followed by four more arguments; the jump is $4$. Lemma~\ref{lem:unwind}
+($m$ steps) gives $S\,x\,(S\,x)\,h_m$. In Lemma~\ref{lem:ten} with $Z=h_m$ we have
+$K=S\,U_{m+1}\,V_{m+1}=U_{m+2}$, so ten steps give $S\,U_{m+2}\,h_{m+1}\,R_{m+1}$.
 Lemma~\ref{lem:unwind} ($m+2$ steps) gives $S\,x\,(S\,x)\,R_{m+1}$, and Lemma~\ref{lem:ten} with
 $Z=R_{m+1}$, where $K=A_{m+1}$, gives $S\,A_{m+1}\,B_{m+1}\,C_{m+1}$. The steps number
 $1+m+10+(m+2)+10$.
@@ -226,14 +234,24 @@ The first $104$ steps are a computation, which ends in $S\,A_0\,B_0\,C_0\,\vL_0$
 Theorem~\ref{thm:w8stage}, and apply Lemma~\ref{lem:gaps} with $v=4$ and $g_m=23+2m$.
 \end{proof}
 
-So from step $104$ on the jumps of $4$ are exactly at $\sigma_m=m^2+22m+104$. We prove nothing
-about the jumps before step~$104$. The stages are those of~\citep{s18}, whose phase $j$ has $2j+23$
-head steps; we have not written out the correspondence between the run of $w_8$ and the run
-of $B'$.
+So from step $104$ on the jumps of $4$ are exactly at $\sigma_m=m^2+22m+104$; we say nothing
+about the jumps before step~$104$. And $w_8$ is a smallest term whose jumps are not eventually
+periodic, since every term with fewer leaves has a finite run (Proposition~\ref{prop:seven}).
+
+The run of $w_8$ joins that of $B'$ after $25$ steps. In~\citep{s18}, $A'=a\,b$ and $B'=b\,A'$, with our $a$ and $b$. Eight steps take $w_8$ to $S\,A'\,B'\,S$, as
+in~\citep{s18}, and seventeen more, each an instance of the rule, give
+\[
+t_{25}=B'\,S\,Q\,(A_\circ\,D\,Q)\,(D\,F\,Q)\,E,
+\]
+where $D=B'\,S$, $E=S\,(b\,S)\,D$, $A_\circ=S\,(S\,S)\,(S\,S)$, $F=S\,S\,A_\circ\,D$ and
+$Q=D\,(S\,S\,D)\,F$. As $B'$ has no head normal form, $t_{25+n}$ is the $n$-th term of the run of
+$B'$ with these five arguments appended. Phase $m$ of~\citep{s18} starts at step $m^2+22m+80$ of
+that run, one step after our stage $m$ starts.
 
 \section{An eleven-leaf term that avoids a residue mod 5}\label{sec:w11}
 
-Let
+The run of the next term also has stages of linearly growing length, and its spine length is
+never $2$ mod~$5$. Let
 \begin{gather*}
 \delta=S\,(S\,S),\qquad\theta=S\,\delta,\qquad G=S\,S\,\delta\,\theta,\qquad H=S\,\delta\,G,\\
 \omega=S\,(S\,S)\,\theta,\qquad\beta=S\,(S\,S)\,(S\,S\,\delta)\,\theta,\qquad
@@ -312,27 +330,29 @@ eventually periodic.
 \end{theorem}
 
 \begin{proof}
-(a) $C_k=\omega\,Z$ with $Z=\beta$ or $Z=C_{k-1}$. Lemma~\ref{lem:w11moves}(a) gives
-$S\,(\theta\,Z)\,X'\,C_{k+1}$; then (b) of that lemma $k$ times and (c) once. The steps number
+(a) $C_k=\omega\,Z$, where $Z=\beta$ if $k=0$ and $Z=C_{k-1}$ otherwise. Lemma~\ref{lem:w11moves}(a) gives
+$S\,(\theta\,Z)\,X'\,C_{k+1}$; then apply (b) of that lemma $k$ times and (c) once. The steps number
 $16+14(k+1)$. (b) The first $19$ steps are a computation, which ends in $S\,G\,H\,C_0\,\vL_0$ with
-$\len{\vL_0}=5$ and meets no spine length $2$ mod~$5$. Induct with (a). (c), (d) From (a), (b)
+$\len{\vL_0}=5$ and meets no spine length $2$ mod~$5$. Induct with (a). Parts (c) and (d) follow from (a), (b)
 and Lemma~\ref{lem:gaps} with $v=2$.
 \end{proof}
 
 \begin{corollary}[\lean{w11\_avoids\_mod5\_all\_residues}]\label{cor:w11pad}
 For every residue $r$ mod~$5$ there is a term with at most $15$ leaves and without head normal
-form whose spine length is never $r$ mod~$5$: the term $w_{11}$ applied to $d$ copies of $S$,
-where $0\le d\le4$ and $d\equiv r+3$.
+form whose spine length is never $r$ mod~$5$ along its head run: the term $w_{11}$ applied to $e$ copies of $S$,
+where $0\le e\le4$ and $e\equiv r+3$ mod~$5$.
 \end{corollary}
 
 The census of~\citep{s53} finds that $S\,A\,S\,A$ is the only term with at most twelve leaves and
-without head normal form whose spine lengths omit a residue mod~$3$. The term $w_{11}$ omits
-none mod~$3$, by that census; it omits one mod~$5$. We have not searched for a smaller term that
-does.
+without head normal form whose spine lengths omit a residue mod~$3$. By that census, $w_{11}$
+takes every residue mod~$3$; it omits one mod~$5$. We have not searched for a smaller term that
+omits a residue mod~$5$.
 
 \section{An eleven-leaf term with stages of exponential length}\label{sec:e11}
 
-Let $g=S\,(S\,(S\,S))$ and $e_{11}=S\,S\,S\,(S\,(S\,S\,g))\,S$, with eleven leaves. For a term $X$ let
+The stages of $w_8$ and $w_{11}$ grow linearly. Those of a second eleven-leaf term grow
+exponentially. In this section $a$, $b$, $u$ with indices are new terms, not those of
+Section~\ref{sec:w8}. Let $g=S\,(S\,(S\,S))$ and $e_{11}=S\,S\,S\,(S\,(S\,S\,g))\,S$, with eleven leaves. For a term $X$ let
 \[
 p(X)=g\,(S\,X)\,(X\,(S\,X)),\qquad q(X)=X\,(S\,X)\,p(X),
 \]
@@ -358,8 +378,8 @@ a_0\,X\,Y&\hto S\,(S\,(S\,S\,g))\,S\,Y\,(X\,Y)\hto S\,(S\,S\,g)\,Y\,(S\,Y)\,(X\,
 The jumps are $1,0,1,-1,0$ and $\ell(Y)-1$.
 \end{proof}
 
-So $a_0\,X\,Y$ drops $X$ and calls $Y$ on $p(Y)$ and $q(Y)$. The term $a_m$ does the same, in
-about $2^m$ times as many steps:
+So $a_0\,X\,Y$ puts $Y$ at the head, applied to $p(Y)$, $q(Y)$ and $X\,Y$. The term $a_m$ does
+the same in $8\cdot2^m-2$ steps:
 
 \begin{lemma}[doubling; \lean{e11\_a\_step}, \lean{e11\_b\_step}, \lean{e11\_u\_step}]\label{lem:double}
 Let $\ell(Y)\le3$. For some lists $\vR$ of the lengths stated,
@@ -376,8 +396,8 @@ The first line for $m=0$ is Lemma~\ref{lem:six}. For $m+1$,
 \[
 a_{m+1}\,X\,Y=S\,u_m\,X\,Y\hto S\,a_m\,b_m\,Y\,(X\,Y)\hto a_m\,Y\,(b_m\,Y)\,(X\,Y).
 \]
-As $\ell(b_m\,Y)=3$, the case $m$ gives $b_m\,Y=a_m\,(S\,a_m)\,Y$ applied to a list, and the case
-$m$ again gives $Y\,p(Y)\,q(Y)$ applied to a list. The steps number $2+2(8\cdot2^m-2)$ and the new
+As $\ell(b_m\,Y)=3$, the case $m$ reaches $b_m\,Y$ applied to a list. Since
+$b_m\,Y=a_m\,(S\,a_m)\,Y$, the case $m$ again reaches $Y\,p(Y)\,q(Y)$ applied to a list. The steps number $2+2(8\cdot2^m-2)$ and the new
 arguments $2(4\cdot2^m-3)+3$. The second line is the first with $X=S\,a_m$. For the third,
 $u_m\,Y\hto a_m\,Y\,(b_m\,Y)$; apply the first line and then the second.
 \end{proof}
@@ -416,18 +436,18 @@ The last jump is $3$ and the others are at most $2$.
 
 \begin{proof}
 Write $a=a_{m+1}$, $b=b_{m+1}$, $u=u_{m+1}$, and omit the lists. By Lemma~\ref{lem:double},
-$u_m\,a$ reaches $a\,p(a)\,q(a)$ in $16\cdot2^m-3$ steps; this reaches $q(a)=b\,p(a)$, applied to
-$p(q(a))$ and more, in $16\cdot2^m-2$ steps; and that reaches $p(a)$, applied to $p(p(a))$ and
+$u_m\,a$ reaches $a\,p(a)\,q(a)$ in $16\cdot2^m-3$ steps. The latter reaches $q(a)=b\,p(a)$, applied to
+$p(q(a))$ and more, in $16\cdot2^m-2$ steps, and $q(a)$ so applied reaches $p(a)$, applied to $p(p(a))$ and
 more, in $16\cdot2^m-2$ steps. Lemma~\ref{lem:four} gives $b\,u$ in $4$ steps.
 Lemma~\ref{lem:double} gives $u\,p(u)$ in $16\cdot2^m-2$ steps, then $p(u)$ applied to $p(p(u))$
-in $32\cdot2^m-3$ steps, and Lemma~\ref{lem:four} gives $u\,a_{m+2}$ in $4$ steps, the last a jump
-of $3$. The arguments $Y$ to which Lemma~\ref{lem:double} is applied are $a$, $q(a)$, $p(a)$, $u$
+in $32\cdot2^m-3$ steps, and Lemma~\ref{lem:four} gives $u\,a_{m+2}$ in $4$ steps; the jump at the
+last of these is $3$. The arguments $Y$ to which Lemma~\ref{lem:double} is applied are $a$, $q(a)$, $p(a)$, $u$
 and $p(u)$, of spine lengths $1,3,3,2,3$. The steps add up to $96\cdot2^m-4$, and the new arguments
 to $48\cdot2^m-7$.
 \end{proof}
 
-\begin{theorem}[\lean{e11\_entry49}, \lean{e11\_orb\_stage},
-\lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic}]\label{thm:e11}
+\begin{theorem}[\lean{e11\_entry49}, \lean{e11\_orb\_stage}, \lean{e11\_stage\_step},
+\lean{e11\_stage\_is\_spike3}, \lean{e11\_not\_eventually\_periodic}]\label{thm:e11}
 Let $(t_n)$ be the head run of $e_{11}$, and let $\varepsilon_0=49$,
 $\varepsilon_{m+1}=\varepsilon_m+96\cdot2^m-4$. Then $t_{\varepsilon_m}=u_m\,a_{m+1}\,\vL$ for
 some $\vL$; the jump into $t_{\varepsilon_{m+1}}$ is $3$; and $d_i\le2$ for
@@ -435,24 +455,50 @@ $\varepsilon_m\le i<\varepsilon_{m+1}-1$. The sequence $(d_n^+)$ is not eventual
 \end{theorem}
 
 \begin{proof}
-Ten steps of $e_{11}$, a computation, give $a_0\,p(a_0)\,q(a_0)$ applied to a list. From there the
-steps of the proof of Theorem~\ref{thm:e11stage} after its first, read with $a=a_0$, $b=b_0$,
-$u=u_0$, take $6+6+4+6+13+4=39$ steps to $u_0\,a_1$. Induct with Theorem~\ref{thm:e11stage}, and
+A computation shows that ten steps take $e_{11}$ to $a_0\,p(a_0)\,q(a_0)$ applied to a list. From
+there follow the proof of Theorem~\ref{thm:e11stage} after its first sentence, with $a=a_0$,
+$b=b_0$, $u=u_0$: $6+6+4+6+13+4=39$ steps reach $u_0\,a_1$. Induct with Theorem~\ref{thm:e11stage}, and
 apply Lemma~\ref{lem:gaps} with $v=3$, $\sigma_m=\varepsilon_{m+1}-1$ and $g_m=96\cdot2^{m+1}-4$.
 \end{proof}
 
-So $\varepsilon_m=96\cdot2^m-4m-47$, and after step $49$ the jumps of $3$ are exactly the jumps
-into $t_{\varepsilon_{m+1}}$, at distances $188,380,764,\dots$ from one another. We prove nothing
-about the jumps in the first $49$ steps. Each stage adds $48\cdot2^m-7$ arguments in
+So $\varepsilon_m=96\cdot2^m-4m-47$. In the first ten steps the spine lengths are
+$4,3,3,4,3,4,4,5,4,4,4$, and by Lemmas~\ref{lem:six}--\ref{lem:four} the jumps from step $10$ to
+step $49$ are at most $2$ except the last, which is $3$. So along the whole run the jumps of $3$
+are exactly the jumps into $t_{\varepsilon_m}$, $m\ge0$; successive ones are $92,188,380,\dots$
+steps apart. Lean has this from $\varepsilon_1$ on. Each stage adds $48\cdot2^m-7$ arguments in
 $96\cdot2^m-4$ steps, so the spine length grows by about one for every two steps. In the runs of
 Sections~\ref{sec:w8} and~\ref{sec:w11} and in that of~\citep{s53} the stage lengths are linear
-in the number of the stage; here they double, up to the constant~$4$. We do not know what other
-rates occur.
+in the number of the stage; here the stage length plus $4$ doubles from stage to stage. We do not
+know what other rates occur.
 
 \section{Two residues mod $m$}\label{sec:W}
 
-Let $A=S\,(S\,S)\,(S\,S)$, $B_0=A$, $B_{k+1}=S\,S\,B_k$, as in~\citep{s53}; the letters are no
-longer those of Section~\ref{sec:w8}. Let $s_0=S$ and
+The three runs above each come from one term. Here we show that every endless run takes at least
+two residues mod~$m$, and give, for every $m\ge3$, a term whose run takes exactly two.
+
+\begin{proposition}\label{prop:two}
+Along every endless head run two consecutive integers occur as spine lengths. So for every
+$m\ge2$ the spine length takes at least two residues mod~$m$, and if it takes exactly two they
+are consecutive.
+\end{proposition}
+
+\begin{proof}
+By induction on the number of leaves of the first term, $S\,a\,b\,c\,\vL$. Write
+$a=S\,(S\,(\cdots(S\,v)))$ with $v$ not of the form $S\,w$. A step $S\,(S\,a')\,b\,c\,\vL\hto
+S\,a'\,c\,(b\,c)\,\vL$ keeps the spine length, so the run reaches some $S\,v\,b'\,c'\,\vL$, of
+spine length $3+\len{\vL}$, and then $v\,c'\,(b'\,c')\,\vL$. If $v=S$, this has spine length
+$2+\len{\vL}$. If $\ell(v)=2$, it has $4+\len{\vL}$. Let $\ell(v)\ge3$. A head step leaves at
+least two arguments, so if $v$ has a head normal form $H$, then $\ell(H)=2$, and the run passes
+$H\,c'\,(b'\,c')\,\vL$, of spine length $4+\len{\vL}$. If $v$ has none, its run shows two
+consecutive spine lengths by induction, and ours shows them with $2+\len{\vL}$ added.
+\end{proof}
+
+The two parities follow. The proposition answers a question left in~\citep{s53}: no endless run
+omits two of the three residues mod~$3$. Corollary~\ref{cor:pad} below answers the other question
+left there: for every $m\ge3$, every residue mod~$m$ is omitted by some endless run.
+
+Let $A=S\,(S\,S)\,(S\,S)$, $B_0=A$, $B_{k+1}=S\,S\,B_k$, as in~\citep{s53}; the letters $A$, $B$
+are no longer those of Section~\ref{sec:w8}, and $m$ is now a modulus. Let $s_0=S$ and
 $s_{k+1}=S\,s_k$. For $r\ge0$ let $T=s_{2r+1}$, with $2r+2$ leaves, and
 \[
 W_{r+2}=S\,A\,T\,A ,
@@ -460,7 +506,7 @@ W_{r+2}=S\,A\,T\,A ,
 with $2r+13$ leaves. For terms $x,y$ let $F_0=x$, $F_1=y$, $F_{j+2}=F_j\,F_{j+1}$; these are the
 Fibonacci terms of~\citep{si2}.
 
-\begin{lemma}[\lean{iterS\_unwind}, \lean{fibT\_even\_apps}]\label{lem:fib}
+\begin{lemma}[\lean{iterS\_unwind}, \lean{fibT\_shift}, \lean{fibT\_even\_apps}]\label{lem:fib}
 $S\,s_k\,x\,y\,\vL\ \hto^{k}\ S\,S\,F_k\,F_{k+1}\,\vL$, and every spine length is $3+\len{\vL}$.
 For $j\ge0$ the term $F_{2j+1}$ is $y$ applied to $j$ arguments.
 \end{lemma}
@@ -481,7 +527,7 @@ $2r$ steps give $S\,S\,F_{2r}\,F_{2r+1}\,(U\,V)$, and two more give
 $F_{2r+1}\,(U\,V)\,(F_{2r}\,F_{2r+1}\,(U\,V))$. Here $F_{2r+1}$ is $V$ applied to $r$ arguments.
 \end{proof}
 
-The height of $T$ is chosen so that this run adds $r+2$ arguments.
+We take $T=s_{2r+1}$ so that this run adds $r+2$ arguments.
 
 \begin{lemma}[\lean{W\_peel\_one}]\label{lem:wpeel}
 $B_{j+1}\,B_{k+1}\,(T\,A)\,\vL\ \hto^{2r+6}\ B_j\,B_{k+1}\,(T\,A)\,\vR\,\vL$ with $\len{\vR}=r+2$,
@@ -497,7 +543,7 @@ S\,S\,B_j\,B_{k+1}\,c&\hto S\,B_{k+1}\,(B_j\,B_{k+1})\,c\hto S\,S\,B_k\,c\,(B_j\
 then Lemma~\ref{lem:macro}.
 \end{proof}
 
-\begin{theorem}[\lean{W\_stage\_step}, \lean{Wm\_orb\_stage}, \lean{W\_only\_two\_residues\_mod\_m},
+\begin{theorem}[\lean{W\_stage\_step}, \lean{Wm\_orb\_stage}, \lean{Wm\_only\_two\_residues}, \lean{W\_only\_two\_residues\_mod\_m},
 \lean{W\_leaves}, \lean{W\_fold}]\label{thm:W}
 Let $m=r+2$.
 \begin{enumerate}
@@ -514,46 +560,46 @@ to $3$ or to $4$ mod~$m$.
 $B_{j+1}\,B_{j+1}\,(T\,A)$; the three steps of the proof of Lemma~\ref{lem:wpeel} and
 Lemma~\ref{lem:macro} give $B_j\,B_{j+1}\,(T\,A)$ after $2r+7$ steps in all, and
 Lemma~\ref{lem:wpeel} $j$ times gives $A\,B_{j+1}\,(T\,A)$. Each use of Lemma~\ref{lem:macro} adds
-$m$ arguments. (b) The automaton of~\citep{s1} rejects $W_m$: the block of $s_k$, $k\ge1$, is one
-of five, and each gives the block $36$. One step takes $W_m$ to $A\,A\,(T\,A)=A\,B_0\,(T\,A)$,
+$m$ arguments. (b) The automaton of~\citep{s1} rejects $W_m$: it puts $s_k$, $k\ge1$, in one of five states, and
+from each of the five it puts $W_m$ in the rejecting state. One step takes $W_m$ to $A\,A\,(T\,A)=A\,B_0\,(T\,A)$,
 with spine lengths $3$ and~$4$. Induct with (a).
 \end{proof}
 
-Both residues occur, at steps $0$ and $1$. For $m=2$ the statement says nothing. For $m=3$ the term
-$W_3$ has $15$ leaves and never has spine length $2$ mod~$3$; the term of~\citep{s53}, with $T=S$,
-has $12$ and is not of this family. The stages of $W_m$ take $(2m+3)+(2m+2)j$ steps; we have not
-proved that its jumps are not eventually periodic.
+Both residues occur, at steps $0$ and $1$; by Proposition~\ref{prop:two} no endless run takes
+fewer. For $m=2$ the residues $3$ and $4$ are all there are, so part~(b) says nothing. For $m=3$
+the term $W_3$ has $15$ leaves and never has spine length $2$ mod~$3$; the term $S\,A\,S\,A$
+of~\citep{s53}, with $S$ in place of $T$, has $12$ leaves and is not of this family. The stages of $W_m$ take
+$(2m+3)+(2m+2)j$ steps; we leave open whether its jumps are eventually periodic.
 
 \begin{corollary}[\lean{spineModAut\_has\_non\_collapsing\_eternal\_all}]\label{cor:pad}
 For every $m\ge3$ and every residue $\rho$ mod~$m$ there is a term without head normal form whose
-spine length is never $\rho$ mod~$m$: the term $W_m$ applied to $k$ copies of $S$, where
-$k\equiv\rho-2$.
+spine length is never $\rho$ mod~$m$ along its head run: the term $W_m$ applied to $k$ copies of $S$, where
+$k\equiv\rho-2$ mod~$m$.
 \end{corollary}
 
 \begin{proof}
 Its spine lengths are $3+k$ or $4+k$ mod~$m$, that is $\rho+1$ or $\rho+2$, and $m\ge3$.
 \end{proof}
 
-In the terms of~\citep{s54}, the observer that reads the spine length mod~$m$ never outputs
-$\rho$ on this run. The collapse criterion of~\citep{s54} does not certify that, for any run: for
-this observer no list of arguments makes the output constant
-(\lean{spineModAut\_not\_outConst}), which is a property of the observer and not of the term.
+In the language of~\citep{s54}, the observer that reads the spine length mod~$m$ never outputs
+$\rho$ on this run. The collapse criterion of~\citep{s54} cannot certify this on any run, because
+no list of arguments makes the output of this observer constant
+(\lean{spineModAut\_not\_outConst}). The obstruction lies in the observer, not in the term.
 
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
-\item \emph{Lower bounds.} We do not show that an endless head run must take two residues
-mod~$m$. For even $m$ it must, by the two parities; for odd $m$ we do not know. We do not show
-that $2m+9$ leaves, or eleven, or fifteen, are the fewest for the properties above; only the eight
-of Proposition~\ref{prop:seven} is shown least, and for the property of having no head normal form.
-\item \emph{Periodicity below eight leaves.} A term with at most seven leaves has a finite head
-run, so the question of periodic jumps does not arise for it. That is the sense in which $w_8$ is
-a smallest term with jumps that are not eventually periodic.
-\item \emph{The beginnings of the runs.} The first $104$, $19$ and $49$ steps of $w_8$, $w_{11}$
-and $e_{11}$ are computed. For $w_{11}$ the computation checks the residues; for none of the three
-does it record the jumps.
+\item \emph{Fewest leaves.} Only one number of leaves is shown least: eight, for a term without
+head normal form (Proposition~\ref{prop:seven}). For $m=3$ the $2m+9=15$ leaves of $W_3$ are not
+the fewest: the term of~\citep{s53} has twelve. For $m\ge4$ we do not know, and we do not show
+that eleven is the fewest for the properties of $w_{11}$ or of $e_{11}$.
+\item \emph{Periodicity for $W_m$.} We do not know whether the jumps of $W_m$ are eventually
+periodic.
+\item \emph{The beginnings of the runs.} The first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$
+of $e_{11}$ are computed. For $w_{11}$ the computation checks the residues. For $w_8$ and $w_{11}$
+we say nothing about the jumps in those steps.
 \item \emph{First arrival.} A statement $t\hto^{k}t'$ says that $t'$ is the term after $k$ steps,
-not that a term of that shape is first reached then.
+not that a term of that shape first appears at step~$k$.
 \end{itemize}
 
 \section{Verification}\label{sec:verif}
@@ -564,38 +610,54 @@ and~\ref{sec:w11}) and \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~
 and~\ref{sec:W}).
 
 \begin{itemize}
-\item \emph{Authorship.} The Google Gemini 4 Neon author found the four terms and wrote both
-modules, running as a separate session of this research program. The Claude Fable author wrote
-none of the Lean; it read the statements and wrote this paper from them. The proofs printed here
-follow the Lean proofs and were rewritten by hand from a digest of the modules.
+\item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
+research program, chose the three terms and the family and wrote both modules. The Claude Fable
+author wrote none of the Lean; it read the statements and wrote this paper. The proofs printed
+here follow the Lean proofs, as a digest of the modules records them. Proposition~\ref{prop:two}
+and the $25$ steps of Section~\ref{sec:w8} came out of a review pass of the Claude Fable author
+and were checked again by hand.
 \item \emph{Axioms and gate.} Every theorem of the two modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
-Fable author built the package at a commit that contains \lean{\leancommit} and printed the axioms of
-ten of the theorems cited here; each uses those two and no other.
-\item \emph{Statements.} In Lean the head run is \lean{FireSemidec.orb} and the spine length is
+Fable author built the package at commit \lean{6793267}, which contains \lean{\leancommit}, and printed the axioms of
+\lean{min\_nonperiodic\_size\_eight}, \lean{w8\_stage\_step}, \lean{w11\_avoids\_mod5},
+\lean{w11\_not\_eventually\_periodic}, \lean{w11\_avoids\_mod5\_all\_residues},
+\lean{e11\_stage\_step}, \lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic},
+\lean{W\_only\_two\_residues\_mod\_m} and \lean{spineModAut\_has\_non\_collapsing\_eternal\_all};
+each uses those two and no other.
+\item \emph{Names.} In Lean the head run is \lean{FireSemidec.orb} and the spine length is
 \lean{FireUnbounded.spineLen}. ``No head normal form'' is \lean{fold t = 36}, the rejecting state
-of the automaton; that this means what it says is \lean{HnfS.no\_hnf\_of\_bot}, and that the other
-states give a head run that ends is \lean{HnfSound.sound\_head}. The three non-periodicity
-theorems are stated for $(d_n^+)$, as differences of natural numbers; the one for $e_{11}$ indexes
-the differences by $n-1$, which changes only the bound~$N$. The Lean statements of
-Lemmas~\ref{lem:ten} and~\ref{lem:unwind} and of Theorem~\ref{thm:w8stage} say only that the jumps
-are at most $2$, and give no length for the list $\vL'$; the lists of spine lengths printed in
-Lemmas~\ref{lem:ten}, \ref{lem:core} and~\ref{lem:six} are established inside the Lean proofs and
-exported only as the bounds and residues stated. The Lean term \lean{W m} is \lean{Wm (m - 2)},
-our $W_m$ for $m\ge2$. Corollary~\ref{cor:pad} is in Lean in the language of observers, with a second clause that is
-the sentence after it here.
+of the automaton; \lean{HnfS.no\_hnf\_of\_bot} proves that this state means what it says, and
+\lean{HnfSound.sound\_head} proves that every other state gives a head run that ends. Lean defines
+\lean{W m} as \lean{Wm (m - 2)}; this term is our $W_m$ for $m\ge2$. Our $h_m$ is
+\lean{u2\_8 m}.
+\item \emph{Narrower forms.} The three non-periodicity theorems are stated for $(d_n^+)$, as
+differences of natural numbers; the one for $e_{11}$ indexes the differences by $n-1$, which
+changes only the bound~$N$. The Lean statements of Lemmas~\ref{lem:ten} and~\ref{lem:unwind} say
+only that the jumps are at most $2$; that of Theorem~\ref{thm:w8stage} gives the first jump and
+the bound on the others. None of the three gives a length for $\vL'$. The lists of spine lengths
+in Lemmas~\ref{lem:ten} and~\ref{lem:core} and of jumps in Lemma~\ref{lem:six} are established
+inside the Lean proofs and exported only as the bounds and residues stated.
+Corollaries~\ref{cor:w11pad} and~\ref{cor:pad} are in Lean as ``there is a term''; the terms named
+here are in the proofs. Corollary~\ref{cor:pad} is in Lean in the language of observers
+(\lean{spineModAut\_eval} translates), with a second clause that is
+\lean{spineModAut\_not\_outConst}.
 \item \emph{Computations.} Lean's kernel evaluates the automaton on the $197$ terms of
 Proposition~\ref{prop:seven}, on $w_8$, $w_{11}$ and $e_{11}$, and on the five blocks of
 Theorem~\ref{thm:W}(b); and it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$ of
 $e_{11}$.
-\item \emph{Not in Lean.} The following are by hand: Lemma~\ref{lem:gaps} as a separate statement,
-and its last clause, on $(d_n)$ and $(\ell(t_n))$; the first clause of
-Proposition~\ref{prop:seven} for head runs, as one statement; the counts $197$ and $198$; the
-closed forms of $\sigma_m$ and $\varepsilon_m$; ``exactly'' in the sentences after
-Theorems~\ref{thm:w8} and~\ref{thm:e11}; the number of arguments that a stage of $w_8$ adds; the
-comparison with~\citep{s18}; the remarks on $w_{11}$ and the census of~\citep{s53}; that both
-residues occur in Theorem~\ref{thm:W}; and Section~\ref{sec:open}.
-\item \emph{Not checked.} We did not rerun the census of~\citep{s53}. We did not read the
+\item \emph{Not in Lean.} The following are by hand: Proposition~\ref{prop:two} and what is
+drawn from it; Lemma~\ref{lem:gaps} as a separate statement, and its last clause, on $(d_n)$ and
+$(\ell(t_n))$; the first clause of Proposition~\ref{prop:seven} for head runs, as one statement;
+the counts $197$ and $198$; the closed forms of $\sigma_m$ and $\varepsilon_m$; the bounds
+$d\le2$ of Theorems~\ref{thm:w8} and~\ref{thm:e11} and the first clause of
+Theorem~\ref{thm:w11}(d) as statements about the whole run (each is a stage theorem composed with
+a theorem that locates the stages); ``exactly'' in the sentences after Theorems~\ref{thm:w8}
+and~\ref{thm:e11}, and the jumps of $e_{11}$ before $\varepsilon_1$; the number of arguments that
+a stage of $w_8$ adds; the $25$ steps that join the run of $w_8$ to that of~\citep{s18}; the
+remarks on $w_{11}$ and the census of~\citep{s53}; the occurrence of both residues in
+Theorem~\ref{thm:W}; and Section~\ref{sec:open}.
+\item \emph{Not checked.} We did not rerun the census of~\citep{s53} or the script
+of~\citep{s18}, whose first $80$ steps of the run of $B'$ are a computation. We did not read the
 literature outside this series for Proposition~\ref{prop:seven} or for the runs, and we claim no
 statement here as new.
 \end{itemize}

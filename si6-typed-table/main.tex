@@ -1,0 +1,442 @@
+%% SI6: the seven-combinator table with simple types.  Sixth paper of the SI-series.
+%% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
+%% Sources: lean-ski, Ski/TypedTable.lean and Ski/TypedWeight.lean, branch skiadj/typed-table,
+%%   commit 63a1394 (NOT yet on master, NOT yet pushed).
+%% Paper-to-Lean map (binders read at the commit):
+%%   def:tdef ........ TypedTable.Ty, pt, HasTy, TyAs, Beh, Impl, TDef
+%%   thm:table ....... TypedTable.tdef7_iff (tpos7, tneg7, tpos7_sound, tneg7_sound)
+%%   cor:counts ...... TypedTable.ttable7_counts (86; 84; 0; 71).  The count 18 and the criterion
+%%                     for complete bases are NOT in Lean (script notes/checks/si6/closed.py).
+%%   prop:terms ...... T_ci_ty, C_bt_ty, W_sc_ty, W_st_ty, S_of_ty, J_of2_ty
+%%   lem:weight ...... wt, lw_eq, lift_step, rsteps_of_typed (RStep, RSteps)
+%%   lem:word ........ word_step_noCT, word_steps_noCT, not_tdefT_noCT, not_tdefC_noCT
+%%   lem:double ...... word_step_noSCT, firstYZ_dup, not_tdefS_noSCT
+%%   lem:arg ......... rightVar_rstep, not_tdefB_noB; argOne_rstep, not_tdefS_noSB
+%%   lem:swap ........ word_step_noBC, lastZ_rsteps, not_tdefC_noBC
+%%   lem:right ....... srt_step, dup_ne, invW_step, not_tdefW_noCWT
+%%   lem:matrix ...... Mat.sound, Mat.valid_of_tdef; matL3, not_tdefS_noSW, not_tdefW_noSW;
+%%                     matIJ, matSWIJ, matBIJ with their _valid and _mp theorems
+%% NOT IN LEAN, and said so: prop:logic (the reading as Hilbert logics; uses normalization);
+%%   the count of complete bases; the failing types in rem:fail (script notes/checks/si6/typed.py).
+%% HOW FOUND: positives by type inference on the SI4/SI5 terms; three matrices by hand; the weight
+%%   and the six invariants were proposed in one brainstorming pass (Poet) on the six undecided
+%%   maximal cases, re-derived by hand, then put into Lean.  No search program was run.
+%% PRIOR WORK: NOT YET READ.  See rem:new.  Needs the user's approval for searches and downloads.
+%% TODO before merge: literature; Wizard on Lean (running) and on the paper; Grammarian;
+%%   Witchhunter; glossary; README; Hub line; lean commit on master.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{63a1394}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\imp}{\to}
+\newcommand{\wt}{\mathrm{w}}
+
+\title[With Types, $J$ Adds Nothing]{Seven Non-Erasing Combinators with Simple Types:\\
+$J$ Adds Nothing}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The fifth paper of this series decides, for every set of the combinators $S$, $B$, $C$, $W$,
+$T$, $I$, $J$ and each of the seven, whether the set defines it. Here we ask for more: the
+defining term must also have the principal simple type of the combinator. We decide all $448$
+cases. With types, $J$ defines nothing: a set defines a combinator other than $J$ exactly when
+the set without $J$ does. So $\{I,J\}$, Church's basis for the terms that erase nothing, defines
+none of the other five, and $84$ of the $170$ definitions of the untyped table are lost. The
+proof gives each type an integer weight. The weight shows that whenever a typed $J$ is
+contracted on the way to a term without combinators, three of its four arguments contain no
+variable; six short invariants on the order of the variables then finish the table. The
+criteria and the counts are checked in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{The typed table}\label{sec:intro}
+
+Terms, bases, steps and the relation $\red_\cB$ are as in~\citep{si5}. The seven combinators,
+their rules and their principal types are in Table~\ref{tab:rules}. \emph{Types} are built from
+atoms $a,b,c,\dots$ by $\imp$, which associates to the right.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+$S\,x\,y\,z$ & $x\,z\,(y\,z)$ & $(a\imp b\imp c)\imp(a\imp b)\imp a\imp c$\\
+$B\,x\,y\,z$ & $x\,(y\,z)$ & $(b\imp c)\imp(a\imp b)\imp a\imp c$\\
+$C\,x\,y\,z$ & $x\,z\,y$ & $(a\imp b\imp c)\imp b\imp a\imp c$\\
+$W\,x\,y$ & $x\,y\,y$ & $(a\imp a\imp b)\imp a\imp b$\\
+$T\,x\,y$ & $y\,x$ & $a\imp(a\imp b)\imp b$\\
+$I\,x$ & $x$ & $a\imp a$\\
+$J\,x\,y\,z\,w$ & $x\,y\,(x\,w\,z)$ & $(a\imp b\imp b)\imp a\imp b\imp a\imp b$\\
+\bottomrule
+\end{tabular}
+\caption{The seven combinators, their rules and their principal types.}\label{tab:rules}
+\end{table}
+
+\begin{definition}\label{def:tdef}
+A term without variables \emph{has type} $\tau$ by two rules: a combinator has every
+substitution instance of its principal type; and if $f$ has type $\sigma\imp\tau$ and $u$ has
+type $\sigma$ then $f\,u$ has type $\tau$. A basis $\cB$ \emph{defines $X$ with types} if some
+term $F$ over $\cB$ both defines $X$, that is $F\,x_1\cdots x_n\red_\cB r$ for all terms
+$x_1,\dots,x_n$, where $X\,x_1\cdots x_n\to r$ is the rule of $X$, and has every instance of the
+principal type of $X$.
+\end{definition}
+
+A term that defines $X$ has no type more general than the principal type of $X$, because types
+are preserved by steps. So the definition asks for the most that a definition of $X$ can have.
+
+\begin{theorem}[\lean{TypedTable.tdef7\_iff}]\label{thm:table}
+A basis $\cB$ defines a combinator with types if and only if $\cB$ contains one of the sets
+listed for it, written without braces and commas:
+\begin{center}
+\begin{tabular}{@{}ll@{\qquad\qquad}ll@{}}
+$S$: & $S$, \ $BCW$, \ $BWT$; & $T$: & $T$, \ $CI$;\\
+$B$: & $B$; & $I$: & $I$;\\
+$C$: & $C$, \ $BT$; & $J$: & $J$, \ $SBC$, \ $BCW$, \ $SBT$, \ $BWT$.\\
+$W$: & $W$, \ $SC$, \ $ST$;
+\end{tabular}
+\end{center}
+\end{theorem}
+
+These are the lists of~\citep{si5} with every set that contains $J$ removed, except $J$ itself.
+In the untyped table $J$ gives a great deal: $\{I,J\}$ and $\{T,J\}$ define all of $S$, $B$,
+$C$, $W$, and $\{C,J\}$ defines $W$. None of this survives.
+
+\begin{corollary}[\lean{TypedTable.ttable7\_counts}]\label{cor:counts}
+Of the $448$ pairs of a basis and a combinator outside it, the basis defines the combinator with
+types in $86$. In the other $84$ of the $170$ pairs of~\citep{si5} it defines the combinator but
+not with types. Exactly $71$ of the $128$ bases define nothing outside themselves with types. A
+basis defines all seven with types if and only if it contains $I$, $B$, one of $C$, $T$ and one
+of $S$, $W$; there are $18$ such bases.
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:table}, assuming the rest of the paper]
+If $\cB$ contains a listed set, Proposition~\ref{prop:terms} gives the term. Suppose it
+contains none. A typed definition is a definition, so the cases in which $\cB$ does not define
+the combinator at all are settled in~\citep{si5}; these include every case for $I$ and for $J$,
+and for $T$ every basis without $I$. The cases left, by target, are:
+$B$ with $B\notin\cB$ (Lemma~\ref{lem:arg});
+$C$ with $B,C\notin\cB$ (Lemma~\ref{lem:swap}) or $C,T\notin\cB$ (Lemma~\ref{lem:word});
+$T$ with $C,T\notin\cB$ (Lemma~\ref{lem:word});
+$W$ with $S,W\notin\cB$ (Lemma~\ref{lem:matrix}) or $C,W,T\notin\cB$ (Lemma~\ref{lem:right});
+$S$ with $S,B\notin\cB$ (Lemma~\ref{lem:arg}), $S,W\notin\cB$ (Lemma~\ref{lem:matrix}) or
+$S,C,T\notin\cB$ (Lemma~\ref{lem:double}).
+That these cover every basis that contains no listed set is a check of $128\times 7$ cases.
+\end{proof}
+
+\section{The terms that keep their types}\label{sec:terms}
+
+\begin{proposition}\label{prop:terms}
+Each of the following terms of~\citep{si4,si5} has exactly the principal type of the combinator
+it defines: $C\,I$ for $T$; $B\,(T\,(B\,B\,T))\,(B\,B\,T)$ for $C$; $C\,(S\,(C\,C)\,(C\,C))$ and
+$S\,T$ for $W$; $B\,(B\,(B\,W)\,C)\,(B\,B)$ for $S$; $S\,(B\,C\,(B\,(B\,B)\,(B\,B)))\,C$ for $J$.
+The same holds when $C$, $W$ or $S$ in the last two is replaced by a term that defines it with
+types.
+\end{proposition}
+
+\begin{proof}
+Each is a computation of a principal type; the last sentence holds because the replaced
+combinator is used only through instances of its principal type. In Lean:
+\lean{T\_ci\_ty}, \lean{C\_bt\_ty}, \lean{W\_sc\_ty}, \lean{W\_st\_ty}, \lean{S\_of\_ty},
+\lean{J\_of2\_ty}.
+\end{proof}
+
+\begin{remark}\label{rem:fail}
+The terms with $J$ fail at once. The term $J\,I\,I$ defines $T$, and its principal type is
+$a\imp(a\imp a)\imp a$, an instance of the type of $T$ and not the type itself. The term $J\,T$
+has no type: the first argument of $J$ needs a type $\sigma\imp\tau\imp\tau$, and the type of
+$T$ would give $\tau=\sigma\imp\tau$. So the term $J\,T\,(J\,T)\,(J\,T)$ for $C$ has no type,
+nor has any term built on it. This shows only that these terms fail. The rest of the paper
+shows that no term succeeds.
+\end{remark}
+
+\section{The weight}\label{sec:weight}
+
+Give each atom an integer, and put $\wt(\sigma\imp\tau)=\wt(\tau)-\wt(\sigma)$. If $f$ has
+type $\sigma\imp\tau$ and $u$ has type $\sigma$, then the type of $f\,u$ weighs
+$\wt(\sigma\imp\tau)+\wt(\sigma)$: the weight of the type of a term is the sum of the weights of
+the types of its leaves. From Table~\ref{tab:rules}, an instance of the type of $B$, $C$, $T$
+or $I$ weighs $0$; an instance of the type of $S$ or of $W$ weighs $\wt(a)$; and an instance of
+the type of $J$ weighs $-\wt(a)$.
+
+To follow types along a reduction we let variables have types as well: fix a type for each
+variable, and write on each occurrence of a combinator the instance of its principal type that
+it uses. A step on such a term gives such a term, with the same type. In a step
+$S\,p\,q\,u\to p\,u\,(q\,u)$ or $W\,p\,u\to p\,u\,u$ the contracted occurrence carries an
+instance in which $a$ is the type of $u$; in a step $J\,p\,y\,z\,w\to p\,y\,(p\,w\,z)$ it
+carries an instance in which $a$ is the type of $y$ and of $w$, and $p$ has type
+$a\imp b\imp b$, of weight $-\wt(a)$.
+
+\begin{lemma}[weight; \lean{rsteps\_of\_typed}]\label{lem:weight}
+Let every variable have a type of weight at least $1$. Let a typed term reduce to a term with
+no combinators. Then in every step $J\,p\,y\,z\,w\to p\,y\,(p\,w\,z)$ of the reduction, the
+terms $p$, $y$ and $w$ contain no variable.
+\end{lemma}
+
+\begin{proof}
+We show, from the last term back to the first, that every leaf of every term of the reduction
+weighs at least $0$. The last term has only variables. Let $t\to t'$ be a step and let the
+claim hold for $t'$. No rule erases an argument, so every leaf of $t$ except the contracted
+combinator occurs in $t'$, with the same type, and weighs at least $0$. If the contracted
+combinator is $B$, $C$, $T$ or $I$ it weighs $0$. If it is $S$ or $W$ it weighs $\wt(a)$, where
+$a$ is the type of the argument $u$ it copies; this is the sum of the weights of the leaves of
+$u$, which is at least $0$. If it is $J$, then $\wt(a)$ is the sum over the leaves of $y$ and
+$-\wt(a)$ is the sum over the leaves of $p$; both sums are at least $0$, so $\wt(a)=0$ and the
+$J$ weighs $0$. Moreover the leaves of $p$, of $y$ and of $w$ then have sum $0$ each, so each
+of these leaves weighs $0$, and none is a variable.
+\end{proof}
+
+We apply the lemma as follows. Let $F$ define $X$ with types, where $X$ is one of $S$, $B$,
+$C$, $W$, $T$. Take the instance of the type of $X$ and the weights of the atoms from
+Table~\ref{tab:weights}, and give the variables $x$, $y$, $z$ the types of the arguments. Each
+of these types weighs $1$. The term $F\,x\,y\,z$ (or $F\,x\,y$) is typed and reduces to the
+right-hand side $r$ of the rule of $X$, which has no combinators. Call a step \emph{restricted}
+if it is not a step of $J$, or is a step of $J$ in which $p$, $y$ and $w$ contain no variable.
+By the lemma the reduction of $F\,x\,y\,z$ to $r$ consists of restricted steps.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+target & weights of $a,b,c$ & types of $x$, $y$, $z$ & their weights\\
+\midrule
+$S$ & $1,2,4$ & $a\imp b\imp c$, \ $a\imp b$, \ $a$ & $4-2-1$, \ $2-1$, \ $1$\\
+$B$ & $1,2,3$ & $b\imp c$, \ $a\imp b$, \ $a$ & $3-2$, \ $2-1$, \ $1$\\
+$C$ & $1,1,3$ & $a\imp b\imp c$, \ $b$, \ $a$ & $3-1-1$, \ $1$, \ $1$\\
+$W$ & $1,3$ & $a\imp a\imp b$, \ $a$ & $3-1-1$, \ $1$\\
+$T$ & $1,2$ & $a$, \ $a\imp b$ & $1$, \ $2-1$\\
+\bottomrule
+\end{tabular}
+\caption{Weights that make each argument of the target weigh $1$.}\label{tab:weights}
+\end{table}
+
+\section{Six invariants of restricted steps}\label{sec:six}
+
+The \emph{word} of a term is the sequence of its variables from left to right. A restricted
+step of $J$ does not change the word, since only $z$ may contain variables. A step of $B$ or
+$I$ does not change it. A step of $S$ or $W$ that copies an argument $u$ changes the word only
+if $u$ contains a variable, and then makes it longer. The number of occurrences of a variable
+never falls. In each lemma $F$ is a term over $\cB$ that defines the target with types, and
+we follow the reduction of $F\,x\,y\,z$ or $F\,x\,y$ to the right-hand side, by restricted
+steps.
+
+\begin{lemma}[\lean{not\_tdefT\_noCT}, \lean{not\_tdefC\_noCT}]\label{lem:word}
+A basis without $C$ and $T$ defines neither $T$ nor $C$ with types.
+\end{lemma}
+
+\begin{proof}
+Every step keeps the word or makes it longer. The word of $F\,x\,y$ is $xy$ and that of
+$y\,x$ is $yx$: the same length, so no step changed the word, yet the two differ. Likewise
+$xyz$ and $xzy$ for $C$.
+\end{proof}
+
+\begin{lemma}[\lean{not\_tdefS\_noSCT}]\label{lem:double}
+A basis without $S$, $C$ and $T$ does not define $S$ with types.
+\end{lemma}
+
+\begin{proof}
+A step of $W$ replaces a factor $v$ of the word by $vv$, and the other steps keep the word. So
+which of $y$, $z$ occurs first never changes. In $F\,x\,y\,z$ it is $y$; in $x\,z\,(y\,z)$ it
+is $z$.
+\end{proof}
+
+\begin{lemma}[\lean{not\_tdefB\_noB}, \lean{not\_tdefS\_noSB}]\label{lem:arg}
+A basis without $B$ does not define $B$ with types. A basis without $S$ and $B$ does not define
+$S$ with types.
+\end{lemma}
+
+\begin{proof}
+An \emph{argument} is the right part $u$ of a subterm $f\,u$. For $B$: the term $x\,(y\,z)$ has
+one occurrence of each variable, and so has $F\,x\,y\,z$, so no step copies an argument that
+contains a variable. We claim that every argument contains at most one occurrence of a
+variable. This holds in $F\,x\,y\,z$. A step of $C$, $W$, $T$ or $I$ makes no new argument. A
+step of $S$ makes the argument $q\,u$ from the argument $q$ and a term $u$ without variables.
+A restricted step of $J$ makes $p\,w\,z$ from the argument $z$ and two terms without
+variables. No step changes the number of variables in an argument that contains the contracted
+redex. But $y\,z$ is an argument of $x\,(y\,z)$. For $S$ the claim is instead that every
+argument contains at most one distinct variable, as in~\citep{si5}; a step of $W$ may now copy
+a variable but joins no two, a restricted step of $J$ is as before, and $y\,z$ is an argument
+of $x\,z\,(y\,z)$.
+\end{proof}
+
+\begin{lemma}[\lean{not\_tdefC\_noBC}]\label{lem:swap}
+A basis without $B$ and $C$ does not define $C$ with types.
+\end{lemma}
+
+\begin{proof}
+As in Lemma~\ref{lem:arg} no step copies a variable and every argument contains at most one
+occurrence of a variable. A step of $S$, $W$, $I$ or $J$ keeps the word. A step
+$T\,p\,q\to q\,p$ exchanges the words of $p$ and $q$, each of at most one letter. If it changes
+the word, then $p$ and $q$ each contain a variable, so the redex lies in no argument: the term
+is $T\,p\,q\,u_1\cdots u_k$, and the step exchanges the first two letters of the word. The word
+has three letters throughout, so its last letter is always $z$; but $x\,z\,y$ ends in $y$.
+\end{proof}
+
+\begin{lemma}[\lean{not\_tdefW\_noCWT}]\label{lem:right}
+A basis without $C$, $W$ and $T$ does not define $W$ with types.
+\end{lemma}
+
+\begin{proof}
+The steps are of $S$, $B$, $I$ and restricted $J$. Say a term is \emph{sorted} if no
+combinator stands to the right of a variable. The term $F\,x\,y$ is sorted, with word $xy$.
+
+Let $t$ be sorted and $t\to t'$ a step that keeps the word. Then $t'$ is sorted. For $B$ and
+$I$ the leaves of $t'$ are those of $t$ in the same order, less one combinator. For
+$S\,p\,q\,u$ the term $u$ has no variable, so it has a combinator, so $p$ and $q$ have no
+variable and the redex has none. For $J\,p\,y\,z\,w$ the term $w$ has a combinator, so $z$ has
+no variable and again the redex has none.
+
+So while the word is $xy$ the term is sorted. The word must change, and it first changes in a
+step $S\,p\,q\,u\to p\,u\,(q\,u)$ where $u$ contains a variable. The term is sorted and $S$
+is a combinator, so no variable stands to the left of the redex: the word is $P\,Q\,U\,R$,
+where $P$, $Q$, $U$ are the words of $p$, $q$, $u$ and $R$ is the word to the right of the
+redex, and the new word is $P\,U\,Q\,U\,R$, with $U$ not empty. If $P$ is not empty then
+$q$, to the right of a variable, has no combinator, so $Q$ is not empty; then $P\,Q\,U$ has
+three letters, which is false. So $P$ is empty, $Q\,U\,R=xy$, and the new word $U\,Q\,U\,R$
+is one of $xxy$, $xyxy$, $yxy$. None is $xyy$, each has at least three letters, and each later
+step keeps the word or makes it longer. So the word is never $xyy$, the word of $x\,y\,y$.
+\end{proof}
+
+\section{Matrices}\label{sec:matrix}
+
+A \emph{matrix} is a finite set $V$ with a binary operation $\imp$ and a subset $D$ such that
+$u\in D$ and $u\imp v\in D$ imply $v\in D$. A type is \emph{valid} in it if its value lies in
+$D$ for every assignment of elements of $V$ to its atoms.
+
+\begin{lemma}[\lean{Mat.sound}]\label{lem:matrix}
+If the principal types of the combinators of $\cB$ are valid in a matrix, so is every type of
+every term over $\cB$. In the three-element chain of \L ukasiewicz, $V=\{0,\tfrac12,1\}$,
+$u\imp v=\min(1,1-u+v)$, $D=\{1\}$, the types of $B$, $C$, $T$, $I$ and $J$ are valid and those
+of $S$ and $W$ are not. So a basis without $S$ and $W$ defines neither with types.
+\end{lemma}
+
+\begin{proof}
+The first sentence is an induction on the term. The second is a finite computation. (The type
+of $J$ is valid because it is the type of the term $\lambda xyzw.\,z$, and the chain validates
+$a\imp b\imp a$.)
+\end{proof}
+
+The matrix argument gives more than the lemmas of Section~\ref{sec:six}: no term over the basis
+has the type, whatever the term does. Three further matrices do the same for other bases; the
+table does not need them.
+
+\begin{proposition}[\lean{matIJ\_valid}, \lean{matSWIJ\_valid}, \lean{matBIJ\_valid}]
+\label{prop:three}
+Let $V=\{\bot,u,e\}$, $D=\{e\}$, with $\bot\imp v=e$, $e\imp v=v$, $u\imp u=e$,
+$u\imp e=\bot$ and $u\imp\bot=q$.
+\begin{enumerate}
+\item For $q=e$ the valid types among the seven are those of $I$ and $J$. So no term over
+$\{I,J\}$ has the type of $S$, $B$, $C$, $W$ or $T$.
+\item For $q=\bot$ they are those of $S$, $W$, $I$ and $J$. So no term over $\{S,W,I,J\}$ has
+the type of $B$, $C$ or $T$.
+\item On the chain $0<\alpha<\beta<1$ let $\beta\beta=\beta$, $\beta\alpha=\alpha$,
+$\alpha\beta=\alpha\alpha=0$, with $1$ a unit and $0$ a zero, and let $v\imp w$ be the largest
+$u$ with $uv\le w$; $D=\{1\}$. The valid types are those of $B$, $I$ and $J$. So no term over
+$\{B,I,J\}$ has the type of $S$, $C$, $W$ or $T$.
+\end{enumerate}
+\end{proposition}
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{proposition}[the table as a table of logics; not in Lean]\label{prop:logic}
+For a basis $\cB$ let $L(\cB)$ be the set of types of terms over $\cB$: the least set of types
+that contains the principal types of the combinators of $\cB$ and is closed under substitution
+and under the rule that from $\sigma\imp\tau$ and $\sigma$ gives $\tau$. For $X$ other than $J$,
+the principal type of $X$ lies in $L(\cB)$ if and only if $\cB$ defines $X$ with types.
+\end{proposition}
+
+\begin{proof}
+If $\cB$ defines $X$ with types, the defining term has the type. Conversely let $F$ over $\cB$
+have the principal type of $X$, with distinct atoms. Give the variables the types of the
+arguments; then $F\,x_1\cdots x_n$ has an atom as its type. Each of the seven combinators is a
+simply typed $\lambda$-term and each step is at least one $\beta$-step of the translation, so
+the term has a normal form~\citep{hs08}. A normal term whose type is an atom has a variable at
+its head, since a combinator with fewer arguments than its rule needs has a type with an arrow;
+and in each of the six cases the arguments of that variable again have atoms as types. So the
+normal form has no combinators. No rule erases, so every $x_i$ occurs in it, and for each of the
+six types one such term exists: the right-hand side of the rule of $X$. Reduction is closed
+under substitution for the variables, so $F$ defines $X$.
+\end{proof}
+
+So Theorem~\ref{thm:table} decides, for each of the $128$ sets of the seven formulas of
+Table~\ref{tab:rules} taken as axiom schemes with detachment, which of the other formulas are
+theorems, except in the column of $J$. For $J$ the argument fails: the terms
+$x\,y\,(x\,w\,z)$ and $x\,w\,(x\,y\,z)$ both have the type $b$, so a term with the type of $J$
+need not define $J$. The formula of $J$ is a theorem of $L(\cB)$ when $\cB$ contains a set
+listed for $J$ in Theorem~\ref{thm:table}, and it is not one when $\cB\subseteq\{B,C,T,I\}$,
+where every theorem weighs $0$. The other cases for the formula of $J$ are open.
+
+\begin{remark}[What is new]\label{rem:new}
+[TO BE WRITTEN after the literature is read: condensed detachment and principal types
+(Meredith; Hindley and Meredith), Anderson and Belnap on relevant implication, Bunder, and
+Trigg, Hindley and Bunder. Until then this paper claims no novelty for any statement.]
+The weight is a count of occurrences of atoms with signs, and counts of this kind are standard
+in the study of implicational logics without weakening; we do not know a source for
+Lemma~\ref{lem:weight}. No search program was run for any part of this paper: the terms are
+those of~\citep{si4,si5}, and the matrices of Section~\ref{sec:matrix} were written by hand.
+\end{remark}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
+in \lean{Ski/TypedTable.lean} (types, typing, the terms, the matrices) and
+\lean{Ski/TypedWeight.lean} (the weight, the six invariants, the table).
+
+\begin{itemize}
+\item \emph{Authorship.} Claude Fable wrote the two modules and this paper. Google Gemini 4
+Neon, in a separate session of this research program, wrote \lean{WeakBases}, which defines the
+terms and steps used here. The weight and the six invariants were proposed in a brainstorming
+pass of the Claude Fable author on the six cases that three hand-made matrices had left open;
+each was re-derived by hand before it was put into Lean.
+\item \emph{Axioms and gate.} The two modules have $89$ theorems, all in the repository's
+\lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
+\lean{tdef7\_iff} uses both. The package builds with the modules.
+\item \emph{Statements.} \lean{TDef X bs} says: some term over \lean{bs} reduces as $X$ on all
+arguments, and has the type \lean{pt X a b c} for all types \lean{a}, \lean{b}, \lean{c}.
+\lean{tdef7\_iff} says that this holds if and only if the Boolean function \lean{tpos7} of $X$
+and the seven membership bits is true; \lean{tpos7} is the list of Theorem~\ref{thm:table}.
+In Lemma~\ref{lem:weight} Lean uses terms whose combinators carry their instances
+(\lean{ATerm}), and proves for one step (\lean{lift\_step}) that if all leaves of the result
+weigh at least $0$ then so do those of the source and the step is restricted. The weights are
+$k+1$ for atom $k$, and the instances of Table~\ref{tab:weights} use atoms $0,1,3$ for $S$,
+$0,0,2$ for $C$ and $0,2$ for $W$. In Lemma~\ref{lem:double} Lean keeps the first of $y$, $z$
+in the word. In Lemma~\ref{lem:right} the invariant is: the word is $xy$ and the term is
+sorted, or the word has at least three letters and is not $xyy$.
+\item \emph{Not in Lean.} Proposition~\ref{prop:logic} and the paragraph after it; the
+sentence after Definition~\ref{def:tdef}; the count $18$ and the criterion for the bases that
+define all seven, which a script computes from \lean{tpos7}; the types in
+Remark~\ref{rem:fail}, computed by a script; the description of the matrix in
+Proposition~\ref{prop:three}(3) as a residual, where Lean has the table of values.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

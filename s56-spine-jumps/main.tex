@@ -1,11 +1,11 @@
 %% S56: spine lengths along head runs of pure S (three terms and a family).
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as S1--S55.
-%% Sources: lean-ski master at 8488f9b (merge of #231; #227 is cab61ca): Ski/SDynamicsMin.lean (#216, 53 theorems),
+%% Sources: lean-ski master at 364753d (merge of #232; #231 is 8488f9b, #227 is cab61ca; SpineConsecutive and SDynamicsSharp are listed below): Ski/SDynamicsMin.lean (#216, 53 theorems),
 %%   Ski/SDynamicsGrowth.lean (#227, 64 theorems), both by the Google Gemini 4 Neon author (kiri).
 %%   Binder-level digest with proof traces: notes/SDYN-DIGEST.md of the program (not in this repo).
 %% Paper-to-Lean map (binders read; namespaces SDynamicsMin = M, SDynamicsGrowth = G):
 %%   prop:seven ...... M.no_bot_le_seven, M.le_seven_has_hnf; HnfSound.sound_head, HnfS.no_hnf_of_bot
-%%                     (the head-run form is a COMPOSITION, not one Lean theorem); M.w8_fold
+%%                     (head-run form: SDynamicsSharp.le_seven_eventually_constant, 364753d); M.w8_fold
 %%   lem:ten ......... M.w8_block10 (statement: endpoints and "jump <= 2"; the list of lengths is
 %%                     inside the proof only)
 %%   lem:unwind ...... M.w8_unwind (statement: "jump <= 2", L' without length)
@@ -32,9 +32,9 @@
 %%   lem:gaps ........ NOT Lean as one lemma; each of the three non-periodicity theorems proves it inline
 %% CAREFUL (docstrings and the assignment summary claim more than the binders):
 %%   "sharp 8-leaf minimum for non-periodic head reduction": Lean has (<= 7 leaves => HasHnf) and
-%%     (w8: fold 36, differences not eventually periodic).  No theorem about periodicity below 8.
-%%   "unique spike": only inside each stage; nothing about steps before 104 / 19 / 49.
-%%   "gaps 92, 188, ...": 49 is not shown to be a +3 jump; proved gaps start at 188.
+%%     (w8: fold 36, differences not eventually periodic).  Below 8: SDynamicsSharp.le_seven_eventually_periodic (364753d).
+%%   "unique spike": only inside each stage; nothing about steps before 104 / 19 (e11: superseded by SDynamicsSharp.e11_isSpike3_iff).
+%%   "gaps 92, 188, ...": superseded by SDynamicsSharp (e11_entry49_is_spike3, e11_isSpike3_iff), 364753d.
 %%   "dichotomy", "exact minimum", "maximally avoiding": the lower bound (prop:two) was found BY
 %%     HAND by the Wizard review from the proof of spine_len_parity_both, and is in Lean since
 %%     2026-12-30: SpineConsecutive.{spine_len_consecutive, spine_len_two_residues,
@@ -160,7 +160,7 @@ each of them and rejects $w_8$; these are $198$ evaluations, and the automaton i
 correct~\citep{s1}.
 \end{proof}
 
-So eight is the least number of leaves of a term without head normal form. Fifteen terms with
+So eight is the least number of leaves of a term without head normal form. Exactly fifteen terms with
 eight leaves have none (\lean{bot8Terms\_eq\_filter}, \lean{mem\_bot8Terms}); $w_8$ is one of them, and
 $S\,(S\,S)\,S\,S\,S\,S\,S$ is another, which reaches $w_8$ in one step (\lean{bot8\_orbit\_merges}). The seven-leaf term
 $S\,S\,S\,(S\,S)\,S\,S$ is one of the two smallest terms without a normal form~\citep{s18}; it has
@@ -663,7 +663,7 @@ of the automaton; \lean{HnfS.no\_hnf\_of\_bot} proves that this state means what
 that for a term built from $S$ the state is rejecting exactly when the head run never stops. Lean defines
 \lean{W m} as \lean{Wm (m - 2)}; this term is our $W_m$ for $m\ge2$. Our $h_m$ is
 \lean{u2\_8 m}.
-\item \emph{Narrower forms.} The three non-periodicity theorems are stated for $(d_n^+)$, as
+\item \emph{Narrower forms.} That the head run of a term with at most seven leaves ends is stated as: from some step on, \lean{orb} is constant; no head step fixes a term. The three non-periodicity theorems are stated for $(d_n^+)$, as
 differences of natural numbers; the one for $e_{11}$ indexes the differences by $n-1$, which
 changes only the bound~$N$. The Lean statements of Lemmas~\ref{lem:ten} and~\ref{lem:unwind} say
 only that the jumps are at most $2$; that of Theorem~\ref{thm:w8stage} gives the first jump and
@@ -675,7 +675,7 @@ here are in the proofs. Corollary~\ref{cor:pad} is in Lean in the language of ob
 (\lean{spineModAut\_eval} translates), with a second clause that is
 \lean{spineModAut\_not\_outConst}.
 \item \emph{Computations.} Lean's kernel evaluates the automaton on the $197$ terms of
-Proposition~\ref{prop:seven}, on $w_8$, $w_{11}$ and $e_{11}$, and on the five blocks of
+Proposition~\ref{prop:seven}, on the $429$ terms with eight leaves, on $w_8$, $w_{11}$ and $e_{11}$, and on the five blocks of
 Theorem~\ref{thm:W}(b); it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$ of
 $e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
 \item \emph{Proposition~\ref{prop:two}.} Lean has it as three statements (the fourth module proves the first two again, as \lean{two\_consecutive\_spine\_lengths} and \lean{spine\_len\_mod\_ge\_two\_residues}): two steps with spine lengths $\ell$ and $\ell+1$ (\lean{spine\_len\_consecutive}); two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
@@ -686,7 +686,7 @@ the counts $197$ and $198$; the bounds
 $d\le2$ of Theorems~\ref{thm:w8} and~\ref{thm:e11} and the first clause of
 Theorem~\ref{thm:w11}(d) as statements about the whole run (each is a stage theorem composed with
 a theorem that locates the stages); ``exactly'' in the sentence after Theorem~\ref{thm:w8};
-the jump of $e_{11}$ at step~$0$; that the fifteen listed terms are distinct (a kernel computation of ours, not in the repository); the number of arguments that
+the spine lengths of $e_{11}$ in its first ten steps, and the bound $2$ on its jumps from step $10$ to step $47$ (Lean states only that no jump before the one into $t_{49}$ is $3$); that the fifteen listed terms are distinct and have eight leaves each, and the count $429$ (kernel computations of ours, not in the repository); the number of arguments that
 a stage of $w_8$ adds; the second sentence of Lemma~\ref{lem:fib} as one
 statement (Lean has it for even indices and a shift); the
 remarks on $w_{11}$ and the census of~\citep{s53};

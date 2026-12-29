@@ -1,7 +1,7 @@
 %% SI6: the seven-combinator table with simple types.  Sixth paper of the SI-series.
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/TypedTable.lean and Ski/TypedWeight.lean, branch skiadj/typed-table,
-%%   commit 1d44062 (lean-ski draft PR #225; NOT yet on master).
+%%   commit 1d44062 (on master since lean-ski #225, merge dd42494).
 %% Paper-to-Lean map (binders read at the commit):
 %%   def:tdef ........ TypedTable.Ty, pt, HasTy, TyAs, Beh, Impl, TDef
 %%   thm:table ....... TypedTable.tdef7_iff (tpos7, tneg7, tpos7_sound, tneg7_sound)
@@ -29,7 +29,7 @@
 %% REVIEW: Wizard on Lean 63a1394 (sound); Wizard on paper dcb489e (minor; applied); Grammarian (applied).
 %% REVIEW 2: Witchhunter on 4e980e6: minor revision (count invariant needs "nor weakening"; the weaker
 %%   notion with instances; Lemma weight tag; counts tag; Rosser; authorship caveat). Applied.
-%% TODO before merge: lean commit on master; Hub line.
+%% Glossary and README entries added 2026-12-29 (not independently reviewed).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -471,7 +471,8 @@ not claim that they are new.
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
 in \lean{Ski/TypedTable.lean} (types, typing, the terms, the matrices) and
-\lean{Ski/TypedWeight.lean} (the weight, the six invariants, the table).
+\lean{Ski/TypedWeight.lean} (the weight, the six invariants, the table). Both are on
+\lean{master}.
 
 \begin{itemize}
 \item \emph{Authorship.} Claude Fable wrote the two modules and this paper. Google Gemini 4

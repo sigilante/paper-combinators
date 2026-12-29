@@ -35,9 +35,12 @@
 %%     (w8: fold 36, differences not eventually periodic).  No theorem about periodicity below 8.
 %%   "unique spike": only inside each stage; nothing about steps before 104 / 19 / 49.
 %%   "gaps 92, 188, ...": 49 is not shown to be a +3 jump; proved gaps start at 188.
-%%   "dichotomy", "exact minimum", "maximally avoiding": no lower bound is in Lean.  The paper
-%%     proves one BY HAND (prop:two: two consecutive spine lengths on every endless run), found by
-%%     the Wizard review from the proof of spine_len_parity_both and rechecked by skiadj.
+%%   "dichotomy", "exact minimum", "maximally avoiding": the lower bound (prop:two) was found BY
+%%     HAND by the Wizard review from the proof of spine_len_parity_both, and is in Lean since
+%%     2026-12-30: SpineConsecutive.{spine_len_consecutive, spine_len_two_residues,
+%%     two_residues_consecutive, W_both_residues, W_steps_zero_one, endless_iff}; link to S18:
+%%     {w8_link, w8_link_iter, w8_linkChain, w8_follows_B, w8_phase_start, w8_phase_after_stage,
+%%     x_eq_U8}; closed forms: {stageStep8_closed, expStageStep_closed}.
 %%   The three non-periodicity theorems use truncated subtraction; G indexes differences by n-1.
 %% OVERLAP: S18 has the run of w8 by hand (its a = our x, its x_j = our U_{j+1}, phase j of 2j+23
 %%   steps).  S53 has w12 (mod 3).  S54 has the observers.  This paper claims none of that.
@@ -102,7 +105,7 @@ eleven-leaf term has stages of $96\cdot2^m-4$ steps; each ends in a jump of $3$,
 in it exceeds $2$. In these three runs the differences of consecutive spine lengths are not
 eventually periodic. Every endless head run shows two consecutive spine lengths, so it takes at
 least two residues mod~$m$; for every $m\ge3$ a term with $2m+9$ leaves takes exactly two.
-Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements. We do not show that eleven leaves are needed for stages of
+Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. We do not show that eleven leaves are needed for stages of
 exponential length.
 \end{abstract}
 \maketitle
@@ -494,7 +497,7 @@ know what other rates occur.
 The three runs above each come from one term. Here we show that every endless run takes at least
 two residues mod~$m$, and give, for every $m\ge3$, a term whose run takes exactly two.
 
-\begin{proposition}[\lean{spine\_len\_consecutive}, \lean{spine\_len\_two\_residues}]\label{prop:two}
+\begin{proposition}[\lean{spine\_len\_consecutive}, \lean{spine\_len\_two\_residues}, \lean{two\_residues\_consecutive}]\label{prop:two}
 Along every endless head run two consecutive integers occur as spine lengths. So for every
 $m\ge2$ the spine length takes at least two residues mod~$m$, and if it takes exactly two they
 are consecutive.
@@ -514,7 +517,7 @@ consecutive spine lengths by induction, and ours shows them with $2+\len{\vL}$ a
 
 The two parities follow; the proof is that of the Lean theorem for the parities
 (\lean{FireUnbounded.spine\_len\_parity\_both}), which peels the first argument in the same way
-and compares the same lengths; \lean{spine\_len\_consecutive} keeps them exact. The proposition answers a question left in~\citep{s53}: no endless run
+and compares the same lengths mod~$2$; \lean{spine\_len\_consecutive} compares them exactly. The proposition answers a question left in~\citep{s53}: no endless run
 omits two of the three residues mod~$3$. Corollary~\ref{cor:pad} below answers the other question
 left there: for every $m\ge3$, every residue mod~$m$ is omitted by some endless run.
 
@@ -630,17 +633,16 @@ The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean
 \lean{master}, in \lean{Ski/SDynamicsMin.lean} ($53$ theorems; Sections~\ref{sec:w8}
 and~\ref{sec:w11}), \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\ref{sec:e11}
 and~\ref{sec:W}) and \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
-Proposition~\ref{prop:two}, the link to~\citep{s18} and the closed forms).
+Proposition~\ref{prop:two}, the link to~\citep{s18}, the closed forms, and the occurrence of both
+residues in Theorem~\ref{thm:W}).
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
 research program, chose the three terms and the family and wrote the first two modules; the commits name only the human
 committer, so this attribution rests on the sessions' own records. The Claude Fable
-author wrote the third module, after the first version of this paper, and none of the first two. It compared every numbered statement with the Lean statement; the
+author wrote the third module and neither of the first two. It compared every numbered statement with the Lean statement. Proposition~\ref{prop:two} and the link to~\citep{s18} were found and proved by hand in review passes of the Claude Fable author, and then mechanized in the third module; the proof of the first sharpens that of \lean{FireUnbounded.spine\_len\_parity\_both}. The other
 proofs printed here were rewritten from a reading of the Lean proofs and redone by hand in
-review, not compared with the Lean proofs line by line. Proposition~\ref{prop:two}
-and the link to~\citep{s18} came out of review passes of the Claude Fable author, by hand; the first
-sharpens the proof of \lean{FireUnbounded.spine\_len\_parity\_both}. Both were then mechanized in the third module.
+review, not compared with the Lean proofs line by line.
 \item \emph{Axioms and gate.} Every theorem of the three modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
 Fable author built the package at commit \lean{8cd6d01}, which \lean{\leancommit} contains, and printed the axioms of eighteen of the $22$ theorems of the third module and of
@@ -648,7 +650,7 @@ Fable author built the package at commit \lean{8cd6d01}, which \lean{\leancommit
 \lean{w11\_not\_eventually\_periodic}, \lean{w11\_avoids\_mod5\_all\_residues},
 \lean{e11\_stage\_step}, \lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic},
 \lean{W\_only\_two\_residues\_mod\_m} and \lean{spineModAut\_has\_non\_collapsing\_eternal\_all};
-each uses those two and no other.
+none uses an axiom other than those two.
 \item \emph{Names.} In Lean the head run is \lean{FireSemidec.orb} and the spine length is
 \lean{FireUnbounded.spineLen}. ``No head normal form'' is \lean{fold t = 36}, the rejecting state
 of the automaton; \lean{HnfS.no\_hnf\_of\_bot} proves that this state means what it says, and
@@ -671,6 +673,7 @@ here are in the proofs. Corollary~\ref{cor:pad} is in Lean in the language of ob
 Proposition~\ref{prop:seven}, on $w_8$, $w_{11}$ and $e_{11}$, and on the five blocks of
 Theorem~\ref{thm:W}(b); it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$ of
 $e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
+\item \emph{Proposition~\ref{prop:two}.} Lean has it as three statements: two steps with spine lengths $\ell$ and $\ell+1$ (\lean{spine\_len\_consecutive}); two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
 \item \emph{Not in Lean.} The following are by hand:
 Lemma~\ref{lem:gaps} as a separate statement, and its last clause, on $(d_n)$ and
 $(\ell(t_n))$; the first clause of Proposition~\ref{prop:seven} for head runs, as one statement;
@@ -683,7 +686,6 @@ a stage of $w_8$ adds; the second sentence of Lemma~\ref{lem:fib} as one
 statement (Lean has it for even indices and a shift); the
 remarks on $w_{11}$ and the census of~\citep{s53};
 and Section~\ref{sec:open}.
-\item \emph{Proposition~\ref{prop:two} in Lean.} It is in Lean as three statements: two steps with spine lengths $\ell$ and $\ell+1$; two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
 \item \emph{Not checked.} We did not rerun the census of~\citep{s53}, and we did not
 reread \lean{Ski/SmallestDivergent.lean} beyond the statements named above. We did not read the
 literature outside this series for Proposition~\ref{prop:seven} or for the runs, and we claim no

@@ -52,6 +52,8 @@
 %%   Ski/SmallestDivergent.lean cited, provenance of prop:two, by-hand items named in the abstract).
 %% 2026-12-30: prop:two, the 25-step link, the closed forms and both residues of W_m mechanized in
 %%   Ski/SpineConsecutive.lean (skiadj; lean-ski #231, merged as 8488f9b; Wizard
+%% 2026-12-30 (later): Ski/SDynamicsSharp.lean (kiri, lean-ski #232, 364753d) cited for prop:seven's
+%%   head runs, the 15 eight-leaf terms and e11_isSpike3_iff; binders read, axioms of nine printed.
 %%   on da56a03: sound; Witchhunter on 8cd6d01: accepted).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
@@ -64,7 +66,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{8488f9b}
+\newcommand{\leancommit}{364753d}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -147,7 +149,7 @@ $(d_n)$ or of $(\ell(t_n))$ is one of $(d^+_n)$.
 
 \section{Seven leaves, and the eight-leaf term}\label{sec:w8}
 
-\begin{proposition}[\lean{no\_bot\_le\_seven}, \lean{le\_seven\_has\_hnf}, \lean{w8\_fold}]\label{prop:seven}
+\begin{proposition}[\lean{no\_bot\_le\_seven}, \lean{le\_seven\_has\_hnf}, \lean{le\_seven\_eventually\_constant}, \lean{w8\_fold}]\label{prop:seven}
 Every term with at most seven leaves has a head normal form, and its head run ends. The term
 $w_8=S\,S\,S\,(S\,S)\,S\,S\,S$, with eight leaves, has none.
 \end{proposition}
@@ -158,7 +160,9 @@ each of them and rejects $w_8$; these are $198$ evaluations, and the automaton i
 correct~\citep{s1}.
 \end{proof}
 
-So eight is the least number of leaves of a term without head normal form. The seven-leaf term
+So eight is the least number of leaves of a term without head normal form. Fifteen terms with
+eight leaves have none (\lean{bot8Terms\_eq\_filter}, \lean{mem\_bot8Terms}); $w_8$ is one of them, and
+$S\,(S\,S)\,S\,S\,S\,S\,S$ is another, which reaches $w_8$ in one step (\lean{bot8\_orbit\_merges}). The seven-leaf term
 $S\,S\,S\,(S\,S)\,S\,S$ is one of the two smallest terms without a normal form~\citep{s18}; it has
 the head normal form $S\,A'\,B'$, where $B'$ has no head normal form, and~\citep{s18} gives
 the head run of $B'$ in closed form. (These two terms are called $A$ and $B$ in~\citep{s18}; we
@@ -486,7 +490,7 @@ So $\varepsilon_m=96\cdot2^m-4m-47$ (\lean{expStageStep\_closed}). In the first 
 $4,3,3,4,3,4,4,5,4,4,4$, and by Lemmas~\ref{lem:six}--\ref{lem:four} the jumps from step $10$ to
 step $49$ are at most $2$ except the last, which is $3$. So along the whole run the jumps of $3$
 are exactly the jumps into $t_{\varepsilon_m}$, $m\ge0$; successive ones are $92,188,380,\dots$
-steps apart. Lean has this from $\varepsilon_1$ on. Each stage adds $48\cdot2^m-7$ arguments in
+steps apart. In Lean this is \lean{e11\_isSpike3\_iff}: for $n\ge1$ the jump into $t_n$ is $3$ exactly when $n=\varepsilon_m$ for some~$m$. Each stage adds $48\cdot2^m-7$ arguments in
 $96\cdot2^m-4$ steps, so the spine length grows by about one for every two steps. In the runs of
 Sections~\ref{sec:w8} and~\ref{sec:w11} and in that of~\citep{s53} the stage lengths are linear
 in the number of the stage; here the stage length plus $4$ doubles from stage to stage. We do not
@@ -632,20 +636,21 @@ not that a term of that shape first appears at step~$k$.
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit} of
 \lean{master}, in \lean{Ski/SDynamicsMin.lean} ($53$ theorems; Sections~\ref{sec:w8}
 and~\ref{sec:w11}), \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\ref{sec:e11}
-and~\ref{sec:W}) and \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
+and~\ref{sec:W}), \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
 Proposition~\ref{prop:two}, the link to~\citep{s18}, the closed forms, and the occurrence of both
-residues in Theorem~\ref{thm:W}).
+residues in Theorem~\ref{thm:W}) and \lean{Ski/SDynamicsSharp.lean} ($19$ theorems; the head runs
+of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run).
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-research program, chose the three terms and the family and wrote the first two modules; the commits name only the human
+research program, chose the three terms and the family and wrote the first two modules and the fourth; the commits name only the human
 committer, so this attribution rests on the sessions' own records. The Claude Fable
-author wrote the third module and neither of the first two. It compared every numbered statement with the Lean statement. Proposition~\ref{prop:two} and the link to~\citep{s18} were found and proved by hand in review passes of the Claude Fable author, and then mechanized in the third module; the proof of the first sharpens that of \lean{FireUnbounded.spine\_len\_parity\_both}. The other
+author wrote the third module and none of the others. It compared every numbered statement with the Lean statement. Proposition~\ref{prop:two} and the link to~\citep{s18} were found and proved by hand in review passes of the Claude Fable author, and then mechanized in the third module; the proof of the first sharpens that of \lean{FireUnbounded.spine\_len\_parity\_both}. The other
 proofs printed here were rewritten from a reading of the Lean proofs and redone by hand in
 review, not compared with the Lean proofs line by line.
-\item \emph{Axioms and gate.} Every theorem of the three modules is listed in the repository's
+\item \emph{Axioms and gate.} Every theorem of the four modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
-Fable author built the package at commit \lean{8cd6d01}, which \lean{\leancommit} contains, and printed the axioms of eighteen of the $22$ theorems of the third module and of
+Fable author built the package at commit \lean{\leancommit} and printed the axioms of eighteen of the $22$ theorems of the third module (at commit \lean{8cd6d01}, which \lean{\leancommit} contains), of nine of the fourth, and of
 \lean{min\_nonperiodic\_size\_eight}, \lean{w8\_stage\_step}, \lean{w11\_avoids\_mod5},
 \lean{w11\_not\_eventually\_periodic}, \lean{w11\_avoids\_mod5\_all\_residues},
 \lean{e11\_stage\_step}, \lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic},
@@ -673,15 +678,15 @@ here are in the proofs. Corollary~\ref{cor:pad} is in Lean in the language of ob
 Proposition~\ref{prop:seven}, on $w_8$, $w_{11}$ and $e_{11}$, and on the five blocks of
 Theorem~\ref{thm:W}(b); it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$ of
 $e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
-\item \emph{Proposition~\ref{prop:two}.} Lean has it as three statements: two steps with spine lengths $\ell$ and $\ell+1$ (\lean{spine\_len\_consecutive}); two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
+\item \emph{Proposition~\ref{prop:two}.} Lean has it as three statements (the fourth module proves the first two again, as \lean{two\_consecutive\_spine\_lengths} and \lean{spine\_len\_mod\_ge\_two\_residues}): two steps with spine lengths $\ell$ and $\ell+1$ (\lean{spine\_len\_consecutive}); two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
 \item \emph{Not in Lean.} The following are by hand:
 Lemma~\ref{lem:gaps} as a separate statement, and its last clause, on $(d_n)$ and
-$(\ell(t_n))$; the first clause of Proposition~\ref{prop:seven} for head runs, as one statement;
+$(\ell(t_n))$;
 the counts $197$ and $198$; the bounds
 $d\le2$ of Theorems~\ref{thm:w8} and~\ref{thm:e11} and the first clause of
 Theorem~\ref{thm:w11}(d) as statements about the whole run (each is a stage theorem composed with
-a theorem that locates the stages); ``exactly'' in the sentences after Theorems~\ref{thm:w8}
-and~\ref{thm:e11}, and the jumps of $e_{11}$ before $\varepsilon_1$; the number of arguments that
+a theorem that locates the stages); ``exactly'' in the sentence after Theorem~\ref{thm:w8};
+the jump of $e_{11}$ at step~$0$; that the fifteen listed terms are distinct (a kernel computation of ours, not in the repository); the number of arguments that
 a stage of $w_8$ adds; the second sentence of Lemma~\ref{lem:fib} as one
 statement (Lean has it for even indices and a shift); the
 remarks on $w_{11}$ and the census of~\citep{s53};

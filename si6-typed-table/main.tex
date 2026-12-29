@@ -73,9 +73,10 @@ defining term must also have the principal simple type of the combinator. We dec
 cases. With types, $J$ adds nothing: a set defines a combinator other than $J$ exactly when
 the set without $J$ does. So $\{I,J\}$, Church's basis for the terms that erase nothing, defines
 none of the other five, and $84$ of the $170$ definitions of the untyped table are lost. The
-proof gives each type an integer weight. The weight shows that whenever a typed $J$ is
-contracted on the way to a term without combinators, three of its four arguments contain no
-variable; six short invariants on the order of the variables then finish the table. The
+proof gives each type an integer weight. The weight shows that in a typed definition of $S$,
+$B$, $C$, $W$ or $T$, whenever $J$ is contracted on the way to the right-hand side at variables,
+three of its four arguments contain no variable. Six short invariants on the variables, one
+three-valued matrix and the negative results of the fifth paper then finish the table.
 Lean~4 checks the criteria and the counts, except the count of the sets that define all seven.
 A further argument, by hand, reads the table as
 one of logics: for each of the $128$ sets of the seven types taken as axioms with detachment,
@@ -117,7 +118,8 @@ principal type of $X$.
 \end{definition}
 
 A term that defines $X$ has no type more general than the principal type of $X$, because types
-are preserved by steps. So the definition asks for the most general type that such a term can have.
+are preserved by steps and the type in Table~\ref{tab:rules} is the principal type of
+$\lambda x_1\cdots x_n.\,r$. So the definition asks for the most general type that such a term can have.
 
 \begin{theorem}[\lean{TypedTable.tdef7\_iff}]\label{thm:table}
 A basis $\cB$ defines a combinator with types if and only if $\cB$ contains one of the sets
@@ -156,7 +158,8 @@ $T$ with $C,T\notin\cB$ (Lemma~\ref{lem:word});
 $W$ with $S,W\notin\cB$ (Lemma~\ref{lem:matrix}) or $C,W,T\notin\cB$ (Lemma~\ref{lem:right});
 $S$ with $S,B\notin\cB$ (Lemma~\ref{lem:arg}), $S,W\notin\cB$ (Lemma~\ref{lem:matrix}) or
 $S,C,T\notin\cB$ (Lemma~\ref{lem:double}).
-That these cover every basis that contains no listed set is a check of $128\times 7$ cases.
+These cover every basis that contains no listed set: each list of absences is the negation of
+one line of the theorem, less the cases of~\citep{si5}.
 \end{proof}
 
 \section{The terms that keep their types}\label{sec:terms}
@@ -171,17 +174,20 @@ types.
 
 \begin{proof}
 Each is a computation of a principal type; the last sentence holds because the replaced
-combinator is used only through instances of its principal type. In Lean:
+combinator is used only through instances of its principal type. Lean proves that each term
+has every instance of the type; that it has no more general type is the remark after
+Definition~\ref{def:tdef}. In Lean:
 \lean{T\_ci\_ty}, \lean{C\_bt\_ty}, \lean{W\_sc\_ty}, \lean{W\_st\_ty}, \lean{S\_of\_ty},
 \lean{J\_of2\_ty}.
 \end{proof}
 
 \begin{remark}\label{rem:fail}
-The terms of~\citep{si4,si5} that use $J$ lose their types. The term $J\,I\,I$ defines $T$, and its principal type is
+The terms of~\citep{si4,si5} from $I$, $J$ and from $T$, $J$ lose their types. The term $J\,I\,I$ defines $T$, and its principal type is
 $a\imp(a\imp a)\imp a$, an instance of the type of $T$ and not the type itself. The term $J\,T$
 has no type: the first argument of $J$ needs a type $\sigma\imp\tau\imp\tau$, and the type of
 $T$ would give $\tau=\sigma\imp\tau$. So the term $J\,T\,(J\,T)\,(J\,T)$ for $C$ has no type,
-nor has any term built on it. This shows only that these terms fail. The rest of the paper
+nor has any term built on it. The term of~\citep{si5} for $W$ from $C$ and $J$ has no type
+either. This shows only that these terms fail. The rest of the paper
 shows that, for the other six combinators, $J$ never helps.
 \end{remark}
 
@@ -295,7 +301,8 @@ reduce to it.
 
 For $S$ the claim is instead that every
 argument contains at most one distinct variable, as in~\citep{si5}; a step of $W$ may now copy
-a variable but joins no two, a restricted step of $J$ is as before, and $y\,z$ is an argument
+a variable but joins no two, a restricted step of $J$ is as before, no step changes the set
+of variables of an argument that contains the contracted redex, and $y\,z$ is an argument
 of $x\,z\,(y\,z)$.
 \end{proof}
 
@@ -405,7 +412,8 @@ contains a set listed for $J$ in Theorem~\ref{thm:table}. Otherwise $J\notin\cB$
 three cases holds. If $S,W\notin\cB$, no step copies, so $x$ occurs once in $N$. If
 $C,T\notin\cB$, the steps are of $S$, $B$, $W$, $I$ and each keeps the last letter of the word,
 which is $w$; but $N$ ends in $z$. If $B\notin\cB$: $z$ occurs once throughout. Let $A$ be the
-largest argument that contains $z$, when there is one. We claim that each of $x$, $y$, $w$
+largest argument that contains $z$. There is one: otherwise $z$, whose type is an atom, would
+be the whole term, but $x$ occurs. We claim that each of $x$, $y$, $w$
 occurs outside $A$. In $F\,x\,y\,z\,w$ this holds, with $A=z$. A step inside $A$ or apart from
 it keeps the claim. In any other step the redex lies in no argument that contains $z$, so $A$ is
 one of the arguments of the contracted combinator, and not the one that $S$ or $W$ copies. The
@@ -426,8 +434,9 @@ this reading is the proposition, which is proved here by hand only.
 [TO BE WRITTEN after the literature is read: condensed detachment and principal types
 (Meredith; Hindley and Meredith), Anderson and Belnap on relevant implication, Bunder, and
 Trigg, Hindley and Bunder. Until then this paper claims no novelty for any statement.]
-The weight is a count of occurrences of atoms with signs, and counts of this kind are standard
-in the study of implicational logics without weakening.
+The weight is a count of occurrences of atoms with signs. We expect that counts of this kind
+are known in the study of implicational logics without weakening; we have not yet looked for a
+source.
 \end{remark}
 
 \section{Verification}\label{sec:verif}
@@ -440,7 +449,7 @@ in \lean{Ski/TypedTable.lean} (types, typing, the terms, the matrices) and
 \item \emph{Authorship.} Claude Fable wrote the two modules and this paper. Google Gemini 4
 Neon, in a separate session of this research program, wrote \lean{WeakBases}, which defines the
 terms and steps used here. The Claude Fable author proposed the weight and the six invariants
-while brainstorming on the cases that the matrices of Proposition~\ref{prop:three} had left
+while brainstorming on the cases that the matrices of Section~\ref{sec:matrix} had left
 open; each was re-derived by hand before it was put into Lean. No search program was run for
 any part of this paper: the terms are those of~\citep{si4,si5}, and the matrices of
 Section~\ref{sec:matrix} were written by hand.
@@ -462,7 +471,8 @@ occurs first in the word. In Lemma~\ref{lem:right} the invariant is: the word is
 sorted, or the word has at least three letters and is not $xyy$.
 \item \emph{Not in Lean.} Proposition~\ref{prop:logic} and the paragraph after it, including
 normalization and all three cases for $J$; the
-sentence after Definition~\ref{def:tdef}; the count $18$ and the criterion for the bases that
+sentence after Definition~\ref{def:tdef}, and with it the word ``exactly'' in
+Proposition~\ref{prop:terms}; the count $18$ and the criterion for the bases that
 define all seven, which a script computes from \lean{tpos7}; the types in
 Remark~\ref{rem:fail}, computed by a script; the description of the matrix in
 Proposition~\ref{prop:three}(3) as a residual, where Lean has the table of values.

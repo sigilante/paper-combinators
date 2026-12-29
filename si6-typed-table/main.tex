@@ -24,10 +24,11 @@
 %% HOW FOUND: positives by type inference on the SI4/SI5 terms; three matrices by hand; the weight
 %%   and the six invariants were proposed in one brainstorming pass (Poet) on the six undecided
 %%   maximal cases, re-derived by hand, then put into Lean.  No search program was run.
-%% PRIOR WORK, how far read (2026-12-29): Megill--Bunder 1996 (downloaded, read); Kuznetsov--Morrill--
-%%   Valentin 2017 (downloaded, the passage on van Benthem's count); SEP "Combinatory Logic" secs 1.2,
-%%   2.1, 2.3, 3.1 (fetched); Hindley--Meredith 1990 extract only (paywall).  NOT read: Bunder NDJFL 1993
-%%   and TCS 1996, Trigg--Hindley--Bunder 1994 (all refused the download), Anderson--Belnap, van Benthem.
+%% PRIOR WORK, how far read (2026-12-29): Megill--Bunder 1996, Hindley NDJFL 1993 (PDF in refs/),
+%%   Kuznetsov--Morrill--Valentin 2017 (the passage on van Benthem's count); SEP "Combinatory Logic"
+%%   secs 1.2, 2.1, 2.3, 3.1; Hindley--Meredith 1990 extract only (paywall).  NOT read (no access):
+%%   Hindley--Meredith in full, Bunder TCS 1996, Trigg--Hindley--Bunder 1994, Meyer--Bunder, Bunder's
+%%   handbook chapter, Anderson--Belnap, Church 1951, van Benthem 1991.
 %% REVIEW: Wizard on Lean 63a1394 (sound); Wizard on paper dcb489e (minor; applied); Grammarian (applied).
 %% REVIEW 2: Witchhunter on 4e980e6: minor revision (count invariant needs "nor weakening"; the weaker
 %%   notion with instances; Lemma weight tag; counts tag; Rosser; authorship caveat). Applied.
@@ -453,22 +454,31 @@ That the principal types of combinators are axiom schemes, and that detachment w
 substitution computes the types of terms, is the setting of Hindley and
 Meredith~\citep{hm90}; Megill and Bunder~\citep[\S2]{mb96} state it. The survey~\citep{sep-cl} states the correspondence between the
 implicational logic $R_\to$ and the typed terms over $\{B,C,W,I\}$, and calls $\{I,J\}$ an
-equivalent basis, which it is without types; it gives $J$ no type. Megill and
+equivalent basis, which it is without types; it gives $J$ no type. Hindley~\citep{hindley93}
+recalls, with a reference to Anderson and Belnap, that $R_\to$ has the axioms of $B$, $C$, $I$,
+$W$ and that its theorems are exactly the types of the terms that erase nothing. Since $I$ and
+$J$ define all such terms without types, one might expect their two types to be axioms for
+$R_\to$; by Proposition~\ref{prop:logic} they are not, and prove none of the other five
+formulas. Megill and
 Bunder~\citep{mb96} study logics weaker than that of $B$, $B'$, $I$, $W$ whose axioms, like the
 type of $J$, have a variable that occurs more than twice, and show for one of them that the formulas of $B$ and $B'$ are
 not derivable. The weight is a count of the occurrences of atoms with signs. For calculi with
 neither contraction nor weakening such a count is van Benthem's~\citep{vb91}, which we know from~\citep{kmv17}: in a
 theorem each atom has as many positive as negative occurrences. That is our case
-$\cB\subseteq\{B,C,T,I\}$, where every theorem weighs $0$. Here $S$, $W$ and $J$ are not
+$\cB\subseteq\{B,C,T,I\}$, where every theorem weighs $0$. An older count for the same case
+is the $2$-property, that each variable occurs exactly twice; \citep{hindley93} proves that
+detachment preserves it and credits the first published proof to Belnap and the idea to
+Ja\'skowski. Here $S$, $W$ and $J$ are not
 balanced, and the argument uses the sign of the weight in place of balance.
 
 In what we read we found neither Theorem~\ref{thm:table}, nor the statement that $J$ adds
-nothing with types, nor Lemma~\ref{lem:weight}. We read \citep{mb96} and \citep{kmv17} in the
-downloaded texts, the sections of~\citep{sep-cl} on $J$, on bases and on types, and of
-\citep{hm90} only the opening extract. We did not read: the rest of~\citep{hm90}; Bunder's
-papers on condensed detachment and on $\lambda$-terms definable by restricted sets of
-combinators; Trigg, Hindley and Bunder~\citep{thb94}; Anderson and Belnap on relevant
-implication; van Benthem's book itself. A few web searches for the type of $J$ and for the
+nothing with types, nor Lemma~\ref{lem:weight}; \citep{hindley93} does not mention $J$. We
+read \citep{mb96}, \citep{hindley93} and \citep{kmv17} in the downloaded texts, the sections of~\citep{sep-cl} on $J$, on bases and on types, and of
+\citep{hm90} only the opening extract. We did not read, for want of access: the rest
+of~\citep{hm90}; Bunder's paper on $\lambda$-terms definable by restricted sets of combinators
+and his handbook chapter on combinators and implicational logics; Meyer and Bunder on condensed
+detachment; Trigg, Hindley and Bunder~\citep{thb94}; Anderson and Belnap on relevant
+implication; Church on the weak theory of implication; van Benthem's book itself. A few web searches for the type of $J$ and for the
 typed basis $\{I,J\}$ found nothing. So the statements are proved here and checked, and we do
 not claim that they are new.
 \end{remark}

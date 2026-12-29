@@ -21,9 +21,14 @@
 %%   invariants for {B,J,K} and {W,T,I,K} and the sixteen-element matrix were proposed in one
 %%   brainstorming pass (Poet), checked by hand and by evaluation, then put into Lean.  No search
 %%   program was run.
-%% PRIOR WORK: NOT READ.  This is the best-studied corner (BCK, BCI, condensed detachment).
-%% TODO before merge: Wizard on Lean (running); literature (needs approval); Wizard, Grammarian,
-%%   Witchhunter on the paper; glossary; README; lean commit pushed and on master.
+%% PRIOR WORK (2026-12-29): only Hindley NDJFL 1993 (read for SI6; PDF in refs/).  NOT read or
+%%   traced: Schoenfinkel 1924 and Curry--Feys for the five terms; Broda--Damas for whether Craig's
+%%   theorems cover bases with K; Hindley--Meredith 1990, Trigg--Hindley--Bunder 1994, Bunder on
+%%   restricted sets of combinators, for the tables; any source for the sixteen-value matrix.
+%% REVIEW: Wizard on Lean 1b9074a (sound; docstrings, Hil8); Grammarian and Wizard on the paper
+%%   56d2c9d (applied); Witchhunter on b9158d8 (minor revision for a draft PR; applied).
+%% BLOCKS A MERGE (Witchhunter): the literature above; the Lean branch on master; a re-review of
+%%   the prior-work remark.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -92,8 +97,8 @@ all terms $x_i$.
 \item $\cB$ \emph{defines $X$ with types}: such an $F$ also has every instance of the principal
 type of $X$.
 \item The principal type of $X$ is a \emph{theorem} of $\cB$: some term over $\cB$ has it.
-Equivalently, it follows from the principal types of the combinators of $\cB$ by substitution
-and detachment.
+Equivalently (\lean{hil8\_iff}), it follows from the principal types of the combinators of
+$\cB$ by substitution and detachment.
 \end{itemize}
 The second implies the other two. A \emph{pair} is a basis with a combinator outside it, and a pair is \emph{open} if the
 statement is neither proved nor refuted here. Each theorem lists sets for each combinator,
@@ -113,7 +118,7 @@ $W$: & $W$, \ $SC$, \ $ST$, \ $SK$; & $K$: & $K$.
 \end{theorem}
 
 \begin{theorem}[typed; \lean{tpos8\_sound}, \lean{tneg8\_sound}, \lean{topen8\_iff},
-\lean{tdef8\_of\_gen}]
+\lean{tdef8\_of\_gen}, \lean{thm8\_of\_tdef8}]
 \label{thm:typed}
 The typed table is that of Theorem~\ref{thm:logic} except in the line of $J$. For a combinator
 other than $J$, $\cB$ defines it with types if and only if its type is a theorem of $\cB$. If $\cB$ contains one of $J$, $SK$, $SBC$, $BCW$, $SBT$, $BWT$, then $\cB$
@@ -160,7 +165,8 @@ type is a theorem & $372$ & $652$ & $0$\\
 The last two rows differ only for $J$: in $24$ pairs the type of $J$ is a theorem and $J$ is
 not defined with types, and the two open pairs make it $26$ if they are negative. Two bases have the same theorems exactly
 when the lists of Theorem~\ref{thm:logic} give them the same eight answers, and the $256$ bases
-give $84$ logics: the $71$ of~\citep{si6}, for bases without $K$, and $13$ with $K$, each named
+give $84$ logics: the $71$ of~\citep{si6}, for bases without $K$, and $13$ with $K$ (if the answers agree, each basis proves the axioms
+of the other; the converse is clear), each named
 here by the combinators whose types it proves:
 \[
 \begin{gathered}
@@ -168,10 +174,11 @@ JK,\ BJK,\ IJK,\ TJK,\ BIJK,\ TIJK,\ WIJK,\\
 BWIJK,\ CTIJK,\ WTIJK,\ BCTIJK,\ CWTIJK,\ SBCWTIJK.
 \end{gathered}
 \]
-Among them $BCTIJK$ is the logic of $B$, $C$, $K$, and the last is that of $S$, $K$, the
-implicational fragment of intuitionistic logic. The logic of $B$, $C$, $I$ proves the types of
-$B$, $C$, $T$, $I$, and the logic of $B$, $C$, $W$, $I$, relevant implication, proves all but
-that of $K$; both are among the $71$.
+Among them $BCTIJK$ is the logic of $B$, $C$, $K$, and the last is that of $S$, $K$ and of
+$B$, $C$, $K$, $W$, the implicational fragment of intuitionistic logic~\citep{hindley93}. The
+logic of $B$, $C$, $I$ proves the types of $B$, $C$, $T$, $I$, and the logic of $B$, $C$, $W$,
+$I$, relevant implication~\citep{hindley93}, proves all but that of $K$; both are among the
+$71$.
 \end{corollary}
 
 \section{Terms}\label{sec:terms}
@@ -248,6 +255,9 @@ variable twice. (b) No step makes an argument with two distinct variables from t
 none, and no step adds a variable to an argument; the right-hand sides have the arguments
 $y\,z$, $y\,z$ and $x\,w\,z$.
 \end{proof}
+
+Without $K$ these are cases of Craig's theorems on duplicative and compositive
+effect~\citep[Thms.~5.2, 3.2(2)]{broda-damas}, as noted in~\citep{si5}.
 
 \begin{lemma}[\lean{not\_defI\_BJK}, \lean{not\_def\_BJK}, \lean{not\_defI\_TK}]\label{lem:root}
 \textup{(a)} A basis inside $\{B,J,K\}$ defines none of $I$, $W$, $C$, $S$, $T$.
@@ -346,20 +356,19 @@ types is a definition, and the untyped result applies; the two pairs of Theorem~
 \section{Remarks}\label{sec:remarks}
 
 \begin{remark}[The open pairs]\label{rem:open}
-A negative answer to one question would close eight of the nine: does $\{B,W,I,K\}$ define
+The answer to one question would close eight of the nine: does $\{B,W,I,K\}$ define
 $T$? If it does, then $B$, $W$, $T$ give $C$, $S$, $J$. If not, it defines none of $C$, $S$, $J$, since with $I$ and $K$ each gives $T$ ($C\,I$; Proposition~\ref{prop:terms};
-$J\,I\,I$). Lemma~\ref{lem:mat16} shows that a term for $T$ would not have the principal type of $T$. We expect that
-there is none: in a term over $\{B,W,I,K\}$ nothing exchanges two arguments. An argument by
-intersection types was proposed to us and is not checked. The last open pair is whether
+$J\,I\,I$). Lemma~\ref{lem:mat16} shows that a term for $T$ would not have the principal type of $T$. We have no proof either way. The last open pair is whether
 $\{J,K\}$ defines $B$; by Lemma~\ref{lem:root} it defines none of $S$, $C$, $W$, $T$, $I$.
 \end{remark}
 
-\begin{remark}[Prior work]\label{rem:new}
-[NOT YET READ. The logics of $B$, $C$, $K$ and of $B$, $C$, $I$, condensed detachment, and the
-axioms of intuitionistic implication are classical subjects; that $S$ and $K$, and $B$, $C$,
-$K$, $W$, give all combinators is in every textbook, and the terms of
-Proposition~\ref{prop:terms} are the textbook ones. Until the literature is read this paper
-claims no novelty for any statement.]
+\begin{remark}[Prior work; incomplete]\label{rem:new}
+Hindley~\citep{hindley93} defines the logic of a set of formulas by detachment and
+substitution, treats those of $B$, $C$, $K$ and of $B$, $C$, $I$, states that intuitionistic
+implication is the logic of $B$, $C$, $K$, $W$, and gives relevant implication the axioms $B$,
+$C$, $I$, $W$. We have not traced the terms of Proposition~\ref{prop:terms} to their authors;
+we believe they are standard and do not claim them. We have not searched for the tables, nor
+for the matrix of Lemma~\ref{lem:mat16}. This paper claims no novelty for any statement.
 \end{remark}
 
 \section{Verification}\label{sec:verif}
@@ -369,7 +378,7 @@ in four modules: \lean{Ski/KTable.lean} (the calculus, transitivity, the terms),
 \lean{Ski/KNeg.lean} (the untyped parts of Lemmas~\ref{lem:old}--\ref{lem:scan}),
 \lean{Ski/KTab.lean} (the rest of Lemma~\ref{lem:root}(a) and the untyped table) and
 \lean{Ski/KTyped.lean} (types, the part of Lemma~\ref{lem:old} on types, the matrix, the other
-two tables).
+two tables). The commit is on a branch that is not yet merged.
 
 \begin{itemize}
 \item \emph{Authorship.} Claude Fable wrote the four modules and this paper; Google Gemini 4
@@ -389,7 +398,8 @@ reduction that starts without $K$ has no $K$.
 \lean{thm8\_iff} uses both. The package builds with the modules.
 \item \emph{Statements.} The positive criteria are the closure of the basis under a list of
 rules, computed by a Boolean function (\lean{clo}); the lists in the theorems are the minimal
-sets of that closure, printed by a script. The negative criteria are Boolean functions that
+sets of that closure, printed by a script; Lean's criterion is the closure, not the printed
+list. The negative criteria are Boolean functions that
 collect the lemmas. \lean{uopen8\_iff} and \lean{topen8\_iff} say that each pair satisfies
 exactly one of: positive, negative, in the list of open pairs. \lean{thm8\_iff} is
 Theorem~\ref{thm:logic} with the closure as criterion. \lean{Thm8} is ``some term over the
@@ -398,9 +408,9 @@ substitution and detachment, and \lean{hil8\_table} restates the table for it. I
 matrix of Lemma~\ref{lem:mat16} is a table of $256$ values in Lean.
 \item \emph{Not in Lean.} The following are not in Lean: the lists of minimal sets in the three
 theorems, the count $84$, the list of the $13$ logics and the sentences on the named logics in
-Corollary~\ref{cor:counts}, all of which a script computes from the rules; that the logics
-named there are intuitionistic and relevant implication, which is a classical fact that we
-have not yet checked against a source; and Remark~\ref{rem:open}.
+Corollary~\ref{cor:counts}, all of which the script \lean{checks/final.py}, kept with this
+paper, computes from the rules; that the logics
+named there are intuitionistic and relevant implication, for which see~\citep{hindley93}; and Remark~\ref{rem:open}.
 \end{itemize}
 
 \bibliographystyle{plainnat}

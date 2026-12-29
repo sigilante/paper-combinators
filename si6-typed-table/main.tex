@@ -1,7 +1,7 @@
 %% SI6: the seven-combinator table with simple types.  Sixth paper of the SI-series.
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/TypedTable.lean and Ski/TypedWeight.lean, branch skiadj/typed-table,
-%%   commit 1d44062 (NOT yet on master, NOT yet pushed).
+%%   commit 1d44062 (lean-ski draft PR #225; NOT yet on master).
 %% Paper-to-Lean map (binders read at the commit):
 %%   def:tdef ........ TypedTable.Ty, pt, HasTy, TyAs, Beh, Impl, TDef
 %%   thm:table ....... TypedTable.tdef7_iff (tpos7, tneg7, tpos7_sound, tneg7_sound)
@@ -27,7 +27,9 @@
 %%   2.1, 2.3, 3.1 (fetched); Hindley--Meredith 1990 extract only (paywall).  NOT read: Bunder NDJFL 1993
 %%   and TCS 1996, Trigg--Hindley--Bunder 1994 (all refused the download), Anderson--Belnap, van Benthem.
 %% REVIEW: Wizard on Lean 63a1394 (sound); Wizard on paper dcb489e (minor; applied); Grammarian (applied).
-%% TODO before merge: Witchhunter; glossary; README; Hub line; lean commit on master.
+%% REVIEW 2: Witchhunter on 4e980e6: minor revision (count invariant needs "nor weakening"; the weaker
+%%   notion with instances; Lemma weight tag; counts tag; Rosser; authorship caveat). Applied.
+%% TODO before merge: glossary; README; Hub line; lean commit on master.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -74,7 +76,7 @@ The fifth paper of this series decides, for every set of the combinators $S$, $B
 $T$, $I$, $J$ and each of the seven, whether the set defines it. Here we ask for more: the
 defining term must also have the principal simple type of the combinator. We decide all $448$
 cases. With types, $J$ adds nothing: a set defines a combinator other than $J$ exactly when
-the set without $J$ does. So $\{I,J\}$, Church's basis for the terms that erase nothing, defines
+the set without $J$ does. So $\{I,J\}$, Rosser's basis for the terms that erase nothing, defines
 none of the other five, and $84$ of the $170$ definitions of the untyped table are lost. The
 proof gives each type an integer weight. The weight shows that in a typed definition of $S$,
 $B$, $C$, $W$ or $T$, whenever $J$ is contracted on the way to the right-hand side at variables,
@@ -122,7 +124,9 @@ principal type of $X$.
 
 A term that defines $X$ has no type more general than the principal type of $X$, because types
 are preserved by steps and the type in Table~\ref{tab:rules} is the principal type of
-$\lambda x_1\cdots x_n.\,r$. So the definition asks for the most general type that such a term can have.
+$\lambda x_1\cdots x_n.\,r$. So the definition asks for the most general type that such a term can have. The demand
+matters. If $F$ needed only some instance of the type, $\{I,J\}$ would define $T$, by
+$J\,I\,I$ (Remark~\ref{rem:fail}); that weaker notion is not studied here.
 
 \begin{theorem}[\lean{TypedTable.tdef7\_iff}]\label{thm:table}
 A basis $\cB$ defines a combinator with types if and only if $\cB$ contains one of the sets
@@ -139,16 +143,21 @@ $W$: & $W$, \ $SC$, \ $ST$;
 
 These are the lists of~\citep{si5} with every set that contains $J$ removed, except the set
 $\{J\}$.
-In the untyped table $J$ gives a great deal: $\{I,J\}$ and $\{T,J\}$ define all of $S$, $B$,
+In the untyped table $J$ gives a great deal: Rosser's basis
+$\{I,J\}$~\citep{rosser1935,church1941} and $\{T,J\}$ define all of $S$, $B$,
 $C$, $W$, and $\{C,J\}$ defines $W$. With types, none of these definitions survives.
 
-\begin{corollary}[\lean{TypedTable.ttable7\_counts}, first three sentences]\label{cor:counts}
+\begin{corollary}[\lean{TypedTable.ttable7\_counts}, \lean{FullTable.table7\_counts}; first three sentences]\label{cor:counts}
 Of the $448$ pairs of a basis and a combinator outside it, the basis defines the combinator with
 types in $86$. Of the $170$ pairs of~\citep{si5} in which the basis defines the combinator,
 these $86$ survive with types and $84$ do not. Exactly $71$ of the $128$ bases define nothing outside themselves with types. A
 basis defines all seven with types if and only if it contains $I$, $B$, one of $C$, $T$ and one
 of $S$, $W$; there are $18$ such bases.
 \end{corollary}
+
+The last sentence is read off Theorem~\ref{thm:table}: $I$ and $B$ are defined only by
+themselves, and given both, the other lines need just one of $C$, $T$ and one of $S$, $W$. That
+leaves $3\cdot3\cdot2=18$ bases, $J$ being free.
 
 \begin{proof}[Proof of Theorem~\ref{thm:table} from the results below]
 If $\cB$ contains a listed set, Proposition~\ref{prop:terms} gives the term. Suppose it
@@ -211,7 +220,7 @@ instance in which $a$ is the type of $u$; in a step $J\,p\,y\,z\,w\to p\,y\,(p\,
 carries an instance in which $a$ is the type of $y$ and of $w$, and $p$ has type
 $a\imp b\imp b$, of weight $-\wt(a)$.
 
-\begin{lemma}[weight; \lean{rsteps\_of\_typed}]\label{lem:weight}
+\begin{lemma}[weight; \lean{lift\_step}, \lean{rsteps\_of\_typed}]\label{lem:weight}
 Let every variable have a type of weight at least $1$. Let a typed term reduce to a term with
 no combinators. Then in every step $J\,p\,y\,z\,w\to p\,y\,(p\,w\,z)$ of the reduction, the
 terms $p$, $y$ and $w$ contain no variable.
@@ -407,7 +416,7 @@ arrow; and in each of the seven cases the arguments of that variable again have 
 So $N$ has no combinators. No rule erases, so every $x_i$ occurs in $N$.
 
 For $X$ other than $J$ only one such $N$ exists, the right-hand side of the rule of $X$. Reduction
-is closed under substitution for the variables, so $F$ defines $X$.
+is closed under substitution for the variables, so $F$ defines $X$, and with types, since the types of $F$ are closed under substitution.
 
 For $J$ the term $N$ is $x\,m_1\,(x\,m_2\,(\cdots(x\,m_k\,z)))$ where each $m_i$ is $y$ or $w$
 and both occur; so $k\ge2$, and $z$ occurs once. We show that this is impossible unless $\cB$
@@ -436,13 +445,13 @@ this reading is the proposition, which is proved here by hand only.
 \begin{remark}[Prior work, as far as read]\label{rem:new}
 That the principal types of combinators are axiom schemes, and that detachment with
 substitution computes the types of terms, is the setting of Hindley and
-Meredith~\citep{hm90}. The survey~\citep{sep-cl} states the correspondence between the
+Meredith~\citep{hm90}; Megill and Bunder~\citep[\S2]{mb96} state it. The survey~\citep{sep-cl} states the correspondence between the
 implicational logic $R_\to$ and the typed terms over $\{B,C,W,I\}$, and calls $\{I,J\}$ an
 equivalent basis, which it is without types; it gives $J$ no type. Megill and
 Bunder~\citep{mb96} study logics weaker than that of $B$, $B'$, $I$, $W$ whose axioms, like the
-type of $J$, repeat variables, and show for one of them that the formulas of $B$ and $B'$ are
-not derivable. The weight is a count of the occurrences of atoms with signs. For calculi without
-contraction such a count is van Benthem's~\citep{vb91}, which we know from~\citep{kmv17}: in a
+type of $J$, have a variable that occurs more than twice, and show for one of them that the formulas of $B$ and $B'$ are
+not derivable. The weight is a count of the occurrences of atoms with signs. For calculi with
+neither contraction nor weakening such a count is van Benthem's~\citep{vb91}, which we know from~\citep{kmv17}: in a
 theorem each atom has as many positive as negative occurrences. That is our case
 $\cB\subseteq\{B,C,T,I\}$, where every theorem weighs $0$. Here $S$, $W$ and $J$ are not
 balanced, and the argument uses the sign of the weight in place of balance.
@@ -467,7 +476,8 @@ in \lean{Ski/TypedTable.lean} (types, typing, the terms, the matrices) and
 \begin{itemize}
 \item \emph{Authorship.} Claude Fable wrote the two modules and this paper. Google Gemini 4
 Neon, in a separate session of this research program, wrote \lean{WeakBases}, which defines the
-terms and steps used here. The Claude Fable author proposed the weight and the six invariants
+terms and steps used here; the commits to that file name only the human committer, so the
+attribution rests on the program's records. The Claude Fable author proposed the weight and the six invariants
 while brainstorming on the cases that the matrices of Section~\ref{sec:matrix} had left
 open; each was re-derived by hand before it was put into Lean. No search program was run for
 any part of this paper: the terms are those of~\citep{si4,si5}, and the matrices of
@@ -483,7 +493,9 @@ and the seven membership bits is true; \lean{tpos7} is the list of Theorem~\ref{
 variables'' in place of reduction on all arguments.
 In Lemma~\ref{lem:weight} Lean uses terms whose combinators carry their instances
 (\lean{ATerm}), and proves for one step (\lean{lift\_step}) that if all leaves of the result
-weigh at least $0$ then so do those of the source and the step is restricted. The weights are
+weigh at least $0$ then so do those of the source and the step is restricted.
+\lean{rsteps\_of\_typed} concludes that there is a reduction by restricted steps with the same
+ends; that is all the six lemmas use. The weights are
 $k+1$ for atom $k$, and the instances of Table~\ref{tab:weights} use atoms $0,1,3$ for $S$,
 $0,0,2$ for $C$ and $0,2$ for $W$. In Lemma~\ref{lem:double} Lean's invariant is which of $y$, $z$
 occurs first in the word. In Lemma~\ref{lem:right} the invariant is: the word is $xy$ and the term is
@@ -492,8 +504,10 @@ sorted, or the word has at least three letters and is not $xyy$.
 normalization and all three cases for $J$; the
 sentence after Definition~\ref{def:tdef}, and with it the word ``exactly'' in
 Proposition~\ref{prop:terms}; the count $18$ and the criterion for the bases that
-define all seven, which a script computes from \lean{tpos7}; the types in
-Remark~\ref{rem:fail}, computed by a script; the description of the matrix in
+define all seven, proved by hand above and computed by a script from \lean{tpos7}; the types in
+Remark~\ref{rem:fail}, and that the term for $W$ from $C$ and $J$ has none, computed by a
+script; the reason in parentheses in the proof of Lemma~\ref{lem:matrix}; that every theorem of
+$L(\cB)$ weighs $0$ when $\cB\subseteq\{B,C,T,I\}$ (Remark~\ref{rem:new}); the description of the matrix in
 Proposition~\ref{prop:three}(3) as a residual, where Lean has the table of values.
 \end{itemize}
 

@@ -2615,7 +2615,25 @@ $\Bk$ the only one (S11, Lemma~18, \texttt{S11.lemma18}). \see{g:frakB}
 \lean{\texttt{FireUnbounded.spineLen}}
 The number $n$ of arguments of the head of $t=S\,a_1\cdots a_n$. Along the head run of a pure term of
 block~$36$ it is both even and odd (S54, Prop.~11); for the twelve-leaf term $w=S\,A\,S\,A$,
-$A=S(SS)(SS)$, it is never $2$ mod~$3$ (S53, Thm.~4). \see{g:left-spine}, \see{g:stage}
+$A=S(SS)(SS)$, it is never $2$ mod~$3$ (S53, Thm.~4). Along every endless head run two consecutive integers occur as spine lengths, so the spine length
+takes at least two residues mod every $m\ge2$ (S56, Prop.~16; \texttt{SpineConsecutive.spine\_len\_consecutive}, \texttt{spine\_len\_two\_residues}); for $m\ge3$ the
+term $W_m=S\,A\,s_{2m-3}\,A$, with $s_0=S$, $s_{k+1}=S\,s_k$ and $2m+9$ leaves, takes only the
+residues of $3$ and $4$ (S56, Thm.~20; \texttt{SDynamicsGrowth.W\_only\_two\_residues\_mod\_m}), and both
+occur (\texttt{SpineConsecutive.W\_both\_residues}). The
+eleven-leaf term $w_{11}=S\,(S\,(S\,S)\,(S\,S))\,S\,(S\,(S\,S))\,S$ never has spine length $2$ mod~$5$ along its run (S56, Thm.~9;
+\texttt{SDynamicsMin.w11\_avoids\_mod5}). \see{g:left-spine}, \see{g:stage}, \see{g:spine-jump}
+\end{entry}
+
+\begin{entry}{g:spine-jump}{spine-length jump $d_n$; stages with growing gaps}{2026-12-29}
+\src{S56, \S1, Lemma~1, Thms.~6, 9, 15}
+\lean{\texttt{SDynamicsMin.w8\_stage\_step}, \texttt{SDynamicsMin.w8\_not\_eventually\_periodic}, \texttt{SDynamicsGrowth.e11\_stage\_step}, \texttt{SDynamicsGrowth.e11\_not\_eventually\_periodic}}
+The jump at step $n$ of a head run is $d_n=\ell(t_{n+1})-\ell(t_n)$. If a value $v\ge1$ is taken at
+steps $\sigma_m$ and not at the $g_m-1$ steps after each, with $g_m>m$, then $(\max(d_n,0))$ is not
+eventually periodic. This holds for $w_8=S\,S\,S\,(S\,S)\,S\,S\,S$ (eight leaves, the fewest of a term
+without head normal form; jumps of $4$ at $\sigma_m=m^2+22m+104$, stages of $23+2m$ steps; from step
+$25$ its run is the run of S18 with five arguments appended, \texttt{SpineConsecutive.w8\_follows\_B}), for an eleven-leaf term with stages of $30+14k$ steps, and for the eleven-leaf term
+$e_{11}$, whose stages take $96\cdot2^m-4$ steps and end in a jump of $3$. The Lean statements use
+differences of natural numbers. \see{g:spine-length}, \see{g:stage}
 \end{entry}
 
 \begin{entry}{g:spine-pair}{spine pair}{2026-11-28}
@@ -4389,8 +4407,9 @@ for every $n_0$ there is $n>n_0$ with $A_{n-1}\in\{X,U\}$ and $W_{n-1}$ self-dea
 
 \section*{Part III.\texorpdfstring{\quad}{ } Terms of the SI-series}
 
-The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI6. SI5 drops the
-assumption that $S$ is present, and SI6 asks that the defining term have the principal simple type. The
+The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI7. SI5 drops the
+assumption that $S$ is present, and SI6 asks that the defining term have the principal simple type. SI7 adds the erasing
+combinator $K$. The
 entries for these papers are kept apart from Part~I, which covers the papers of the S-series.
 
 \begin{entry}{g:si-basis}{basis, helper; over a basis}{2026-12-28}
@@ -4450,6 +4469,19 @@ $B$, $C$, $W$ and $I$; for a basis that contains $S$ the two notions agree, by t
 (an inference of this glossary, stated in neither paper). \see{g:si-complete}, \see{g:si-closed-basis}
 \end{entry}
 
+\begin{entry}{g:si-count-types}{counting types (types that count uses)}{2026-12-29}
+\src{SI7, Section~4 and Lemma~13}
+\lean{\texttt{KTable.Ty}, \texttt{KTable.ty\_expand}, \texttt{KTable.ty\_hstep}, \texttt{KTable.Tj}, \texttt{KTable.tj\_expand}, \texttt{KTable.tj\_atom\_hnf}}
+Types $M\Rightarrow\tau$ with $M$ a finite list of types: an argument is typed once for each member of
+$M$, and not at all if $M$ is empty, as for the second argument of $K$. A derivation records its
+\emph{uses}, the pairs of a variable and a type at which the derivation types that variable. For terms built from
+variables and $B$, $W$, $I$, $K$, or from variables and $J$, $K$: backwards along any step of these combinators
+the type and the set of uses are kept; a head step keeps them and lowers a weighted size; a term
+typed at an atom head-reduces to a term with a used variable at the head. These are types of the
+kind called non-idempotent intersection types; that literature was not read for SI7. In Lean there
+are two judgments, one for $B$, $W$, $I$, $K$ and one for $J$, $K$. \see{g:si-head-lemma}, \see{g:si-last-blind}
+\end{entry}
+
 \begin{entry}{g:si-defines}{defines (a combinator)}{2026-12-28}
 \src{SI1, Def.~1; SI4, \S1}
 \lean{\texttt{HelperComplete.DefB}, \texttt{HelperTable.Def}}
@@ -4470,6 +4502,20 @@ $\{I,J\}$ would define $T$, by $J\,I\,I$ of type $a\to(a\to a)\to a$; SI6 does n
 \see{g:si-defines}, \see{g:si-typed-table}
 \end{entry}
 
+\begin{entry}{g:si-k-table}{eight combinators (with $K$); the three tables}{2026-12-29}
+\src{SI7, Thms.~1--3 and Cor.~4}
+\lean{\texttt{KTable.Def8}, \texttt{KTable.def8\_iff\_upos8'}, \texttt{KTable.tdef8\_iff\_tpos8}, \texttt{KTable.thm8\_iff}}
+SI7 adds $K$ ($K\,x\,y\to x$, type $a\to b\to a$) to the seven combinators, in a second calculus
+in Lean. For the $256$ bases and each combinator there are three statements: the basis defines
+it; defines it with types; its principal type is a theorem of the basis. Of the $1024$ pairs:
+untyped $500$ yes, $524$ no; typed $346$, $678$; logics $372$, $652$. All three tables are
+complete. A first version (2026-12-29) left nine untyped pairs and two typed ones undecided ($S$,
+$C$, $T$, $J$ from $\{B,W,K\}$ and $\{B,W,I,K\}$; $B$ from $\{J,K\}$); the answer to each is no.
+Definitions are by reduction, on all arguments. Without $K$ the tables are those of SI5 and SI6.
+\see{g:si-count-types}, \see{g:si-head-lemma}, \see{g:si-last-blind}, \see{g:si-logics8}, \see{g:si-min-set},
+\see{g:si-typed-table}
+\end{entry}
+
 \begin{entry}{g:si-fib}{Fibonacci terms $\varphi_n(a,b)$}{2026-12-28}
 \src{SI2, Prop.~8}
 \lean{\texttt{CubeInterior.fib}, \texttt{CubeInterior.iterSI\_steps\_fib}}
@@ -4487,12 +4533,45 @@ $C$ the bound fails: $B\,B\,(C\,I\,I)\,\overline n\,f\,x\twoheadrightarrow f\,x$
 the Lean module's; SI3 states the bound without a name. \see{g:si-numeral}, \see{g:si-mark}
 \end{entry}
 
+\begin{entry}{g:si-head-lemma}{head lemma (for $B$, $W$, $I$, $K$)}{2026-12-29}
+\src{SI7, Lemma~14}
+\lean{\texttt{KTable.head\_strict}, \texttt{KTable.uses\_agree}, \texttt{KTable.not\_defT\_BWIK}, \texttt{KTable.not\_def\_BWIK}}
+For terms built from variables and $B$, $W$, $I$, $K$: let a derivation with at least one use give $t$ a counting
+type with $n$ arrows. Then $t$, applied to any $n$ terms, head-reduces to a term headed by a used variable. Hence
+a basis inside $\{B,W,I,K\}$ does not define $T$ (a term $F$ for $T$ would make $F\,x\,y$
+head-reduce to $x$ with no arguments), nor $C$, $S$, $J$. The lemma fails for terms with $J$:
+$J\,J\,K\,z\,w\,r\,s\,p\,q\twoheadrightarrow w\,z\,(w\,q\,p)$. \see{g:si-count-types}
+\end{entry}
+
 \begin{entry}{g:si-lastz}{last-argument invariant}{2026-12-28}
 \src{SI4, Lemma~6}
 \lean{\texttt{HelperTable.LastZ}, \texttt{HelperTable.lastZ\_step}}
 For a basis inside $\{S,W,T,I\}$ and $F$ over it, every reduct $t$ of $F\,x\,y\,z$, with $x$, $y$, $z$ distinct variables, has $z$ at least
 twice, or is $P\,z$ with $x$ in $P$ and no $z$ in $P$, or is $z\,A$. The term $x\,z\,y$ is none of
 these, so such a basis does not define $C$.
+\end{entry}
+
+\begin{entry}{g:si-last-blind}{last argument not looked at ($J$, $K$)}{2026-12-29}
+\src{SI7, Lemma~15}
+\lean{\texttt{KTable.blind\_step}, \texttt{KTable.blind\_var}, \texttt{KTable.vz\_step}, \texttt{KTable.not\_defB\_JK}}
+Over a basis inside $\{J,K\}$ a head step of $P\,N$ is a head step of $P$, or $K\,p\,N\to p$, or
+$J\,p\,q\,c\,N\to p\,q\,(p\,N\,c)$. Hence, if $P\,N$ head-reduces to a variable, then $P\,N'$ head-reduces to the
+same variable. In the head reduction of $P\,z$, with $z$ not in $P$, each term either has no $z$ or is
+$Q\,N$ with $z$ not in $Q$, where $N=z$ or $N=p\,N_0\,c$ and $p\,q$ head-reduces to $Q$ for some $q$. Counting types then show
+that such a basis does not define $B$: the argument of $x$ would have to head-reduce both to $x\,c$ and to
+a term with $y$ at the head. Not the invariant of SI4 (\see{g:si-lastz}). \see{g:si-count-types}
+\end{entry}
+
+\begin{entry}{g:si-logics8}{logics of the bases; the $84$}{2026-12-29}
+\src{SI7, Thm.~1, Cor.~4 and Prop.~6}
+\lean{\texttt{KTable.thm8\_iff}, \texttt{KTable.hil8\_table}, \texttt{KTable.tdef8\_of\_gen}, \texttt{KTable.thm8\_dropJ}}
+The logic of a basis has the principal types of its combinators as axiom schemes, with detachment.
+The type of a combinator is a theorem if and only if the basis contains one of: $S$: $S$, $BCW$,
+$BWT$; $B$: $B$, $SK$; $C$: $C$, $BT$, $SK$; $W$: $W$, $SC$, $ST$, $SK$; $T$: $T$, $CI$, $CK$, $SK$;
+$I$: $I$, $CK$, $SK$, $WK$, $BTK$; $J$: $J$, $K$, $SBC$, $BCW$, $SBT$, $BWT$; $K$: $K$. For a
+combinator other than $J$ this is typed definability; the type of $J$ is a type of $K\,(K\,K)$, so
+with $K$ the axiom of $J$ is redundant. The $256$ bases give $84$ logics, $71$ without $K$ and $13$
+with it (the count and the lists are by script, not Lean). \see{g:si-k-table}
 \end{entry}
 
 \begin{entry}{g:si-mark}{marked term, mark $\langle m\rangle$, weight, property (P)}{2026-12-28}
@@ -4580,6 +4659,33 @@ basis defines none of $C$, $T$, $J$. In Lean the invariance is a two-element mod
 rightmost leaf only when it is a variable.
 \end{entry}
 
+\begin{entry}{g:si-root-inv}{root invariant (good term)}{2026-12-29}
+\src{SI7, Lemma~9}
+\lean{\texttt{KTable.PZ}, \texttt{KTable.pz\_step}, \texttt{KTable.not\_defI\_BJK}, \texttt{KTable.not\_defI\_TK}}
+A term is good if it has no $x$, or is $p\,q$ with no $x$ in $p$. Steps of $B$, $J$, $K$ keep good
+terms good, and $x$ is not good; so a basis inside $\{B,J,K\}$ does not define $I$, nor $W$, $C$,
+$S$, $T$. A like argument shows that a basis inside $\{T,K\}$ does not define $I$.
+\see{g:si-k-table}
+\end{entry}
+
+\begin{entry}{g:si-scan}{scan of the word; marked word}{2026-12-29}
+\src{SI7, Lemma~11}
+\lean{\texttt{KTable.stp}, \texttt{KTable.run}, \texttt{KTable.acc\_step}, \texttt{KTable.not\_defC\_WTIK}}
+A word of variables is marked if some $y$ has an $x$ and a $z$ before it. In a term whose arguments
+each hold at most one distinct variable, a step of $W$, $T$, $I$ or $K$ does not make a marked word
+from an unmarked one; so a basis inside $\{W,T,I,K\}$ does not define $C$. Lean runs an automaton
+with three flags over the word. \see{g:si-word}
+\end{entry}
+
+\begin{entry}{g:si-mat16}{sixteen-value matrix}{2026-12-29}
+\src{SI7, Lemma~12}
+\lean{\texttt{KTable.mat16}, \texttt{KTable.mat16\_valid}, \texttt{KTable.not\_thm\_BWIJK}}
+The subsets of $\{x,y,\bot,\infty\}$, designated when they contain $\infty$, with an implication
+given in SI7. The types of $B$, $W$, $I$, $J$, $K$ are valid in it and those of $S$, $C$, $T$ are
+not, so no term over a basis inside $\{B,W,I,J,K\}$ has the principal type of $S$, $C$ or $T$.
+\see{g:si-matrix}
+\end{entry}
+
 \begin{entry}{g:si-table}{table of helpers}{2026-12-28}
 \src{SI4, Thm.~1}
 \lean{\texttt{HelperTable.def\_iff}, \texttt{HelperTable.pos}}
@@ -4606,9 +4712,10 @@ $S$, $BCW$, $BWT$; for $B$: $B$; for $C$: $C$, $BT$; for $W$: $W$, $SC$, $ST$; f
 $I$: $I$; for $J$: $J$, $SBC$, $BCW$, $SBT$, $BWT$. These are the lists of the untyped table with every
 set that contains $J$ removed, except $\{J\}$. In $86$ of the $448$ pairs the answer is yes, so $84$
 of the $170$ untyped definitions are lost; $71$ sets define nothing outside themselves; $18$ define
-all seven (this count is by hand and by script). The same holds for conversion. By a proof that is
-not in Lean, the table also says which of the seven types are theorems of the logic whose axioms are
-the types of the set, with detachment. \see{g:si-min-set}, \see{g:si-tdef}, \see{g:si-wt}
+all seven (this count is by hand and by script). The same holds for conversion. The table also
+says which of the seven types are theorems of the logic whose axioms are the types of the set, with
+substitution and detachment (\texttt{TypedTable.thm7\_iff}, \texttt{hil\_iff}, \texttt{hil7\_iff}); the $128$ sets give
+$71$ logics (this count is not in Lean). \see{g:si-min-set}, \see{g:si-tdef}, \see{g:si-wt}
 \end{entry}
 
 \begin{entry}{g:si-wt}{weight of a type; the weight lemma}{2026-12-29}

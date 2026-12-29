@@ -1,7 +1,7 @@
 %% SI7: adding K.  Seventh paper of the SI-series.
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/KTable.lean, KNeg.lean, KTab.lean, KTyped.lean, branch skiadj/k-table,
-%%   commit 1b9074a (local; NOT pushed, NOT on master).
+%%   commit 4acdffc (local; NOT pushed, NOT on master).
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:logic ....... KTable.thm8_iff (lpos8, lneg8, lpos8_sound, lneg8_sound)
 %%   thm:typed ....... tpos8_sound, tneg8_sound, topen8_iff
@@ -35,7 +35,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{1b9074a}
+\newcommand{\leancommit}{4acdffc}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -71,7 +71,8 @@ erases. For the $256$ sets of the eight combinators there are three tables. The 
 logics is complete: for each set, taken as axiom schemes with detachment, we say which of the
 eight principal types are theorems; the $256$ sets give $84$ logics. The typed table, where the
 term must also behave as the combinator, is decided but for two pairs, and the untyped table
-but for nine. The two typed tables differ only for $J$, whose type is that of $K\,(K\,K)$.
+but for nine. The typed table and the table of logics differ only for $J$, whose type is a type of
+$K\,(K\,K)$.
 Erasing breaks the counting arguments of the earlier papers; the new negative results use an
 invariant of the root of the term, a scan of the word of variables read backwards along the
 reduction, and a matrix on sixteen values. The criteria and the counts are checked in Lean~4.
@@ -95,7 +96,7 @@ and detachment.
 The second implies the other two. In each theorem below a set is written without braces and
 commas, and ``contains one of'' is meant for the list of the combinator.
 
-\begin{theorem}[logics; \lean{KTable.thm8\_iff}]\label{thm:logic}
+\begin{theorem}[logics; \lean{KTable.thm8\_iff}, \lean{hil8\_table}]\label{thm:logic}
 The principal type of a combinator is a theorem of $\cB$ if and only if $\cB$ contains one of:
 \begin{center}
 \begin{tabular}{@{}ll@{\qquad}ll@{}}
@@ -120,13 +121,13 @@ $\{B,W,K\}$ and from $\{B,W,I,K\}$.
 If $\cB$ contains one of the sets listed, it defines the combinator:
 \begin{center}
 \begin{tabular}{@{}ll@{}}
-$S$: & $S$, \ $IJ$, \ $TJ$, \ $BCJ$, \ $BCW$, \ $BWT$, \ $CJK$, \ $WJK$;\\
-$B$: & $B$, \ $IJ$, \ $TJ$, \ $SK$, \ $CJK$, \ $WJK$;\\
-$C$: & $C$, \ $BT$, \ $IJ$, \ $TJ$, \ $SK$, \ $WJK$;\\
-$W$: & $W$, \ $CJ$, \ $SC$, \ $ST$, \ $IJ$, \ $TJ$, \ $SK$;\\
-$T$: & $T$, \ $CI$, \ $IJ$, \ $CK$, \ $SK$, \ $WJK$;\\
-$I$: & $I$, \ $CK$, \ $SK$, \ $WK$, \ $BTK$, \ $TJK$;\\
-$J$: & $J$, \ $SBC$, \ $BCW$, \ $SBT$, \ $BWT$, \ $SK$;\\
+$S$: & $S$, $IJ$, $TJ$, $BCJ$, $BCW$, $BWT$, $CJK$, $WJK$;\\
+$B$: & $B$, $IJ$, $TJ$, $SK$, $CJK$, $WJK$;\\
+$C$: & $C$, $BT$, $IJ$, $TJ$, $SK$, $WJK$;\\
+$W$: & $W$, $CJ$, $SC$, $ST$, $IJ$, $TJ$, $SK$;\\
+$T$: & $T$, $CI$, $IJ$, $CK$, $SK$, $WJK$;\\
+$I$: & $I$, $CK$, $SK$, $WK$, $BTK$, $TJK$;\\
+$J$: & $J$, $SBC$, $BCW$, $SBT$, $BWT$, $SK$;\\
 $K$: & $K$.
 \end{tabular}
 \end{center}
@@ -151,7 +152,8 @@ type is a theorem & $372$ & $652$ & $0$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The last two rows differ in $26$ pairs, all for $J$. Two bases have the same theorems exactly
+The last two rows differ only for $J$: in $24$ pairs the type of $J$ is a theorem and $J$ is
+not defined with types, and the two open pairs make it $26$ if they are negative. Two bases have the same theorems exactly
 when the lists of Theorem~\ref{thm:logic} give them the same eight answers, and the $256$ bases
 give $84$ logics: the $71$ of~\citep{si6}, for bases without $K$, and $13$ with $K$, each named
 here by the combinators whose types it proves:
@@ -280,8 +282,9 @@ marked, so is the word of $t$. Then $xzy$, the word of $x\,z\,y$, is marked and 
 of $F\,x\,y\,z$, is not, which proves the lemma.
 
 Take the step inside an argument $u$, the outermost one that contains it. The word of $u$ is a
-power of one letter before and after, and the letter is the same unless the power becomes
-empty; a marked word stays marked when a letter of it is repeated or a letter is put in. Take
+power $v^k$ of one letter before the step and a power $v^{k'}$ of the same letter after it,
+with $k\ge1$ if $k'\ge1$. A marking of the new word uses at most one letter of the block
+$v^{k'}$, and the old word has that letter in the same place. Take
 the step in no argument. Then the redex is the head of the term with its first arguments, and
 its word is a prefix of the word of $t$. For $W\,p\,u\to p\,u\,u$ the word of $u$, a power of one
 letter, is doubled; for $K\,p\,u\to p$ a factor is deleted from $t$ to give $t'$; and for
@@ -368,7 +371,7 @@ Lean, apart from those of the earlier papers. The earlier results are carried ov
 embedding: forwards for definitions (\lean{def8\_of\_def7}, \lean{tdef8\_of\_tdef}), and
 backwards for a basis without $K$ (\lean{pos7\_of\_def8}, \lean{thm\_of\_thm8}), because a
 reduction that starts without $K$ has no $K$.
-\item \emph{Axioms and gate.} The four modules have $147$ theorems, all in the repository's
+\item \emph{Axioms and gate.} The four modules have $149$ theorems, all in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
 \lean{thm8\_iff} uses both. The package builds with the modules.
 \item \emph{Statements.} The positive criteria are the closure of the basis under a list of
@@ -377,9 +380,8 @@ sets of that closure, printed by a script. The negative criteria are Boolean fun
 collect the lemmas. \lean{uopen8\_iff} and \lean{topen8\_iff} say that each pair satisfies
 exactly one of: positive, negative, in the list of open pairs. \lean{thm8\_iff} is
 Theorem~\ref{thm:logic} with the closure as criterion. \lean{Thm8} is ``some term over the
-basis has the type''; that these are the theorems of the system with substitution and
-detachment is proved for seven combinators in~\citep{si6} and is not repeated in Lean for
-eight. In Lemma~\ref{lem:scan} Lean runs an automaton with three flags over the word. The
+basis has the type''; \lean{hil8\_iff} says that these are the theorems of the system with
+substitution and detachment, and \lean{hil8\_table} restates the table for it. In Lemma~\ref{lem:scan} Lean runs an automaton with three flags over the word. The
 matrix of Lemma~\ref{lem:mat16} is a table of $256$ values in Lean.
 \item \emph{Not in Lean.} The lists of minimal sets in the three theorems, the count $84$, the
 list of the $13$ logics and the sentences on the named logics in Corollary~\ref{cor:counts}

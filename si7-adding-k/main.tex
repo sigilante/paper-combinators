@@ -69,13 +69,15 @@ The fifth and sixth papers of this series decide, for the seven combinators $S$,
 $T$, $I$, $J$, which sets define which, without types and with them. Here we add $K$, which
 erases. For the $256$ sets of the eight combinators there are three tables. The table of
 logics is complete: for each set, taken as axiom schemes with detachment, we say which of the
-eight principal types are theorems; the $256$ sets give $84$ logics. The typed table, where the
-term must also behave as the combinator, is decided but for two pairs, and the untyped table
-but for nine. The typed table and the table of logics differ only for $J$, whose type is a type of
+eight principal types are theorems; the $256$ sets give $84$ logics. The typed table asks for a term
+that behaves as the combinator and has its type; it is decided except for two cases, each a set
+and a combinator. The untyped table drops the type and leaves nine. The typed table and the table of logics differ only for $J$, whose type is a type of
 $K\,(K\,K)$.
-Erasing breaks the counting arguments of the earlier papers; the new negative results use an
+Erasing breaks most of the counting arguments of the earlier papers; the new negative results
+use an
 invariant of the root of the term, a scan of the word of variables read backwards along the
-reduction, and a matrix on sixteen values. The criteria and the counts are checked in Lean~4.
+reduction, and a matrix on sixteen values. Lean~4 checks the criteria and the counts of pairs; the lists of minimal sets and the count of
+logics come from a script.
 \end{abstract}
 \maketitle
 
@@ -93,11 +95,13 @@ type of $X$.
 Equivalently, it follows from the principal types of the combinators of $\cB$ by substitution
 and detachment.
 \end{itemize}
-The second implies the other two. In each theorem below a set is written without braces and
-commas, and ``contains one of'' is meant for the list of the combinator.
+The second implies the other two. A \emph{pair} is a basis with a combinator outside it, and a pair is \emph{open} if the
+statement is neither proved nor refuted here. Each theorem lists sets for each combinator,
+written without braces and commas.
 
 \begin{theorem}[logics; \lean{KTable.thm8\_iff}, \lean{hil8\_table}]\label{thm:logic}
-The principal type of a combinator is a theorem of $\cB$ if and only if $\cB$ contains one of:
+The principal type of a combinator is a theorem of $\cB$ if and only if $\cB$ contains one of
+the sets listed for it:
 \begin{center}
 \begin{tabular}{@{}ll@{\qquad}ll@{}}
 $S$: & $S$, \ $BCW$, \ $BWT$; & $T$: & $T$, \ $CI$, \ $CK$, \ $SK$;\\
@@ -110,15 +114,15 @@ $W$: & $W$, \ $SC$, \ $ST$, \ $SK$; & $K$: & $K$.
 
 \begin{theorem}[typed; \lean{tpos8\_sound}, \lean{tneg8\_sound}, \lean{topen8\_iff}]
 \label{thm:typed}
-For a combinator other than $J$, $\cB$ defines it with types if and only if its type is a
-theorem of $\cB$. If $\cB$ contains one of $J$, $SK$, $SBC$, $BCW$, $SBT$, $BWT$, then $\cB$
+The typed table is that of Theorem~\ref{thm:logic} except in the line of $J$. For a combinator
+other than $J$, $\cB$ defines it with types if and only if its type is a theorem of $\cB$. If $\cB$ contains one of $J$, $SK$, $SBC$, $BCW$, $SBT$, $BWT$, then $\cB$
 defines $J$ with types. Otherwise it does not, except that two pairs are open: $J$ from
 $\{B,W,K\}$ and from $\{B,W,I,K\}$.
 \end{theorem}
 
 \begin{theorem}[untyped; \lean{upos8\_sound'}, \lean{uneg8\_sound}, \lean{uopen8\_iff}]
 \label{thm:untyped}
-If $\cB$ contains one of the sets listed, it defines the combinator:
+If $\cB$ contains one of the sets listed for a combinator, it defines the combinator:
 \begin{center}
 \begin{tabular}{@{}ll@{}}
 $S$: & $S$, $IJ$, $TJ$, $BCJ$, $BCW$, $BWT$, $CJK$, $WJK$;\\
@@ -202,13 +206,13 @@ $K\in\cB$, the bases $\cB$ and $\cB\setminus\{J\}$ have the same theorems.
 (1) As in~\citep{si6}: give the variables the types of the arguments; the term
 $F\,x_1\cdots x_n$ has an atom as type and reduces to a term with no combinators, and the only
 such term of that type is the right-hand side. For $K$ the variables are $x$ of type $a$ and
-$y$ of type $b$, and the only term of type $a$ is $x$. That argument never used that no rule
-erases. (2) $K\,K$ has type $c\imp b\imp a\imp b$ for every $c$, and $K\,(K\,K)$ has type
+$y$ of type $b$, and the only term of type $a$ is $x$. The argument of~\citep{si6} nowhere uses that no rule erases, so it holds with $K$. (2) $K\,K$ has type $c\imp b\imp a\imp b$ for every $c$, and $K\,(K\,K)$ has type
 $d\imp c\imp b\imp a\imp b$; take $d=a\imp b\imp b$ and $c=a$. Replace $J$ by $K\,(K\,K)$ in
 any term.
 \end{proof}
 
-So in seven columns the second and third statements of Section~\ref{sec:intro} agree, and
+So, for each combinator other than $J$, the second and third statements of
+Section~\ref{sec:intro} agree, and
 Theorem~\ref{thm:typed} follows from Theorem~\ref{thm:logic} but for $J$. For $J$ they differ:
 its type is a theorem of $\{K\}$, and $\{K\}$ does not define $J$, which copies.
 
@@ -251,11 +255,12 @@ $y\,z$, $y\,z$ and $x\,w\,z$.
 (a) Call a term \emph{good} if it has no $x$, or is $p\,q$ with no $x$ in $p$. The term $F\,x$
 is good. A step inside $p$ or inside $q$ keeps a good term good. A step at the root of $p\,q$
 is one of $B\,u\,v\,q\to u\,(v\,q)$, $J\,u\,v\,w\,q\to u\,v\,(u\,q\,w)$ and $K\,u\,q\to u$, and
-each result is good. The term $x$ is not good. So $I$ is not defined. With $K$, each of $W$,
-$C$, $S$ gives $I$, by $W\,K$, $C\,K\,K$ and Proposition~\ref{prop:terms}; and $T$ with $J$
-gives $C$, while without $J$ the case of $T$ is Lemma~\ref{lem:words}.
+each result is good. The term $x$ is not good. So $I$ is not defined. Hence $W$, $C$, $S$ are not, since with $K$
+each gives $I$ (Proposition~\ref{prop:terms}). If $J\in\cB$, then $T$ is not, since $T$ and
+$J$ give $C$; if $J\notin\cB$, apply Lemma~\ref{lem:words}(a).
 (b) A reduct of $F\,x$ has no $x$, or is $f\,x$ with no $x$ in $f$, or is $x\,u$ with no $x$
-in $u$: the steps at the root of $f\,x$ are $T\,u\,x\to x\,u$ and $K\,u\,x\to u$.
+in $u$: the steps at the root of $f\,x$ are $T\,u\,x\to x\,u$ and $K\,u\,x\to u$. The term $x$ has
+none of these forms.
 \end{proof}
 
 \begin{lemma}[\lean{not\_def\_BIK}, \lean{not\_defT\_WIK}]\label{lem:words}
@@ -264,11 +269,11 @@ in $u$: the steps at the root of $f\,x$ are $T\,u\,x\to x\,u$ and $K\,u\,x\to u$
 \end{lemma}
 
 \begin{proof}
-(a) A step keeps the word or deletes a factor of it, so the word of a reduct of $F\,x\,y$ is
+(a) A step keeps the word or deletes a factor of it, that is, a block of adjacent letters, so the word of a reduct of $F\,x\,y$ is
 one of $xy$, $x$, $y$ and the empty word, and not $yx$; likewise for $xzy$.
 (b) By Lemma~\ref{lem:count}(b) every argument has at most one distinct variable. So a step of
 $W$ doubles a factor of the word that is a power of one letter, and a step of $K$ deletes a
-factor. A word in which no $y$ comes before an $x$ stays so.
+factor. A word in which no $y$ comes before an $x$ stays so, and $yx$ is not such a word.
 \end{proof}
 
 \begin{lemma}[\lean{acc\_step}, \lean{not\_defC\_WTIK}]\label{lem:scan}
@@ -276,21 +281,24 @@ A basis inside $\{W,T,I,K\}$ does not define $C$.
 \end{lemma}
 
 \begin{proof}
-Every argument has at most one distinct variable, as before. Call a word \emph{marked} if some
+Every argument has at most one distinct variable, by the proof of Lemma~\ref{lem:count}(b). Call a word \emph{marked} if some
 $y$ in it has both an $x$ and a $z$ before it. We claim: if $t\to t'$ and the word of $t'$ is
 marked, so is the word of $t$. Then $xzy$, the word of $x\,z\,y$, is marked and $xyz$, the word
 of $F\,x\,y\,z$, is not, which proves the lemma.
 
-Take the step inside an argument $u$, the outermost one that contains it. The word of $u$ is a
-power $v^k$ of one letter before the step and a power $v^{k'}$ of the same letter after it,
-with $k\ge1$ if $k'\ge1$. A marking of the new word uses at most one letter of the block
-$v^{k'}$, and the old word has that letter in the same place. Take
-the step in no argument. Then the redex is the head of the term with its first arguments, and
-its word is a prefix of the word of $t$. For $W\,p\,u\to p\,u\,u$ the word of $u$, a power of one
-letter, is doubled; for $K\,p\,u\to p$ a factor is deleted from $t$ to give $t'$; and for
-$T\,p\,q\to q\,p$ two powers of one letter each, at the start of the word, change places. A $y$
-with an $x$ and a $z$ before it in the new word has them in the old one: two letters do not
-make a marked word, and what follows them is the same.
+A \emph{marking} is a choice of an $x$ and a $z$ before a $y$. Suppose first that the step lies
+inside an argument; let $u$ be the outermost such argument. The word of $u$ is a power $v^k$ of
+one letter before the step and a power $v^{k'}$ of the same letter after it, with $k\ge1$ if
+$k'\ge1$. A marking of the new word uses at most one letter of the block $v^{k'}$, and the old
+word has that letter in the same place.
+
+Suppose now that the step lies in no argument. Then the redex is the head of the term with its
+first arguments, and its word is a prefix of the word of $t$. A step $W\,p\,u\to p\,u\,u$
+lengthens a block of one letter, as above. A step $K\,p\,u\to p$ only deletes letters, so the
+old word has all the letters of the new one in order. A step $T\,p\,q\to q\,p$ exchanges two
+blocks at the start of the word, of one letter each. The $y$ of a marking of the new word does
+not lie in these blocks, since they hold at most one other letter; and the letters before it
+are the same before and after the step.
 \end{proof}
 
 \begin{lemma}[\lean{mat16\_valid}, \lean{not\_thm\_BWIJK}]\label{lem:mat16}
@@ -317,25 +325,25 @@ negative halves are Lemma~\ref{lem:old}. With $S$ and $K$ there is nothing to pr
 $K\in\cB$, $S\notin\cB$.
 
 \emph{Untyped.} Lemma~\ref{lem:count} gives: no $B$ unless $B$ or $J$ is in $\cB$; no $W$
-unless $W$ or $J$; no $S$ and no $J$ unless one of each pair $B$, $J$ and $W$, $J$ is present.
+unless $W$ or $J$; no $S$ and no $J$ unless $\cB$ meets both $\{B,J\}$ and $\{W,J\}$.
 Lemma~\ref{lem:root} settles $I$, and all of $S$, $C$, $W$, $T$ inside $\{B,J,K\}$.
-Lemmas~\ref{lem:words} and~\ref{lem:scan} settle $T$ and $C$ inside $\{B,I,K\}$,
-$\{W,I,K\}$ and $\{W,T,I,K\}$. What remains is the nine pairs.
+Lemma~\ref{lem:words}(a) settles $T$ and $C$ inside $\{B,I,K\}$, (b) settles $T$ inside
+$\{W,I,K\}$, and Lemma~\ref{lem:scan} settles $C$ inside $\{W,T,I,K\}$. What remains is the nine pairs.
 
 \emph{Logics.} For $X$ other than $J$, drop $J$ from $\cB$ by Proposition~\ref{prop:force}(2)
 and pass to a definition by~(1); the untyped lemmas then apply to a basis without $J$, in which
-only the four pairs $S$, $C$, $T$ from $\{B,W,K\}$ and $\{B,W,I,K\}$ are not settled, and
-Lemma~\ref{lem:mat16} settles them. The type of $J$ is a theorem.
+only the six pairs of $S$, $C$, $T$ with $\{B,W,K\}$ and $\{B,W,I,K\}$ are not settled, and
+Lemma~\ref{lem:mat16} settles them. The type of $J$ is a theorem of every such $\cB$.
 
 \emph{Typed.} For $X$ other than $J$ this is the case of logics. For $J$ a definition with
-types is a definition, and the untyped result applies; its open pairs for $J$ remain.
+types is a definition, and the untyped result applies; the two pairs of Theorem~\ref{thm:typed} remain.
 \end{proof}
 
 \section{Remarks}\label{sec:remarks}
 
 \begin{remark}[The open pairs]\label{rem:open}
-All but one come to a single question: does $\{B,W,I,K\}$ define $T$? If not, it defines none
-of $C$, $S$, $J$, since with $I$ and $K$ each gives $T$ ($C\,I$; Proposition~\ref{prop:terms};
+A negative answer to one question would close eight of the nine: does $\{B,W,I,K\}$ define
+$T$? If not, it defines none of $C$, $S$, $J$, since with $I$ and $K$ each gives $T$ ($C\,I$; Proposition~\ref{prop:terms};
 $J\,I\,I$). Lemma~\ref{lem:mat16} shows that a term for $T$ would have no type. We expect that
 there is none: in a term over $\{B,W,I,K\}$ nothing exchanges two arguments. An argument by
 intersection types was proposed to us and is not checked. The last open pair is whether
@@ -347,9 +355,7 @@ $\{J,K\}$ defines $B$; by Lemma~\ref{lem:root} it defines none of the other six.
 axioms of intuitionistic implication are classical subjects; that $S$ and $K$, and $B$, $C$,
 $K$, $W$, give all combinators is in every textbook, and the terms of
 Proposition~\ref{prop:terms} are the textbook ones. Until the literature is read this paper
-claims no novelty for any statement.] No search program was run for any part of this paper;
-the matrix of Lemma~\ref{lem:mat16} was proposed in a brainstorming pass and checked by
-evaluation.
+claims no novelty for any statement.]
 \end{remark}
 
 \section{Verification}\label{sec:verif}
@@ -365,7 +371,8 @@ Neon wrote \lean{WeakBases}, on which the earlier modules rest (the commits to t
 only the human committer, so the attribution rests on the program's records). The invariant of
 Lemma~\ref{lem:root}(a), the proof of Lemma~\ref{lem:scan} and the matrix of
 Lemma~\ref{lem:mat16} were proposed in a brainstorming pass of the Claude Fable author; each was
-checked by hand, the matrix also by evaluation, before it was put into Lean.
+checked by hand, the matrix also by evaluation, before it was put into Lean. No search program
+was run for any part of this paper.
 \item \emph{A second calculus.} The eight combinators have their own types of terms and steps in
 Lean, apart from those of the earlier papers. The earlier results are carried over by an
 embedding: forwards for definitions (\lean{def8\_of\_def7}, \lean{tdef8\_of\_tdef}), and
@@ -383,9 +390,10 @@ Theorem~\ref{thm:logic} with the closure as criterion. \lean{Thm8} is ``some ter
 basis has the type''; \lean{hil8\_iff} says that these are the theorems of the system with
 substitution and detachment, and \lean{hil8\_table} restates the table for it. In Lemma~\ref{lem:scan} Lean runs an automaton with three flags over the word. The
 matrix of Lemma~\ref{lem:mat16} is a table of $256$ values in Lean.
-\item \emph{Not in Lean.} The lists of minimal sets in the three theorems, the count $84$, the
-list of the $13$ logics and the sentences on the named logics in Corollary~\ref{cor:counts}
-(a script, from the rules); Remark~\ref{rem:open}.
+\item \emph{Not in Lean.} The following are not in Lean: the lists of minimal sets in the three
+theorems, the count $84$, the list of the $13$ logics and the sentences on the named logics in
+Corollary~\ref{cor:counts}, all of which a script computes from the rules; and
+Remark~\ref{rem:open}.
 \end{itemize}
 
 \bibliographystyle{plainnat}

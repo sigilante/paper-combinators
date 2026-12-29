@@ -4389,8 +4389,8 @@ for every $n_0$ there is $n>n_0$ with $A_{n-1}\in\{X,U\}$ and $W_{n-1}$ self-dea
 
 \section*{Part III.\texorpdfstring{\quad}{ } Terms of the SI-series}
 
-The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI5. SI5 drops the
-assumption that $S$ is present. The
+The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI6. SI5 drops the
+assumption that $S$ is present, and SI6 asks that the defining term have the principal simple type. The
 entries for these papers are kept apart from Part~I, which covers the papers of the S-series.
 
 \begin{entry}{g:si-basis}{basis, helper; over a basis}{2026-12-28}
@@ -4460,6 +4460,16 @@ distinct variables is the same notion (\texttt{ConvUpgrade.defconv\_iff\_def}), 
 SI4 holds for it (\texttt{ConvUpgrade.defconv\_iff}). \see{g:si-basis}
 \end{entry}
 
+\begin{entry}{g:si-tdef}{defines with types; typed definability}{2026-12-29}
+\src{SI6, Def.~1 and the paragraph after it}
+\lean{\texttt{TypedTable.HasTy}, \texttt{TypedTable.TyAs}, \texttt{TypedTable.TDef}}
+A closed term has a type by two rules: a combinator has every substitution instance of its principal
+simple type, and application is detachment. A basis defines $X$ with types if some term over it
+defines $X$ and has every instance of the principal type of $X$. If only some instance were asked,
+$\{I,J\}$ would define $T$, by $J\,I\,I$ of type $a\to(a\to a)\to a$; SI6 does not study that notion.
+\see{g:si-defines}, \see{g:si-typed-table}
+\end{entry}
+
 \begin{entry}{g:si-fib}{Fibonacci terms $\varphi_n(a,b)$}{2026-12-28}
 \src{SI2, Prop.~8}
 \lean{\texttt{CubeInterior.fib}, \texttt{CubeInterior.iterSI\_steps\_fib}}
@@ -4493,6 +4503,16 @@ the step $\langle m\rangle\,g\to B\,g\,(\langle m-1\rangle\,g)$, where $\langle 
 $m-1$ for $\langle m\rangle$ and $0$ for a combinator. Property (P): in every subterm $p\,q$ with a mark
 in $p$, the weight of $q$ is at least $1$. Steps of the erased term lift to marked steps; from a term with (P), a marked step
 keeps (P) and does not lower the weight. \see{g:si-floor}
+\end{entry}
+
+\begin{entry}{g:si-matrix}{matrix (for types)}{2026-12-29}
+\src{SI6, Lemma~12 and Prop.~13}
+\lean{\texttt{TypedTable.Mat.sound}, \texttt{TypedTable.matL3\_valid}, \texttt{TypedTable.matIJ\_valid}}
+A finite set with a binary operation $\to$ and a subset $D$ closed under detachment. If the principal
+types of a basis are valid in it, so is every type of every term over the basis. The three-element
+chain of \L ukasiewicz validates the types of $B$, $C$, $T$, $I$, $J$ and not those of $S$, $W$. A
+three-element matrix validates only those of $I$ and $J$ among the seven, so no term over $\{I,J\}$
+has the type of any of the other five. \see{g:si-typed-table}
 \end{entry}
 
 \begin{entry}{g:si-min-set}{minimal defining set; the table of seven}{2026-12-28}
@@ -4545,6 +4565,13 @@ $x\,z\,y$; inside $\{S,C,W,J\}$ for $x\,(y\,z)$; inside $\{S,B,J\}$ for $x\,y\,y
 $I$ must be absent.
 \end{entry}
 
+\begin{entry}{g:si-restricted}{restricted step}{2026-12-29}
+\src{SI6, Lemma~6 and the paragraph after it}
+\lean{\texttt{TypedTable.RStep}, \texttt{TypedTable.lift\_step}, \texttt{TypedTable.rsteps\_of\_typed}}
+A step that is not of $J$, or a step $J\,p\,y\,z\,w\to p\,y\,(p\,w\,z)$ in which $p$, $y$ and $w$
+contain no variable. \see{g:si-wt}
+\end{entry}
+
 \begin{entry}{g:si-rightmost}{rightmost leaf}{2026-12-28}
 \src{SI1, Lemma~5}
 \lean{\texttt{WeakBases.evalM2\_bconv}, \texttt{HelperComplete.no\_C\_without\_CTJ}}
@@ -4569,6 +4596,41 @@ definable. \see{g:si-closed-set}, \see{g:si-tj}
 A term in which every argument has at most one variable occurrence. A step of a basis without $B$
 and $J$ that does not raise the number of variable occurrences keeps a term thin, so such a basis does
 not define $B$, by reduction.
+\end{entry}
+
+\begin{entry}{g:si-typed-table}{typed table; with types $J$ adds nothing}{2026-12-29}
+\src{SI6, Thm.~2, Cor.~3 and Prop.~14}
+\lean{\texttt{TypedTable.tdef7\_iff}, \texttt{TypedTable.tpos7}, \texttt{TypedTable.tconv7\_iff}, \texttt{TypedTable.tpos7\_J\_free}}
+A set of the seven combinators defines $X$ with types if and only if it contains one of: for $S$:
+$S$, $BCW$, $BWT$; for $B$: $B$; for $C$: $C$, $BT$; for $W$: $W$, $SC$, $ST$; for $T$: $T$, $CI$; for
+$I$: $I$; for $J$: $J$, $SBC$, $BCW$, $SBT$, $BWT$. These are the lists of the untyped table with every
+set that contains $J$ removed, except $\{J\}$. In $86$ of the $448$ pairs the answer is yes, so $84$
+of the $170$ untyped definitions are lost; $71$ sets define nothing outside themselves; $18$ define
+all seven (this count is by hand and by script). The same holds for conversion. By a proof that is
+not in Lean, the table also says which of the seven types are theorems of the logic whose axioms are
+the types of the set, with detachment. \see{g:si-min-set}, \see{g:si-tdef}, \see{g:si-wt}
+\end{entry}
+
+\begin{entry}{g:si-wt}{weight of a type; the weight lemma}{2026-12-29}
+\src{SI6, Section~3, Lemma~6 and Remark~15}
+\lean{\texttt{TypedWeight} module: \texttt{TypedTable.wt}, \texttt{TypedTable.lw\_eq}, \texttt{TypedTable.rsteps\_of\_typed}}
+Atoms get integers and $\mathrm{w}(\sigma\to\tau)=\mathrm{w}(\tau)-\mathrm{w}(\sigma)$, so the type of a
+term weighs the sum over its leaves. The types of $B$, $C$, $T$, $I$ weigh $0$, those of $S$ and $W$
+weigh $\mathrm{w}(a)$, that of $J$ weighs $-\mathrm{w}(a)$. Lemma: if every variable has a type of
+weight at least $1$ and a typed term reduces to a term with no combinators, every step of $J$ on
+the way is restricted. With balance in place of sign this is the count invariant that SI6 credits
+to van Benthem, for calculi with neither contraction nor weakening. \see{g:si-restricted}, \see{g:si-word}
+\end{entry}
+
+\begin{entry}{g:si-word}{word (of a term); sorted term}{2026-12-29}
+\src{SI6, Section~4, Lemmas~7--11}
+\lean{\texttt{TypedTable.word}, \texttt{TypedTable.word\_step\_noCT}, \texttt{TypedTable.Srt}}
+The word of a term is the sequence of its variables from left to right; a term is sorted if no
+combinator stands to the right of a variable. Under restricted steps: without $C$ and $T$ a step
+keeps the word or makes it longer; without $S$, $C$, $T$ it doubles a factor; without $B$ and $C$,
+while no variable is copied, it keeps the word or exchanges its first two letters. These, two
+invariants on arguments and the sorted terms give the negative half of the typed table.
+\see{g:si-typed-table}
 \end{entry}
 
 \begin{entry}{g:si-tj}{$T$ and $J$ without $I$; the terms $R$, $C'$, $Q$, $B'$}{2026-12-28}

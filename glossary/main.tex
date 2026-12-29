@@ -4389,8 +4389,9 @@ for every $n_0$ there is $n>n_0$ with $A_{n-1}\in\{X,U\}$ and $W_{n-1}$ self-dea
 
 \section*{Part III.\texorpdfstring{\quad}{ } Terms of the SI-series}
 
-The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI6. SI5 drops the
-assumption that $S$ is present, and SI6 asks that the defining term have the principal simple type. The
+The SI-series adds non-erasing combinators to $S$; its papers are cited as SI1--SI7. SI5 drops the
+assumption that $S$ is present, and SI6 asks that the defining term have the principal simple type. SI7 adds the erasing
+combinator $K$. The
 entries for these papers are kept apart from Part~I, which covers the papers of the S-series.
 
 \begin{entry}{g:si-basis}{basis, helper; over a basis}{2026-12-28}
@@ -4470,6 +4471,18 @@ $\{I,J\}$ would define $T$, by $J\,I\,I$ of type $a\to(a\to a)\to a$; SI6 does n
 \see{g:si-defines}, \see{g:si-typed-table}
 \end{entry}
 
+\begin{entry}{g:si-k-table}{eight combinators (with $K$); the three tables}{2026-12-29}
+\src{SI7, Thms.~1--3 and Cor.~4}
+\lean{\texttt{KTable.Def8}, \texttt{KTable.upos8\_sound'}, \texttt{KTable.uneg8\_sound}, \texttt{KTable.tpos8\_sound}, \texttt{KTable.tneg8\_sound}, \texttt{KTable.thm8\_iff}}
+SI7 adds $K$ ($K\,x\,y\to x$, type $a\to b\to a$) to the seven combinators, in a second calculus
+in Lean. For the $256$ bases and each combinator there are three statements: the basis defines
+it; defines it with types; its principal type is a theorem of the basis. Of the $1024$ pairs:
+untyped $500$ yes, $515$ no, $9$ open ($S$, $C$, $T$, $J$ from $\{B,W,K\}$ and $\{B,W,I,K\}$; $B$
+from $\{J,K\}$); typed $346$, $676$, $2$ open ($J$ from the same two bases); logics $372$, $652$,
+none open. Without $K$ the tables are those of SI5 and SI6. \see{g:si-logics8}, \see{g:si-min-set},
+\see{g:si-typed-table}
+\end{entry}
+
 \begin{entry}{g:si-fib}{Fibonacci terms $\varphi_n(a,b)$}{2026-12-28}
 \src{SI2, Prop.~8}
 \lean{\texttt{CubeInterior.fib}, \texttt{CubeInterior.iterSI\_steps\_fib}}
@@ -4493,6 +4506,18 @@ the Lean module's; SI3 states the bound without a name. \see{g:si-numeral}, \see
 For a basis inside $\{S,W,T,I\}$ and $F$ over it, every reduct $t$ of $F\,x\,y\,z$, with $x$, $y$, $z$ distinct variables, has $z$ at least
 twice, or is $P\,z$ with $x$ in $P$ and no $z$ in $P$, or is $z\,A$. The term $x\,z\,y$ is none of
 these, so such a basis does not define $C$.
+\end{entry}
+
+\begin{entry}{g:si-logics8}{logics of the bases; the $84$}{2026-12-29}
+\src{SI7, Thm.~1, Cor.~4 and Prop.~6}
+\lean{\texttt{KTable.thm8\_iff}, \texttt{KTable.hil8\_table}, \texttt{KTable.tdef8\_of\_gen}, \texttt{KTable.thm8\_dropJ}}
+The logic of a basis has the principal types of its combinators as axiom schemes, with detachment.
+The type of a combinator is a theorem if and only if the basis contains one of: $S$: $S$, $BCW$,
+$BWT$; $B$: $B$, $SK$; $C$: $C$, $BT$, $SK$; $W$: $W$, $SC$, $ST$, $SK$; $T$: $T$, $CI$, $CK$, $SK$;
+$I$: $I$, $CK$, $SK$, $WK$, $BTK$; $J$: $J$, $K$, $SBC$, $BCW$, $SBT$, $BWT$; $K$: $K$. For a
+combinator other than $J$ this is typed definability; the type of $J$ is a type of $K\,(K\,K)$, so
+with $K$ the axiom of $J$ is redundant. The $256$ bases give $84$ logics, $71$ without $K$ and $13$
+with it (the count and the lists are by script, not Lean). \see{g:si-k-table}
 \end{entry}
 
 \begin{entry}{g:si-mark}{marked term, mark $\langle m\rangle$, weight, property (P)}{2026-12-28}
@@ -4578,6 +4603,33 @@ contain no variable. \see{g:si-wt}
 The last leaf $\rho(t)$ of a term. Conversion over a basis inside $\{S,B,W,I\}$ fixes it, so such a
 basis defines none of $C$, $T$, $J$. In Lean the invariance is a two-element model, which records the
 rightmost leaf only when it is a variable.
+\end{entry}
+
+\begin{entry}{g:si-root-inv}{root invariant (good term)}{2026-12-29}
+\src{SI7, Lemma~9}
+\lean{\texttt{KTable.PZ}, \texttt{KTable.pz\_step}, \texttt{KTable.not\_defI\_BJK}, \texttt{KTable.not\_defI\_TK}}
+A term is good if it has no $x$, or is $p\,q$ with no $x$ in $p$. Steps of $B$, $J$, $K$ keep good
+terms good, and $x$ is not good; so a basis inside $\{B,J,K\}$ does not define $I$, nor $W$, $C$,
+$S$, $T$. A like argument shows that a basis inside $\{T,K\}$ does not define $I$.
+\see{g:si-k-table}
+\end{entry}
+
+\begin{entry}{g:si-scan}{scan of the word; marked word}{2026-12-29}
+\src{SI7, Lemma~11}
+\lean{\texttt{KTable.stp}, \texttt{KTable.run}, \texttt{KTable.acc\_step}, \texttt{KTable.not\_defC\_WTIK}}
+A word of variables is marked if some $y$ has an $x$ and a $z$ before it. In a term whose arguments
+each hold at most one distinct variable, a step of $W$, $T$, $I$ or $K$ does not make a marked word
+from an unmarked one; so a basis inside $\{W,T,I,K\}$ does not define $C$. Lean runs an automaton
+with three flags over the word. \see{g:si-word}
+\end{entry}
+
+\begin{entry}{g:si-mat16}{sixteen-value matrix}{2026-12-29}
+\src{SI7, Lemma~12}
+\lean{\texttt{KTable.mat16}, \texttt{KTable.mat16\_valid}, \texttt{KTable.not\_thm\_BWIJK}}
+The subsets of $\{x,y,\bot,\infty\}$, designated when they contain $\infty$, with an implication
+given in SI7. The types of $B$, $W$, $I$, $J$, $K$ are valid in it and those of $S$, $C$, $T$ are
+not, so no term over a basis inside $\{B,W,I,J,K\}$ has the principal type of $S$, $C$ or $T$.
+\see{g:si-matrix}
 \end{entry}
 
 \begin{entry}{g:si-table}{table of helpers}{2026-12-28}

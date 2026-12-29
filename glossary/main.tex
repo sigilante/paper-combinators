@@ -4451,6 +4451,19 @@ $B$, $C$, $W$ and $I$; for a basis that contains $S$ the two notions agree, by t
 (an inference of this glossary, stated in neither paper). \see{g:si-complete}, \see{g:si-closed-basis}
 \end{entry}
 
+\begin{entry}{g:si-count-types}{counting types (types that count uses)}{2026-12-29}
+\src{SI7, Section~4 and Lemma~13}
+\lean{\texttt{KTable.Ty}, \texttt{KTable.ty\_expand}, \texttt{KTable.ty\_hstep}, \texttt{KTable.Tj}, \texttt{KTable.tj\_expand}, \texttt{KTable.tj\_atom\_hnf}}
+Types $M\Rightarrow\tau$ with $M$ a finite list of types: an argument is typed once for each member of
+$M$, and not at all if $M$ is empty, as for the second argument of $K$. A derivation records its
+\emph{uses}, the pairs of a variable and a type at which the derivation types that variable. For terms built from
+variables and $B$, $W$, $I$, $K$, or from variables and $J$, $K$: backwards along any step of these combinators
+the type and the set of uses are kept; a head step keeps them and lowers a weighted size; a term
+typed at an atom head-reduces to a term with a used variable at the head. These are types of the
+kind called non-idempotent intersection types; that literature was not read for SI7. In Lean there
+are two judgments, one for $B$, $W$, $I$, $K$ and one for $J$, $K$. \see{g:si-head-lemma}, \see{g:si-last-blind}
+\end{entry}
+
 \begin{entry}{g:si-defines}{defines (a combinator)}{2026-12-28}
 \src{SI1, Def.~1; SI4, \S1}
 \lean{\texttt{HelperComplete.DefB}, \texttt{HelperTable.Def}}
@@ -4473,13 +4486,15 @@ $\{I,J\}$ would define $T$, by $J\,I\,I$ of type $a\to(a\to a)\to a$; SI6 does n
 
 \begin{entry}{g:si-k-table}{eight combinators (with $K$); the three tables}{2026-12-29}
 \src{SI7, Thms.~1--3 and Cor.~4}
-\lean{\texttt{KTable.Def8}, \texttt{KTable.upos8\_sound'}, \texttt{KTable.uneg8\_sound}, \texttt{KTable.tpos8\_sound}, \texttt{KTable.tneg8\_sound}, \texttt{KTable.thm8\_iff}}
+\lean{\texttt{KTable.Def8}, \texttt{KTable.def8\_iff\_upos8'}, \texttt{KTable.tdef8\_iff\_tpos8}, \texttt{KTable.thm8\_iff}}
 SI7 adds $K$ ($K\,x\,y\to x$, type $a\to b\to a$) to the seven combinators, in a second calculus
 in Lean. For the $256$ bases and each combinator there are three statements: the basis defines
 it; defines it with types; its principal type is a theorem of the basis. Of the $1024$ pairs:
-untyped $500$ yes, $515$ no, $9$ open ($S$, $C$, $T$, $J$ from $\{B,W,K\}$ and $\{B,W,I,K\}$; $B$
-from $\{J,K\}$); typed $346$, $676$, $2$ open ($J$ from the same two bases); logics $372$, $652$,
-none open. Without $K$ the tables are those of SI5 and SI6. \see{g:si-logics8}, \see{g:si-min-set},
+untyped $500$ yes, $524$ no; typed $346$, $678$; logics $372$, $652$. All three tables are
+complete. A first version (2026-12-29) left nine untyped pairs and two typed ones undecided ($S$,
+$C$, $T$, $J$ from $\{B,W,K\}$ and $\{B,W,I,K\}$; $B$ from $\{J,K\}$); the answer to each is no.
+Definitions are by reduction, on all arguments. Without $K$ the tables are those of SI5 and SI6.
+\see{g:si-count-types}, \see{g:si-head-lemma}, \see{g:si-last-blind}, \see{g:si-logics8}, \see{g:si-min-set},
 \see{g:si-typed-table}
 \end{entry}
 
@@ -4500,12 +4515,33 @@ $C$ the bound fails: $B\,B\,(C\,I\,I)\,\overline n\,f\,x\twoheadrightarrow f\,x$
 the Lean module's; SI3 states the bound without a name. \see{g:si-numeral}, \see{g:si-mark}
 \end{entry}
 
+\begin{entry}{g:si-head-lemma}{head lemma (for $B$, $W$, $I$, $K$)}{2026-12-29}
+\src{SI7, Lemma~14}
+\lean{\texttt{KTable.head\_strict}, \texttt{KTable.uses\_agree}, \texttt{KTable.not\_defT\_BWIK}, \texttt{KTable.not\_def\_BWIK}}
+For terms built from variables and $B$, $W$, $I$, $K$: let a derivation with at least one use give $t$ a counting
+type with $n$ arrows. Then $t$, applied to any $n$ terms, head-reduces to a term headed by a used variable. Hence
+a basis inside $\{B,W,I,K\}$ does not define $T$ (a term $F$ for $T$ would make $F\,x\,y$
+head-reduce to $x$ with no arguments), nor $C$, $S$, $J$. The lemma fails for terms with $J$:
+$J\,J\,K\,z\,w\,r\,s\,p\,q\twoheadrightarrow w\,z\,(w\,q\,p)$. \see{g:si-count-types}
+\end{entry}
+
 \begin{entry}{g:si-lastz}{last-argument invariant}{2026-12-28}
 \src{SI4, Lemma~6}
 \lean{\texttt{HelperTable.LastZ}, \texttt{HelperTable.lastZ\_step}}
 For a basis inside $\{S,W,T,I\}$ and $F$ over it, every reduct $t$ of $F\,x\,y\,z$, with $x$, $y$, $z$ distinct variables, has $z$ at least
 twice, or is $P\,z$ with $x$ in $P$ and no $z$ in $P$, or is $z\,A$. The term $x\,z\,y$ is none of
 these, so such a basis does not define $C$.
+\end{entry}
+
+\begin{entry}{g:si-last-blind}{last argument not looked at ($J$, $K$)}{2026-12-29}
+\src{SI7, Lemma~15}
+\lean{\texttt{KTable.blind\_step}, \texttt{KTable.blind\_var}, \texttt{KTable.vz\_step}, \texttt{KTable.not\_defB\_JK}}
+Over a basis inside $\{J,K\}$ a head step of $P\,N$ is a head step of $P$, or $K\,p\,N\to p$, or
+$J\,p\,q\,c\,N\to p\,q\,(p\,N\,c)$. Hence, if $P\,N$ head-reduces to a variable, then $P\,N'$ head-reduces to the
+same variable. In the head reduction of $P\,z$, with $z$ not in $P$, each term either has no $z$ or is
+$Q\,N$ with $z$ not in $Q$, where $N=z$ or $N=p\,N_0\,c$ and $p\,q$ head-reduces to $Q$ for some $q$. Counting types then show
+that such a basis does not define $B$: the argument of $x$ would have to head-reduce both to $x\,c$ and to
+a term with $y$ at the head. Not the invariant of SI4 (\see{g:si-lastz}). \see{g:si-count-types}
 \end{entry}
 
 \begin{entry}{g:si-logics8}{logics of the bases; the $84$}{2026-12-29}

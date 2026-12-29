@@ -23,7 +23,8 @@
 %%   program was run.
 %% PRIOR WORK (2026-12-29): read: Karpenko, Studia Logica 66 (2000), in the author's manuscript
 %%   (PDF in refs/); Hindley NDJFL 1993 (PDF in refs/); Broda--Damas Thms 3.2, 5.2 (statements).
-%%   NOT read: Schoenfinkel 1924, Curry--Feys (the five terms); Hindley--Meredith 1990,
+%%   Karpenko's Matrix 2 fails modus ponens as printed in the manuscript (checks/karpenko.py).
+%%   NOT read: Smirnov 1972, Gabbay--de Queiroz 1992; Schoenfinkel 1924, Curry--Feys (the five terms); Hindley--Meredith 1990,
 %%   Trigg--Hindley--Bunder 1994, Bunder on restricted sets (the tables).  Web searches for the
 %%   tables, the sixteen-value matrix and "C from B, W, K" found nothing else.
 %% REVIEW: Wizard on Lean 1b9074a (sound; docstrings, Hil8); Grammarian and Wizard on the paper
@@ -79,8 +80,8 @@ eight principal types are theorems; the $256$ sets give $84$ logics. The typed t
 that behaves as the combinator and has its type; it is decided except for two cases, each a set
 and a combinator. The untyped table drops the type and leaves nine. The typed table and the table of logics differ only for $J$, whose type is a type of
 $K\,(K\,K)$.
-Erasing breaks most of the counting arguments of the earlier papers; the new negative results
-use an
+Erasing breaks most of the counting arguments of the earlier papers; the negative results added
+here use an
 invariant of the root of the term, a scan of the word of variables read backwards along the
 reduction, and a matrix on sixteen values. Lean~4 checks the criteria and the counts of pairs; the lists of minimal sets and the count of
 logics come from a script.
@@ -147,7 +148,9 @@ from $\{B,W,I,K\}$, and $B$ from $\{J,K\}$.
 \end{theorem}
 
 Without $K$ the three theorems are those of~\citep{si5,si6}. With $S$ and $K$ everything is
-defined, with types. So the new content is in the $64$ bases that contain $K$ and not $S$.
+defined, with types. So what is added here concerns the $64$ bases that contain $K$ and not $S$.
+A lattice of logics of this kind, for the types of $I$, $B$, $C$, $W$ and an instance of that
+of $K$, is in Karpenko~\citep{karpenko2000}; see Remark~\ref{rem:new}.
 
 \begin{corollary}[\lean{utable8\_counts}, \lean{ttable8\_counts}; the counts of pairs]
 \label{cor:counts}
@@ -257,8 +260,8 @@ none, and no step adds a variable to an argument; the right-hand sides have the 
 $y\,z$, $y\,z$ and $x\,w\,z$.
 \end{proof}
 
-These are cases of Craig's theorems on duplicative and compositive
-effect~\citep[Thms.~5.2, 3.2(2)]{broda-damas}, which do not need the absence of $K$; the
+These are cases of Craig's theorems on duplicative and compositive effect (in Curry and Feys,
+as reported in~\citep[Thms.~5.2, 3.2(2)]{broda-damas}), which do not need the absence of $K$; the
 cases without $K$ are in~\citep{si5}.
 
 \begin{lemma}[\lean{not\_defI\_BJK}, \lean{not\_def\_BJK}, \lean{not\_defI\_TK}]\label{lem:root}
@@ -365,12 +368,16 @@ $\{J,K\}$ defines $B$; by Lemma~\ref{lem:root} it defines none of $S$, $C$, $W$,
 \end{remark}
 
 \begin{remark}[Prior work, as far as read]\label{rem:new}
-The idea of this paper, a lattice of the logics given by the subsets of a set of combinator
-types, is Karpenko's~\citep{karpenko2000}. He takes the formulas of $I$, $B$, $C$, $W$ and
-$K_1$, where $K_1$ is $(p\imp q)\imp r\imp p\imp q$, an instance of the type of $K$; proves them
-independent by five matrices on three values, which he takes from Soboci\'nski, from Anderson
+The idea of the table of logics, a classification of implicational logics by the subsets of a
+set of combinator types, is not ours. Karpenko~\citep{karpenko2000} builds a lattice of them;
+he credits the problem of classification to Smirnov (1972) and cites Gabbay and de Queiroz
+(1992) for classifying by combinators. We have read neither. He takes the formulas of $I$, $B$, $C$, $W$ and
+$K_1$, where $K_1$ is $(p\imp q)\imp r\imp p\imp q$, an instance of the type of $K$; gives
+five matrices on three values for their independence, citing for them Soboci\'nski, from Anderson
 and Belnap and from Lemmon and others; and so gets a Boolean lattice of $32$ logics, with
-intuitionistic implication at the top. He notes that the sets $\{B,C,W,K\}$, $\{B',W,K\}$ and
+intuitionistic implication at the top. In the manuscript we read, the matrix that refutes $B$
+does not satisfy detachment as printed; the independence of $B$ follows also from
+Theorem~\ref{thm:logic}. He notes that the sets $\{B,C,W,K\}$, $\{B',W,K\}$ and
 $\{S,K\}$ are equivalent, that $W$ and $K$ prove $I$, and credits the logic of $B$, $C$, $K$ to
 Tarski (1934) before Meredith. Our axioms are not independent, and we have $S$, $T$, $J$ and
 the whole of $K$, which is why $256$ sets give $84$ logics and not $256$. With the whole of
@@ -434,7 +441,8 @@ matrix of Lemma~\ref{lem:mat16} is a table of $256$ values in Lean.
 theorems, the count $84$, the list of the $13$ logics and the sentences on the named logics in
 Corollary~\ref{cor:counts}, all of which the script \lean{checks/final.py}, kept with this
 paper, computes from the rules; the evaluation of Karpenko's matrices in
-Remark~\ref{rem:new} (\lean{checks/karpenko.py}); that the logics
+Remark~\ref{rem:new} (\lean{checks/karpenko.py}; four of the five satisfy detachment as
+printed); that the logics
 named there are intuitionistic and relevant implication, for which see~\citep{hindley93}; and Remark~\ref{rem:open}.
 \end{itemize}
 

@@ -2,7 +2,7 @@
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/KTable.lean, KNeg.lean, KTab.lean, KTyped.lean, branch skiadj/k-table,
 %%   commit 4acdffc (on master since lean-ski #228, merge b4fa4fe); KInter.lean, KJK.lean at
-%%   ca7cea2 on branch skiadj/bwik.
+%%   bd1c37f on branch skiadj/bwik.
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:logic ....... KTable.thm8_iff (lpos8, lneg8, lpos8_sound, lneg8_sound)
 %%   thm:typed ....... tdef8_iff_tpos8 (KInter; tpos8_sound, tneg8'_sound, ttable8'_total)
@@ -40,8 +40,12 @@
 %% SECOND PASS 2026-12-29: the nine untyped and two typed open pairs are closed (Section 4).
 %%   HOW FOUND: the head lemma for {B,W,I,K} was a brainstorming proposal (Poet), re-derived by
 %%   hand and put into Lean.  For {J,K} a first sketch (head lemma as for B,W,I,K) was wrong:
-%%   three passes found J J K z independently; the last-argument argument came from two of them.
-%%   No search program.  REVIEW: Wizard on KInter 0c0bd33 (sound) and on KJK (see notes).
+%%   three passes found J J K z against it (the author's own hand reduction, then Poet and
+%%   Wizard); the last-argument argument came from two of them.
+%%   No search program.  REVIEW: Wizard on KInter 0c0bd33 (sound) and on KJK a03af43 (sound);
+%%   Wizard and Grammarian on the paper 0f53923 (applied in 28ab149); Witchhunter on Lean ca7cea2
+%%   (accept) and paper 28ab149 (minor revision; applied, except the branch sentence, which waits
+%%   for the Lean merge).
 %%   The literature on non-idempotent intersection types was NOT read for this pass.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
@@ -54,7 +58,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{ca7cea2}
+\newcommand{\leancommit}{bd1c37f}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -376,8 +380,8 @@ $I$, $K$, with the axioms of these four, and a head step is a step of any of the
 or not it is in $\cB$. In the second, used in Lemmas~\ref{lem:cnt} and~\ref{lem:last}, the same
 holds with $J$ and $K$.
 
-\begin{lemma}[\lean{ty\_expand}, \lean{ty\_hstep}, \lean{ty\_atom\_hnf}, \lean{ty\_var\_spine};
-\lean{tj\_expand}, \lean{tj\_hstep}, \lean{tj\_atom\_hnf}, \lean{tj\_var\_spine}]\label{lem:cnt}
+\begin{lemma}[\lean{ty\_expand}, \lean{ty\_hstep}, \lean{ty\_hsteps}, \lean{ty\_atom\_hnf}, \lean{ty\_var\_spine};
+\lean{tj\_expand}, \lean{tj\_hstep}, \lean{tj\_hsteps}, \lean{tj\_atom\_hnf}, \lean{tj\_var\_spine}]\label{lem:cnt}
 Let $\cB$ be inside $\{B,W,I,K\}$, in the first case, or inside $\{J,K\}$, in the second.
 \begin{enumerate}
 \item[(a)] If $t\to_\cB t'$ and $t'$ has the type $\tau$, then $t$ has it, with the same set of uses.
@@ -436,7 +440,7 @@ would define $T$ from $C$, $S$ and $J$.
 Lemma~\ref{lem:head}(a) fails with $J$ and $K$ in place of the four: $J\,J\,K\,z\,w\,r\,s\,p\,q\red w\,z\,(w\,q\,p)$, so
 $J\,J\,K\,z$ has a typing that uses $z$, and yet $J\,J\,K\,z$ puts its argument $w$ at the head.
 
-\begin{lemma}[\lean{blind\_var}, \lean{vz\_step}, \lean{not\_defB\_JK}]\label{lem:last}
+\begin{lemma}[\lean{blind\_step}, \lean{blind\_var}, \lean{vz\_step}, \lean{not\_defB\_JK}]\label{lem:last}
 Let $\cB$ be inside $\{J,K\}$, with terms and head steps as in the second case.
 \begin{enumerate}
 \item[(a)] If $P\,N$ head-reduces to a variable $v$, then $P\,N'$ head-reduces to the same $v$, for every term $N'$.
@@ -574,7 +578,12 @@ collect the lemmas. \lean{def8\_iff\_upos8'} and \lean{tdef8\_iff\_tpos8} say, f
 and combinator, that the basis defines the combinator, without types or with them, exactly
 when the positive criterion holds. In Lean the typing of Section~\ref{sec:count} is two
 judgments, one with the axioms of $B$, $W$, $I$, $K$ and one with those of $J$, $K$; lists
-stand for multisets, and the lemmas keep the set of uses, not the multiset. The invariant of
+stand for multisets, and the lemmas keep the set of uses, not the multiset. Part~(c) of
+Lemma~\ref{lem:cnt} is three Lean theorems together (\lean{ty\_atom\_hnf}, \lean{ty\_hsteps},
+\lean{ty\_var\_spine}, and the same with \lean{tj}). Of the theorems cited for
+Corollary~\ref{cor:counts}, \lean{utable8\_counts} is used only for the total $1024$ and
+\lean{ttable8\_counts} only for the row of logics and the $26$; their other numbers count the
+earlier, weaker criteria. The invariant of
 Lemma~\ref{lem:last}(b) is \lean{Vz}, which also allows $N=g\,c$, where $g$ itself head-reduces to $Q$. In Lean the terms of both cases may contain other combinators in places that are not typed. \lean{thm8\_iff} is
 Theorem~\ref{thm:logic} with the closure as criterion. \lean{Thm8} is ``some term over the
 basis has the type''; \lean{hil8\_iff} says that these are the theorems of the system with

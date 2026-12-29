@@ -1,7 +1,7 @@
 %% SI6: the seven-combinator table with simple types.  Sixth paper of the SI-series.
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/TypedTable.lean and Ski/TypedWeight.lean, branch skiadj/typed-table,
-%%   commit 63a1394 (NOT yet on master, NOT yet pushed).
+%%   commit 1d44062 (NOT yet on master, NOT yet pushed).
 %% Paper-to-Lean map (binders read at the commit):
 %%   def:tdef ........ TypedTable.Ty, pt, HasTy, TyAs, Beh, Impl, TDef
 %%   thm:table ....... TypedTable.tdef7_iff (tpos7, tneg7, tpos7_sound, tneg7_sound)
@@ -16,7 +16,8 @@
 %%   lem:right ....... srt_step, dup_ne, invW_step, not_tdefW_noCWT
 %%   lem:matrix ...... Mat.sound, Mat.valid_of_tdef; matL3, not_tdefS_noSW, not_tdefW_noSW;
 %%                     matIJ, matSWIJ, matBIJ with their _valid and _mp theorems
-%% NOT IN LEAN, and said so: prop:logic (the reading as Hilbert logics; uses normalization);
+%% NOT IN LEAN, and said so: prop:logic (the reading as Hilbert logics; uses normalization; the
+%%   three cases for J come from the Wizard's review of the Lean, re-derived by hand);
 %%   the count of complete bases; the failing types in rem:fail (script notes/checks/si6/typed.py).
 %% HOW FOUND: positives by type inference on the SI4/SI5 terms; three matrices by hand; the weight
 %%   and the six invariants were proposed in one brainstorming pass (Poet) on the six undecided
@@ -35,7 +36,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{63a1394}
+\newcommand{\leancommit}{1d44062}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -75,7 +76,9 @@ none of the other five, and $84$ of the $170$ definitions of the untyped table a
 proof gives each type an integer weight. The weight shows that whenever a typed $J$ is
 contracted on the way to a term without combinators, three of its four arguments contain no
 variable; six short invariants on the order of the variables then finish the table. The
-criteria and the counts are checked in Lean~4.
+criteria and the counts are checked in Lean~4. A further argument, by hand, reads the table as
+one of logics: for each of the $128$ sets of the seven types taken as axioms with detachment,
+it says which of the other types are theorems.
 \end{abstract}
 \maketitle
 
@@ -369,8 +372,8 @@ $\{B,I,J\}$ has the type of $S$, $C$, $W$ or $T$.
 \begin{proposition}[the table as a table of logics; not in Lean]\label{prop:logic}
 For a basis $\cB$ let $L(\cB)$ be the set of types of terms over $\cB$: the least set of types
 that contains the principal types of the combinators of $\cB$ and is closed under substitution
-and under the rule that from $\sigma\imp\tau$ and $\sigma$ gives $\tau$. For $X$ other than $J$,
-the principal type of $X$ lies in $L(\cB)$ if and only if $\cB$ defines $X$ with types.
+and under the rule that from $\sigma\imp\tau$ and $\sigma$ gives $\tau$. The principal type of
+$X$ lies in $L(\cB)$ if and only if $\cB$ defines $X$ with types.
 \end{proposition}
 
 \begin{proof}
@@ -378,21 +381,36 @@ If $\cB$ defines $X$ with types, the defining term has the type. Conversely let 
 have the principal type of $X$, with distinct atoms. Give the variables the types of the
 arguments; then $F\,x_1\cdots x_n$ has an atom as its type. Each of the seven combinators is a
 simply typed $\lambda$-term and each step is at least one $\beta$-step of the translation, so
-the term has a normal form~\citep{hs08}. A normal term whose type is an atom has a variable at
-its head, since a combinator with fewer arguments than its rule needs has a type with an arrow;
-and in each of the six cases the arguments of that variable again have atoms as types. So the
-normal form has no combinators. No rule erases, so every $x_i$ occurs in it, and for each of the
-six types one such term exists: the right-hand side of the rule of $X$. Reduction is closed
-under substitution for the variables, so $F$ defines $X$.
+the term has a normal form $N$~\citep{hs08}. A normal term whose type is an atom has a variable
+at its head, since a combinator with fewer arguments than its rule needs has a type with an
+arrow; and in each of the seven cases the arguments of that variable again have atoms as types.
+So $N$ has no combinators. No rule erases, so every $x_i$ occurs in $N$.
+
+For $X$ other than $J$ one such term exists, the right-hand side of the rule of $X$. Reduction
+is closed under substitution for the variables, so $F$ defines $X$.
+
+For $J$ the term $N$ is $x\,m_1\,(x\,m_2\,(\cdots(x\,m_k\,z)))$ where each $m_i$ is $y$ or $w$
+and both occur; so $k\ge2$, and $z$ occurs once. We show that this is impossible unless $\cB$
+contains a set listed for $J$ in Theorem~\ref{thm:table}. Otherwise $J\notin\cB$ and one of
+three cases holds. If $S,W\notin\cB$, no step copies, so $x$ occurs once in $N$. If
+$C,T\notin\cB$, the steps are of $S$, $B$, $W$, $I$ and each keeps the last letter of the word,
+which is $w$; but $N$ ends in $z$. If $B\notin\cB$: $z$ occurs once throughout. Let $A$ be the
+largest argument that contains $z$, when there is one. We claim that each of $x$, $y$, $w$
+occurs outside $A$. In $F\,x\,y\,z\,w$ this holds, with $A=z$. A step inside $A$ or apart from
+it keeps the claim. In any other step the redex lies in no argument that contains $z$, so $A$ is
+one of the arguments of the contracted combinator, and not the one that $S$ or $W$ copies. The
+step then puts in the place of $A$ either a term that is no longer an argument, so that the new
+$A$ lies inside the old, or, for $S\,p\,A\,u$, the argument $A\,u$, whose part $u$ occurs
+outside as well. So the claim holds for $N$. But there $A$ is $x\,m_2\,(\cdots)$, and only
+$m_1$ of the $m_i$ is outside it.
 \end{proof}
 
 So Theorem~\ref{thm:table} decides, for each of the $128$ sets of the seven formulas of
 Table~\ref{tab:rules} taken as axiom schemes with detachment, which of the other formulas are
-theorems, except in the column of $J$. For $J$ the argument fails: the terms
-$x\,y\,(x\,w\,z)$ and $x\,w\,(x\,y\,z)$ both have the type $b$, so a term with the type of $J$
-need not define $J$. The formula of $J$ is a theorem of $L(\cB)$ when $\cB$ contains a set
-listed for $J$ in Theorem~\ref{thm:table}, and it is not one when $\cB\subseteq\{B,C,T,I\}$,
-where every theorem weighs $0$. The other cases for the formula of $J$ are open.
+theorems. For instance the logic of $I$ and $J$ proves none of the other five, and adding $J$
+to any of the $64$ sets without it proves none of the other six formulas that was not proved
+already (\lean{tpos7\_J\_free} for the criterion). The step from Theorem~\ref{thm:table} to
+this reading is the proposition, which is proved here by hand only.
 
 \begin{remark}[What is new]\label{rem:new}
 [TO BE WRITTEN after the literature is read: condensed detachment and principal types
@@ -416,13 +434,15 @@ Neon, in a separate session of this research program, wrote \lean{WeakBases}, wh
 terms and steps used here. The weight and the six invariants were proposed in a brainstorming
 pass of the Claude Fable author on the six cases that three hand-made matrices had left open;
 each was re-derived by hand before it was put into Lean.
-\item \emph{Axioms and gate.} The two modules have $89$ theorems, all in the repository's
+\item \emph{Axioms and gate.} The two modules have $92$ theorems, all in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
 \lean{tdef7\_iff} uses both. The package builds with the modules.
 \item \emph{Statements.} \lean{TDef X bs} says: some term over \lean{bs} reduces as $X$ on all
 arguments, and has the type \lean{pt X a b c} for all types \lean{a}, \lean{b}, \lean{c}.
 \lean{tdef7\_iff} says that this holds if and only if the Boolean function \lean{tpos7} of $X$
 and the seven membership bits is true; \lean{tpos7} is the list of Theorem~\ref{thm:table}.
+\lean{tconv7\_iff} is the same statement with ``$F\,x_1\cdots x_n$ converts to $r$ at distinct
+variables'' in place of reduction on all arguments.
 In Lemma~\ref{lem:weight} Lean uses terms whose combinators carry their instances
 (\lean{ATerm}), and proves for one step (\lean{lift\_step}) that if all leaves of the result
 weigh at least $0$ then so do those of the source and the step is restricted. The weights are
@@ -430,7 +450,8 @@ $k+1$ for atom $k$, and the instances of Table~\ref{tab:weights} use atoms $0,1,
 $0,0,2$ for $C$ and $0,2$ for $W$. In Lemma~\ref{lem:double} Lean keeps the first of $y$, $z$
 in the word. In Lemma~\ref{lem:right} the invariant is: the word is $xy$ and the term is
 sorted, or the word has at least three letters and is not $xyy$.
-\item \emph{Not in Lean.} Proposition~\ref{prop:logic} and the paragraph after it; the
+\item \emph{Not in Lean.} Proposition~\ref{prop:logic} and the paragraph after it, including
+normalization and all three cases for $J$; the
 sentence after Definition~\ref{def:tdef}; the count $18$ and the criterion for the bases that
 define all seven, which a script computes from \lean{tpos7}; the types in
 Remark~\ref{rem:fail}, computed by a script; the description of the matrix in

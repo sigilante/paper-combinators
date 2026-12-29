@@ -1,6 +1,6 @@
 %% S56: spine lengths along head runs of pure S (three terms and a family).
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as S1--S55.
-%% Sources: lean-ski master at cab61ca (merge of #227): Ski/SDynamicsMin.lean (#216, 53 theorems),
+%% Sources: lean-ski master at 8488f9b (merge of #231; #227 is cab61ca): Ski/SDynamicsMin.lean (#216, 53 theorems),
 %%   Ski/SDynamicsGrowth.lean (#227, 64 theorems), both by the Google Gemini 4 Neon author (kiri).
 %%   Binder-level digest with proof traces: notes/SDYN-DIGEST.md of the program (not in this repo).
 %% Paper-to-Lean map (binders read; namespaces SDynamicsMin = M, SDynamicsGrowth = G):
@@ -35,9 +35,12 @@
 %%     (w8: fold 36, differences not eventually periodic).  No theorem about periodicity below 8.
 %%   "unique spike": only inside each stage; nothing about steps before 104 / 19 / 49.
 %%   "gaps 92, 188, ...": 49 is not shown to be a +3 jump; proved gaps start at 188.
-%%   "dichotomy", "exact minimum", "maximally avoiding": no lower bound is in Lean.  The paper
-%%     proves one BY HAND (prop:two: two consecutive spine lengths on every endless run), found by
-%%     the Wizard review from the proof of spine_len_parity_both and rechecked by skiadj.
+%%   "dichotomy", "exact minimum", "maximally avoiding": the lower bound (prop:two) was found BY
+%%     HAND by the Wizard review from the proof of spine_len_parity_both, and is in Lean since
+%%     2026-12-30: SpineConsecutive.{spine_len_consecutive, spine_len_two_residues,
+%%     two_residues_consecutive, W_both_residues, W_steps_zero_one, endless_iff}; link to S18:
+%%     {w8_link, w8_link_iter, w8_linkChain, w8_follows_B, w8_phase_start, w8_phase_after_stage,
+%%     x_eq_U8}; closed forms: {stageStep8_closed, expStageStep_closed}.
 %%   The three non-periodicity theorems use truncated subtraction; G indexes differences by n-1.
 %% OVERLAP: S18 has the run of w8 by hand (its a = our x, its x_j = our U_{j+1}, phase j of 2j+23
 %%   steps).  S53 has w12 (mod 3).  S54 has the observers.  This paper claims none of that.
@@ -47,6 +50,9 @@
 %%   rechecked by hand by skiadj.  Witchhunter on c0ff909's content (2026-12-29): minor revision,
 %%   no statement broken; applied (17 steps printed, S18's letters and its Lean module
 %%   Ski/SmallestDivergent.lean cited, provenance of prop:two, by-hand items named in the abstract).
+%% 2026-12-30: prop:two, the 25-step link, the closed forms and both residues of W_m mechanized in
+%%   Ski/SpineConsecutive.lean (skiadj; lean-ski #231, merged as 8488f9b; Wizard
+%%   on da56a03: sound; Witchhunter on 8cd6d01: accepted).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -58,7 +64,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{cab61ca}
+\newcommand{\leancommit}{8488f9b}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -93,14 +99,13 @@ without head normal form. Every term with at most seven leaves has a head normal
 eight-leaf term $S\,S\,S\,(S\,S)\,S\,S\,S$ has none: from step $104$ its run falls into stages of
 $23+2m$ steps, and the spine length jumps by $4$ at the start of each stage and by at most $2$
 inside it. From step $25$ this run is one that an earlier paper of this series gives in closed
-form, with five arguments appended; we show this by hand. Along the run of an eleven-leaf term the spine length is never
+form, with five arguments appended. Along the run of an eleven-leaf term the spine length is never
 $2$ mod~$5$; from step $19$ its stages take $30+14k$ steps. From step $49$ the run of a second
 eleven-leaf term has stages of $96\cdot2^m-4$ steps; each ends in a jump of $3$, and no other jump
 in it exceeds $2$. In these three runs the differences of consecutive spine lengths are not
 eventually periodic. Every endless head run shows two consecutive spine lengths, so it takes at
 least two residues mod~$m$; for every $m\ge3$ a term with $2m+9$ leaves takes exactly two.
-Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements; the lower bound of
-two residues and the link to the earlier run are proved by hand only. We do not show that eleven leaves are needed for stages of
+Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. We do not show that eleven leaves are needed for stages of
 exponential length.
 \end{abstract}
 \maketitle
@@ -257,8 +262,12 @@ As $B'$ has no head normal form, $t_{25+n}$ is the $n$-th term of the run of $B'
 arguments appended. Phase $m$ of~\citep{s18} starts at step $m^2+22m+80$ of that run, one step
 after our stage $m$ starts. The run of $B'$ is itself mechanized, in
 \lean{Ski/SmallestDivergent.lean}: its phases of $2j+23$ steps, the $2j+10$ arguments that each
-adds, and their starts (\lean{phase}, \lean{items\_length}, \lean{run}). The seventeen steps above
-are not in Lean.
+adds, and their starts (\lean{phase}, \lean{items\_length}, \lean{run}). Lean checks the
+twenty-five steps as one computation (\lean{w8\_link}), appends the five arguments to the whole
+run of $B'$ (\lean{w8\_follows\_B}), and places the start of phase $m$ at step $m^2+22m+105$ of the
+run of $w_8$ (\lean{w8\_phase\_start}; \lean{w8\_phase\_after\_stage} for ``one step after''). The
+eighteen terms displayed above are steps $8$ to $25$ of the run (\lean{w8\_linkChain}), and
+$\sigma_m=m^2+22m+104$ is \lean{stageStep8\_closed}.
 
 \section{An eleven-leaf term that avoids a residue mod 5}\label{sec:w11}
 
@@ -473,7 +482,7 @@ $b=b_0$, $u=u_0$: $6+6+4+6+13+4=39$ steps reach $u_0\,a_1$. Induct with Theorem~
 apply Lemma~\ref{lem:gaps} with $v=3$, $\sigma_m=\varepsilon_{m+1}-1$ and $g_m=96\cdot2^{m+1}-4$.
 \end{proof}
 
-So $\varepsilon_m=96\cdot2^m-4m-47$. In the first ten steps the spine lengths are
+So $\varepsilon_m=96\cdot2^m-4m-47$ (\lean{expStageStep\_closed}). In the first ten steps the spine lengths are
 $4,3,3,4,3,4,4,5,4,4,4$, and by Lemmas~\ref{lem:six}--\ref{lem:four} the jumps from step $10$ to
 step $49$ are at most $2$ except the last, which is $3$. So along the whole run the jumps of $3$
 are exactly the jumps into $t_{\varepsilon_m}$, $m\ge0$; successive ones are $92,188,380,\dots$
@@ -488,7 +497,7 @@ know what other rates occur.
 The three runs above each come from one term. Here we show that every endless run takes at least
 two residues mod~$m$, and give, for every $m\ge3$, a term whose run takes exactly two.
 
-\begin{proposition}\label{prop:two}
+\begin{proposition}[\lean{spine\_len\_consecutive}, \lean{spine\_len\_two\_residues}, \lean{two\_residues\_consecutive}]\label{prop:two}
 Along every endless head run two consecutive integers occur as spine lengths. So for every
 $m\ge2$ the spine length takes at least two residues mod~$m$, and if it takes exactly two they
 are consecutive.
@@ -508,7 +517,7 @@ consecutive spine lengths by induction, and ours shows them with $2+\len{\vL}$ a
 
 The two parities follow; the proof is that of the Lean theorem for the parities
 (\lean{FireUnbounded.spine\_len\_parity\_both}), which peels the first argument in the same way
-and compares the same lengths, kept one step sharper. The proposition answers a question left in~\citep{s53}: no endless run
+and compares the same lengths mod~$2$; \lean{spine\_len\_consecutive} compares them exactly. The proposition answers a question left in~\citep{s53}: no endless run
 omits two of the three residues mod~$3$. Corollary~\ref{cor:pad} below answers the other question
 left there: for every $m\ge3$, every residue mod~$m$ is omitted by some endless run.
 
@@ -580,7 +589,7 @@ from each of the five it puts $W_m$ in the rejecting state. One step takes $W_m$
 with spine lengths $3$ and~$4$. Induct with (a).
 \end{proof}
 
-Both residues occur, at steps $0$ and $1$; by Proposition~\ref{prop:two} no endless run takes
+Both residues occur, at steps $0$ and $1$ (\lean{W\_steps\_zero\_one}, \lean{W\_both\_residues}); by Proposition~\ref{prop:two} no endless run takes
 fewer. For $m=2$ the residues $3$ and $4$ are all there are, so part~(b) says nothing. For $m=3$
 the term $W_3$ has $15$ leaves and never has spine length $2$ mod~$3$; the term $S\,A\,S\,A$
 of~\citep{s53}, with $S$ in place of $T$, has $12$ leaves and is not of this family; by the census
@@ -622,30 +631,31 @@ not that a term of that shape first appears at step~$k$.
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit} of
 \lean{master}, in \lean{Ski/SDynamicsMin.lean} ($53$ theorems; Sections~\ref{sec:w8}
-and~\ref{sec:w11}) and \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\ref{sec:e11}
-and~\ref{sec:W}).
+and~\ref{sec:w11}), \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\ref{sec:e11}
+and~\ref{sec:W}) and \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
+Proposition~\ref{prop:two}, the link to~\citep{s18}, the closed forms, and the occurrence of both
+residues in Theorem~\ref{thm:W}).
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-research program, chose the three terms and the family and wrote both modules; the commits name only the human
+research program, chose the three terms and the family and wrote the first two modules; the commits name only the human
 committer, so this attribution rests on the sessions' own records. The Claude Fable
-author wrote none of the Lean. It compared every numbered statement with the Lean statement; the
+author wrote the third module and neither of the first two. It compared every numbered statement with the Lean statement. Proposition~\ref{prop:two} and the link to~\citep{s18} were found and proved by hand in review passes of the Claude Fable author, and then mechanized in the third module; the proof of the first sharpens that of \lean{FireUnbounded.spine\_len\_parity\_both}. The other
 proofs printed here were rewritten from a reading of the Lean proofs and redone by hand in
-review, not compared with the Lean proofs line by line. Proposition~\ref{prop:two}
-and the link to~\citep{s18} came out of review passes of the Claude Fable author: the first
-sharpens the proof of \lean{FireUnbounded.spine\_len\_parity\_both}, and both were checked again by hand.
-\item \emph{Axioms and gate.} Every theorem of the two modules is listed in the repository's
+review, not compared with the Lean proofs line by line.
+\item \emph{Axioms and gate.} Every theorem of the three modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
-Fable author built the package at commit \lean{6793267}, which contains \lean{\leancommit}, and printed the axioms of
+Fable author built the package at commit \lean{8cd6d01}, which \lean{\leancommit} contains, and printed the axioms of eighteen of the $22$ theorems of the third module and of
 \lean{min\_nonperiodic\_size\_eight}, \lean{w8\_stage\_step}, \lean{w11\_avoids\_mod5},
 \lean{w11\_not\_eventually\_periodic}, \lean{w11\_avoids\_mod5\_all\_residues},
 \lean{e11\_stage\_step}, \lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic},
 \lean{W\_only\_two\_residues\_mod\_m} and \lean{spineModAut\_has\_non\_collapsing\_eternal\_all};
-each uses those two and no other.
+none uses an axiom other than those two.
 \item \emph{Names.} In Lean the head run is \lean{FireSemidec.orb} and the spine length is
 \lean{FireUnbounded.spineLen}. ``No head normal form'' is \lean{fold t = 36}, the rejecting state
 of the automaton; \lean{HnfS.no\_hnf\_of\_bot} proves that this state means what it says, and
-\lean{HnfSound.sound\_head} proves that every other state gives a head run that ends. Lean defines
+\lean{HnfSound.sound\_head} proves that every other state gives a head run that ends; \lean{endless\_iff} says in one statement
+that for a term built from $S$ the state is rejecting exactly when the head run never stops. Lean defines
 \lean{W m} as \lean{Wm (m - 2)}; this term is our $W_m$ for $m\ge2$. Our $h_m$ is
 \lean{u2\_8 m}.
 \item \emph{Narrower forms.} The three non-periodicity theorems are stated for $(d_n^+)$, as
@@ -661,22 +671,22 @@ here are in the proofs. Corollary~\ref{cor:pad} is in Lean in the language of ob
 \lean{spineModAut\_not\_outConst}.
 \item \emph{Computations.} Lean's kernel evaluates the automaton on the $197$ terms of
 Proposition~\ref{prop:seven}, on $w_8$, $w_{11}$ and $e_{11}$, and on the five blocks of
-Theorem~\ref{thm:W}(b); and it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$ of
-$e_{11}$.
-\item \emph{Not in Lean.} The following are by hand: Proposition~\ref{prop:two} and what is
-drawn from it; Lemma~\ref{lem:gaps} as a separate statement, and its last clause, on $(d_n)$ and
+Theorem~\ref{thm:W}(b); it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$ of
+$e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
+\item \emph{Proposition~\ref{prop:two}.} Lean has it as three statements: two steps with spine lengths $\ell$ and $\ell+1$ (\lean{spine\_len\_consecutive}); two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
+\item \emph{Not in Lean.} The following are by hand:
+Lemma~\ref{lem:gaps} as a separate statement, and its last clause, on $(d_n)$ and
 $(\ell(t_n))$; the first clause of Proposition~\ref{prop:seven} for head runs, as one statement;
-the counts $197$ and $198$; the closed forms of $\sigma_m$ and $\varepsilon_m$; the bounds
+the counts $197$ and $198$; the bounds
 $d\le2$ of Theorems~\ref{thm:w8} and~\ref{thm:e11} and the first clause of
 Theorem~\ref{thm:w11}(d) as statements about the whole run (each is a stage theorem composed with
 a theorem that locates the stages); ``exactly'' in the sentences after Theorems~\ref{thm:w8}
 and~\ref{thm:e11}, and the jumps of $e_{11}$ before $\varepsilon_1$; the number of arguments that
-a stage of $w_8$ adds; the seventeen steps that join the run of $w_8$ to that of~\citep{s18},
-and the appending of the five arguments; the second sentence of Lemma~\ref{lem:fib} as one
+a stage of $w_8$ adds; the second sentence of Lemma~\ref{lem:fib} as one
 statement (Lean has it for even indices and a shift); the
-remarks on $w_{11}$ and the census of~\citep{s53}; the occurrence of both residues in
-Theorem~\ref{thm:W}; and Section~\ref{sec:open}.
-\item \emph{Not checked.} We did not rerun the census of~\citep{s53}, and we did not rebuild or
+remarks on $w_{11}$ and the census of~\citep{s53};
+and Section~\ref{sec:open}.
+\item \emph{Not checked.} We did not rerun the census of~\citep{s53}, and we did not
 reread \lean{Ski/SmallestDivergent.lean} beyond the statements named above. We did not read the
 literature outside this series for Proposition~\ref{prop:seven} or for the runs, and we claim no
 statement here as new.

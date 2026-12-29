@@ -1,0 +1,391 @@
+%% SI7: adding K.  Seventh paper of the SI-series.
+%% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
+%% Sources: lean-ski, Ski/KTable.lean, KNeg.lean, KTab.lean, KTyped.lean, branch skiadj/k-table,
+%%   commit 1b9074a (local; NOT pushed, NOT on master).
+%% Paper-to-Lean map (binders read at the commit):
+%%   thm:logic ....... KTable.thm8_iff (lpos8, lneg8, lpos8_sound, lneg8_sound)
+%%   thm:typed ....... tpos8_sound, tneg8_sound, topen8_iff
+%%   thm:untyped ..... upos8_sound', uneg8_sound, uopen8_iff
+%%   cor:counts ...... utable8_counts, ttable8_counts.  Closed bases, complete bases, the 84 logics
+%%                     and the lists of minimal sets: script notes/checks/si7/final.py, NOT Lean.
+%%   prop:terms ...... I_wk, I_ck, B_sk, W_sk, C_sbk; tI_wk, tI_ck, tB_sk, tW_sk, tC_sbk; Def8.trans,
+%%                     TDef8.trans, def8_of_def7, tdef8_of_tdef
+%%   prop:force ...... normalize8, tdef8_of_gen; J_kkk_ty, thm8_dropJ, thmJ_of_K
+%%   lem:old ......... pos7_of_def8, no_K_without_K, thm_of_thm8
+%%   lem:count ....... vc_step_noSWJ, not_def_noSWJ; argOne8_step, not_def_noSBJ
+%%   lem:root ........ pz_step, not_defI_BJK, not_def_BJK; tl_step, not_defI_TK
+%%   lem:words ....... word_step_BIK, not_def_BIK; word_step_WIK, sorted_rel, not_defT_WIK
+%%   lem:scan ........ acc_step, not_defC_WTIK
+%%   lem:mat16 ....... mat16, mat16_valid, not_thm_BWIJK
+%% HOW FOUND: positive rules from the textbook terms for S, K; negatives (a)-(d) by hand; the
+%%   invariants for {B,J,K} and {W,T,I,K} and the sixteen-element matrix were proposed in one
+%%   brainstorming pass (Poet), checked by hand and by evaluation, then put into Lean.  No search
+%%   program was run.
+%% PRIOR WORK: NOT READ.  This is the best-studied corner (BCK, BCI, condensed detachment).
+%% TODO before merge: Wizard on Lean (running); literature (needs approval); Wizard, Grammarian,
+%%   Witchhunter on the paper; glossary; README; lean commit pushed and on master.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{1b9074a}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\imp}{\to}
+
+\title[Adding $K$]{Adding $K$: Eight Combinators, Their Types\\ and Their Logics}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The fifth and sixth papers of this series decide, for the seven combinators $S$, $B$, $C$, $W$,
+$T$, $I$, $J$, which sets define which, without types and with them. Here we add $K$, which
+erases. For the $256$ sets of the eight combinators there are three tables. The table of
+logics is complete: for each set, taken as axiom schemes with detachment, we say which of the
+eight principal types are theorems; the $256$ sets give $84$ logics. The typed table, where the
+term must also behave as the combinator, is decided but for two pairs, and the untyped table
+but for nine. The two typed tables differ only for $J$, whose type is that of $K\,(K\,K)$.
+Erasing breaks the counting arguments of the earlier papers; the new negative results use an
+invariant of the root of the term, a scan of the word of variables read backwards along the
+reduction, and a matrix on sixteen values. The criteria and the counts are checked in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Three tables}\label{sec:intro}
+
+Terms, bases, steps, $\red_\cB$, types and typing are as in~\citep{si5,si6}, now with the eighth
+combinator $K$, with rule $K\,x\,y\to x$ and principal type $a\imp b\imp a$. For a basis $\cB$
+and a combinator $X$ with rule $X\,x_1\cdots x_n\to r$ we consider three statements.
+\begin{itemize}
+\item $\cB$ \emph{defines} $X$: some term $F$ over $\cB$ has $F\,x_1\cdots x_n\red_\cB r$ for
+all terms $x_i$.
+\item $\cB$ \emph{defines $X$ with types}: such an $F$ also has every instance of the principal
+type of $X$.
+\item The principal type of $X$ is a \emph{theorem} of $\cB$: some term over $\cB$ has it.
+Equivalently, it follows from the principal types of the combinators of $\cB$ by substitution
+and detachment.
+\end{itemize}
+The second implies the other two. In each theorem below a set is written without braces and
+commas, and ``contains one of'' is meant for the list of the combinator.
+
+\begin{theorem}[logics; \lean{KTable.thm8\_iff}]\label{thm:logic}
+The principal type of a combinator is a theorem of $\cB$ if and only if $\cB$ contains one of:
+\begin{center}
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+$S$: & $S$, \ $BCW$, \ $BWT$; & $T$: & $T$, \ $CI$, \ $CK$, \ $SK$;\\
+$B$: & $B$, \ $SK$; & $I$: & $I$, \ $CK$, \ $SK$, \ $WK$, \ $BTK$;\\
+$C$: & $C$, \ $BT$, \ $SK$; & $J$: & $J$, \ $K$, \ $SBC$, \ $BCW$, \ $SBT$, \ $BWT$;\\
+$W$: & $W$, \ $SC$, \ $ST$, \ $SK$; & $K$: & $K$.
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{theorem}[typed; \lean{tpos8\_sound}, \lean{tneg8\_sound}, \lean{topen8\_iff}]
+\label{thm:typed}
+For a combinator other than $J$, $\cB$ defines it with types if and only if its type is a
+theorem of $\cB$. If $\cB$ contains one of $J$, $SK$, $SBC$, $BCW$, $SBT$, $BWT$, then $\cB$
+defines $J$ with types. Otherwise it does not, except that two pairs are open: $J$ from
+$\{B,W,K\}$ and from $\{B,W,I,K\}$.
+\end{theorem}
+
+\begin{theorem}[untyped; \lean{upos8\_sound'}, \lean{uneg8\_sound}, \lean{uopen8\_iff}]
+\label{thm:untyped}
+If $\cB$ contains one of the sets listed, it defines the combinator:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+$S$: & $S$, \ $IJ$, \ $TJ$, \ $BCJ$, \ $BCW$, \ $BWT$, \ $CJK$, \ $WJK$;\\
+$B$: & $B$, \ $IJ$, \ $TJ$, \ $SK$, \ $CJK$, \ $WJK$;\\
+$C$: & $C$, \ $BT$, \ $IJ$, \ $TJ$, \ $SK$, \ $WJK$;\\
+$W$: & $W$, \ $CJ$, \ $SC$, \ $ST$, \ $IJ$, \ $TJ$, \ $SK$;\\
+$T$: & $T$, \ $CI$, \ $IJ$, \ $CK$, \ $SK$, \ $WJK$;\\
+$I$: & $I$, \ $CK$, \ $SK$, \ $WK$, \ $BTK$, \ $TJK$;\\
+$J$: & $J$, \ $SBC$, \ $BCW$, \ $SBT$, \ $BWT$, \ $SK$;\\
+$K$: & $K$.
+\end{tabular}
+\end{center}
+Otherwise it does not, except that nine pairs are open: $S$, $C$, $T$, $J$ from $\{B,W,K\}$ and
+from $\{B,W,I,K\}$, and $B$ from $\{J,K\}$.
+\end{theorem}
+
+Without $K$ the three theorems are those of~\citep{si5,si6}. With $S$ and $K$ everything is
+defined, with types. So the new content is in the $64$ bases that contain $K$ and not $S$.
+
+\begin{corollary}[\lean{utable8\_counts}, \lean{ttable8\_counts}; the counts of pairs]
+\label{cor:counts}
+There are $1024$ pairs of a basis and a combinator outside it.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & yes & no & open\\
+\midrule
+defines & $500$ & $515$ & $9$\\
+defines with types & $346$ & $676$ & $2$\\
+type is a theorem & $372$ & $652$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows differ in $26$ pairs, all for $J$. Two bases have the same theorems exactly
+when the lists of Theorem~\ref{thm:logic} give them the same eight answers, and the $256$ bases
+give $84$ logics: the $71$ of~\citep{si6}, for bases without $K$, and $13$ with $K$, each named
+here by the combinators whose types it proves:
+\[
+\begin{gathered}
+JK,\ BJK,\ IJK,\ TJK,\ BIJK,\ TIJK,\ WIJK,\ BWIJK,\ CTIJK,\ WTIJK,\\
+BCTIJK,\ CWTIJK,\ SBCWTIJK.
+\end{gathered}
+\]
+Among them $BCTIJK$ is the logic of $B$, $C$, $K$, and the last is that of $S$, $K$, the
+implicational fragment of intuitionistic logic. The logic of $B$, $C$, $I$ proves the types of
+$B$, $C$, $T$, $I$, and the logic of $B$, $C$, $W$, $I$, relevant implication, proves all but
+that of $K$; both are among the $71$.
+\end{corollary}
+
+\section{Terms}\label{sec:terms}
+
+\begin{proposition}\label{prop:terms}
+The following terms define, with types, the combinator named: $W\,K$ and $C\,K\,K$ for $I$;
+$S\,(K\,S)\,K$ for $B$; $S\,S\,(S\,K)$ for $W$; $S\,(B\,B\,S)\,(K\,K)$ for $C$. If $\cB$ defines
+every combinator of a basis $\cH$ and $\cH$ defines $X$, then $\cB$ defines $X$; the same holds
+with types. A definition over the seven combinators of~\citep{si5,si6} is a definition here.
+\end{proposition}
+
+\begin{proof}
+The five terms are computations, of a reduction and of a type. For the second sentence replace
+each combinator $Y$ in the term $F$ over $\cH$ by a term $D_Y$ over $\cB$ that defines it. A
+step of $Y$ in a reduction of $F\,x_1\cdots x_n$ becomes a reduction, since $D_Y$ behaves as $Y$
+on all arguments; and the type is kept, since $D_Y$ has every instance of the type of $Y$.
+\end{proof}
+
+The positive halves of the three theorems are the closure of $\cB$ under rules read off this
+proposition and the terms of~\citep{si4,si5}: $C$ from $B$, $T$; $T$ from $C$, $I$; $W$ from
+$S$, $C$ and from $S$, $T$; $S$ from $B$, $C$, $W$; $J$ from $S$, $B$, $C$; $I$ from $W$, $K$
+and from $C$, $K$; $B$ and $W$ from $S$, $K$; $C$ from $S$, $B$, $K$. Without types there are
+four more: $T$ from $I$, $J$; $C$ and $B$ from $T$, $J$; $W$ from $C$, $J$. For the logics there
+is one more: the type of $J$ from $K$.
+
+\begin{proposition}[\lean{tdef8\_of\_gen}, \lean{thm8\_dropJ}]\label{prop:force}
+\textup{(1)} Let $X$ be other than $J$. A term over $\cB$ that has the principal type of $X$
+defines $X$. \textup{(2)} The term $K\,(K\,K)$ has the principal type of $J$. So if
+$K\in\cB$, the bases $\cB$ and $\cB\setminus\{J\}$ have the same theorems.
+\end{proposition}
+
+\begin{proof}
+(1) As in~\citep{si6}: give the variables the types of the arguments; the term
+$F\,x_1\cdots x_n$ has an atom as type and reduces to a term with no combinators, and the only
+such term of that type is the right-hand side. For $K$ the variables are $x$ of type $a$ and
+$y$ of type $b$, and the only term of type $a$ is $x$. That argument never used that no rule
+erases. (2) $K\,K$ has type $c\imp b\imp a\imp b$ for every $c$, and $K\,(K\,K)$ has type
+$d\imp c\imp b\imp a\imp b$; take $d=a\imp b\imp b$ and $c=a$. Replace $J$ by $K\,(K\,K)$ in
+any term.
+\end{proof}
+
+So in seven columns the second and third statements of Section~\ref{sec:intro} agree, and
+Theorem~\ref{thm:typed} follows from Theorem~\ref{thm:logic} but for $J$. For $J$ they differ:
+its type is a theorem of $\{K\}$, and $\{K\}$ does not define $J$, which copies.
+
+\section{Negative results}\label{sec:neg}
+
+\begin{lemma}[\lean{pos7\_of\_def8}, \lean{no\_K\_without\_K}, \lean{thm\_of\_thm8}]
+\label{lem:old}
+A basis without $K$ defines nothing, and proves no type, beyond what~\citep{si5,si6} allow. It
+does not define $K$, and the type of $K$ is not one of its theorems.
+\end{lemma}
+
+\begin{proof}
+A term over such a basis has no $K$, and no step produces one. No rule but that of $K$ erases,
+so $F\,x\,y$ does not reduce to $x$; by Proposition~\ref{prop:force}(1) the type of $K$ is not
+a theorem.
+\end{proof}
+
+In the rest of this section $K\in\cB$ and $S\notin\cB$, and all statements are without types
+unless a matrix is used. The \emph{word} of a term is its variables from left to right, and an
+\emph{argument} is the right part of an application in it.
+
+\begin{lemma}[\lean{not\_def\_noSWJ}, \lean{not\_def\_noSBJ}]\label{lem:count}
+\textup{(a)} A basis without $S$, $W$, $J$ defines none of $S$, $W$, $J$.
+\textup{(b)} A basis without $S$, $B$, $J$ defines none of $S$, $B$, $J$.
+\end{lemma}
+
+\begin{proof}
+(a) No step raises the number of occurrences of a variable, and each right-hand side has a
+variable twice. (b) No step makes an argument with two distinct variables from terms that have
+none, and no step adds a variable to an argument; the right-hand sides have the arguments
+$y\,z$, $y\,z$ and $x\,w\,z$.
+\end{proof}
+
+\begin{lemma}[\lean{not\_defI\_BJK}, \lean{not\_def\_BJK}, \lean{not\_defI\_TK}]\label{lem:root}
+\textup{(a)} A basis inside $\{B,J,K\}$ defines none of $I$, $W$, $C$, $S$, $T$.
+\textup{(b)} A basis inside $\{T,K\}$ does not define $I$.
+\end{lemma}
+
+\begin{proof}
+(a) Call a term \emph{good} if it has no $x$, or is $p\,q$ with no $x$ in $p$. The term $F\,x$
+is good. A step inside $p$ or inside $q$ keeps a good term good. A step at the root of $p\,q$
+is one of $B\,u\,v\,q\to u\,(v\,q)$, $J\,u\,v\,w\,q\to u\,v\,(u\,q\,w)$ and $K\,u\,q\to u$, and
+each result is good. The term $x$ is not good. So $I$ is not defined. With $K$, each of $W$,
+$C$, $S$ gives $I$, by $W\,K$, $C\,K\,K$ and Proposition~\ref{prop:terms}; and $T$ with $J$
+gives $C$, while without $J$ the case of $T$ is Lemma~\ref{lem:words}.
+(b) A reduct of $F\,x$ has no $x$, or is $f\,x$ with no $x$ in $f$, or is $x\,u$ with no $x$
+in $u$: the steps at the root of $f\,x$ are $T\,u\,x\to x\,u$ and $K\,u\,x\to u$.
+\end{proof}
+
+\begin{lemma}[\lean{not\_def\_BIK}, \lean{not\_defT\_WIK}]\label{lem:words}
+\textup{(a)} A basis inside $\{B,I,K\}$ defines neither $T$ nor $C$.
+\textup{(b)} A basis inside $\{W,I,K\}$ does not define $T$.
+\end{lemma}
+
+\begin{proof}
+(a) A step keeps the word or deletes a factor of it, so the word of a reduct of $F\,x\,y$ is
+one of $xy$, $x$, $y$ and the empty word, and not $yx$; likewise for $xzy$.
+(b) By Lemma~\ref{lem:count}(b) every argument has at most one distinct variable. So a step of
+$W$ doubles a factor of the word that is a power of one letter, and a step of $K$ deletes a
+factor. A word in which no $y$ comes before an $x$ stays so.
+\end{proof}
+
+\begin{lemma}[\lean{acc\_step}, \lean{not\_defC\_WTIK}]\label{lem:scan}
+A basis inside $\{W,T,I,K\}$ does not define $C$.
+\end{lemma}
+
+\begin{proof}
+Every argument has at most one distinct variable, as before. Call a word \emph{marked} if some
+$y$ in it has both an $x$ and a $z$ before it. We claim: if $t\to t'$ and the word of $t'$ is
+marked, so is the word of $t$. Then $xzy$, the word of $x\,z\,y$, is marked and $xyz$, the word
+of $F\,x\,y\,z$, is not, which proves the lemma.
+
+Take the step inside an argument $u$, the outermost one that contains it. The word of $u$ is a
+power of one letter before and after, and the letter is the same unless the power becomes
+empty; a marked word stays marked when a letter of it is repeated or a letter is put in. Take
+the step in no argument. Then the redex is the head of the term with its first arguments, and
+its word is a prefix of the word of $t$. For $W\,p\,u\to p\,u\,u$ the word of $u$, a power of one
+letter, is doubled; for $K\,p\,u\to p$ a factor is deleted from $t$ to give $t'$; and for
+$T\,p\,q\to q\,p$ two powers of one letter each, at the start of the word, change places. A $y$
+with an $x$ and a $z$ before it in the new word has them in the old one: two letters do not
+make a marked word, and what follows them is the same.
+\end{proof}
+
+\begin{lemma}[\lean{mat16\_valid}, \lean{not\_thm\_BWIJK}]\label{lem:mat16}
+No term over a basis inside $\{B,W,I,J,K\}$ has the type of $S$, of $C$ or of $T$.
+\end{lemma}
+
+\begin{proof}
+A matrix, as in~\citep{si6}. The values are the sixteen subsets of $\{x,y,\bot,\infty\}$, and
+the designated ones are those that contain $\infty$. The set $U\imp V$ contains
+\begin{itemize}
+\item $x$ if $U=\emptyset$ or $x\in V$; \quad $\bot$ if $U=\emptyset$ or $\bot\in V$;
+\item $y$ if $U=\emptyset$, or $y\in V$, or $\bot\in V$ and $U\subseteq\{x,\bot\}$;
+\item $\infty$ if $\infty\in V$ or $U\subseteq V$.
+\end{itemize}
+Detachment keeps the designated values, the types of $B$, $W$, $I$, $J$, $K$ are valid, and
+those of $S$, $C$, $T$ are not: for $T$ take $a=\{x\}$ and $b=\{\bot\}$, where $a\imp b$ is
+$\{y,\bot\}$, $(a\imp b)\imp b$ is $\{\bot\}$ and $a\imp\{\bot\}$ has no $\infty$. These are
+finite computations.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:logic}--\ref{thm:untyped}]
+The positive halves are Proposition~\ref{prop:terms} and the rules after it. Without $K$ the
+negative halves are Lemma~\ref{lem:old}. With $S$ and $K$ there is nothing to prove. Let
+$K\in\cB$, $S\notin\cB$.
+
+\emph{Untyped.} Lemma~\ref{lem:count} gives: no $B$ unless $B$ or $J$ is in $\cB$; no $W$
+unless $W$ or $J$; no $S$ and no $J$ unless one of each pair $B$, $J$ and $W$, $J$ is present.
+Lemma~\ref{lem:root} settles $I$, and all of $S$, $C$, $W$, $T$ inside $\{B,J,K\}$.
+Lemmas~\ref{lem:words} and~\ref{lem:scan} settle $T$ and $C$ inside $\{B,I,K\}$,
+$\{W,I,K\}$ and $\{W,T,I,K\}$. What remains is the nine pairs.
+
+\emph{Logics.} For $X$ other than $J$, drop $J$ from $\cB$ by Proposition~\ref{prop:force}(2)
+and pass to a definition by~(1); the untyped lemmas then apply to a basis without $J$, in which
+only the four pairs $S$, $C$, $T$ from $\{B,W,K\}$ and $\{B,W,I,K\}$ are not settled, and
+Lemma~\ref{lem:mat16} settles them. The type of $J$ is a theorem.
+
+\emph{Typed.} For $X$ other than $J$ this is the case of logics. For $J$ a definition with
+types is a definition, and the untyped result applies; its open pairs for $J$ remain.
+\end{proof}
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[The open pairs]\label{rem:open}
+All but one come to a single question: does $\{B,W,I,K\}$ define $T$? If not, it defines none
+of $C$, $S$, $J$, since with $I$ and $K$ each gives $T$ ($C\,I$; Proposition~\ref{prop:terms};
+$J\,I\,I$). Lemma~\ref{lem:mat16} shows that a term for $T$ would have no type. We expect that
+there is none: in a term over $\{B,W,I,K\}$ nothing exchanges two arguments. An argument by
+intersection types was proposed to us and is not checked. The last open pair is whether
+$\{J,K\}$ defines $B$; by Lemma~\ref{lem:root} it defines none of the other six.
+\end{remark}
+
+\begin{remark}[Prior work]\label{rem:new}
+[NOT YET READ. The logics of $B$, $C$, $K$ and of $B$, $C$, $I$, condensed detachment, and the
+axioms of intuitionistic implication are classical subjects; that $S$ and $K$, and $B$, $C$,
+$K$, $W$, give all combinators is in every textbook, and the terms of
+Proposition~\ref{prop:terms} are the textbook ones. Until the literature is read this paper
+claims no novelty for any statement.] No search program was run for any part of this paper;
+the matrix of Lemma~\ref{lem:mat16} was proposed in a brainstorming pass and checked by
+evaluation.
+\end{remark}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
+in four modules: \lean{Ski/KTable.lean} (the calculus, transitivity, the terms),
+\lean{Ski/KNeg.lean} (Lemmas~\ref{lem:old}--\ref{lem:scan}), \lean{Ski/KTab.lean} (the untyped
+table) and \lean{Ski/KTyped.lean} (types, the matrix, the other two tables).
+
+\begin{itemize}
+\item \emph{Authorship.} Claude Fable wrote the four modules and this paper; Google Gemini 4
+Neon wrote \lean{WeakBases}, on which the earlier modules rest (the commits to that file name
+only the human committer, so the attribution rests on the program's records). The invariant of
+Lemma~\ref{lem:root}(a), the proof of Lemma~\ref{lem:scan} and the matrix of
+Lemma~\ref{lem:mat16} were proposed in a brainstorming pass of the Claude Fable author; each was
+checked by hand, the matrix also by evaluation, before it was put into Lean.
+\item \emph{A second calculus.} The eight combinators have their own types of terms and steps in
+Lean, apart from those of the earlier papers. The earlier results are carried over by an
+embedding: forwards for definitions (\lean{def8\_of\_def7}, \lean{tdef8\_of\_tdef}), and
+backwards for a basis without $K$ (\lean{pos7\_of\_def8}, \lean{thm\_of\_thm8}), because a
+reduction that starts without $K$ has no $K$.
+\item \emph{Axioms and gate.} The four modules have $147$ theorems, all in the repository's
+\lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
+\lean{thm8\_iff} uses both. The package builds with the modules.
+\item \emph{Statements.} The positive criteria are the closure of the basis under a list of
+rules, computed by a Boolean function (\lean{clo}); the lists in the theorems are the minimal
+sets of that closure, printed by a script. The negative criteria are Boolean functions that
+collect the lemmas. \lean{uopen8\_iff} and \lean{topen8\_iff} say that each pair satisfies
+exactly one of: positive, negative, in the list of open pairs. \lean{thm8\_iff} is
+Theorem~\ref{thm:logic} with the closure as criterion. \lean{Thm8} is ``some term over the
+basis has the type''; that these are the theorems of the system with substitution and
+detachment is proved for seven combinators in~\citep{si6} and is not repeated in Lean for
+eight. In Lemma~\ref{lem:scan} Lean runs an automaton with three flags over the word. The
+matrix of Lemma~\ref{lem:mat16} is a table of $256$ values in Lean.
+\item \emph{Not in Lean.} The lists of minimal sets in the three theorems, the count $84$, the
+list of the $13$ logics and the sentences on the named logics in Corollary~\ref{cor:counts}
+(a script, from the rules); Remark~\ref{rem:open}.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

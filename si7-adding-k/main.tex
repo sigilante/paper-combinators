@@ -112,7 +112,8 @@ $W$: & $W$, \ $SC$, \ $ST$, \ $SK$; & $K$: & $K$.
 \end{center}
 \end{theorem}
 
-\begin{theorem}[typed; \lean{tpos8\_sound}, \lean{tneg8\_sound}, \lean{topen8\_iff}]
+\begin{theorem}[typed; \lean{tpos8\_sound}, \lean{tneg8\_sound}, \lean{topen8\_iff},
+\lean{tdef8\_of\_gen}]
 \label{thm:typed}
 The typed table is that of Theorem~\ref{thm:logic} except in the line of $J$. For a combinator
 other than $J$, $\cB$ defines it with types if and only if its type is a theorem of $\cB$. If $\cB$ contains one of $J$, $SK$, $SBC$, $BCW$, $SBT$, $BWT$, then $\cB$
@@ -183,14 +184,16 @@ with types. A definition over the seven combinators of~\citep{si5,si6} is a defi
 \end{proposition}
 
 \begin{proof}
-The five terms are computations, of a reduction and of a type. For the second sentence replace
+The five terms are computations, of a reduction and of a type. In a definition it is enough to
+take distinct variables for the $x_i$, since reduction is closed under substitution and $F$
+has no variables. For the second sentence replace
 each combinator $Y$ in the term $F$ over $\cH$ by a term $D_Y$ over $\cB$ that defines it. A
 step of $Y$ in a reduction of $F\,x_1\cdots x_n$ becomes a reduction, since $D_Y$ behaves as $Y$
 on all arguments; and the type is kept, since $D_Y$ has every instance of the type of $Y$.
 \end{proof}
 
 The positive halves of the three theorems are the closure of $\cB$ under rules read off this
-proposition and the terms of~\citep{si4,si5}: $C$ from $B$, $T$; $T$ from $C$, $I$; $W$ from
+proposition and the terms of~\citep{si4,si5,si6}: $C$ from $B$, $T$; $T$ from $C$, $I$; $W$ from
 $S$, $C$ and from $S$, $T$; $S$ from $B$, $C$, $W$; $J$ from $S$, $B$, $C$; $I$ from $W$, $K$
 and from $C$, $K$; $B$ and $W$ from $S$, $K$; $C$ from $S$, $B$, $K$. Without types there are
 four more: $T$ from $I$, $J$; $C$ and $B$ from $T$, $J$; $W$ from $C$, $J$. For the logics there
@@ -206,7 +209,7 @@ $K\in\cB$, the bases $\cB$ and $\cB\setminus\{J\}$ have the same theorems.
 (1) As in~\citep{si6}: give the variables the types of the arguments; the term
 $F\,x_1\cdots x_n$ has an atom as type and reduces to a term with no combinators, and the only
 such term of that type is the right-hand side. For $K$ the variables are $x$ of type $a$ and
-$y$ of type $b$, and the only term of type $a$ is $x$. The argument of~\citep{si6} nowhere uses that no rule erases, so it holds with $K$. (2) $K\,K$ has type $c\imp b\imp a\imp b$ for every $c$, and $K\,(K\,K)$ has type
+$y$ of type $b$, and the only term of type $a$ is $x$. The argument of~\citep{si6} uses that no rule erases only for $J$, so it holds here. (2) $K\,K$ has type $c\imp b\imp a\imp b$ for every $c$, and $K\,(K\,K)$ has type
 $d\imp c\imp b\imp a\imp b$; take $d=a\imp b\imp b$ and $c=a$. Replace $J$ by $K\,(K\,K)$ in
 any term.
 \end{proof}
@@ -231,7 +234,7 @@ a theorem.
 \end{proof}
 
 In the rest of this section $K\in\cB$ and $S\notin\cB$, and all statements are without types
-unless a matrix is used. The \emph{word} of a term is its variables from left to right, and an
+unless a matrix is used; $x$, $y$, $z$, $w$ are distinct variables. The \emph{word} of a term is its variables from left to right, and an
 \emph{argument} is the right part of an application in it.
 
 \begin{lemma}[\lean{not\_def\_noSWJ}, \lean{not\_def\_noSBJ}]\label{lem:count}
@@ -294,7 +297,7 @@ word has that letter in the same place.
 
 Suppose now that the step lies in no argument. Then the redex is the head of the term with its
 first arguments, and its word is a prefix of the word of $t$. A step $W\,p\,u\to p\,u\,u$
-lengthens a block of one letter, as above. A step $K\,p\,u\to p$ only deletes letters, so the
+lengthens a block of one letter, as above; a step $I\,p\to p$ keeps the word. A step $K\,p\,u\to p$ only deletes letters, so the
 old word has all the letters of the new one in order. A step $T\,p\,q\to q\,p$ exchanges two
 blocks at the start of the word, of one letter each. The $y$ of a marking of the new word does
 not lie in these blocks, since they hold at most one other letter; and the letters before it
@@ -313,8 +316,9 @@ the designated ones are those that contain $\infty$. The set $U\imp V$ contains
 \item $y$ if $U=\emptyset$, or $y\in V$, or $\bot\in V$ and $U\subseteq\{x,\bot\}$;
 \item $\infty$ if $\infty\in V$ or $U\subseteq V$.
 \end{itemize}
-Detachment keeps the designated values, the types of $B$, $W$, $I$, $J$, $K$ are valid, and
-those of $S$, $C$, $T$ are not: for $T$ take $a=\{x\}$ and $b=\{\bot\}$, where $a\imp b$ is
+Here $x$ and $y$ are values, not variables. A type is valid if its value is designated for
+all values of its atoms. Detachment keeps the designated values, the types of $B$, $W$, $I$,
+$J$, $K$ are valid, and those of $S$, $C$, $T$ are not: for $T$ take $a=\{x\}$ and $b=\{\bot\}$, where $a\imp b$ is
 $\{y,\bot\}$, $(a\imp b)\imp b$ is $\{\bot\}$ and $a\imp\{\bot\}$ has no $\infty$. These are
 finite computations.
 \end{proof}
@@ -343,11 +347,11 @@ types is a definition, and the untyped result applies; the two pairs of Theorem~
 
 \begin{remark}[The open pairs]\label{rem:open}
 A negative answer to one question would close eight of the nine: does $\{B,W,I,K\}$ define
-$T$? If not, it defines none of $C$, $S$, $J$, since with $I$ and $K$ each gives $T$ ($C\,I$; Proposition~\ref{prop:terms};
-$J\,I\,I$). Lemma~\ref{lem:mat16} shows that a term for $T$ would have no type. We expect that
+$T$? If it does, then $B$, $W$, $T$ give $C$, $S$, $J$. If not, it defines none of $C$, $S$, $J$, since with $I$ and $K$ each gives $T$ ($C\,I$; Proposition~\ref{prop:terms};
+$J\,I\,I$). Lemma~\ref{lem:mat16} shows that a term for $T$ would not have the principal type of $T$. We expect that
 there is none: in a term over $\{B,W,I,K\}$ nothing exchanges two arguments. An argument by
 intersection types was proposed to us and is not checked. The last open pair is whether
-$\{J,K\}$ defines $B$; by Lemma~\ref{lem:root} it defines none of the other six.
+$\{J,K\}$ defines $B$; by Lemma~\ref{lem:root} it defines none of $S$, $C$, $W$, $T$, $I$.
 \end{remark}
 
 \begin{remark}[Prior work]\label{rem:new}
@@ -362,8 +366,10 @@ claims no novelty for any statement.]
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
 in four modules: \lean{Ski/KTable.lean} (the calculus, transitivity, the terms),
-\lean{Ski/KNeg.lean} (Lemmas~\ref{lem:old}--\ref{lem:scan}), \lean{Ski/KTab.lean} (the untyped
-table) and \lean{Ski/KTyped.lean} (types, the matrix, the other two tables).
+\lean{Ski/KNeg.lean} (the untyped parts of Lemmas~\ref{lem:old}--\ref{lem:scan}),
+\lean{Ski/KTab.lean} (the rest of Lemma~\ref{lem:root}(a) and the untyped table) and
+\lean{Ski/KTyped.lean} (types, the part of Lemma~\ref{lem:old} on types, the matrix, the other
+two tables).
 
 \begin{itemize}
 \item \emph{Authorship.} Claude Fable wrote the four modules and this paper; Google Gemini 4
@@ -392,8 +398,9 @@ substitution and detachment, and \lean{hil8\_table} restates the table for it. I
 matrix of Lemma~\ref{lem:mat16} is a table of $256$ values in Lean.
 \item \emph{Not in Lean.} The following are not in Lean: the lists of minimal sets in the three
 theorems, the count $84$, the list of the $13$ logics and the sentences on the named logics in
-Corollary~\ref{cor:counts}, all of which a script computes from the rules; and
-Remark~\ref{rem:open}.
+Corollary~\ref{cor:counts}, all of which a script computes from the rules; that the logics
+named there are intuitionistic and relevant implication, which is a classical fact that we
+have not yet checked against a source; and Remark~\ref{rem:open}.
 \end{itemize}
 
 \bibliographystyle{plainnat}

@@ -16,8 +16,10 @@
 %%   lem:right ....... srt_step, dup_ne, invW_step, not_tdefW_noCWT
 %%   lem:matrix ...... Mat.sound, Mat.valid_of_tdef; matL3, not_tdefS_noSW, not_tdefW_noSW;
 %%                     matIJ, matSWIJ, matBIJ with their _valid and _mp theorems
-%% NOT IN LEAN, and said so: prop:logic (the reading as Hilbert logics; uses normalization; the
-%%   three cases for J come from the Wizard's review of the Lean, re-derived by hand);
+%%   prop:logic ...... TypedLogic: Thm, normalize, tdef_of_gen, JN, noJ_linear, noJ_last, noJ_out, thm7_iff
+%%                     (added 2026-12-29 after the first merge; the three cases for J came from the
+%%                     Wizard's review of the Lean)
+%% NOT IN LEAN, and said so:
 %%   the count of complete bases; the failing types in rem:fail (script notes/checks/si6/typed.py).
 %% HOW FOUND: positives by type inference on the SI4/SI5 terms; three matrices by hand; the weight
 %%   and the six invariants were proposed in one brainstorming pass (Poet) on the six undecided
@@ -42,6 +44,8 @@
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{1d44062}
+%% The commit of Ski/TypedLogic.lean (Proposition prop:logic).
+\newcommand{\logiccommit}{1295bcb}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -83,7 +87,7 @@ $B$, $C$, $W$ or $T$, whenever $J$ is contracted on the way to the right-hand si
 three of its four arguments contain no variable. Six short invariants on the variables, one
 three-valued matrix and the negative results of the fifth paper then finish the table.
 Lean~4 checks the criteria and the counts, except the count of the sets that define all seven.
-A further argument, by hand, reads the table as
+A further argument, also checked in Lean, reads the table as
 one of logics: for each of the $128$ sets of the seven types taken as axioms with detachment,
 it says which of the other types are theorems.
 \end{abstract}
@@ -397,7 +401,7 @@ $\{B,I,J\}$ has the type of $S$, $C$, $W$ or $T$.
 
 \section{Remarks}\label{sec:remarks}
 
-\begin{proposition}[the table as a table of logics; not in Lean]\label{prop:logic}
+\begin{proposition}[the table as a table of logics; \lean{TypedTable.thm7\_iff}, \lean{hil7\_iff}]\label{prop:logic}
 For a basis $\cB$ let $L(\cB)$ be the set of types of terms over $\cB$: the least set of types
 that contains the principal types of the combinators of $\cB$ and is closed under substitution
 and detachment (from $\sigma\imp\tau$ and $\sigma$, infer $\tau$). The principal type of
@@ -439,8 +443,10 @@ Read the seven types of Table~\ref{tab:rules} as formulas. Then Theorem~\ref{thm
 decides, for each of the $128$ sets of them taken as axiom schemes with detachment, which of the
 other formulas are theorems. For instance the logic of $I$ and $J$ proves none of the other
 five, and adding $J$ to any of the $64$ sets without it adds none of the other six formulas to
-the theorems (\lean{tpos7\_J\_free} for the criterion). The step from Theorem~\ref{thm:table} to
-this reading is the proposition, which is proved here by hand only.
+the theorems (\lean{thm\_IJ}, \lean{thm7\_J\_free}). Sets with the same closure in the table
+have the same theorems, so the $128$ sets give $71$ logics, one for each set of
+Corollary~\ref{cor:counts} that defines nothing outside itself; this count of logics is not in
+Lean.
 
 \begin{remark}[Prior work, as far as read]\label{rem:new}
 That the principal types of combinators are axiom schemes, and that detachment with
@@ -471,8 +477,9 @@ not claim that they are new.
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
 in \lean{Ski/TypedTable.lean} (types, typing, the terms, the matrices) and
-\lean{Ski/TypedWeight.lean} (the weight, the six invariants, the table). Both are on
-\lean{master}.
+\lean{Ski/TypedWeight.lean} (the weight, the six invariants, the table), both on
+\lean{master}, and \lean{Ski/TypedLogic.lean} (Proposition~\ref{prop:logic}), at commit
+\lean{\logiccommit}.
 
 \begin{itemize}
 \item \emph{Authorship.} Claude Fable wrote the two modules and this paper. Google Gemini 4
@@ -483,9 +490,9 @@ while brainstorming on the cases that the matrices of Section~\ref{sec:matrix} h
 open; each was re-derived by hand before it was put into Lean. No search program was run for
 any part of this paper: the terms are those of~\citep{si4,si5}, and the matrices of
 Section~\ref{sec:matrix} were written by hand.
-\item \emph{Axioms and gate.} The two modules have $92$ theorems, all in the repository's
+\item \emph{Axioms and gate.} The three modules have $92+62$ theorems, all in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound};
-\lean{tdef7\_iff} uses both. The package builds with the modules.
+\lean{tdef7\_iff} and \lean{thm7\_iff} use both. The package builds with the modules.
 \item \emph{Statements.} \lean{TDef X bs} says: some term over \lean{bs} reduces as $X$ on all
 arguments, and has the type \lean{pt X a b c} for all types \lean{a}, \lean{b}, \lean{c}.
 \lean{tdef7\_iff} says that this holds if and only if the Boolean function \lean{tpos7} of $X$
@@ -501,8 +508,19 @@ $k+1$ for atom $k$, and the instances of Table~\ref{tab:weights} use atoms $0,1,
 $0,0,2$ for $C$ and $0,2$ for $W$. In Lemma~\ref{lem:double} Lean's invariant is which of $y$, $z$
 occurs first in the word. In Lemma~\ref{lem:right} the invariant is: the word is $xy$ and the term is
 sorted, or the word has at least three letters and is not $xyy$.
-\item \emph{Not in Lean.} Proposition~\ref{prop:logic} and the paragraph after it, including
-normalization and all three cases for $J$; the
+\item \emph{Proposition~\ref{prop:logic} in Lean.} \lean{Thm} says of a basis \lean{bs} and a type $\tau$ that some term over
+\lean{bs} has the type $\tau$, and \lean{thm7\_iff} that the principal type of $X$ at three
+distinct atoms is such a type if and only if \lean{tpos7} is true. \lean{Hil} is the system
+with those axioms, substitution and detachment, \lean{hil\_iff} says that its theorems are the
+types of the terms over the basis, and \lean{hil7\_iff} restates the table for it. Lean does not cite
+normalization: it proves, by a reducibility argument (\lean{normalize}), that a typed term whose
+type is an atom, with variables whose arguments have atoms as types, reduces to a typed term
+with no combinators. That is the only case the proof uses. The uniqueness of that term for the
+six types is \lean{S\_c}, \lean{B\_c}, \lean{C\_c}, \lean{W\_b}, \lean{T\_b}, \lean{I\_a},
+and the three cases for $J$ are \lean{noJ\_linear}, \lean{noJ\_last}, \lean{noJ\_out}. In
+the third case Lean counts the occurrences of a variable outside the largest argument that
+contains $z$ and shows that no step lowers the count.
+\item \emph{Not in Lean.} The
 sentence after Definition~\ref{def:tdef}, and with it the word ``exactly'' in
 Proposition~\ref{prop:terms}; the count $18$ and the criterion for the bases that
 define all seven, proved by hand above and computed by a script from \lean{tpos7}; the types in

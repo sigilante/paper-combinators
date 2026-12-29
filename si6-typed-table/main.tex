@@ -22,9 +22,12 @@
 %% HOW FOUND: positives by type inference on the SI4/SI5 terms; three matrices by hand; the weight
 %%   and the six invariants were proposed in one brainstorming pass (Poet) on the six undecided
 %%   maximal cases, re-derived by hand, then put into Lean.  No search program was run.
-%% PRIOR WORK: NOT YET READ.  See rem:new.  Needs the user's approval for searches and downloads.
-%% TODO before merge: literature; Wizard on Lean (running) and on the paper; Grammarian;
-%%   Witchhunter; glossary; README; Hub line; lean commit on master.
+%% PRIOR WORK, how far read (2026-12-29): Megill--Bunder 1996 (downloaded, read); Kuznetsov--Morrill--
+%%   Valentin 2017 (downloaded, the passage on van Benthem's count); SEP "Combinatory Logic" secs 1.2,
+%%   2.1, 2.3, 3.1 (fetched); Hindley--Meredith 1990 extract only (paywall).  NOT read: Bunder NDJFL 1993
+%%   and TCS 1996, Trigg--Hindley--Bunder 1994 (all refused the download), Anderson--Belnap, van Benthem.
+%% REVIEW: Wizard on Lean 63a1394 (sound); Wizard on paper dcb489e (minor; applied); Grammarian (applied).
+%% TODO before merge: Witchhunter; glossary; README; Hub line; lean commit on master.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -430,13 +433,29 @@ five, and adding $J$ to any of the $64$ sets without it adds none of the other s
 the theorems (\lean{tpos7\_J\_free} for the criterion). The step from Theorem~\ref{thm:table} to
 this reading is the proposition, which is proved here by hand only.
 
-\begin{remark}[What is new]\label{rem:new}
-[TO BE WRITTEN after the literature is read: condensed detachment and principal types
-(Meredith; Hindley and Meredith), Anderson and Belnap on relevant implication, Bunder, and
-Trigg, Hindley and Bunder. Until then this paper claims no novelty for any statement.]
-The weight is a count of occurrences of atoms with signs. We expect that counts of this kind
-are known in the study of implicational logics without weakening; we have not yet looked for a
-source.
+\begin{remark}[Prior work, as far as read]\label{rem:new}
+That the principal types of combinators are axiom schemes, and that detachment with
+substitution computes the types of terms, is the setting of Hindley and
+Meredith~\citep{hm90}. The survey~\citep{sep-cl} states the correspondence between the
+implicational logic $R_\to$ and the typed terms over $\{B,C,W,I\}$, and calls $\{I,J\}$ an
+equivalent basis, which it is without types; it gives $J$ no type. Megill and
+Bunder~\citep{mb96} study logics weaker than that of $B$, $B'$, $I$, $W$ whose axioms, like the
+type of $J$, repeat variables, and show for one of them that the formulas of $B$ and $B'$ are
+not derivable. The weight is a count of the occurrences of atoms with signs. For calculi without
+contraction such a count is van Benthem's~\citep{vb91}, which we know from~\citep{kmv17}: in a
+theorem each atom has as many positive as negative occurrences. That is our case
+$\cB\subseteq\{B,C,T,I\}$, where every theorem weighs $0$. Here $S$, $W$ and $J$ are not
+balanced, and the argument uses the sign of the weight in place of balance.
+
+In what we read we found neither Theorem~\ref{thm:table}, nor the statement that $J$ adds
+nothing with types, nor Lemma~\ref{lem:weight}. We read \citep{mb96} and \citep{kmv17} in the
+downloaded texts, the sections of~\citep{sep-cl} on $J$, on bases and on types, and of
+\citep{hm90} only the opening extract. We did not read: the rest of~\citep{hm90}; Bunder's
+papers on condensed detachment and on $\lambda$-terms definable by restricted sets of
+combinators; Trigg, Hindley and Bunder~\citep{thb94}; Anderson and Belnap on relevant
+implication; van Benthem's book itself. A few web searches for the type of $J$ and for the
+typed basis $\{I,J\}$ found nothing. So the statements are proved here and checked, and we do
+not claim that they are new.
 \end{remark}
 
 \section{Verification}\label{sec:verif}

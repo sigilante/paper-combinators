@@ -66,7 +66,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{364753d}
+\newcommand{\leancommit}{625b016}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -162,7 +162,7 @@ correct~\citep{s1}.
 
 So eight is the least number of leaves of a term without head normal form. Exactly fifteen terms with
 eight leaves have none (\lean{bot8Terms\_eq\_filter}, \lean{mem\_bot8Terms}); $w_8$ is one of them, and
-$S\,(S\,S)\,S\,S\,S\,S\,S$ is another, which reaches $w_8$ in one step (\lean{bot8\_orbit\_merges}). The seven-leaf term
+$S\,(S\,S)\,S\,S\,S\,S\,S$ is another, which reaches $w_8$ in one step (\lean{bot8\_orbit\_merges}). Up to conversion the fifteen are eight: seven of them reach another of the fifteen in one or two head steps, and the other eight are pairwise not convertible, each of the fifteen being convertible to exactly one of the eight (\lean{ClassicOpen2.bot8\_reps\_pairwise\_not\_conv}, \lean{ClassicOpen2.bot8\_exact\_conv\_partition}). What tells the eight apart is an invariant of~\citep{s55}, the folds of the arguments split off along a head run. The seven-leaf term
 $S\,S\,S\,(S\,S)\,S\,S$ is one of the two smallest terms without a normal form~\citep{s18}; it has
 the head normal form $S\,A'\,B'$, where $B'$ has no head normal form, and~\citep{s18} gives
 the head run of $B'$ in closed form. (These two terms are called $A$ and $B$ in~\citep{s18}; we
@@ -639,7 +639,7 @@ and~\ref{sec:w11}), \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\re
 and~\ref{sec:W}), \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
 Proposition~\ref{prop:two}, the link to~\citep{s18}, the closed forms, and the occurrence of both
 residues in Theorem~\ref{thm:W}) and \lean{Ski/SDynamicsSharp.lean} ($19$ theorems; the head runs
-of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run).
+of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run). The two theorems on conversion of the fifteen terms are in \lean{Ski/ClassicOpen2.lean}, by the same author.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
@@ -650,7 +650,7 @@ proofs printed here were rewritten from a reading of the Lean proofs and redone 
 review, not compared with the Lean proofs line by line.
 \item \emph{Axioms and gate.} Every theorem of the four modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
-Fable author built the package at commit \lean{\leancommit} and printed the axioms of eighteen of the $22$ theorems of the third module (at commit \lean{8cd6d01}, which \lean{\leancommit} contains), of nine of the fourth, and of
+Fable author built the package at commit \lean{\leancommit} and printed the axioms of eighteen of the $22$ theorems of the third module (at commit \lean{8cd6d01}, which \lean{\leancommit} contains), of nine of the fourth, of the two cited from \lean{Ski/ClassicOpen2.lean}, and of
 \lean{min\_nonperiodic\_size\_eight}, \lean{w8\_stage\_step}, \lean{w11\_avoids\_mod5},
 \lean{w11\_not\_eventually\_periodic}, \lean{w11\_avoids\_mod5\_all\_residues},
 \lean{e11\_stage\_step}, \lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic},

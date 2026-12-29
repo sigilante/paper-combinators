@@ -399,9 +399,9 @@ largest argument that contains $z$, when there is one. We claim that each of $x$
 occurs outside $A$. In $F\,x\,y\,z\,w$ this holds, with $A=z$. A step inside $A$ or apart from
 it keeps the claim. In any other step the redex lies in no argument that contains $z$, so $A$ is
 one of the arguments of the contracted combinator, and not the one that $S$ or $W$ copies. The
-step then puts in the place of $A$ either a term that is no longer an argument, so that the new
-$A$ lies inside the old, or, for $S\,p\,A\,u$, the argument $A\,u$, whose part $u$ occurs
-outside as well. So the claim holds for $N$. But there $A$ is $x\,m_2\,(\cdots)$, and only
+step then leaves $A$ an argument; or makes of it a term that is no longer an argument, so that
+the new $A$ lies inside the old; or, for $S\,p\,A\,u$, makes the argument $A\,u$, whose part
+$u$ occurs outside as well. So the claim holds for $N$. But there $A$ is $x\,m_2\,(\cdots)$, and only
 $m_1$ of the $m_i$ is outside it.
 \end{proof}
 

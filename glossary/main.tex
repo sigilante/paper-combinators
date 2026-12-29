@@ -2617,9 +2617,10 @@ The number $n$ of arguments of the head of $t=S\,a_1\cdots a_n$. Along the head 
 block~$36$ it is both even and odd (S54, Prop.~11); for the twelve-leaf term $w=S\,A\,S\,A$,
 $A=S(SS)(SS)$, it is never $2$ mod~$3$ (S53, Thm.~4). Along every endless head run two consecutive integers occur as spine lengths, so the spine length
 takes at least two residues mod every $m\ge2$ (S56, Prop.~16; by hand, not in Lean); for $m\ge3$ the
-term $W_m=S\,A\,s_{2m-3}\,A$, with $s_0=S$, $s_{k+1}=S\,s_k$ and $2m+9$ leaves, takes exactly the
-residues of $3$ and $4$ (S56, Thm.~20; \texttt{SDynamicsGrowth.W\_only\_two\_residues\_mod\_m}). An
-eleven-leaf term never has spine length $2$ mod~$5$ (S56, Thm.~9;
+term $W_m=S\,A\,s_{2m-3}\,A$, with $s_0=S$, $s_{k+1}=S\,s_k$ and $2m+9$ leaves, takes only the
+residues of $3$ and $4$ (S56, Thm.~20; \texttt{SDynamicsGrowth.W\_only\_two\_residues\_mod\_m}), and both
+occur (by hand). The
+eleven-leaf term $w_{11}=S\,(S\,(S\,S)\,(S\,S))\,S\,(S\,(S\,S))\,S$ never has spine length $2$ mod~$5$ along its run (S56, Thm.~9;
 \texttt{SDynamicsMin.w11\_avoids\_mod5}). \see{g:left-spine}, \see{g:stage}, \see{g:spine-jump}
 \end{entry}
 
@@ -2629,8 +2630,8 @@ eleven-leaf term never has spine length $2$ mod~$5$ (S56, Thm.~9;
 The jump at step $n$ of a head run is $d_n=\ell(t_{n+1})-\ell(t_n)$. If a value $v\ge1$ is taken at
 steps $\sigma_m$ and not at the $g_m-1$ steps after each, with $g_m>m$, then $(\max(d_n,0))$ is not
 eventually periodic. This holds for $w_8=S\,S\,S\,(S\,S)\,S\,S\,S$ (eight leaves, the fewest of a term
-without head normal form; jumps of $4$ at $\sigma_m=m^2+22m+104$, stages of $23+2m$ steps, the phases
-of S18), for an eleven-leaf term with stages of $30+14k$ steps, and for the eleven-leaf term
+without head normal form; jumps of $4$ at $\sigma_m=m^2+22m+104$, stages of $23+2m$ steps; from step
+$25$ its run is the run of S18 with five arguments appended, by hand), for an eleven-leaf term with stages of $30+14k$ steps, and for the eleven-leaf term
 $e_{11}$, whose stages take $96\cdot2^m-4$ steps and end in a jump of $3$. The Lean statements use
 differences of natural numbers. \see{g:spine-length}, \see{g:stage}
 \end{entry}

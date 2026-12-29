@@ -44,7 +44,9 @@
 %% NOT READ for this paper: Dance of the Starlings beyond what S1/S18 cite; Waldmann's papers.
 %% REVIEW: Wizard and Grammarian on 9d54b64 (2026-12-29): every numbered statement correct; prose
 %%   faults applied here.  The 25-step link to S18 and prop:two came out of that review; both
-%%   rechecked by hand by skiadj.  Witchhunter: not yet.
+%%   rechecked by hand by skiadj.  Witchhunter on c0ff909's content (2026-12-29): minor revision,
+%%   no statement broken; applied (17 steps printed, S18's letters and its Lean module
+%%   Ski/SmallestDivergent.lean cited, provenance of prop:two, by-hand items named in the abstract).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -91,14 +93,14 @@ without head normal form. Every term with at most seven leaves has a head normal
 eight-leaf term $S\,S\,S\,(S\,S)\,S\,S\,S$ has none: from step $104$ its run falls into stages of
 $23+2m$ steps, and the spine length jumps by $4$ at the start of each stage and by at most $2$
 inside it. From step $25$ this run is one that an earlier paper of this series gives in closed
-form, with five arguments appended. Along the run of an eleven-leaf term the spine length is never
+form, with five arguments appended; we show this by hand. Along the run of an eleven-leaf term the spine length is never
 $2$ mod~$5$; from step $19$ its stages take $30+14k$ steps. From step $49$ the run of a second
 eleven-leaf term has stages of $96\cdot2^m-4$ steps; each ends in a jump of $3$, and no other jump
 in it exceeds $2$. In these three runs the differences of consecutive spine lengths are not
 eventually periodic. Every endless head run shows two consecutive spine lengths, so it takes at
 least two residues mod~$m$; for every $m\ge3$ a term with $2m+9$ leaves takes exactly two.
 Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements; the lower bound of
-two residues is proved by hand only. We do not show that eleven leaves are needed for stages of
+two residues and the link to the earlier run are proved by hand only. We do not show that eleven leaves are needed for stages of
 exponential length.
 \end{abstract}
 \maketitle
@@ -154,7 +156,8 @@ correct~\citep{s1}.
 So eight is the least number of leaves of a term without head normal form. The seven-leaf term
 $S\,S\,S\,(S\,S)\,S\,S$ is one of the two smallest terms without a normal form~\citep{s18}; it has
 the head normal form $S\,A'\,B'$, where $B'$ has no head normal form, and~\citep{s18} gives
-the head run of $B'$ in closed form. The term $w_8$ is that seven-leaf term applied to $S$. We show
+the head run of $B'$ in closed form. (These two terms are called $A$ and $B$ in~\citep{s18}; we
+write them with primes.) The term $w_8$ is that seven-leaf term applied to $S$. We show
 that its run falls into stages as long as the phases of~\citep{s18}, and then how the two runs
 are related. Let
 \[
@@ -166,7 +169,7 @@ U_0=x,\quad V_0=S\,x,\qquad U_{m+1}=S\,U_m\,V_m,\quad V_{m+1}=S\,x\,(S\,U_{m+1})
 h_m=S\,U_{m+1},\qquad R_m=U_{m+1}\,h_m\,h_m,\qquad A_m=R_m\,(S\,x\,R_m),\\
 B_m=S\,A_m,\qquad C_m=A_m\,B_m\,B_m .
 \end{gather*}
-In~\citep{s18} our $x$ is called $a$, and our $U_{j+1}$ is called $x_j$.
+In~\citep{s18} our $x$ is called $a$, our $b$ is called $c$, and our $U_{j+1}$ is called $x_j$.
 
 \begin{lemma}[ten steps; \lean{w8\_block10}]\label{lem:ten}
 For every term $Z$ and every $\vL$, with $K=Z\,(S\,x\,Z)$,
@@ -220,7 +223,8 @@ $Z=R_{m+1}$, where $K=A_{m+1}$, gives $S\,A_{m+1}\,B_{m+1}\,C_{m+1}$. The steps 
 $1+m+10+(m+2)+10$.
 \end{proof}
 
-The proof shows that a stage adds $2m+10$ arguments; the Lean statement does not record this.
+The proof shows that a stage adds $2m+10$ arguments; the Lean statement does not record this,
+though the one for the phases of~\citep{s18} does.
 
 \begin{theorem}[\lean{w8\_init104}, \lean{w8\_stage\_orbit}, \lean{w8\_spike4\_at\_stage},
 \lean{w8\_no\_spike4\_interior}, \lean{w8\_not\_eventually\_periodic}]\label{thm:w8}
@@ -238,15 +242,23 @@ So from step $104$ on the jumps of $4$ are exactly at $\sigma_m=m^2+22m+104$; we
 about the jumps before step~$104$. And $w_8$ is a smallest term whose jumps are not eventually
 periodic, since every term with fewer leaves has a finite run (Proposition~\ref{prop:seven}).
 
-The run of $w_8$ joins that of $B'$ after $25$ steps. In~\citep{s18}, $A'=a\,b$ and $B'=b\,A'$, with our $a$ and $b$. Eight steps take $w_8$ to $S\,A'\,B'\,S$, as
-in~\citep{s18}, and seventeen more, each an instance of the rule, give
-\[
-t_{25}=B'\,S\,Q\,(A_\circ\,D\,Q)\,(D\,F\,Q)\,E,
-\]
-where $D=B'\,S$, $E=S\,(b\,S)\,D$, $A_\circ=S\,(S\,S)\,(S\,S)$, $F=S\,S\,A_\circ\,D$ and
-$Q=D\,(S\,S\,D)\,F$. As $B'$ has no head normal form, $t_{25+n}$ is the $n$-th term of the run of
-$B'$ with these five arguments appended. Phase $m$ of~\citep{s18} starts at step $m^2+22m+80$ of
-that run, one step after our stage $m$ starts.
+The run of $w_8$ joins that of $B'$ after $25$ steps. In our letters $A'=a\,b$ and $B'=b\,A'$.
+Let $D=B'\,S$, $E=S\,(b\,S)\,D$, $A_\circ=S\,(S\,S)\,(S\,S)$, $F=S\,S\,A_\circ\,D$ and
+$Q=D\,(S\,S\,D)\,F$. Eight steps take $w_8$ to $S\,A'\,B'\,S$, as in~\citep{s18}, and then
+\begin{align*}
+S\,A'\,B'\,S&\hto S\,(S\,S)\,b\,S\,D\hto S\,S\,S\,(b\,S)\,D\hto S\,(b\,S)\,(S\,(b\,S))\,D\\
+&\hto b\,S\,D\,E\hto S\,(S\,S)\,S\,S\,(S\,S)\,D\,E\hto S\,S\,S\,(S\,S)\,(S\,S)\,D\,E\\
+&\hto S\,(S\,S)\,a\,(S\,S)\,D\,E\hto S\,S\,(S\,S)\,A_\circ\,D\,E\hto S\,A_\circ\,(S\,S\,A_\circ)\,D\,E\\
+&\hto A_\circ\,D\,F\,E\hto S\,S\,D\,(S\,S\,D)\,F\,E\hto S\,(S\,S\,D)\,(D\,(S\,S\,D))\,F\,E\\
+&\hto S\,S\,D\,F\,Q\,E\hto S\,F\,(D\,F)\,Q\,E\hto S\,S\,A_\circ\,D\,Q\,(D\,F\,Q)\,E\\
+&\hto S\,D\,(A_\circ\,D)\,Q\,(D\,F\,Q)\,E\hto B'\,S\,Q\,(A_\circ\,D\,Q)\,(D\,F\,Q)\,E .
+\end{align*}
+As $B'$ has no head normal form, $t_{25+n}$ is the $n$-th term of the run of $B'$ with these five
+arguments appended. Phase $m$ of~\citep{s18} starts at step $m^2+22m+80$ of that run, one step
+after our stage $m$ starts. The run of $B'$ is itself mechanized, in
+\lean{Ski/SmallestDivergent.lean}: its phases of $2j+23$ steps, the $2j+10$ arguments that each
+adds, and their starts (\lean{phase}, \lean{items\_length}, \lean{run}). The seventeen steps above
+are not in Lean.
 
 \section{An eleven-leaf term that avoids a residue mod 5}\label{sec:w11}
 
@@ -488,12 +500,15 @@ $a=S\,(S\,(\cdots(S\,v)))$ with $v$ not of the form $S\,w$. A step $S\,(S\,a')\,
 S\,a'\,c\,(b\,c)\,\vL$ keeps the spine length, so the run reaches some $S\,v\,b'\,c'\,\vL$, of
 spine length $3+\len{\vL}$, and then $v\,c'\,(b'\,c')\,\vL$. If $v=S$, this has spine length
 $2+\len{\vL}$. If $\ell(v)=2$, it has $4+\len{\vL}$. Let $\ell(v)\ge3$. A head step leaves at
-least two arguments, so if $v$ has a head normal form $H$, then $\ell(H)=2$, and the run passes
+least two arguments, so if $v$ has a head normal form $H$, then $\ell(H)=2$; the terms of the run of $v$ before $H$
+have at least three arguments, so our run follows it with $c'\,(b'\,c')\,\vL$ appended and passes
 $H\,c'\,(b'\,c')\,\vL$, of spine length $4+\len{\vL}$. If $v$ has none, its run shows two
 consecutive spine lengths by induction, and ours shows them with $2+\len{\vL}$ added.
 \end{proof}
 
-The two parities follow. The proposition answers a question left in~\citep{s53}: no endless run
+The two parities follow; the proof is that of the Lean theorem for the parities
+(\lean{FireUnbounded.spine\_len\_parity\_both}), which peels the first argument in the same way
+and compares the same lengths, kept one step sharper. The proposition answers a question left in~\citep{s53}: no endless run
 omits two of the three residues mod~$3$. Corollary~\ref{cor:pad} below answers the other question
 left there: for every $m\ge3$, every residue mod~$m$ is omitted by some endless run.
 
@@ -568,7 +583,8 @@ with spine lengths $3$ and~$4$. Induct with (a).
 Both residues occur, at steps $0$ and $1$; by Proposition~\ref{prop:two} no endless run takes
 fewer. For $m=2$ the residues $3$ and $4$ are all there are, so part~(b) says nothing. For $m=3$
 the term $W_3$ has $15$ leaves and never has spine length $2$ mod~$3$; the term $S\,A\,S\,A$
-of~\citep{s53}, with $S$ in place of $T$, has $12$ leaves and is not of this family. The stages of $W_m$ take
+of~\citep{s53}, with $S$ in place of $T$, has $12$ leaves and is not of this family; by the census
+of~\citep{s53}, a computation, twelve is the fewest for $m=3$. The stages of $W_m$ take
 $(2m+3)+(2m+2)j$ steps; we leave open whether its jumps are eventually periodic.
 
 \begin{corollary}[\lean{spineModAut\_has\_non\_collapsing\_eternal\_all}]\label{cor:pad}
@@ -611,11 +627,13 @@ and~\ref{sec:W}).
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-research program, chose the three terms and the family and wrote both modules. The Claude Fable
-author wrote none of the Lean; it read the statements and wrote this paper. The proofs printed
-here follow the Lean proofs, as a digest of the modules records them. Proposition~\ref{prop:two}
-and the $25$ steps of Section~\ref{sec:w8} came out of a review pass of the Claude Fable author
-and were checked again by hand.
+research program, chose the three terms and the family and wrote both modules; the commits name only the human
+committer, so this attribution rests on the sessions' own records. The Claude Fable
+author wrote none of the Lean. It compared every numbered statement with the Lean statement; the
+proofs printed here were rewritten from a reading of the Lean proofs and redone by hand in
+review, not compared with the Lean proofs line by line. Proposition~\ref{prop:two}
+and the link to~\citep{s18} came out of review passes of the Claude Fable author: the first
+sharpens the proof of \lean{FireUnbounded.spine\_len\_parity\_both}, and both were checked again by hand.
 \item \emph{Axioms and gate.} Every theorem of the two modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
 Fable author built the package at commit \lean{6793267}, which contains \lean{\leancommit}, and printed the axioms of
@@ -653,11 +671,13 @@ $d\le2$ of Theorems~\ref{thm:w8} and~\ref{thm:e11} and the first clause of
 Theorem~\ref{thm:w11}(d) as statements about the whole run (each is a stage theorem composed with
 a theorem that locates the stages); ``exactly'' in the sentences after Theorems~\ref{thm:w8}
 and~\ref{thm:e11}, and the jumps of $e_{11}$ before $\varepsilon_1$; the number of arguments that
-a stage of $w_8$ adds; the $25$ steps that join the run of $w_8$ to that of~\citep{s18}; the
+a stage of $w_8$ adds; the seventeen steps that join the run of $w_8$ to that of~\citep{s18},
+and the appending of the five arguments; the second sentence of Lemma~\ref{lem:fib} as one
+statement (Lean has it for even indices and a shift); the
 remarks on $w_{11}$ and the census of~\citep{s53}; the occurrence of both residues in
 Theorem~\ref{thm:W}; and Section~\ref{sec:open}.
-\item \emph{Not checked.} We did not rerun the census of~\citep{s53} or the script
-of~\citep{s18}, whose first $80$ steps of the run of $B'$ are a computation. We did not read the
+\item \emph{Not checked.} We did not rerun the census of~\citep{s53}, and we did not rebuild or
+reread \lean{Ski/SmallestDivergent.lean} beyond the statements named above. We did not read the
 literature outside this series for Proposition~\ref{prop:seven} or for the runs, and we claim no
 statement here as new.
 \end{itemize}

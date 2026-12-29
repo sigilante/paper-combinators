@@ -89,7 +89,8 @@ three of its four arguments contain no variable. Six short invariants on the var
 three-valued matrix and the negative results of the fifth paper then finish the table.
 Lean~4 checks the criteria and the counts, except the count of the sets that define all seven.
 A further argument, also checked in Lean, reads the table as
-one of logics: for each of the $128$ sets of the seven types taken as axioms with detachment,
+one of logics: for each of the $128$ sets of the seven types taken as axiom schemes with
+detachment,
 it says which of the other types are theorems.
 \end{abstract}
 \maketitle
@@ -402,7 +403,7 @@ $\{B,I,J\}$ has the type of $S$, $C$, $W$ or $T$.
 
 \section{Remarks}\label{sec:remarks}
 
-\begin{proposition}[the table as a table of logics; \lean{TypedTable.thm7\_iff}, \lean{hil7\_iff}]\label{prop:logic}
+\begin{proposition}[the table as a table of logics; \lean{TypedTable.thm7\_iff}, \lean{hil\_iff}, \lean{hil7\_iff}]\label{prop:logic}
 For a basis $\cB$ let $L(\cB)$ be the set of types of terms over $\cB$: the least set of types
 that contains the principal types of the combinators of $\cB$ and is closed under substitution
 and detachment (from $\sigma\imp\tau$ and $\sigma$, infer $\tau$). The principal type of
@@ -444,10 +445,11 @@ Read the seven types of Table~\ref{tab:rules} as formulas. Then Theorem~\ref{thm
 decides, for each of the $128$ sets of them taken as axiom schemes with detachment, which of the
 other formulas are theorems. For instance the logic of $I$ and $J$ proves none of the other
 five, and adding $J$ to any of the $64$ sets without it adds none of the other six formulas to
-the theorems (\lean{thm\_IJ}, \lean{thm7\_J\_free}). Sets with the same closure in the table
-have the same theorems, so the $128$ sets give $71$ logics, one for each set of
-Corollary~\ref{cor:counts} that defines nothing outside itself; this count of logics is not in
-Lean.
+the theorems (\lean{thm\_IJ}, \lean{thm7\_J\_free}). Call the set of combinators that $\cB$ defines with types its closure. A set and its closure
+have the same theorems, and by Proposition~\ref{prop:logic} the closure can be read off the
+theorems. So two sets have the same theorems exactly when they have the same closure, and the
+$128$ sets give $71$ logics, one for each set of Corollary~\ref{cor:counts} that defines nothing
+outside itself; this count of logics is not in Lean.
 
 \begin{remark}[Prior work, as far as read]\label{rem:new}
 That the principal types of combinators are axiom schemes, and that detachment with
@@ -456,19 +458,19 @@ Meredith~\citep{hm90}; Megill and Bunder~\citep[\S2]{mb96} state it. The survey~
 implicational logic $R_\to$ and the typed terms over $\{B,C,W,I\}$, and calls $\{I,J\}$ an
 equivalent basis, which it is without types; it gives $J$ no type. Hindley~\citep{hindley93}
 recalls, with a reference to Anderson and Belnap, that $R_\to$ has the axioms of $B$, $C$, $I$,
-$W$ and that its theorems are exactly the types of the terms that erase nothing. Since $I$ and
-$J$ define all such terms without types, one might expect their two types to be axioms for
-$R_\to$; by Proposition~\ref{prop:logic} they are not, and prove none of the other five
-formulas. Megill and
+$W$ and that its theorems are exactly the types of the closed $\lambda I$-terms. Without
+types, $I$ and $J$ define all such terms, so one might expect their two types to axiomatize
+$R_\to$. They do not: by Proposition~\ref{prop:logic} and Theorem~\ref{thm:table} they prove
+none of the other five formulas. Megill and
 Bunder~\citep{mb96} study logics weaker than that of $B$, $B'$, $I$, $W$ whose axioms, like the
 type of $J$, have a variable that occurs more than twice, and show for one of them that the formulas of $B$ and $B'$ are
 not derivable. The weight is a count of the occurrences of atoms with signs. For calculi with
 neither contraction nor weakening such a count is van Benthem's~\citep{vb91}, which we know from~\citep{kmv17}: in a
 theorem each atom has as many positive as negative occurrences. That is our case
-$\cB\subseteq\{B,C,T,I\}$, where every theorem weighs $0$. An older count for the same case
-is the $2$-property, that each variable occurs exactly twice; \citep{hindley93} proves that
-detachment preserves it and credits the first published proof to Belnap and the idea to
-Ja\'skowski. Here $S$, $W$ and $J$ are not
+$\cB\subseteq\{B,C,T,I\}$, where every theorem weighs $0$. A related count is the $2$-property, that each variable occurs exactly twice. The types of
+$B$, $C$, $T$, $I$ have it, though their substitution instances need not; \citep{hindley93}
+proves that condensed detachment preserves it, credits the first published proof to Belnap, and
+bases its own proof on ideas of Ja\'skowski. Here $S$, $W$ and $J$ are not
 balanced, and the argument uses the sign of the weight in place of balance.
 
 In what we read we found neither Theorem~\ref{thm:table}, nor the statement that $J$ adds
@@ -492,7 +494,7 @@ in \lean{Ski/TypedTable.lean} (types, typing, the terms, the matrices) and
 \lean{\logiccommit}.
 
 \begin{itemize}
-\item \emph{Authorship.} Claude Fable wrote the two modules and this paper. Google Gemini 4
+\item \emph{Authorship.} Claude Fable wrote the three modules and this paper. Google Gemini 4
 Neon, in a separate session of this research program, wrote \lean{WeakBases}, which defines the
 terms and steps used here; the commits to that file name only the human committer, so the
 attribution rests on the program's records. The Claude Fable author proposed the weight and the six invariants
@@ -529,8 +531,9 @@ with no combinators. That is the only case the proof uses. The uniqueness of tha
 six types is \lean{S\_c}, \lean{B\_c}, \lean{C\_c}, \lean{W\_b}, \lean{T\_b}, \lean{I\_a},
 and the three cases for $J$ are \lean{noJ\_linear}, \lean{noJ\_last}, \lean{noJ\_out}. In
 the third case Lean counts the occurrences of a variable outside the largest argument that
-contains $z$ and shows that no step lowers the count.
-\item \emph{Not in Lean.} The
+contains $z$ and shows that, without $B$ and $J$ and while $z$ occurs once, no step lowers the
+count.
+\item \emph{Not in Lean.} The count of $71$ logics after Proposition~\ref{prop:logic}; the
 sentence after Definition~\ref{def:tdef}, and with it the word ``exactly'' in
 Proposition~\ref{prop:terms}; the count $18$ and the criterion for the bases that
 define all seven, proved by hand above and computed by a script from \lean{tpos7}; the types in

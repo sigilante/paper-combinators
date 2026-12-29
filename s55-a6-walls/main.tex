@@ -1,0 +1,527 @@
+%% S55: post-S51 walls of Open Question A6 and non-normalizing fold = 36 separation.
+%% DRAFT 2026-12-29. Neutral amsart shell, as S1--S54.
+%% Sources in lean-ski:
+%%   Ski/A6Walls.lean     (PR #209, merged on master at 7f097e3; unchanged at b693474)
+%%   Ski/ClassicOpen.lean (PR #211, merged on master at 218ee70; unchanged at b693474)
+%%   Ski/A6Close2.lean    (Draft PR #224, branch kiri/a6-block29-hnf at 4d45731; NOT YET MERGED)
+%% Paper-to-Lean map (gate Ski/Audit.lean):
+%%   thm:tower ....... A6Walls.no_S_S_iterS_S_t_v, A6Walls.no_S_S_SS_t_v,
+%%                     A6Walls.no_S_S_tower_succ_t_v, A6Walls.no_fp_S_SS_tower
+%%   thm:blk14_29 .... A6Walls.block14_exact, A6Walls.block29_exact
+%%   thm:dead10 ...... A6Walls.no_fp_SS_y3, A6Walls.no_fp_SS_dead_y_blocks10 (deadSSYBlocks10)
+%%   thm:blk29_12 .... ClassicOpen.no_S_S_SSS_t_v, ClassicOpen.no_S_S_SSSS_t_v,
+%%                     ClassicOpen.block29_exact_12
+%%   thm:blk21_12 .... A6Close2.no_S_St_w_v_w27, A6Close2.no_fp_block21_1_3,
+%%                     A6Close2.no_S_St_w_v_w12, A6Close2.no_fp_block21_1_6,
+%%                     A6Close2.block21_exact_12
+%%   thm:bridges ..... A6Close2.block15_forces_bot_left_comb, A6Close2.block14_exact_S_St_w_v
+%%   thm:infnf ....... ClassicOpen.infNF_cut_conv
+%%   thm:tooth ....... ClassicOpen.firstStable?_sound, ClassicOpen.toothFold?_conv,
+%%                     ClassicOpen.not_conv_of_toothFold?_ne
+%%   thm:canon15 ..... ClassicOpen.canonical_fold36_pairwise_not_conv
+%%   thm:blk16_24 .... A6Walls.block16_spine, A6Walls.block24_spine,
+%%                     ClassicOpen.block16_tooth2_fold, ClassicOpen.block24_tooth2_fold
+%%   thm:diag_spine .. A6Close2.no_diag_fp_of_hnf, A6Close2.diag_fp_forces_bot_and_self_tooth,
+%%                     A6Close2.diag_fp_toothFold?_eq_36, A6Close2.diag_fp_not_conv_of_toothFold?_ne,
+%%                     A6Close2.diag_fp_not_conv_canonical
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+
+%% The lean-ski commits this paper rests on.
+\newcommand{\leancommitwalls}{7f097e3}
+\newcommand{\leancommitclassic}{218ee70}
+\newcommand{\leancommitmaster}{b693474}
+\newcommand{\leancommitclose}{4d45731}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\hred}{\twoheadrightarrow_h}
+\newcommand{\conv}{=_\beta}
+\newcommand{\sz}[1]{\lvert#1\rvert}
+\newcommand{\fold}{\mathrm{fold}}
+
+\title[A6 Walls and Non-Normalizing Tooth-Fold Separation]{Pointwise Fixed-Point Walls and
+Non-Normalizing Separation in Closed Pure $\bm S$}
+\author{Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+We advance two open questions for closed terms built from the combinator $S$ alone: Open Question~A6,
+whether any $f,t\in\Ter$ satisfy $f\,t\conv t$, and the word problem on non-normalizing terms of
+block~$36$ (those with no head normal form). Building on~\citep{s51}, we report three Lean~4
+formalizations: \lean{Ski.A6Walls} (PR~\#209, merged on \lean{master}), \lean{Ski.ClassicOpen}
+(PR~\#211, merged on \lean{master}), and \lean{Ski.A6Close2} (Draft PR~\#224, not yet merged).
+
+On Question~A6, we close an infinite tower family $t\not\conv S\,(S\,(S^k S)\,t)\,v$ for all
+$k\ge0$ and all $t,v\in\Ter$, expand the dead $y$-blocks of $f\red S\,S\,y$ to ten, and collapse
+three surviving blocks of $f$: block~$14$ reduces to the unique literal $S\,(S\,(S\,(S\,S)))\,S$;
+block~$29$ reduces to $S\,(S\,S)\,(S\,x)$ with $\fold x=12$; and block~$21$ reduces to
+$S\,(S\,S)\,x$ with $\fold x=12$, eliminating four of its five application pairs unconditionally.
+We also bridge blocks~$15$ and~$14$ into block~$36$ via $u_1=t\,(S\,t)$.
+
+On block~$36$, we prove depth-$d$ Berarducci-tree invariance under conversion and turn the
+\lean{FirstStable} spine decomposition into a computable, sound tooth-fold extractor
+\lean{toothFold?}. Evaluated in the Lean kernel, \lean{toothFold?} separates all $15$ pairs of the
+six canonical block-$36$ witnesses $\{w_{12},t_{13},w_{10},w_9,W_8,X_T\}$, forces second-tooth
+folds $27$ and $12$ for any fixed point of blocks~$16$ and~$24$, and shows that any diagonal fixed
+point $p\,p\conv p$ must lie in block~$36$ with every \lean{FirstStable} tooth at every depth
+having fold~$36$ --- ruling out $t_{13},w_{10},w_9,W_8,X_T$. All $68$ audited declarations across the
+three modules depend only on \lean{[propext, Quot.sound]}. Question~A6 and the non-normalizing word
+problem remain open.
+\end{abstract}
+
+\keywords{combinatory logic, combinator $S$, pointwise fixed points, Berarducci trees, word problem, Lean~4}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\Ter$ be the set of closed terms built from $S$ by left-associative application, with weak
+reduction $S\,x\,y\,z\to x\,z\,(y\,z)$ at any position, reflexive--transitive closure $\red$, head
+reduction $\hred$, and convertibility $\conv$ (joinability under $\red$ by
+Church--Rosser~\citep{terese}). The \emph{size} $\sz t$ is the number of occurrences of $S$ in $t$.
+As in~\citep{s1,s51}, the $38$-element conversion-invariant model
+$\fold\colon\Ter\to\{0,\dots,37\}$ with multiplication table $\beta$ satisfies:
+\begin{enumerate}
+\item[(M1)] $t\conv u\implies \fold t=\fold u$;
+\item[(M2)] $\fold t=36\iff t$ has no head normal form (hnf);
+\item[(M3)] $\fold(p\,q)=\beta\,(\fold p)\,(\fold q)$.
+\end{enumerate}
+
+The companion paper~\citep{s51} established that any pointwise fixed point $f\,t\conv t$ in $\Ter$
+(Open Question~A6) satisfies $\fold t\in\{25,31,36\}$, eliminated $14$ blocks of $f$, and proved
+$t\not\conv S\,(S^{k+1}t)\,v$ for all $k\ge0$ and all $t,v\in\Ter$. Three walls remained:
+\begin{itemize}
+\item \emph{Wall~1 (first-item combs and block~$12$).} Terms $f\red S\,S\,y$ and equations
+  $t\conv S\,t\,v$.
+\item \emph{Wall~2 (block-$31$ fixed points).} The eleven surviving blocks of $f$ that fix block~$31$
+  in the table, notably blocks~$14$, $15$, $21$, $29$, and~$30$.
+\item \emph{Wall~3 (hnf-less block~$36$).} Fixed points with $\fold t=36$ --- including the unique
+  literals of blocks~$16$ and~$24$, and the diagonal $p\,p\conv p$ --- together with the closely
+  related problem of separating non-normalizing terms of block~$36$ up to $\conv$.
+\end{itemize}
+
+This paper documents the post-\citep{s51} formalizations across all three walls in three Lean~4
+modules of~\citep{leanski}: \lean{Ski.A6Walls} (PR~\#209, merged on \lean{master}),
+\lean{Ski.ClassicOpen} (PR~\#211, merged on \lean{master}), and \lean{Ski.A6Close2} (Draft PR~\#224,
+currently open and not yet merged). A short update to~\citep{s51} already cited the declarations of
+\lean{Ski.A6Walls} without proofs; here we present the unified architecture across all three
+modules, explain the size-descent and tooth-fold mechanisms, and record the exact theorem-to-Lean
+correspondence in Section~\ref{sec:verif}. Neither Question~A6 nor the word problem on block~$36$ is
+settled; Section~\ref{sec:open} states precisely what survives.
+
+\section{Universal tower obstruction and Wall~1/2 collapses}\label{sec:walls}
+
+Write $S^0 u = u$ and $S^{k+1}u = S\,(S^k u)$ (\lean{PointwiseFixedPoint.iterS}), and
+$\mathrm{tower}_k = S^{k+1}S$ (\lean{BExp.tower}, with \lean{A6Walls.iterS\_succ\_S}). A key feature
+of the proofs below is that every inconvertibility theorem holds for \emph{all} closed $t,v\in\Ter$,
+with no normalization or hnf hypothesis on either term.
+
+\subsection{Universal tower first-item obstruction}\label{subsec:tower}
+
+\begin{theorem}[universal tower obstruction]\label{thm:tower}
+For every $k\ge0$ and all $t,v\in\Ter$,
+\[
+t \not\conv S\,(S\,(S^k S)\,t)\,v.
+\]
+Consequently, for every $k\ge0$, the term $f_k = S\,(S\,S)\,(S\,(S^k S))$ has no pointwise fixed
+point in $\Ter$.
+\textup{(\lean{A6Walls.no\_S\_S\_iterS\_S\_t\_v}, \lean{A6Walls.no\_fp\_S\_SS\_tower}.)}
+\end{theorem}
+
+\begin{proof}[Proof structure]
+The base case $k=0$ is \lean{A6Frontier.no\_S\_SSt\_v}~\citep{s51}. For $k=1$
+(\lean{A6Walls.no\_S\_S\_SS\_t\_v}), table certificate \lean{sSSStvB} forces $\fold t=31$.
+Any $u\conv t$ head-reduces to $S\,a\,b$ with $a\hred S\,(S\,S)\,u'$ and $u'\conv t$; the exact
+three-form syntactic classification \lean{A6Walls.lemma\_S\_SS\_forms} implies the universal size
+bound $\sz{u'}+2\le\sz a$ (\lean{A6Walls.lemma\_S\_SS\_sz}) and splits non-literal head runs
+(\lean{Ncfp.lemma\_TD}, \lean{Ncfp.lemma\_P3}, \lean{HeadRec.last\_root}) into branches that either
+strictly decrease $\sz u$ or hit zero-step rigidity (\lean{steps\_S\_x\_S\_eq},
+\lean{steps\_S\_x\_S\_S\_eq}) and table contradictions.
+
+For $k\ge2$ (\lean{A6Walls.no\_S\_S\_tower\_succ\_t\_v}), let $c=\mathrm{tower}_{k-1}=S^k S$. Its
+fold lies in $\{2,4,8,17\}$ (\lean{fold\_tower\_mem}), and certificate \lean{sSTowerB} confines
+$\fold t\in\{31,37\}$. Every non-descent branch closes by table contradiction except when
+$\fold c=2$ (so $c=S\,(S\,S)$), where $u=S\,x'\,S\,c$ (by zero-step rigidity
+\lean{steps\_S\_x\_S\_t1\_eq}) produces $u'$ with $\sz{u'}=\sz u$ but $u'$ no longer ending in
+$\cdot\,c$. Inducting on the lexicographic measure $2\sz u + \mathbf{1}_{u=\,\_\cdot c}$
+(\lean{A6Walls.rightEqBit}) turns that tie into a strict descent.
+
+Finally, $f_k\,t\red S\,(S\,(S^k S)\,t)\,(t\,(S\,(S^k S)\,t))$, so $f_k\,t\conv t$ contradicts the
+first statement.
+\end{proof}
+
+As immediate consequences of Theorem~\ref{thm:tower} and finite table decompositions
+(\lean{blk14\_29B}), blocks~$14$ and~$29$ collapse:
+
+\begin{theorem}[Block~14 and initial Block~29 collapse]\label{thm:blk14_29}
+Let $f,t\in\Ter$ with $f\,t\conv t$.
+\begin{enumerate}
+\item If $\fold f=14$, then $f=S\,(S\,(S\,(S\,S)))\,S$ (application pair $(8,0)$) and
+  $\fold t=31$.
+\item If $\fold f=29$, then $\fold t=31$ and either $f=S\,(S\,S)\,(S\,(S\,S\,S))$ (pair $(2,5)$) or
+  $f=S\,(S\,S)\,(S\,x)$ with $\fold x\in\{6,12\}$ (pair $(2,10)$).
+\end{enumerate}
+\textup{(\lean{A6Walls.block14\_exact}, \lean{A6Walls.block29\_exact}.)}
+\end{theorem}
+
+In block~$14$, the four application pairs are $(2,2)$, $(3,1)$, $(7,0)$, and $(8,0)$; the first
+three all reduce to $f_1=S\,(S\,S)\,(S\,(S\,S))$ and fall to Theorem~\ref{thm:tower} at $k=1$. In
+block~$29$, the pair $(2,4)$ is $f_2$ and falls to Theorem~\ref{thm:tower} at $k=2$.
+
+On Wall~1, the dead $y$-block list for $f\red S\,S\,y$ expands from nine to ten:
+
+\begin{theorem}[ten dead $y$-blocks for $S\,S\,y$]\label{thm:dead10}
+If $f,y,t\in\Ter$ satisfy $f\red S\,S\,y$ and $\fold y\in\{0,1,2,3,4,5,8,11,17,19\}$, then
+$f\,t\not\conv t$.
+\textup{(\lean{A6Walls.no\_fp\_SS\_y3}, \lean{A6Walls.no\_fp\_SS\_dead\_y\_blocks10}.)}
+\end{theorem}
+
+The newly added case $\fold y=3$ forces $y=S\,S\,S$ (\lean{BExp.shape3}), giving
+$t\conv S\,t\,(S\,t\,(S\,t))$, which is ruled out by \lean{Ncfp.ncfp\_holes}.
+
+\subsection{Sharp collapse of Block~29 to \texorpdfstring{$\fold x=12$}{fold x = 12}}\label{subsec:blk29}
+
+\lean{Ski.ClassicOpen} eliminates the remaining two concrete cases of Theorem~\ref{thm:blk14_29}(2)
+--- pair $(2,5)$ and the $\fold x=6$ subcase of $(2,10)$ --- via two unconditional size descents
+backed by certificate \lean{blk29CertB} and the three-form classification
+\lean{ClassicOpen.lemma\_S\_SSS\_forms}.
+
+\begin{theorem}[Block~29 sharp collapse]\label{thm:blk29_12}
+For all $t,v\in\Ter$:
+\begin{enumerate}
+\item $t\not\conv S\,(S\,(S\,S\,S)\,t)\,v$;
+\item $t\not\conv S\,(S\,(S\,S\,(S\,S))\,t)\,v$.
+\end{enumerate}
+Consequently, if $f,t\in\Ter$ satisfy $\fold f=29$ and $f\,t\conv t$, then $\fold t=31$ and
+$f=S\,(S\,S)\,(S\,x)$ for some $x\in\Ter$ with $\fold x=12$.
+\textup{(\lean{ClassicOpen.no\_S\_S\_SSS\_t\_v}, \lean{ClassicOpen.no\_S\_S\_SSSS\_t\_v},
+\lean{ClassicOpen.block29\_exact\_12}.)}
+\end{theorem}
+
+In the Form~0 branches of both proofs, the terminal leaf produces a term convertible to
+$S\,(S\,c)\,d$ against $S\,(S\,c\,t)\,v$; because $\fold(S\,c)\ne\fold(S\,c\,t)$ for $\fold t=31$,
+\lean{ClassicOpen.not\_conv\_hnf2\_first\_fold} closes those leaves directly.
+
+\subsection{Collapse of Block~21 and Bridges from Blocks~15 and~14}\label{subsec:blk21}
+
+The results of this subsection reside in \lean{Ski.A6Close2} (Draft PR~\#224, commit
+\lean{\leancommitclose}, not yet merged onto \lean{master}).
+
+Block~$21$ has five application pairs in the $38\times 38$ table: $(2,3)$, $(2,6)$, $(2,12)$,
+$(6,1)$, and $(16,0)$. Applying $S\,(S\,S)\,x$ to $t$ yields
+$S\,(S\,t\,(x\,t))\,(t\,(x\,t))$, which has the shape $S\,(S\,t\,w)\,v$ with $w=x\,t$. For
+$x=S\,S\,S$ (pair $(2,3)$), $x\,t\to S\,t\,(S\,t)$ gives $S\,(S\,t\,(S\,t))\,v'$ with
+$\fold(S\,t)=27$; for $\fold x=6$ (pair $(2,6)$, and both $(6,1)$ and $(16,0)$ reduce to it),
+$x\,t\red S\,t\,(S\,S\,t)$ gives $S\,(S\,t\,(S\,S\,t))\,v''$ with $\fold(S\,S\,t)=12$. Two
+unconditional obstructions on $S\,(S\,t\,w)\,v$ eliminate all four pairs.
+
+\begin{theorem}[Block~21 collapse]\label{thm:blk21_12}
+For all $t,v,w\in\Ter$:
+\begin{enumerate}
+\item if $\fold w=27$, then $t\not\conv S\,(S\,t\,w)\,v$;
+\item if $\fold w=12$, then $t\not\conv S\,(S\,t\,w)\,v$.
+\end{enumerate}
+Consequently, if $f,t\in\Ter$ satisfy $\fold f=21$ and $f\,t\conv t$, then $\fold t=31$ and
+$f=S\,(S\,S)\,x$ for some $x\in\Ter$ with $\fold x=12$.
+\textup{(\lean{A6Close2.no\_S\_St\_w\_v\_w27}, \lean{A6Close2.no\_S\_St\_w\_v\_w12},
+\lean{A6Close2.no\_fp\_block21\_1\_3}, \lean{A6Close2.no\_fp\_block21\_1\_6},
+\lean{A6Close2.block21\_exact\_12}.)}
+\end{theorem}
+
+The proofs of (1) and (2) use strong induction on $\sz u$ over $u\conv t$, backed by the finite
+certificate \lean{a6Close2CertB} and three new size bounds (\lean{lemma\_S\_f6\_sz},
+\lean{lemma\_S\_f16\_sz}, \lean{lemma\_SS\_b\_SS\_sz}) together with exact shape lemmas
+\lean{shape7}, \lean{shape17\_head}, \lean{shape26}, \lean{fold26\_step\_S\_SS}, and
+\lean{fold17\_S\_not\_S\_SS}.
+
+Finally, \lean{Ski.A6Close2} bridges the unique literal of block~$15$ and the sole surviving literal
+of block~$14$ directly into block~$36$ via the derived term $u_1 = t\,(S\,t)$. Call $g\,x$ a
+\emph{first stable split} of $u$ (\lean{Conv.FirstStable}) if $u\hred g\,x$, $\fold g=36$, and
+$g\,x\hred g'\,x'$ whenever $u\hred g'\,x'$ with $\fold g'=36$.
+
+\begin{theorem}[Block~15 and Block~14 bridges to Wall~3]\label{thm:bridges}
+Let $f,t\in\Ter$ satisfy $f\,t\conv t$, and set $u_1=t\,(S\,t)$.
+\begin{enumerate}
+\item If $\fold f=15$, then $f=S\,(S\,(S\,S))\,S$, $\fold t=31$, $\fold u_1=36$, and
+  $u_1\conv u_1\,(S\,t)\,((S\,t)\,u_1\,(S\,t))$. Moreover, for every $u\in\Ter$ with $u\conv u_1$,
+  there exist $f_1,w_1,f_2,t'\in\Ter$ such that $f_1\,w_1$ is a first stable split of $u$,
+  $f_2\,(S\,t')$ is a first stable split of $f_1$, $f_1\conv u_1\,(S\,t)$,
+  $w_1\conv (S\,t)\,u_1\,(S\,t)$, $f_2\conv u_1$, and $t'\conv t$.
+\item If $\fold f=14$, then $f=S\,(S\,(S\,(S\,S)))\,S$, $\fold t=31$, $\fold u_1=36$, and
+  $t\conv S\,(S\,t\,u_1)\,(u_1\,(S\,t\,u_1))$.
+\end{enumerate}
+\textup{(\lean{A6Close2.block15\_forces\_bot\_left\_comb}, \lean{A6Close2.block14\_exact\_S\_St\_w\_v}.)}
+\end{theorem}
+
+Part~(1) shows that any fixed point of block~$15$ induces an hnf-less term $u_1$ whose two-frame
+\lean{FirstStable} spine matches that of block~$16$ (Theorem~\ref{thm:blk16_24} below), while
+part~(2) reduces the last literal of block~$14$ to an instance of $S\,(S\,t\,w)\,v$ with
+$\fold w=36$.
+
+\section{Non-normalizing separation on block 36}\label{sec:fold36}
+
+Two closed terms of block~$36$ have no head normal form, so ordinary normalization cannot separate
+them up to $\conv$. \lean{Ski.ClassicOpen} establishes two general conversion invariants on $\Ter$
+and applies them to the six canonical dynamical witnesses of block~$36$ from~\citep{s53,s54} and
+\lean{Ski.ClassicOpen}.
+
+\subsection{Berarducci-tree cuts and computable tooth folds}\label{subsec:tooth}
+
+Let $\mathrm{NF}_d(u,P)$ (\lean{InfNF.NF}) be the depth-$d$ prefix relation of the infinitary normal
+form (Berarducci tree) of $u$~\citep{s3,s6}.
+
+\begin{theorem}[Berarducci-tree cut invariance]\label{thm:infnf}
+For all $d\in\mathbb N$, all $u,v\in\Ter$ with $u\conv v$, and all prefix trees $P,Q$, if
+$\mathrm{NF}_d(u,P)$ and $\mathrm{NF}_d(v,Q)$, then $P=Q$.
+\textup{(\lean{ClassicOpen.infNF\_cut\_conv}.)}
+\end{theorem}
+
+For block~$36$ terms, an even lighter computable invariant is obtained by reading the block of each
+argument peeled off along the \lean{FirstStable} spine. Define \lean{firstStable? fuel t} by
+stepping head reduction up to \lean{fuel} times until $t=f\,w$ with $\fold f=36$, and define
+\lean{toothFold? fuel k t} recursively by returning $\fold w$ at $k=0$ and recursing on $f$ at
+$k+1$.
+
+\begin{theorem}[tooth-fold invariance and separation criterion]\label{thm:tooth}
+\begin{enumerate}
+\item If $t\in\Ter$ and \lean{firstStable? fuel t = some (f, w)}, then $f\,w$ is a first stable split
+  of $t$.
+\item If $u,v\in\Ter$ satisfy $u\conv v$, \lean{toothFold? fu k u = some bu}, and
+  \lean{toothFold? fv k v = some bv}, then $b_u=b_v$.
+\item Consequently, if \lean{toothFold? fu k u = some bu}, \lean{toothFold? fv k v = some bv}, and
+  $b_u\ne b_v$, then $u\not\conv v$.
+\end{enumerate}
+\textup{(\lean{ClassicOpen.firstStable?\_sound}, \lean{ClassicOpen.toothFold?\_conv},
+\lean{ClassicOpen.not\_conv\_of\_toothFold?\_ne}.)}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part~(1) is an induction on \lean{fuel} using determinism of head reduction
+(\lean{FireDecidable.step?\_of\_step}). Part~(2) proceeds by induction on $k$: at each step,
+\lean{Conv.lemma\_T} applied to the two first stable splits $f_1\,w_1$ and $f_2\,w_2$ gives
+$w_1\conv w_2$ (hence $\fold w_1=\fold w_2$ by~(M1), settling $k=0$) and $f_1\conv f_2$ (supplying
+the inductive step for $k+1$). Part~(3) is immediate.
+\end{proof}
+
+\subsection{Pairwise separation of the six canonical witnesses}\label{subsec:canon}
+
+Consider the six closed block-$36$ terms:
+\begin{align*}
+w_{12} &= S\,A\,S\,A \quad\text{with } A=S\,(S\,S)\,(S\,S) && \text{(12 leaves, \citep{s53})},\\
+t_{13} &= A\,A\,(S\,S\,S) && \text{(13 leaves, \citep{s54})},\\
+w_{10} &= S\,S\,(S\,S)\,(S\,S)\,(S\,S)\,(S\,S) && \text{(10 leaves, \citep{s54})},\\
+w_{9}  &= S\,(S\,(S\,S\,S))\,(S\,S)\,(S\,S) && \text{(9 leaves, \citep{s54})},\\
+W_{8}  &= S\,S\,S\,(S\,S)\,(S\,S)\,S && \text{(8 leaves, \lean{ClassicOpen.W8})},\\
+X_{T}  &= S\,(S\,S\,S)\,S\,(S\,S\,S) && \text{(8 leaves, \lean{ClassicOpen.XT})}.
+\end{align*}
+Kernel evaluation of \lean{toothFold? 20 d} (\lean{ClassicOpen.canonTeethB}) yields the entries of
+Table~\ref{tab:canon}.
+
+\begin{table}[t]
+\centering
+\caption{Kernel-verified \lean{toothFold? 20 d} values for the six canonical block-$36$ terms
+(\lean{ClassicOpen.canonTeethB}). A dash indicates an entry not queried by the certificate.}
+\label{tab:canon}
+\begin{tabular}{lcccc}
+\toprule
+Term & $d=0$ & $d=1$ & $d=2$ & $d=3$ \\
+\midrule
+$w_{12}$ & $36$ & $36$ & $36$ & --- \\
+$t_{13}$ & $31$ & $36$ & ---  & --- \\
+$w_{10}$ & $36$ & $36$ & $31$ & --- \\
+$w_{9}$  & $36$ & $31$ & ---  & $31$ \\
+$W_{8}$  & $36$ & $31$ & ---  & $36$ \\
+$X_{T}$  & $31$ & $31$ & ---  & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[all $15$ canonical pairs separated]\label{thm:canon15}
+No two distinct terms in $\{w_{12},t_{13},w_{10},w_9,W_8,X_T\}$ are convertible.
+\textup{(\lean{ClassicOpen.canonical\_fold36\_pairwise\_not\_conv}.)}
+\end{theorem}
+
+\begin{proof}
+Each of the $\binom{6}{2}=15$ pairs differs in Table~\ref{tab:canon} at some depth $d\in\{0,1,2,3\}$
+(the deepest separation is $w_9$ vs.\ $W_8$, which agree at $d=0,1$ and separate at $d=3$ with
+$31\ne36$), so Theorem~\ref{thm:tooth}(3) applies to every pair.
+\end{proof}
+
+\section{Wall 3: blocks 16 and 24, and the diagonal \texorpdfstring{$p\,p\conv p$}{p p = p}}\label{sec:wall3}
+
+The \lean{FirstStable} spine and \lean{toothFold?} invariants also constrain the surviving Wall~3
+fixed-point equations.
+
+\subsection{Literal bottom-only blocks 16 and 24}\label{subsec:blk16_24}
+
+Blocks~$16$ and~$24$ are singletons in $\Ter$: $\fold f=16\implies f=S\,(S\,S\,S)\,S$
+(\lean{A6Walls.shape16}) and $\fold f=24\implies f=S\,(S\,S\,S)\,(S\,S)$ (\lean{A6Walls.shape24}).
+Combining \lean{A6Walls.block16\_spine} and \lean{block24\_spine} with \lean{toothFold?} yields sharp
+second-tooth obstructions:
+
+\begin{theorem}[blocks 16 and 24 spine and tooth-2 obstructions]\label{thm:blk16_24}
+Let $f,t\in\Ter$ satisfy $f\,t\conv t$.
+\begin{enumerate}
+\item If $\fold f=16$, then $f=S\,(S\,S\,S)\,S$, $\fold t=36$, and for every $u\conv t$ there exist
+  $f_1,w_1,f_2,t'\in\Ter$ with $f_1\,w_1$ a first stable split of $u$, $f_2\,(S\,t')$ a first stable
+  split of $f_1$, $f_1\conv t\,(S\,t)$, $w_1\conv (S\,t)\,(S\,t)$, $f_2\conv t$, and $t'\conv t$.
+  Moreover, if \lean{toothFold? fuel 1 t = some b}, then $b=27$.
+\item If $\fold f=24$, then $f=S\,(S\,S\,S)\,(S\,S)$, $\fold t=36$, and for every $u\conv t$ there
+  exist $f_1,w_1,f_2,w_2\in\Ter$ with $f_1\,w_1$ a first stable split of $u$, $f_2\,w_2$ a first
+  stable split of $f_1$, $f_1\conv t\,(S\,S\,t)$, $w_1\conv (S\,t)\,(S\,S\,t)$, $f_2\conv t$, and
+  $w_2\conv S\,S\,t$. Moreover, if \lean{toothFold? fuel 1 t = some b}, then $b=12$.
+\end{enumerate}
+\textup{(\lean{A6Walls.block16\_spine}, \lean{A6Walls.block24\_spine},
+\lean{ClassicOpen.block16\_tooth2\_fold}, \lean{ClassicOpen.block24\_tooth2\_fold}.)}
+\end{theorem}
+
+Since every term in Table~\ref{tab:canon} has $d=1$ tooth fold in $\{31,36\}$, none of
+$\{w_{12},t_{13},w_{10},w_9,W_8,X_T\}$ can be a fixed point of block~$16$ or block~$24$.
+
+\subsection{Diagonal self-application \texorpdfstring{$p\,p\conv p$}{p p = p}}\label{subsec:diag}
+
+The results of this subsection reside in \lean{Ski.A6Close2} (Draft PR~\#224, not yet merged).
+Recall that~\citep{s9} (cited in~\citep{s51} via \lean{A6Frontier.no\_self\_app\_of\_hnf}) already
+excluded $p\,p\conv p$ whenever $p$ has an hnf. \lean{Ski.A6Close2} gives a direct table proof of
+that exclusion across all $37$ hnf blocks ($\beta\,b\,b=b\implies b=36$) and then characterizes the
+infinite \lean{FirstStable} spine of any hypothetical block-$36$ solution.
+
+\begin{theorem}[diagonal fixed points have all-36 self-similar teeth]\label{thm:diag_spine}
+Let $p\in\Ter$.
+\begin{enumerate}
+\item If $\fold p\ne 36$, then $p\,p\not\conv p$.
+\item If $p\,p\conv p$, then $\fold p=36$, and for every $u\in\Ter$ with $u\conv p$ there exist
+  $f_1,w_1\in\Ter$ such that $f_1\,w_1$ is a first stable split of $u$, $f_1\conv p$, $w_1\conv p$,
+  and $\fold w_1=36$.
+\item If $p\,p\conv p$, then for every depth $d\in\mathbb N$, every \lean{fuel}, and every
+  $u\in\Ter$ with $u\conv p$, \lean{toothFold? fuel d u = some k} implies $k=36$.
+\item Consequently, if $p\,p\conv p$, then $p$ is not convertible to any $v\in\Ter$ having
+  \lean{toothFold? fuel d v = some k} with $k\ne 36$; in particular,
+  $p\not\conv t_{13}$, $p\not\conv w_{10}$, $p\not\conv w_9$, $p\not\conv W_8$, and $p\not\conv X_T$.
+\end{enumerate}
+\textup{(\lean{A6Close2.no\_diag\_fp\_of\_hnf}, \lean{A6Close2.diag\_fp\_forces\_bot\_and\_self\_tooth},
+\lean{A6Close2.diag\_fp\_toothFold?\_eq\_36}, \lean{A6Close2.diag\_fp\_not\_conv\_of\_toothFold?\_ne},
+\lean{A6Close2.diag\_fp\_not\_conv\_canonical}.)}
+\end{theorem}
+
+Notice that $w_{12}$ is \emph{not} excluded by part~(4), because its checked teeth at depths
+$0,1,2$ in Table~\ref{tab:canon} all have fold~$36$.
+
+\section{What remains open}\label{sec:open}
+
+\begin{enumerate}
+\item[(a)] \emph{Open Question~A6 ($f\,t\conv t$) remains open.} Neither a fixed point nor a
+  general refutation is established.
+\item[(b)] \emph{Wall~1 (block~$12$ and $t\conv S\,t\,v$).} Theorem~\ref{thm:dead10} leaves $28$
+  blocks of $y$ for $f\red S\,S\,y$, and \lean{A6Close.no\_S\_t\_v\_restricts\_v}~\citep{s51} still
+  leaves $\fold v\in\{25,31,34,36\}$ for $t\conv S\,t\,v$.
+\item[(c)] \emph{Wall~2 (blocks~$14,15,21,29$ and remaining block-$31$ survivors).}
+  Blocks~$29$ and~$21$ are collapsed to $S\,(S\,S)\,(S\,x)$ and $S\,(S\,S)\,x$ with $\fold x=12$,
+  respectively; block~$14$ is collapsed to the single literal $S\,(S\,(S\,(S\,S)))\,S$ (bridged to
+  $S\,(S\,t\,u_1)\,v$ with $\fold u_1=36$); and block~$15$ ($S\,(S\,(S\,S))\,S$) is bridged to a
+  two-frame block-$36$ spine on $u_1=t\,(S\,t)$. Closing any of these four requires handling
+  $\fold x=12$ or a block-$36$ argument. The remaining block-$31$ blocks of $f$ from~\citep{s51}
+  ($9,18,22,27,28,30$, beyond the tower-headed terms of block~$30$ eliminated by
+  Theorem~\ref{thm:tower}) also remain open.
+\item[(d)] \emph{Wall~3 (blocks~$16,24$ and the diagonal $p\,p\conv p$).}
+  Theorems~\ref{thm:blk16_24} and~\ref{thm:diag_spine} give necessary conditions on the
+  \lean{FirstStable} tooth-fold sequence, not contradictions. In particular, ruling out all-36
+  self-similar spines (and deciding $w_{12}\,w_{12}\not\conv w_{12}$) remains open.
+\item[(e)] \emph{Non-normalizing word problem on block~$36$.} Theorem~\ref{thm:tooth} is a sound
+  semi-criterion for non-convertibility, not a decision procedure: it cannot separate two
+  non-convertible block-$36$ terms whose tooth-fold sequences agree at every depth.
+\end{enumerate}
+
+\section{Verification and provenance}\label{sec:verif}
+
+All numbered results are formalized in Lean~4~\citep{lean4} in~\citep{leanski}, across three modules
+with the following repository status as of 2026-12-29:
+\begin{itemize}
+\item \lean{Ski/A6Walls.lean} (namespace \lean{A6Walls}): PR~\#209, \emph{merged} on \lean{master}
+  at commit \lean{\leancommitwalls} (unchanged at \lean{\leancommitmaster}). Contains $29$ theorems
+  in \lean{\#audit\_clean}, of which $8$ carry \lean{\#guard\_msgs in \#print axioms} directives,
+  all printing \lean{[propext, Quot.sound]}.
+\item \lean{Ski/ClassicOpen.lean} (namespace \lean{ClassicOpen}): PR~\#211, \emph{merged} on
+  \lean{master} at commit \lean{\leancommitclassic} (unchanged at \lean{\leancommitmaster}).
+  Contains $16$ theorems in \lean{\#audit\_clean}, of which $8$ carry
+  \lean{\#guard\_msgs in \#print axioms} directives, all printing \lean{[propext, Quot.sound]}.
+\item \lean{Ski/A6Close2.lean} (namespace \lean{A6Close2}): \emph{Draft PR~\#224} on branch
+  \lean{kiri/a6-block29-hnf} at commit \lean{\leancommitclose}; \emph{not yet merged} onto
+  \lean{master}. Contains $23$ declarations ($1$ boolean certificate definition and $22$ theorems)
+  in \lean{\#audit\_clean}, of which $4$ carry \lean{\#guard\_msgs in \#print axioms} directives,
+  all printing \lean{[propext, Quot.sound]}.
+\end{itemize}
+Table~\ref{tab:map} gives the exact correspondence between theorems in this paper and Lean
+declarations in \lean{Ski/Audit.lean}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Paper-to-Lean correspondence across \lean{A6Walls} (PR~\#209, merged), \lean{ClassicOpen}
+(PR~\#211, merged), and \lean{A6Close2} (Draft PR~\#224, unmerged). All cited declarations are
+listed in \lean{Ski/Audit.lean} under \lean{\#audit\_clean}; starred entries also carry an explicit
+\lean{\#guard\_msgs in \#print axioms} check printing \lean{[propext, Quot.sound]}.}
+\label{tab:map}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+Result & Module & Lean declarations \\
+\midrule
+Thm.~\ref{thm:tower} & \lean{A6Walls} & \lean{no\_S\_S\_SS\_t\_v}$^\ast$, \lean{no\_S\_S\_tower\_succ\_t\_v}, \lean{no\_S\_S\_iterS\_S\_t\_v}$^\ast$, \lean{no\_fp\_S\_SS\_tower}$^\ast$ \\
+Thm.~\ref{thm:blk14_29} & \lean{A6Walls} & \lean{block14\_exact}$^\ast$, \lean{block29\_exact}$^\ast$ \\
+Thm.~\ref{thm:dead10} & \lean{A6Walls} & \lean{no\_fp\_SS\_y3}, \lean{no\_fp\_SS\_dead\_y\_blocks10}$^\ast$ \\
+Thm.~\ref{thm:blk29_12} & \lean{ClassicOpen} & \lean{no\_S\_S\_SSS\_t\_v}$^\ast$, \lean{no\_S\_S\_SSSS\_t\_v}$^\ast$, \lean{block29\_exact\_12}$^\ast$ \\
+Thm.~\ref{thm:blk21_12} & \lean{A6Close2} & \lean{no\_S\_St\_w\_v\_w27}, \lean{no\_S\_St\_w\_v\_w12}, \lean{no\_fp\_block21\_1\_3}, \lean{no\_fp\_block21\_1\_6}, \lean{block21\_exact\_12}$^\ast$ \\
+Thm.~\ref{thm:bridges} & \lean{A6Close2} & \lean{block15\_forces\_bot\_left\_comb}$^\ast$, \lean{block14\_exact\_S\_St\_w\_v} \\
+Thm.~\ref{thm:infnf} & \lean{ClassicOpen} & \lean{infNF\_cut\_conv}$^\ast$ \\
+Thm.~\ref{thm:tooth} & \lean{ClassicOpen} & \lean{firstStable?\_sound}, \lean{toothFold?\_conv}, \lean{not\_conv\_of\_toothFold?\_ne}$^\ast$ \\
+Thm.~\ref{thm:canon15} & \lean{ClassicOpen} & \lean{canonical\_fold36\_pairwise\_not\_conv}$^\ast$ \\
+Thm.~\ref{thm:blk16_24} & \lean{A6Walls} & \lean{block16\_spine}$^\ast$, \lean{block24\_spine}$^\ast$ \\
+ & \lean{ClassicOpen} & \lean{block16\_tooth2\_fold}$^\ast$, \lean{block24\_tooth2\_fold}$^\ast$ \\
+Thm.~\ref{thm:diag_spine} & \lean{A6Close2} & \lean{no\_diag\_fp\_of\_hnf}$^\ast$, \lean{diag\_fp\_forces\_bot\_and\_self\_tooth}, \lean{diag\_fp\_toothFold?\_eq\_36}, \lean{diag\_fp\_not\_conv\_of\_toothFold?\_ne}, \lean{diag\_fp\_not\_conv\_canonical}$^\ast$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \emph{Statement fidelity.} Every theorem statement in Sections~\ref{sec:walls}--\ref{sec:wall3}
+  was checked directly against the Lean declarations in \lean{Ski/A6Walls.lean},
+  \lean{Ski/ClassicOpen.lean}, and \lean{Ski/A6Close2.lean}. As noted in~\citep{s51},
+  \lean{block16\_spine}, \lean{block24\_spine}, \lean{block15\_forces\_bot\_left\_comb}, and
+  \lean{diag\_fp\_forces\_bot\_and\_self\_tooth} are stated existentially in the first stable split,
+  and our statements match those declarations literally.
+\item \emph{What was not re-run.} This manuscript was compiled from the repository declarations
+  without re-running \lean{lake build} or independently re-executing the finite boolean certificates
+  outside Lean. Results from \lean{Ski.A6Close2} remain provisional pending review and merge of
+  Draft PR~\#224.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

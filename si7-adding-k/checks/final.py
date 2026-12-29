@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """SI7: the three tables as proved in Lean (rules = Lean's urules, trules, and J from K for the
-logics); open cells as in Lean's uopen8, topen8.  Counts, closed bases, minimal sets, named logics.
+logics); no open cells since Ski/KInter.lean and Ski/KJK.lean.  Counts, closed bases, minimal sets, named logics.
 Evaluation only."""
 import itertools
 CO = 'SBCWTIJK'
@@ -16,8 +16,8 @@ def cl(bs, rules):
             if X not in c and all(n in c for n in need): c.add(X); ch = True
     return ''.join(x for x in CO if x in c)
 bases = [''.join(ch for ch, k in zip(CO, bits) if k) for bits in itertools.product([1, 0], repeat=8)]
-def uopen(b, X): return (X in 'SCTJ' and set(b) - {'I'} == set('BWK')) or (X == 'B' and b == 'JK')
-def topen(b, X): return X == 'J' and set(b) - {'I'} == set('BWK')
+def uopen(b, X): return False   # was: S,C,T,J from BWK, BWIK; B from JK.  Closed by Lean (KInter, KJK).
+def topen(b, X): return False   # was: J from BWK, BWIK.
 def minimal(rules, X):
     sets = [b for b in bases if X in cl(b, rules)]
     return sorted([b for b in sets if not any(set(c) < set(b) for c in sets)], key=lambda b: (len(b), b))

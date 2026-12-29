@@ -1,7 +1,7 @@
 %% SI7: adding K.  Seventh paper of the SI-series.
 %% DRAFT 2026-12-29 (skiadj).  Neutral amsart shell, as the S-series.
 %% Sources: lean-ski, Ski/KTable.lean, KNeg.lean, KTab.lean, KTyped.lean, branch skiadj/k-table,
-%%   commit 4acdffc (local; NOT pushed, NOT on master).
+%%   commit 4acdffc (on master since lean-ski #228, merge b4fa4fe).
 %% Paper-to-Lean map (binders read at the commit):
 %%   thm:logic ....... KTable.thm8_iff (lpos8, lneg8, lpos8_sound, lneg8_sound)
 %%   thm:typed ....... tpos8_sound, tneg8_sound, topen8_iff
@@ -29,8 +29,7 @@
 %%   tables, the sixteen-value matrix and "C from B, W, K" found nothing else.
 %% REVIEW: Wizard on Lean 1b9074a (sound; docstrings, Hil8); Grammarian and Wizard on the paper
 %%   56d2c9d (applied); Witchhunter on b9158d8 (minor revision for a draft PR; applied).
-%% BLOCKS A MERGE (Witchhunter): the Lean branch on master; a re-review of the prior-work remark
-%%   (rewritten 2026-12-29 after Karpenko was found).
+%% Witchhunter re-review of the prior-work remark done 2026-12-29 (applied); Lean on master.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -409,7 +408,7 @@ in four modules: \lean{Ski/KTable.lean} (the calculus, transitivity, the terms),
 \lean{Ski/KNeg.lean} (the untyped parts of Lemmas~\ref{lem:old}--\ref{lem:scan}),
 \lean{Ski/KTab.lean} (the rest of Lemma~\ref{lem:root}(a) and the untyped table) and
 \lean{Ski/KTyped.lean} (types, the part of Lemma~\ref{lem:old} on types, the matrix, the other
-two tables). The commit is on a branch that is not yet merged.
+two tables). All are on \lean{master} since lean-ski pull request 228.
 
 \begin{itemize}
 \item \emph{Authorship.} Claude Fable wrote the four modules and this paper; Google Gemini 4

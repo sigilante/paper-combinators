@@ -13,6 +13,7 @@
 %%   prop:has ........ WeakBases.churchSBI_spec; CubeInterior.succ_sbi_spec, add_sbi_spec,
 %%                     mul_sbi_spec, Theta_sbi_spec
 %%   Proposition 5' ... SI6Power.exp_sbi_spec, powSelf_sbi_spec, tower2_sbi_spec (at \growcommit)
+%%                     part (4): SI3Raise.raise_inBasis_SI, raise_spec, raise_ge_tower, tower2_le_lvl, lvl_one
 %%   prop:C .......... SI3Decidability.absorb_sbci_spec, church_absorb_spec, no_absorb_in_SBWI;
 %%                     ChurchFloor.one_sbci_steps, one_sbci_spec
 %%   rem:pair ........ CubeInterior.no_pair_in_SBWI
@@ -90,7 +91,7 @@ $F\,\num n\,f\,x$ reduce to $f^{n-1}\,x$, and no such $F$ sends every $\num n$, 
 and $x$, to some $f^k\,x$ with $k$ below a fixed bound.
 The proof marks the numeral, gives each term a weight, and keeps one invariant: a subterm that
 contains the marked numeral is never applied to a term of weight zero. With $C$ the invariant
-fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. Upwards there is no such limit: over $\{S,B,I\}$ alone $\num m\,\num n$ iterates $n^m$ times, $S\,I\,I\,\num n$ iterates $n^n$ times, and one term sends every $\num m$ with $m\ge2$ to at least $\tau_m$ iterations, where $\tau_0=2$ and $\tau_{k+1}=\tau_k^{\tau_k}$. The theorem and its
+fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. Numerals can be raised, however: over $\{S,B,I\}$ alone $\num m\,\num n$ iterates $n^m$ times, $S\,I\,I\,\num n$ iterates $n^n$ times, and one term sends every $\num m$ with $m\ge2$ to at least $\tau_m$ iterations, where $\tau_0=2$ and $\tau_{k+1}=\tau_k^{\tau_k}$. The theorem and its
 corollary, and the reductions stated here, are checked in Lean~4.
 \end{abstract}
 \maketitle
@@ -276,7 +277,7 @@ For all terms $f$, $x$ and all $m,n\ge 1$, by steps of $S$, $B$ and $I$:
 \item Let $R=S\,(S\,I\,(S\,S\,I))\,I$, a term over $\{S,I\}$, and for $m\ge1$ let
 $\lambda_0=m$ and $\lambda_{j+1}=(\lambda_j^{\,m})^{\lambda_j^{\,m}}$. Then
 $R\,\num m\,f\,x\red f^{\,\lambda_m}\,x$, and $\lambda_m\ge\tau_m$ for $m\ge2$; for $m=1$,
-$\lambda_1=1$ \textup{(\lean{SI3Raise.raise\_inBasis\_SI}, \lean{raise\_spec}, \lean{raise\_ge\_tower}, \lean{lvl\_one})}.
+$\lambda_1=1$ \textup{(\lean{SI3Raise.raise\_inBasis\_SI}, \lean{raise\_spec}, \lean{tower2\_le\_lvl}, \lean{raise\_ge\_tower}, \lean{lvl\_one})}.
 \end{enumerate}
 \end{propositiongrow}
 
@@ -302,8 +303,8 @@ $\tau_j\le\lambda_j$ for $m\ge2$ by induction: $\tau_0=2\le m$, and if $\tau\le\
 $\tau^\tau\le\lambda^\lambda\le(\lambda^m)^{\lambda^m}$.
 \end{proof}
 
-Part~(1) is the classical exponentiation of numerals by application, and none of the three is new as arithmetic; what we record
-is that they need no combinator beyond $S$, $B$ and $I$. In (3) the numeral that is raised is $\num 2$, by the term $\num m\,(S\,I\,I)$, which depends on $m$; in (4) one term raises every numeral from $\num 2$ on, and it does not use $B$.
+Part~(1) is the classical exponentiation of numerals by application, and none of parts (1)--(3) is new as arithmetic; what we record
+is that they need no combinator beyond $S$, $B$ and $I$. In (3) the numeral that is raised is $\num 2$, by the term $\num m\,(S\,I\,I)$, which depends on $m$; in (4) one term raises every numeral from $\num 2$ on. The term $R$ contains no $B$; the numerals from $\num 2$ on do, and the reduction uses the rule of $B$. We made no search of the literature for $R$.
 
 \begin{proposition}\label{prop:C}
 \begin{enumerate}
@@ -352,7 +353,7 @@ Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box
 \lean{WeakBases}, \lean{CubeInterior} and \lean{SI3Decidability}, in a separate session of this
 research program. They hold the black-box bound of
 Remark~\ref{rem:box}, property \textup{(P)} in the two forms used there and in
-Proposition~\ref{prop:C}(1), and the terms of Section~\ref{sec:has} other than
+Proposition~\ref{prop:C}(1), and the terms of Section~\ref{sec:has} other than those of Proposition~5$'$, for which see below, and
 $B\,B\,(C\,I\,I)$. The commits to these name only the human committer, so the attribution rests
 on the program's records. The Claude Fable author wrote \lean{ChurchFloor} and this paper. What
 is new in \lean{ChurchFloor} is the marking of the numeral terms, the weight, and

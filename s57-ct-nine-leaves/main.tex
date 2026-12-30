@@ -9,7 +9,7 @@
 %%                     W.botLe9JoinCertB_eq, W.botLe9SepCertB_eq, W.conv_of_convOfJoinB,
 %%                     W.not_conv_of_sigsDisjointB
 %%   prop:internal ... W.size9_four_internal_wstep_merges
-%%   cor:ct .......... CtNine.ct_nine (skiadj; lean-ski branch skiadj/ct-nine 55a35c2, from the hand
+%%   cor:ct .......... CtNine.ct_nine (skiadj; lean-ski #237, 91679ea, from the hand
 %%                     proof here; Wizard wrote the first Lean version); CtNine.spineTooth?_eq_tooth
 %%   thm:seven ....... W.canonDyn7_pairwise_not_conv
 %%   prop:inf ........ W.infBot_pure, W.infBot_fold, W.infBot_toothFold?_lt, W.infBot_toothFold?_eq,
@@ -19,7 +19,7 @@
 %%   "741 terms of size 10".  Counted or checked by skiadj in scratch where the paper says so.
 %% REVIEW: Wizard and Grammarian on 51ffee1 (2026-12-30): all numbered statements sound; three
 %%   false unnumbered sentences and several prose faults, all applied; S15 census cited.
-%% \leancommit MUST be the lean-ski master commit that contains Ski/CtNine.lean before this merges.
+%% lean-ski #237 (Ski/CtNine.lean) merged as 91679ea; the tree built by skiadj is 6678edb (2015 jobs), identical to it.
 %% OVERLAP: S55 Thms 10, 11, 16 and its sentence on the eight classes; S56's sentence on the eight
 %%   classes; S11 (CT conjecture, tooth lemma); S12.  This paper claims the nine-leaf
 %%   classification, the corollary on CT, the seven terms and the family.
@@ -34,7 +34,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{3fac49e}
+\newcommand{\leancommit}{91679ea}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -339,7 +339,7 @@ eight or nine. Proposition~\ref{prop:inf} is in Lean with blocks of teeth at fue
 teeth are the terms $S$ and $S\,S$ is by hand.
 \item \emph{Axioms and gate.} Every theorem of \lean{Ski/WordProblemBot.lean} and of
 \lean{Ski/CtNine.lean} is listed in the repository's \lean{\#audit\_clean} gate, which admits
-only \lean{propext} and \lean{Quot.sound}. The Claude Fable author built the package and printed
+only \lean{propext} and \lean{Quot.sound}. The Claude Fable author built the package at the tree of \lean{\leancommit} and printed
 the axioms of \lean{ct\_nine}, \lean{spineTooth?\_eq\_tooth},
 \lean{botLe9\_exact\_conv\_partition}, \lean{botLe9\_reps\_pairwise\_not\_conv},
 \lean{size9\_four\_internal\_wstep\_merges}, \lean{canonDyn7\_pairwise\_not\_conv},

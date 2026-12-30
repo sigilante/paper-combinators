@@ -154,8 +154,8 @@ head normal form, certify that it has none, or give no answer. For a term over $
 answer, either way, is read off the value in the model of~\citep{s1}. Any other term is reduced
 by head steps within a bound on steps and on size. The answer is yes if a head normal form is
 reached. It is no if, when the bound is reached, some initial part $p$ of the term
-$p\,a_1\cdots a_k$ is a term over $\{S\}$ with the rejecting value, or lies in a family of terms
-over $\{S,I\}$ proved to have no head normal form (\lean{SI3Decidability.SIState}). Lean proves
+$p\,a_1\cdots a_k$ (possibly the whole term) is a term over $\{S\}$ with the rejecting value, or is recognised, by a bounded test, as a member of a family of terms
+over $\{S,I\}$ proved to have no head normal form (\lean{SI3Decidability.SIState}, class~$2$). Lean proves
 both kinds of answer correct (\lean{certWhnfB\_sound\_true}, \lean{certWhnfB\_sound\_false}).
 The kernel then checks that every two of the $43$ terms $u$, $v$ have a context $c$ for which
 the procedure answers yes for one of $c[u]$, $c[v]$ and no for the other
@@ -171,7 +171,7 @@ whether head reduction stops. It does not settle $\{S,I\}$, because $I$ has a ru
 Theorem~\ref{thm:si} still gives an unconditional fact. Call $u$ and $v$ equivalent if, for
 every context $c$ over $\{S,I\}$, the term $c[u]$ has a head normal form exactly when $c[v]$ has
 one. No two of the $43$ terms are equivalent. The same $43$ terms bound every set of combinators
-that contains $S$ and $I$: an algebra that decides head normal forms over it decides them over
+that contains $S$ and $I$ and gives them these rules, a term over $\{S,I\}$ then having a head normal form in the same sense: an algebra that decides head normal forms over the larger set decides them over
 $\{S,I\}$.
 
 \section{Several numerals over \texorpdfstring{$\{S,B,W,I\}$}{\{S,B,W,I\}}}\label{sec:floor}
@@ -214,7 +214,7 @@ Let $F$ be a term over $\{S,B,W,I\}$ and let $m,n\ge2$.
 (1) Each exponent is less than $m+n$. (2) Take $m=b+2$ and $n=2$.
 \end{proof}
 
-So for $m,n\ge2$ no term over this basis returns $m-n$, or selects $m$ or $n$, as some
+So for $m,n\ge2$ no term over this basis returns $m-n$ (for $m>n$), or selects $m$ or $n$, as some
 $f^k\,x$: each of these is less than $m+n$. The hypothesis $n_i\ge2$ is needed:
 $I\,\num 2\,\num 1\,f\,x\red f\,x$, because $\num 1$ is $I$ and $\num 2\,I\,f\red I\,(I\,f)$.
 
@@ -250,12 +250,12 @@ are the variables and the marks. Steps of $S$, $W$ and $I$ do not change it. A s
 changes it, if at all, by $((a\,b)\,d)\to(a\,(b\,d))$. A mark step replaces a pair $\mk n\,\ell$
 by $\ell\,(\mk{n-1}\,\ell)$, or by $\ell\,\ell$ when $n=2$, where $\ell$ is one leaf.
 
-Consider the property: the first leaf of the tree is a mark, and the subtree beside it is a
+Consider the property: the first leaf of the tree is a mark, and its sibling subtree is a
 single mark or has at least two leaves. It holds at the start, where the first leaf is
-$\mk{n_1}$ and the subtree beside it is $\mk{n_2}$. A step of $B$ at the first leaf only
-enlarges the subtree beside it; steps elsewhere do not reduce that subtree to one leaf other
-than a mark; and the first leaf can step only when the subtree beside it is the single leaf
-$\mk 2$, which leaves $\mk 2$ first with $\mk{n-1}\,\mk 2$, or $\mk 2$, beside it. So the
+$\mk{n_1}$ and its sibling subtree is $\mk{n_2}$; the sibling of a leaf is the other subtree at the node just above it. A step of $B$ whose $a$ is the first leaf only
+enlarges its sibling subtree, and one whose $a$ merely contains the first leaf leaves the sibling as it is; steps elsewhere do not reduce that subtree to one leaf other
+than a mark; and the first leaf can step only when its sibling subtree is the single leaf
+$\mk 2$, which leaves $\mk 2$ first with $\mk{n-1}\,\mk 2$, or $\mk 2$, as its sibling. So the
 property holds throughout, and the first leaf of the last term is a mark. But $f^k\,x$ has no
 mark. Hence $k\ge2+\sum_i(n_i-1)$.
 
@@ -263,7 +263,7 @@ For addition, $B\,S\,(B\,B)\,\num m\,\num n\,f\,x\red\num m\,f\,(\num n\,f\,x)\r
 \end{proof}
 
 \begin{remark}[Iterator atoms]\label{rem:atoms}
-The bound $k\ge m+n-1$ was first proved in Lean for two new constants in place of the two
+Let $m,n\ge2$. The bound $k\ge m+n-1$ was first proved in Lean for two new constants in place of the two
 numerals, with the rules $\mathsf c\,g\,y\to g^m\,y$ and $\mathsf c'\,g\,y\to g^n\,y$
 \textup{(\lean{SI4HnfIndex.sbwi\_binary\_church\_lower\_bound})}. That statement follows from the
 one for numerals: replace the constants by the numerals, and each step of a constant becomes a
@@ -274,8 +274,8 @@ when it has two.
 \end{remark}
 
 For $r=1$ the bound of Theorem~\ref{thm:many} is attained by $F=I$. For $r\ge3$ we know only
-that the least $k$ lies between $2+\sum_i(n_i-1)$ and $\sum_i n_i$, the latter by repeated
-addition.
+that the least $k$ lies between $2+\sum_i(n_i-1)$ and $\sum_i n_i$; the upper value comes from repeated
+addition: with $A=B\,S\,(B\,B)$, the term $B\,(B\,A)\,A$ sends $a\,b\,c$ to $A\,(A\,a\,b)\,c$.
 
 \section{What is not proved}\label{sec:open}
 
@@ -285,7 +285,7 @@ forms over $\{S,I\}$, nor, if one does, the least number of elements; $43$ is a 
 \item \emph{Three or more numerals.} We do not know the least $k$ for $r\ge3$.
 \item \emph{Numerals equal to $\num 1$.} Theorems~\ref{thm:many} and~\ref{thm:strict} need
 $n_i\ge2$. When some $n_i=1$, the argument applies only to the numerals after the last such
-$n_i$, since everything before can be taken into $F$; we have not written this out.
+$n_i$, since everything up to and including it can be taken into $F$; we have not written this out.
 \item \emph{Other numerals.} The theorems are about the terms $\num n$. We claim nothing for
 other terms $N$ with $N\,f\,x\red f^n\,x$, or for other encodings of numbers.
 \item \emph{Conversion.} Section~\ref{sec:floor} is stated for reduction. The terms $f^k\,x$ are
@@ -306,7 +306,7 @@ Corollary~\ref{cor:38}; \lean{Ski/HnfIndexS.lean}, with eight, for Theorem~\ref{
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
 research program, wrote \lean{Ski/SI4HnfIndex.lean}: the $43$ terms, the contexts, the
 procedure, and the bound $m+n-1$ for two constants. The Claude Fable author wrote this paper
-and the other two modules. It observed that the first $35$ terms and the contexts are over
+and the other two modules. The first module already notes that $35$ of its terms are over $\{S\}$; the Claude Fable author observed that the contexts are too, so that the certificate bounds algebras for
 $\{S\}$, and that the marks of~\citep{si3} give Theorem~\ref{thm:many}. A reviewing session of
 the same author found that the first draft's extension to numerals equal to $\num 1$ was false,
 proved Theorem~\ref{thm:strict}, and wrote the first Lean versions of it, of the algebra with
@@ -338,11 +338,11 @@ states.
 which were read off the Lean lists; the remarks that the $43$ terms are pairwise inequivalent
 and that they bound every set containing $S$ and $I$, as statements of their own; the example
 $I\,\num 2\,\num 1\,f\,x\red f\,x$, which the reviewing session checked in Lean outside the
-repository; the statements for $r\ge3$ after Remark~\ref{rem:atoms}; and
+repository; the upper value $\sum_i n_i$ for $r\ge3$; that $F=I$ attains the bound for $r=1$; the sentence on $m-n$ after Corollary~\ref{cor:two}; and
 Section~\ref{sec:open}. The proof of Theorem~\ref{thm:strict} printed here was written from the
-Lean proof and not compared with it line by line.
+Lean proof; a reviewing session checked it as mathematics and against Lean'"'"'s invariant, which splits on whether each step raises the weight.
 \item \emph{Not read.} In \lean{Ski/SI4HnfIndex.lean} we read only the proofs of the two bounds
-and of the procedure's soundness, and those for structure. We did not read the literature
+and of the procedure's soundness, and those only for their structure. We did not read the literature
 outside this series and~\citep{dots} for either result, and we claim novelty only relative to
 this series.
 \end{itemize}

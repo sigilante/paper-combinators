@@ -4594,10 +4594,10 @@ value is accepting; a deterministic bottom-up tree automaton is one. For $S$ alo
 is $35$, the automaton of Barendregt, Endrullis, Klop and Waldmann (S1 for the upper bound; SI8,
 Thm.~2, for the lower). Over $\{S,I\}$, and over every set containing $S$ and $I$, such an algebra
 has at least $43$ elements (SI8, Thm.~3); whether one exists is open. The lower bounds come from
-terms that are pairwise separated by contexts. \see{g:si-floor}
+terms that are pairwise separated by contexts. \see{g:si-floor-many}
 \end{entry}
 
-\begin{entry}{g:si-floor}{floor (of a function of numerals over $\{S,B,W,I\}$)}{2026-12-30}
+\begin{entry}{g:si-floor-many}{floor (of a function of numerals over $\{S,B,W,I\}$)}{2026-12-30}
 \src{SI3, Thm.~1; SI8, \S3}
 \lean{\texttt{ChurchFloor.floor\_terms}, \texttt{ChurchFloor.floor\_many}, \texttt{ChurchFloor.floor\_two\_sharp}}
 The least $k$ such that some term $F$ over $\{S,B,W,I\}$ reduces
@@ -4605,7 +4605,7 @@ $F\,\overline{n_1}\cdots\overline{n_r}\,f\,x$ to $f^k\,x$. For one numeral it is
 numerals $n_i\ge2$ it is at least $1+\sum_i(n_i-1)$, and at least one more when $r\ge2$; for two
 numerals it is $m+n$, attained by addition (SI8, Thms.~5 and~6). For $r\ge3$ it is not known.
 The hypothesis $n_i\ge2$ is needed. The proofs mark the numerals and use a weight that no step
-lowers. \see{g:si-hnf-algebra}
+lowers. \see{g:si-floor}, \see{g:si-hnf-algebra}
 \end{entry}
 
 \begin{entry}{g:si-logics8}{logics of the bases; the $84$}{2026-12-29}

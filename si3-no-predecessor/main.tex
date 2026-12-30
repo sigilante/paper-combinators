@@ -12,6 +12,7 @@
 %%                     no_bounded_test_in_SBWI (iterator atom; Lean's proof has its own second clause)
 %%   prop:has ........ WeakBases.churchSBI_spec; CubeInterior.succ_sbi_spec, add_sbi_spec,
 %%                     mul_sbi_spec, Theta_sbi_spec
+%%   Proposition 5' ... SI6Power.exp_sbi_spec, powSelf_sbi_spec, tower2_sbi_spec (at \growcommit)
 %%   prop:C .......... SI3Decidability.absorb_sbci_spec, church_absorb_spec, no_absorb_in_SBWI;
 %%                     ChurchFloor.one_sbci_steps, one_sbci_spec
 %%   rem:pair ........ CubeInterior.no_pair_in_SBWI
@@ -284,12 +285,12 @@ out. (1) By Proposition~\ref{prop:has}(1), $\num m\,\num n\,f\red\num n^m\,f$; t
 and $N=n$. (2) $S\,I\,I\,c\to I\,c\,(I\,c)\red c\,c$, and (1) with $m=n$. (3) By
 Proposition~\ref{prop:has}(1), $\num m\,(S\,I\,I)\,\num 2\red(S\,I\,I)^m\,\num 2$. Let
 $c_0=\num 2$ and $c_{k+1}=S\,I\,I\,c_k$. By induction $c_k\,g\,y\red g^{\tau_k}\,y$ for all $g$,
-$y$: $c_{k+1}\,g\,y\red c_k\,c_k\,g\,y\red c_k^{\tau_k}\,g\,y$, and the first sentence gives
+$y$: $c_{k+1}\,g\,y\red c_k\,c_k\,g\,y\red c_k^{\tau_k}\,g\,y$, and the claim above, with $c=c_k$ and $N=m=\tau_k$, gives
 $g^{\,\tau_k^{\tau_k}}\,y$.
 \end{proof}
 
 Part~(1) is the classical exponentiation of numerals by application, and none of the three is new as arithmetic; what we record
-is that they need no combinator beyond $S$, $B$ and $I$.
+is that they need no combinator beyond $S$, $B$ and $I$. In (3) the numeral that is raised is $\num 2$, by the term $\num m\,(S\,I\,I)$, which depends on $m$; we do not give one term that sends every $\num m$ to $\tau_m$ iterations.
 
 \begin{proposition}\label{prop:C}
 \begin{enumerate}
@@ -331,7 +332,7 @@ The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean
 Theorem~\ref{thm:floor}, its corollary, Lemma~\ref{lem:marks} and the last reduction of
 Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box} and the rest of Proposition~\ref{prop:C} are in
 \lean{Ski/SI3Decidability.lean}, and Proposition~\ref{prop:has} and Remark~\ref{rem:pair} in
-\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}. Proposition~5$'$ is in a fifth, at a later commit; see below.
+\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}. Proposition~5$'$ is in another module, \lean{Ski/SI6Power.lean}, at a later commit, and the conversion versions are in two more; see below.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author wrote the other three modules,
@@ -369,7 +370,7 @@ from the Lean statements and follows the Lean lemmas \lean{iterApp\_churchSBI} a
 printed the axioms of the three theorems: \lean{propext} only. The same module proves confluence
 for $\{S,B,W,I\}$ and the bound of Theorem~\ref{thm:floor} for conversion a second time
 (\lean{sbwi\_church\_rosser}, \lean{sbwi\_bconv\_church\_lower\_bound}), the bound without the
-hypothesis that $F$ is over $\{S,B,W,I\}$: $F$ may contain $C$, $T$ and $J$ as constants without
+hypothesis that $F$ is over $\{S,B,W,I\}$: $F$ may contain variables, $f$ and $x$ among them, and $C$, $T$ and $J$ as constants without
 rules. We read the statements of this module and not its proofs.
 \item \emph{Not in Lean.} That $I$ attains the bound, as a statement; a conversion version of
 the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The

@@ -108,9 +108,9 @@ $\tau_n(p)\conv\tau_n(q)$ for all $n\ge1$, then $p\conv q$.}
 \medskip
 
 CT is proved when one of the two terms is an explicit term $p_K$ or one of the terms
-$\rest^n(p_K)$~\citep{s11}, or has a run of a kind called a counter run~\citep{s12}; it is open
+$\rest^n(p_K)$~\citep{s11}, or has a run of a kind called a counter run~\citep{s12}, or, by~\citep{s15}, has a state $\rest^n$ convertible with a state of such a term; it is open
 in general. A census in~\citep{s15} lists the terms without head normal form by size, $15$ with
-eight leaves and $136$ with nine, finds none of these covered by the known cases, and records
+eight leaves and $136$ with nine, certifies none of these as covered by the known cases (its count of covered terms is a lower bound), and records
 that CT with one term fixed to $S\,(S\,S\,S)\,S\,(S\,S\,S)$, which has eight leaves, is open.
 Whether conversion in $\Ter$ is decidable is open as well~\citep{s4}.
 
@@ -303,8 +303,8 @@ infinitely many classes $g\,x$, one for each class of $x$.
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
-\item \emph{CT.} Theorem~\ref{cor:ct} needs both terms to have at most nine leaves. This paper
-proves nothing about a pair in which only one term has at most nine leaves; in particular CT
+\item \emph{CT.} Theorem~\ref{cor:ct} needs both terms to have at most nine leaves. It
+says nothing about a pair in which only one term has at most nine leaves; in particular CT
 with one term fixed to $X_T$ stays open.
 \item \emph{Ten leaves.} We do not classify the terms with ten leaves without head normal form;
 \citep{s15} counts $741$ of them.
@@ -327,8 +327,8 @@ Theorem~\ref{thm:inv}, in \lean{Ski/ClassicOpen.lean} and \lean{Ski/ClassicOpen2
 research program, wrote the first, third and fourth of these modules and chose the terms and the
 family. The Claude Fable author wrote this paper from the Lean statements, found
 Theorem~\ref{cor:ct} and proved it by hand; a reviewing session of the same author checked that
-proof and wrote it in Lean, and the Claude Fable author made that the second module. The Lean
-commits name only the human committer, so this rests on the sessions' own records.
+proof and wrote it in Lean, and the Claude Fable author made that the second module. The commits
+of the first, third and fourth modules name only the human committer; that of the second also names Claude Fable. The rest of this account rests on the sessions' own records.
 \item \emph{Statements.} The Claude Fable author compared every numbered statement that names a
 Lean theorem with that theorem's hypotheses and conclusion, not with its comments. In Lean the
 $r_i$ are \lean{botLe9Reps.getD i S} for $i<65$, counted from $0$; ``no head normal form'' is
@@ -355,7 +355,7 @@ a block other than~$36$); the Claude Fable author evaluated these from the Lean 
 outside the repository. (ii) The absence of repetitions in the two lists of terms, and that the
 seven terms are of block~$36$; the same author checked these in the kernel outside the
 repository. (iii) Table~\ref{tab:eight}, evaluated in the same way; the certificate computes
-these values without stating them. (iv) That the terms of Proposition~\ref{prop:internal} have
+these values without stating them. So are the statements that $65$ terms need no step, that terms with eight leaves reach their representatives by head steps, that the eight representatives are those of~\citep{s55,s56}, and the caption's remark on dashes. (iv) That the terms of Proposition~\ref{prop:internal} have
 nine leaves, and the sentence after Theorem~\ref{cor:ct}'s proof about which teeth differ.
 \item \emph{Not checked.} We did not read the proofs of~\citep{s11,s12,s15}, and of~\citep{s6}
 we compared only the statement. We did not read the literature outside this series, and we claim

@@ -66,12 +66,13 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{625b016}
+\newcommand{\leancommit}{91679ea}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremprime}{Theorem~15$\bm{'}$}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -96,7 +97,7 @@ Combinator $\bm S$: Jumps at Linearly and at Exponentially Growing Gaps, and Two
 \begin{document}
 \begin{abstract}
 The spine length of a term built from the combinator $S$ is the number of arguments of its head.
-We follow it along the head runs of three closed terms and of one family of closed terms, all
+We follow it along the head runs of four closed terms and of one family of closed terms, all
 without head normal form. Every term with at most seven leaves has a head normal form. The
 eight-leaf term $S\,S\,S\,(S\,S)\,S\,S\,S$ has none: from step $104$ its run falls into stages of
 $23+2m$ steps, and the spine length jumps by $4$ at the start of each stage and by at most $2$
@@ -107,7 +108,7 @@ eleven-leaf term has stages of $96\cdot2^m-4$ steps; each ends in a jump of $3$,
 in it exceeds $2$. In these three runs the differences of consecutive spine lengths are not
 eventually periodic. Every endless head run shows two consecutive spine lengths, so it takes at
 least two residues mod~$m$; for every $m\ge3$ a term with $2m+9$ leaves takes exactly two.
-Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. We do not show that eleven leaves are needed for stages of
+A ten-leaf term has stages of $120\cdot2^m-12$ steps. Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. We do not show that ten leaves are needed for stages of
 exponential length.
 \end{abstract}
 \maketitle
@@ -496,9 +497,31 @@ Sections~\ref{sec:w8} and~\ref{sec:w11} and in that of~\citep{s53} the stage len
 in the number of the stage; here the stage length plus $4$ doubles from stage to stage. We do not
 know what other rates occur.
 
+Eleven leaves are not needed for stages that double. Let
+$e_{10}=S\,S\,S\,(S\,(S\,(S\,(S\,S\,S))))\,S$, with ten leaves.
+
+\begin{theoremprime}[\lean{e10\_fold}, \lean{e10\_stage\_orb}, \lean{e10\_stage\_step},
+\lean{e10\_isSpike3\_iff}, \lean{e10\_not\_eventually\_periodic}]
+The term $e_{10}$ has no head normal form. Let $(t_n)$ be its head run, and let $\eta_0=54$,
+$\eta_{m+1}=\eta_m+120\cdot2^m-12$. Then $d_n=3$ exactly when $n=\eta_m$ for some $m$, and the
+sequence $(d_n^+)$ is not eventually periodic.
+\end{theoremprime}
+
+We do not rewrite the proof. In Lean it has the pattern of Theorem~\ref{thm:e11}, with terms
+$a'_0=S\,(S\,(S\,(S\,(S\,(S\,S\,S))))\,S)$, $a'_{m+1}=S\,(S\,a'_m\,(a'_m\,(S\,a'_m)))$ and
+$b'_m=a'_m\,(S\,a'_m)$: the term $t_{\eta_m+1}$ is $S\,a'_m\,b'_m\,a'_{m+1}$ applied to a list,
+and a stage takes it to the next in $120\cdot2^m-12$ steps, with jumps of at most $2$ before the
+last, which is~$3$. The first $55$ steps are a computation. So $\eta_m=120\cdot2^m-12m-66$; this
+closed form is by hand. The Lean statement for $e_{10}$ indexes a jump by the step it starts
+from, that for $e_{11}$ by the step it reaches. The two terms are not convertible
+(\lean{e10\_not\_conv\_e11}): in the language of~\citep{s55}, their teeth at depth~$1$ have blocks $31$ and $36$.
+We do not show that ten leaves are needed: there are fifteen terms with eight leaves
+and $136$ with nine that have no head normal form~\citep{s57}, and we have not shown that none
+of them has stages of exponential length.
+
 \section{Two residues mod $m$}\label{sec:W}
 
-The three runs above each come from one term. Here we show that every endless run takes at least
+The four runs above each come from one term. Here we show that every endless run takes at least
 two residues mod~$m$, and give, for every $m\ge3$, a term whose run takes exactly two.
 
 \begin{proposition}[\lean{spine\_len\_consecutive}, \lean{spine\_len\_two\_residues}, \lean{two\_residues\_consecutive}]\label{prop:two}
@@ -621,11 +644,11 @@ no list of arguments makes the output of this observer constant
 \item \emph{Fewest leaves.} Only one number of leaves is shown least: eight, for a term without
 head normal form (Proposition~\ref{prop:seven}). For $m=3$ the $2m+9=15$ leaves of $W_3$ are not
 the fewest: the term of~\citep{s53} has twelve. For $m\ge4$ we do not know, and we do not show
-that eleven is the fewest for the properties of $w_{11}$ or of $e_{11}$.
+that eleven is the fewest for the property of $w_{11}$, or ten for that of $e_{10}$ and $e_{11}$.
 \item \emph{Periodicity for $W_m$.} We do not know whether the jumps of $W_m$ are eventually
 periodic.
-\item \emph{The beginnings of the runs.} The first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$
-of $e_{11}$ are computed. For $w_{11}$ the computation checks the residues. For $w_8$ and $w_{11}$
+\item \emph{The beginnings of the runs.} The first $104$ steps of $w_8$, $19$ of $w_{11}$, $10$
+of $e_{11}$ and $55$ of $e_{10}$ are computed. For $w_{11}$ the computation checks the residues, and for $e_{10}$ the jumps. For $w_8$ and $w_{11}$
 we say nothing about the jumps in those steps.
 \item \emph{First arrival.} A statement $t\hto^{k}t'$ says that $t'$ is the term after $k$ steps,
 not that a term of that shape first appears at step~$k$.
@@ -639,18 +662,18 @@ and~\ref{sec:w11}), \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\re
 and~\ref{sec:W}), \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
 Proposition~\ref{prop:two}, the link to~\citep{s18}, the closed forms, and the occurrence of both
 residues in Theorem~\ref{thm:W}) and \lean{Ski/SDynamicsSharp.lean} ($19$ theorems; the head runs
-of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run). The two theorems on conversion of the fifteen terms are in \lean{Ski/ClassicOpen2.lean}, by the same author.
+of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run), and in \lean{Ski/SDynamicsSuper.lean} ($22$ theorems; Theorem~15$'$). The two theorems on conversion of the fifteen terms are in \lean{Ski/ClassicOpen2.lean}, by the same author.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-research program, chose the three terms and the family and wrote the first two modules and the fourth; the commits name only the human
+research program, chose the four terms and the family and wrote the first two modules, the fourth and \lean{Ski/SDynamicsSuper.lean}; the commits name only the human
 committer, so this attribution rests on the sessions' own records. The Claude Fable
 author wrote the third module and none of the others. It compared every numbered statement with the Lean statement. Proposition~\ref{prop:two} and the link to~\citep{s18} were found and proved by hand in review passes of the Claude Fable author, and then mechanized in the third module; the proof of the first sharpens that of \lean{FireUnbounded.spine\_len\_parity\_both}. The other
 proofs printed here were rewritten from a reading of the Lean proofs and redone by hand in
 review, not compared with the Lean proofs line by line.
-\item \emph{Axioms and gate.} Every theorem of the four modules is listed in the repository's
+\item \emph{Axioms and gate.} Every theorem of these modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
-Fable author built the package at commit \lean{\leancommit} and printed the axioms of eighteen of the $22$ theorems of the third module (at commit \lean{8cd6d01}, which \lean{\leancommit} contains), of nine of the fourth, of the two cited from \lean{Ski/ClassicOpen2.lean}, and of
+Fable author built the package at commit \lean{\leancommit} and printed the axioms of eighteen of the $22$ theorems of the third module (at commit \lean{8cd6d01}, which \lean{\leancommit} contains), of nine of the fourth, of seven of \lean{Ski/SDynamicsSuper.lean}, of the two cited from \lean{Ski/ClassicOpen2.lean}, and of
 \lean{min\_nonperiodic\_size\_eight}, \lean{w8\_stage\_step}, \lean{w11\_avoids\_mod5},
 \lean{w11\_not\_eventually\_periodic}, \lean{w11\_avoids\_mod5\_all\_residues},
 \lean{e11\_stage\_step}, \lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic},
@@ -663,7 +686,7 @@ of the automaton; \lean{HnfS.no\_hnf\_of\_bot} proves that this state means what
 that for a term built from $S$ the state is rejecting exactly when the head run never stops. Lean defines
 \lean{W m} as \lean{Wm (m - 2)}; this term is our $W_m$ for $m\ge2$. Our $h_m$ is
 \lean{u2\_8 m}.
-\item \emph{Narrower forms.} That the head run of a term with at most seven leaves ends is stated as: from some step on, \lean{orb} is constant; no head step fixes a term. The three non-periodicity theorems are stated for $(d_n^+)$, as
+\item \emph{Narrower forms.} That the head run of a term with at most seven leaves ends is stated as: from some step on, \lean{orb} is constant; no head step fixes a term. The four non-periodicity theorems are stated for $(d_n^+)$, as
 differences of natural numbers; the one for $e_{11}$ indexes the differences by $n-1$, which
 changes only the bound~$N$. The Lean statements of Lemmas~\ref{lem:ten} and~\ref{lem:unwind} say
 only that the jumps are at most $2$; that of Theorem~\ref{thm:w8stage} gives the first jump and
@@ -675,11 +698,11 @@ here are in the proofs. Corollary~\ref{cor:pad} is in Lean in the language of ob
 (\lean{spineModAut\_eval} translates), with a second clause that is
 \lean{spineModAut\_not\_outConst}.
 \item \emph{Computations.} Lean's kernel evaluates the automaton on the $197$ terms of
-Proposition~\ref{prop:seven}, on the $429$ terms with eight leaves, on $w_8$, $w_{11}$ and $e_{11}$, and on the five blocks of
-Theorem~\ref{thm:W}(b); it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$ of
-$e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
+Proposition~\ref{prop:seven}, on the $429$ terms with eight leaves, on $w_8$, $w_{11}$, $e_{11}$ and $e_{10}$, and on the five blocks of
+Theorem~\ref{thm:W}(b); it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$, $10$ of
+$e_{11}$ and $55$ of $e_{10}$, checking the jumps of the last; it computes the blocks of the teeth at depth~$1$ of $e_{10}$ and $e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
 \item \emph{Proposition~\ref{prop:two}.} Lean has it as three statements (the fourth module proves the first two again, as \lean{two\_consecutive\_spine\_lengths} and \lean{spine\_len\_mod\_ge\_two\_residues}): two steps with spine lengths $\ell$ and $\ell+1$ (\lean{spine\_len\_consecutive}); two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
-\item \emph{Not in Lean.} The following are by hand:
+\item \emph{Not in Lean.} The following are by hand: the closed form of $\eta_m$;
 Lemma~\ref{lem:gaps} as a separate statement, and its last clause, on $(d_n)$ and
 $(\ell(t_n))$;
 the counts $197$ and $198$; the bounds

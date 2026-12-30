@@ -114,7 +114,7 @@ eleven-leaf term has stages of $96\cdot2^m-4$ steps; each ends in a jump of $3$,
 in it exceeds $2$. In these three runs the differences of consecutive spine lengths are not
 eventually periodic. Every endless head run shows two consecutive spine lengths, so it takes at
 least two residues mod~$m$; for every $m\ge3$ a term with $2m+9$ leaves takes exactly two, and its jumps are not eventually periodic.
-A ten-leaf term has stages of $120\cdot2^m-12$ steps and a nine-leaf term has stages of $32\cdot2^m-5$ steps. Along the head run of each of the fifteen terms with eight leaves and no head normal form, the differences of consecutive spine lengths are not eventually periodic. Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. The terms with eight leaves have stages of linear length; we do not state as a theorem that nine leaves are the fewest for stages of
+A ten-leaf term has stages of $120\cdot2^m-12$ steps and a nine-leaf term has stages of $32\cdot2^m-5$ steps. Along the head run of each of the fifteen terms with eight leaves and no head normal form, the differences of consecutive spine lengths are not eventually periodic. Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. Those fifteen terms have stages of linear length; we do not state as a theorem that nine leaves are the fewest for stages of
 exponential length.
 \end{abstract}
 \maketitle
@@ -572,7 +572,7 @@ from, that for $e_{11}$ by the step it reaches. The two terms are not convertibl
 Nine leaves suffice. Let $e_9=S\,S\,S\,(S\,(S\,(S\,S\,S)))\,S$.
 
 \begin{theoremnine}[\lean{e9\_no\_hnf}, \lean{e9\_stage\_orb}, \lean{e9\_exponential\_gaps},
-\lean{e9\_not\_eventually\_periodic}]
+\lean{e9\_not\_eventually\_periodic}, \lean{e9\_spineLen\_not\_eventually\_periodic}]
 The term $e_9$ has no head normal form. Let $(t_n)$ be its head run, and let $\sigma_0=29$,
 $\sigma_{m+1}=\sigma_m+32\cdot2^m-5$. For $n\ge29$ the spine length of $t_{n+1}$ exceeds that of
 $t_n$ by exactly $2$ if and only if $n=\sigma_m$ for some $m$. Neither $(d_n^+)$ nor
@@ -584,10 +584,10 @@ $a''_0=S\,(S\,(S\,(S\,(S\,S\,S)))\,S)$, $a''_{m+1}=S\,(S\,a''_m\,(a''_m\,(S\,a''
 $b''_m=a''_m\,(S\,a''_m)$: the term $t_{\sigma_m+1}$ is $S\,a''_m\,b''_m\,a''_{m+1}$ applied to a
 list, and a stage takes it to the next in $32\cdot2^m-5$ steps, of which only the last raises the
 spine length by exactly $2$. The first $30$ steps are a computation. So
-$\sigma_m=32\cdot2^m-5m-3$; this closed form is by hand. Lean states nothing about the other
-jumps inside a stage, and among the first $29$ jumps one more is $2$, that from $t_{11}$. The
+$\sigma_m=32\cdot2^m-5m-3$; this closed form is by hand. Of the other
+jumps inside a stage Lean states only that they are not~$2$; some are larger (an evaluation gives $3$ from $t_{36}$ and from $t_{50}$). Among the first $29$ jumps one more is $2$, that from $t_{11}$. The
 term $e_9$ is convertible to neither $e_{10}$ nor $e_{11}$ (\lean{e9\_not\_conv\_e10},
-\lean{e9\_not\_conv\_e11}): its tooth at depth~$1$ has block $36$ and theirs have block $31$.
+\lean{e9\_not\_conv\_e11}): its tooth at depth~$0$ has block $36$ and theirs have block $31$.
 
 The terms with at most seven leaves have head normal forms, and each of the fifteen with eight
 leaves and none has, from some step on, the stages of one row of Table~\ref{tab:atlas}, whose
@@ -691,7 +691,7 @@ Lemma~\ref{lem:wpeel} $j$ times gives $A\,B_{j+1}\,(T\,A)$. Each use of Lemma~\r
 $m$ arguments. (b) The automaton of~\citep{s1} rejects $W_m$: it puts $s_k$, $k\ge1$, in one of five states, and
 from each of the five it puts $W_m$ in the rejecting state. One step takes $W_m$ to $A\,A\,(T\,A)=A\,B_0\,(T\,A)$,
 with spine lengths $3$ and~$4$. Induct with (a).
-(c) We have not rewritten this proof. In Lean, stage $j$ starts at step $\zeta_j$, where $\zeta_0=1$ and $\zeta_{j+1}=\zeta_j+(2r+7)+(2r+6)j$, and inside it the jump from $t_{\zeta_j+i}$ is $m+1$ exactly when $i$ is a positive multiple of $2r+6$ (\lean{Wm\_delta\_in\_stage}). So two jumps of $m+1$ are $2r+7$ steps apart only across the end of a stage, and the ends of the stages are ever farther apart; \lean{not\_epd\_of\_pair\_markers} concludes.
+(c) We have not rewritten this proof. In Lean, stage $j$ starts at step $\zeta_j$, where $\zeta_0=1$ and $\zeta_{j+1}=\zeta_j+(2r+7)+(2r+6)j$, and inside it the jump from $t_{\zeta_j+i}$ is $m+1$ exactly when $i$ is a positive multiple of $2r+6$ (\lean{Wm\_delta\_in\_stage}). So two jumps of $m+1$ are $2r+7$ steps apart across the end of every stage (\lean{Wm\_pair\_marker\_hit}) and nowhere else (\lean{Wm\_pair\_marker\_no\_interior}), and the ends of the stages are ever farther apart; \lean{not\_epd\_of\_pair\_markers} concludes.
 \end{proof}
 
 Both residues occur, at steps $0$ and $1$ (\lean{W\_steps\_zero\_one}, \lean{W\_both\_residues}); by Proposition~\ref{prop:two} no endless run takes
@@ -723,11 +723,9 @@ no list of arguments makes the output of this observer constant
 head normal form (Proposition~\ref{prop:seven}). For $m=3$ the $2m+9=15$ leaves of $W_3$ are not
 the fewest: the term of~\citep{s53} has twelve. For $m\ge4$ we do not know, and we do not show
 that eleven is the fewest for the property of $w_{11}$. For stages of doubling length see the end of Section~\ref{sec:e11}.
-\item \emph{Nine leaves and more.} Theorem~2$'$ is about eight leaves. It carries over to $t\,S$ for each of the fifteen terms $t$, since appending an argument to a term without head normal form does not change the jumps; for the other terms with nine leaves and no head normal form we state nothing about periodicity.
+\item \emph{Nine leaves and more.} Theorem~2$'$ is about eight leaves. It carries over to $t\,S$ for each of the fifteen terms $t$, since appending an argument to a term without head normal form does not change the jumps; Theorem~15$''$ treats $e_9$, which is not of this form; for the other terms with nine leaves and no head normal form we state nothing about periodicity.
 \item \emph{A question.} We know no term without head normal form whose jumps are eventually periodic; for the terms of this paper, the family $W_m$ included, they are not. The Gemini author reports a computation, which we have not checked and which is not in Lean, that finds none among the terms with at most eleven leaves.
-\item \emph{Periodicity for $W_m$.} We do not know whether the jumps of $W_m$ are eventually
-periodic.
-\item \emph{The beginnings of the runs.} The first $104$ steps of $w_8$, $19$ of $w_{11}$, $10$
+\item \emph{The beginnings of the runs.} The first $30$ steps of $e_9$, $104$ of $w_8$, $19$ of $w_{11}$, $10$
 of $e_{11}$ and $55$ of $e_{10}$ are computed, and so are the steps up to the starts in Table~\ref{tab:atlas} and the first $18$ of the ten-leaf term of Section~\ref{sec:w8}; for these last we say nothing about the jumps in those steps. For $w_{11}$ the computation checks the residues, and for $e_{10}$ the jumps. For $w_8$ and $w_{11}$
 we say nothing about the jumps in those steps.
 \item \emph{First arrival.} A statement $t\hto^{k}t'$ says that $t'$ is the term after $k$ steps,
@@ -742,7 +740,7 @@ and~\ref{sec:w11}), \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\re
 and~\ref{sec:W}), \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
 Proposition~\ref{prop:two}, the link to~\citep{s18}, the closed forms, and the occurrence of both
 residues in Theorem~\ref{thm:W}) and \lean{Ski/SDynamicsSharp.lean} ($19$ theorems; the head runs
-of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run), in \lean{Ski/SDynamicsSuper.lean} ($22$ theorems; Theorem~15$'$), and in \lean{Ski/SDynamicsAtlas8.lean} ($72$ theorems; Theorem~2$'$ and Table~\ref{tab:atlas}). The two theorems on conversion of the fifteen terms are in \lean{Ski/ClassicOpen2.lean}, by the same author.
+of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run), in \lean{Ski/SDynamicsSuper.lean} ($22$ theorems; Theorem~15$'$), in \lean{Ski/SDynamicsAtlas8.lean} ($72$ theorems; Theorem~2$'$ and Table~\ref{tab:atlas}), and in \lean{Ski/SDynamicsHighGrowth.lean} ($43$ theorems; Theorem~15$''$ and Theorem~\ref{thm:W}(c)). The two theorems on conversion of the fifteen terms are in \lean{Ski/ClassicOpen2.lean}, by the same author.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
@@ -767,7 +765,7 @@ that for a term built from $S$ the state is rejecting exactly when the head run 
 \lean{W m} as \lean{Wm (m - 2)}; this term is our $W_m$ for $m\ge2$. Our $h_m$ is
 \lean{u2\_8 m}.
 \item \emph{Narrower forms.} That the head run of a term with at most seven leaves ends is stated as: from some step on, \lean{orb} is constant; no head step fixes a term. The non-periodicity theorems are stated for $(d_n^+)$, as
-differences of natural numbers, except the second of Theorem~2$'$, which is stated for $(\ell(t_n))$; the one for $e_{11}$ indexes the differences by $n-1$, which
+differences of natural numbers, except the second of Theorem~2$'$, \lean{e9\_spineLen\_not\_eventually\_periodic} and \lean{W\_spineLen\_not\_eventually\_periodic}, which are stated for $(\ell(t_n))$; the one for $e_{11}$ indexes the differences by $n-1$, which
 changes only the bound~$N$. The Lean statements of Lemmas~\ref{lem:ten} and~\ref{lem:unwind} say
 only that the jumps are at most $2$; that of Theorem~\ref{thm:w8stage} gives the first jump and
 the bound on the others. None of the three gives a length for $\vL'$. The lists of spine lengths
@@ -782,7 +780,7 @@ here are in the proofs. Corollary~\ref{cor:pad} is in Lean in the language of ob
 Neon author. Theorem~15$''$ is in Lean as: every $\sigma_m$ is a step from which the spine
 length rises by exactly $2$, and no step strictly between $\sigma_m$ and $\sigma_{m+1}$ is; that
 every $n\ge29$ lies in one of these ranges is by hand, and so is the closed form of $\sigma_m$.
-Theorem~\ref{thm:W}(c) is in Lean for every $r\ge0$ (\lean{Wm\_not\_eventually\_periodic}); the
+The clause of Theorem~\ref{thm:W}(c) on $(d_n^+)$ is in Lean for every $r\ge0$ (\lean{Wm\_not\_eventually\_periodic}); that on $(\ell(t_n))$ is stated for $m\ge3$, and for $m=2$ it follows by \lean{eventuallyPeriodicDelta\_of\_spineLen}; the
 statement \lean{W\_not\_eventually\_periodic} carries the hypothesis $m\ge3$ and does not use it.
 The Claude Fable author read the statements of this module and not its proofs, built the package
 with it, and printed the axioms of \lean{e9\_no\_hnf}, \lean{e9\_stage\_orb},
@@ -791,13 +789,13 @@ with it, and printed the axioms of \lean{e9\_no\_hnf}, \lean{e9\_stage\_orb},
 \lean{e9\_not\_conv\_e11}, \lean{Wm\_not\_eventually\_periodic},
 \lean{W\_not\_eventually\_periodic}, \lean{W\_spineLen\_not\_eventually\_periodic} and
 \lean{highGrowth\_summary}; none uses an axiom other than those two. The jump of $2$ from
-$t_{11}$ was read off an evaluation of the first $31$ spine lengths. The Gemini author also
-reports that a computation over the terms with at most eleven leaves finds no other term with
-at most nine leaves whose stages double; we have not checked it and it is not in Lean.
+$t_{11}$ and the jumps of $3$ were read off an evaluation of the first spine lengths. In a message to us the Gemini author
+reports a computation over the terms with at most eleven leaves that finds no term whose stages grow faster than doubling, and describes $e_9$ as the only term
+with at most nine leaves whose stages double; we have not checked either report and neither is in Lean.
 \item \emph{Computations.} Lean's kernel evaluates the automaton on the $197$ terms of
 Proposition~\ref{prop:seven}, on the $429$ terms with eight leaves, on $w_8$, $w_{11}$, $e_{11}$, $e_{10}$ and $e_9$, and on the five blocks of
 Theorem~\ref{thm:W}(b); it runs the first $104$ steps of $w_8$, $19$ of $w_{11}$, $10$ of
-$e_{11}$, $55$ of $e_{10}$, checking the jumps of the last, and $30$ of $e_9$, and $19$, $40$, $6$, $19$, $64$, $121$ and $151$ steps of the first seven terms of Table~\ref{tab:atlas} and $18$ of the ten-leaf term of Section~\ref{sec:w8}; it computes the blocks of the teeth at depth~$1$ of $e_{10}$ and $e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
+$e_{11}$, $55$ of $e_{10}$, checking the jumps of the last, and $30$ of $e_9$, and $19$, $40$, $6$, $19$, $64$, $121$ and $151$ steps of the first seven terms of Table~\ref{tab:atlas} and $18$ of the ten-leaf term of Section~\ref{sec:w8}; it computes the blocks of the teeth at depth~$1$ of $e_{10}$ and $e_{11}$ and at depth~$0$ of $e_9$, $e_{10}$ and $e_{11}$; and it checks the eighteen terms of Section~\ref{sec:w8} against steps $8$ to $25$ of $w_8$.
 \item \emph{Proposition~\ref{prop:two}.} Lean has it as three statements (the fourth module proves the first two again, as \lean{two\_consecutive\_spine\_lengths} and \lean{spine\_len\_mod\_ge\_two\_residues}): two steps with spine lengths $\ell$ and $\ell+1$ (\lean{spine\_len\_consecutive}); two steps with different residues mod~$m$ (\lean{spine\_len\_two\_residues}); and, if only the residues $r$ and $s$ occur, $r\equiv s+1$ or $s\equiv r+1$ (\lean{two\_residues\_consecutive}). That both residues of Theorem~\ref{thm:W} occur is \lean{W\_both\_residues}, and the spine lengths $3$ and $4$ at steps $0$ and $1$ are \lean{W\_steps\_zero\_one}.
 \item \emph{Not in Lean.} The following are by hand: the closed form of $\eta_m$;
 Lemma~\ref{lem:gaps} in the form printed (Lean has the variants \lean{not\_epd\_of\_delta\_markers} and \lean{not\_epd\_of\_pair\_markers}), and its clause on $(d_n)$; the clause on

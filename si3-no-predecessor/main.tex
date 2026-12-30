@@ -46,8 +46,12 @@
 \newcommand{\leancommit}{d0644e8}
 %% A later lean-ski commit (master), which has confluence of the basis calculus and the conversion versions.
 \newcommand{\confcommit}{c45f3ce}
+%% The lean-ski commit with Ski/SI6Power.lean (Proposition 5'): kiri, #245, branch commit fc4cea4, built by skiadj (2024 jobs).
+%% MUST become the master commit containing it.
+\newcommand{\growcommit}{fc4cea4}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem*{propositiongrow}{Proposition~5$\bm{'}$}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -85,7 +89,7 @@ $F\,\num n\,f\,x$ reduce to $f^{n-1}\,x$, and no such $F$ sends every $\num n$, 
 and $x$, to some $f^k\,x$ with $k$ below a fixed bound.
 The proof marks the numeral, gives each term a weight, and keeps one invariant: a subterm that
 contains the marked numeral is never applied to a term of weight zero. With $C$ the invariant
-fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. The theorem and its
+fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. Upwards there is no such limit: over $\{S,B,I\}$ alone $\num m\,\num n$ iterates $n^m$ times and $S\,I\,I\,\num n$ iterates $n^n$ times. The theorem and its
 corollary, and the reductions stated here, are checked in Lean~4.
 \end{abstract}
 \maketitle
@@ -259,6 +263,34 @@ f\,(S\,I\,I\,A\,f)$, and $S\,I\,I\,A\to I\,A\,(I\,A)\red A\,A$.
 So $\{S,B,I\}$ has numerals, the three operations and a fixed-point combinator, and by
 Theorem~\ref{thm:floor} even $\{S,B,W,I\}$ has no term that lowers a numeral.
 
+The basis cannot lower a numeral, but it raises one fast. Let $\tau_0=2$ and
+$\tau_{k+1}=\tau_k^{\tau_k}$, so that $\tau_1=4$ and $\tau_2=256$.
+
+\begin{propositiongrow}
+For all terms $f$, $x$ and all $m,n\ge 1$, by steps of $S$, $B$ and $I$:
+\begin{enumerate}
+\item $\num m\,\num n\,f\,x\red f^{\,n^m}\,x$ \textup{(\lean{SI6Power.exp\_sbi\_spec})};
+\item $S\,I\,I\,\num n\,f\,x\red f^{\,n^n}\,x$ \textup{(\lean{powSelf\_sbi\_spec})};
+\item $\num m\,(S\,I\,I)\,\num 2\,f\,x\red f^{\,\tau_m}\,x$ \textup{(\lean{tower2\_sbi\_spec})}.
+\end{enumerate}
+\end{propositiongrow}
+
+\begin{proof}
+Let $c$ be a term and $N\ge1$ with $c\,g\,y\red g^N\,y$ for all terms $g$, $y$. Then
+$c^m\,f\,x\red f^{\,N^m}\,x$ for all $f$, $x$ and $m\ge0$, where $c^m\,f$ is $c$ applied $m$
+times to $f$: for $m=0$ this is $f\,x$, and
+$c\,(c^m\,f)\,x\red(c^m\,f)^N\,x$, to which the case of $m$ applies $N$ times, from the inside
+out. (1) By Proposition~\ref{prop:has}(1), $\num m\,\num n\,f\red\num n^m\,f$; take $c=\num n$
+and $N=n$. (2) $S\,I\,I\,c\to I\,c\,(I\,c)\red c\,c$, and (1) with $m=n$. (3) By
+Proposition~\ref{prop:has}(1), $\num m\,(S\,I\,I)\,\num 2\red(S\,I\,I)^m\,\num 2$. Let
+$c_0=\num 2$ and $c_{k+1}=S\,I\,I\,c_k$. By induction $c_k\,g\,y\red g^{\tau_k}\,y$ for all $g$,
+$y$: $c_{k+1}\,g\,y\red c_k\,c_k\,g\,y\red c_k^{\tau_k}\,g\,y$, and the first sentence gives
+$g^{\,\tau_k^{\tau_k}}\,y$.
+\end{proof}
+
+Part~(1) is the classical exponentiation of numerals by application, and none of the three is new as arithmetic; what we record
+is that they need no combinator beyond $S$, $B$ and $I$.
+
 \begin{proposition}\label{prop:C}
 \begin{enumerate}
 \item No term $F$ over $\{S,B,W,I\}$ has $F\,x\,y\red x\,I\,y$ for distinct variables $x$, $y$
@@ -299,7 +331,7 @@ The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean
 Theorem~\ref{thm:floor}, its corollary, Lemma~\ref{lem:marks} and the last reduction of
 Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box} and the rest of Proposition~\ref{prop:C} are in
 \lean{Ski/SI3Decidability.lean}, and Proposition~\ref{prop:has} and Remark~\ref{rem:pair} in
-\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}.
+\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}. Proposition~5$'$ is in a fifth, at a later commit; see below.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author wrote the other three modules,
@@ -327,6 +359,18 @@ $J$, with its own step relation, and $n$ is a parameter of that relation.
 printed in the remark is on paper only. For Proposition~\ref{prop:C}(1), Lean uses \textup{(P)}
 with $x$ as the mark, as printed, stated as an invariant of its own and not as an instance of
 Lemma~\ref{lem:marks}.
+\item \emph{Proposition~5$'$.} It was added after the first version of this paper, from
+\lean{Ski/SI6Power.lean} ($61$ theorems, all in the gate), by the Google Gemini 4 Neon author,
+at the later commit \lean{\growcommit} of \lean{master}. In Lean part~(3) reads: for every $m$,
+\lean{churchSBI}~$m$ applied to \lean{powSelf\_sbi}, \lean{churchSBI}~$1$, $f$ and $x$ reduces
+to $f^{\,\lean{tower2}\,(m+1)}\,x$, with \lean{tower2}~$0=2$. The proof printed here was written
+from the Lean statements and follows the Lean lemmas \lean{iterApp\_churchSBI} and
+\lean{churchSBI\_powSelf\_step}. The Claude Fable author built the package at that commit and
+printed the axioms of the three theorems: \lean{propext} only. The same module proves confluence
+for $\{S,B,W,I\}$ and the bound of Theorem~\ref{thm:floor} for conversion a second time
+(\lean{sbwi\_church\_rosser}, \lean{sbwi\_bconv\_church\_lower\_bound}), the bound without the
+hypothesis that $F$ is over $\{S,B,W,I\}$: $F$ may contain $C$, $T$ and $J$ as constants without
+rules. We read the statements of this module and not its proofs.
 \item \emph{Not in Lean.} That $I$ attains the bound, as a statement; a conversion version of
 the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
 conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit

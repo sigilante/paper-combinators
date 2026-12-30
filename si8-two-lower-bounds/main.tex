@@ -1,23 +1,26 @@
-%% SI8: two lower bounds.  (1) Head normal forms over {S,I}: at least 43 classes (35 for S alone).
-%%      (2) Functions of several numerals over {S,B,W,I}: the floor 1 + sum (n_i - 1).
+%% SI8: two lower bounds.  (1) Head normal forms: exactly 35 elements for S, at least 43 for {S,I}.
+%%      (2) Several numerals over {S,B,W,I}: floor 1 + sum (n_i - 1); for two numerals exactly m + n.
 %% DRAFT 2026-12-30 (skiadj).  Neutral amsart shell, as the series.
-%% Sources: lean-ski.  Ski/SI4HnfIndex.lean (kiri; #238, master 1050bad): Part 1 (43) and Part 2
-%%   (two iterator ATOMS).  Ski/HnfIndexS.lean and Ski/ChurchFloorMany.lean (skiadj; branch
-%%   skiadj/church-floor-many, 184c5c5 on 1050bad): 35 for pure S; the floor for numeral TERMS.
+%% Sources: lean-ski.  Ski/SI4HnfIndex.lean (kiri; #238, master 1050bad): the 43 terms, contexts,
+%%   certifier, and the bound m + n - 1 for two iterator ATOMS.  Ski/HnfIndexS.lean and
+%%   Ski/ChurchFloorMany.lean (skiadj; branch skiadj/church-floor-many, f983e73 on 1050bad).
 %%   Ski/ChurchFloor.lean (SI3): the marks, P, wt, run.
 %% Paper-to-Lean map (binders read):
-%%   thm:si .......... SI4HnfIndex.si_hnf_index_ge_43 (HnfAlg, siClique43, siCtxs16,
-%%                     siClique43CertB_eq, certWhnfB_sound_true/_false, card_ge_of_pairwise_sep)
-%%   thm:s ........... HnfIndexS.s_hnf_index_ge_35 (HnfAlgS, sClique35); "exactly 35" uses S1 BY HAND
-%%   cor:38 .......... SI4HnfIndex.no_38_state_hnf_algebra_SI
-%%   thm:many ........ ChurchFloor.floor_many; cor:two: floor_two, no_proj1_terms, no_proj2_terms,
-%%                     no_max_terms, no_min_terms, no_bounded_binary_test_terms
-%%   rem:atoms ....... SI4HnfIndex.sbwi_binary_church_lower_bound and its corollaries (atoms)
-%% NOT Lean statements: that the 35-state automaton is an algebra in the sense of HnfAlgS (S1, by
-%%   hand); numerals equal to 1 in thm:many (by hand: absorb I into F); the count 903 = 43*42/2 as
-%%   such; anything about a finite algebra EXISTING for {S,I}.
-%% OVERLAP: SI3 (thm:floor is the case r = 1; lem:marks is reused unchanged); S1 (the 35-state
-%%   automaton and the 38-element model); SI2 ({S,I} has S I I).
+%%   thm:s ........... HnfIndexS.s_hnf_index_eq_35 (s_hnf_index_ge_35, alg35)
+%%   thm:si .......... SI4HnfIndex.si_hnf_index_ge_43; cor:38: no_38_state_hnf_algebra_SI
+%%   thm:many ........ ChurchFloor.floor_many
+%%   thm:strict ...... ChurchFloor.floor_many_strict, floor_two_sharp, floor_two_attained
+%%   cor:two ......... floor_two_sharp; no_proj1_terms, no_proj2_terms, no_max_terms, no_min_terms,
+%%                     no_bounded_binary_test_terms (these five were proved from floor_two)
+%%   rem:atoms ....... ChurchFloor.atoms_floor_two_sharp; SI4HnfIndex.sbwi_binary_church_lower_bound
+%% REVIEW: Wizard and Grammarian on 2f8a8eb (2026-12-30).  The first draft's theorem for numerals
+%%   n_i >= 1 was FALSE (I 2 1 f x ->> f x); restricted to n_i >= 2 as in Lean.  The Wizard decided
+%%   the attainment question (floor m + n for two numerals) and wrote the first Lean proof; skiadj
+%%   removed Classical.choice from it.  The Wizard also supplied alg35 and the atoms derivation.
+%% NOT Lean statements: the remark for bases containing S and I; the example I 2 1 f x as a
+%%   theorem; r >= 3 statements beyond floor_many_strict; anything about a finite algebra EXISTING
+%%   for {S,I}.
+%% OVERLAP: SI3 (r = 1; its Lemma 3 is reused); S1 (35-state automaton); S29 (one inert constant).
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -29,7 +32,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{184c5c5}
+\newcommand{\leancommit}{f983e73}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -60,26 +63,29 @@ Forms over $\bm{\{S,I\}}$, and Functions of Several Numerals over $\bm{\{S,B,W,I
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-This paper has two results, on two bases of this series. First, for closed terms built from $S$
-alone, a finite algebra with $35$ elements decides which terms have a head normal form. We show
-that $35$ is least, and that with the identity $I$ added no algebra with fewer than $43$
-elements does the same; we do not know whether any finite algebra does. The proof exhibits $43$
-terms and, for every two of them, a context in which one has a head normal form and the other
-has none. Second, over $S$, $B$, $W$ and $I$ a term applied to Church numerals cannot return
-less than they force: if $F\,\num{n_1}\cdots\num{n_r}\,f\,x$ reduces to $f^k\,x$, then
-$k\ge1+\sum_i(n_i-1)$. So no such term returns the first of two numerals, or the second, or the
-larger, or the smaller. The case $r=1$ is in an earlier paper of the series, and its proof
-carries over unchanged. Both results are checked in Lean~4. We do not know whether the second
-bound is attained for $r\ge2$.
+This paper proves two unrelated lower bounds. The first concerns head normal forms. Consider a
+finite set with a binary operation, a value for each combinator and a set of accepting elements.
+Such an algebra decides head normal forms if a term has one exactly when its value is accepting.
+For closed terms built from $S$ alone an earlier paper gives such an algebra with $35$ elements;
+we show that no smaller one exists. With the identity $I$ added, every such algebra has at least
+$43$ elements; we do not know whether one exists. The proof exhibits $43$ terms and, for every
+two of them, a context in which exactly one has a head normal form. The second bound concerns
+Church numerals. Let $F$ be a term over $S$, $B$, $W$ and $I$, and let every $n_i$ be at
+least~$2$. If $F\,\num{n_1}\cdots\num{n_r}\,f\,x$ reduces to $f^k\,x$, then
+$k\ge1+\sum_i(n_i-1)$, and for $r\ge2$ the inequality is strict. For two numerals the least
+value is therefore $m+n$, which addition attains. So no such $F$ returns either of two numerals,
+their maximum or their minimum. An earlier paper proves the case $r=1$. Lean~4 checks all the
+bounds. For three or more numerals we do not know the least value.
 \end{abstract}
 \maketitle
 
 \section{Introduction}\label{sec:intro}
 
-The papers of this series add non-erasing combinators to $S$ and ask what the larger bases can
-do~\citep{si1}. This one records two lower bounds. They concern different bases and have
-different proofs; what they share is their form, a quantity that no term of the basis can
-push below a stated value.
+A series of papers adds combinators that erase nothing to $S$ and asks what the larger sets can
+do~\citep{si1}. This paper records two lower bounds with separate proofs; neither uses the
+other. Section~\ref{sec:si} bounds the size of an algebra that decides head normal forms over
+$\{S\}$ or over $\{S,I\}$. Section~\ref{sec:floor} bounds from below what a term over
+$\{S,B,W,I\}$ can return from several Church numerals.
 
 Terms are built by application from combinators, and in Section~\ref{sec:floor} also from
 variables. A step contracts a redex at any position, by
@@ -89,12 +95,12 @@ variables. A step contracts a redex at any position, by
 and $\red$ is the reflexive and transitive closure of the step. A term is \emph{over} a set of
 combinators if it has no variables and only those combinators.
 
-\section{Head normal forms over \texorpdfstring{$\{S,I\}$}{\{S,I\}}}\label{sec:si}
+\section{Head normal forms over \texorpdfstring{$\{S\}$ and $\{S,I\}$}{\{S\} and \{S,I\}}}\label{sec:si}
 
-A term over $\{S,I\}$ is a \emph{head normal form} if it is $S$, $I$, $S\,a$ or $S\,a\,b$, and
-a term \emph{has} one if head steps lead from it to one, a head step being $S\,x\,y\,z\,a_1\cdots a_k\to x\,z\,(y\,z)\,a_1\cdots a_k$ or $I\,x\,a_1\cdots a_k\to x\,a_1\cdots a_k$. For $S$ alone, Barendregt, Endrullis, Klop and
-Waldmann gave a tree automaton with $35$ states and asked whether it accepts exactly the terms
-with a head normal form~\citep{dots}; it does~\citep{s1}.
+The \emph{head normal forms} over $\{S,I\}$ are $S$, $I$, $S\,a$ and $S\,a\,b$; these are weak
+head normal forms. A \emph{head step} is $S\,x\,y\,z\,a_1\cdots a_k\to x\,z\,(y\,z)\,a_1\cdots a_k$
+or $I\,x\,a_1\cdots a_k\to x\,a_1\cdots a_k$. A term \emph{has} a head normal form if head steps
+lead from it to one of these.
 
 \begin{definition}\label{def:alg}
 An \emph{algebra} is a finite set $A$ with a binary operation, a value in $A$ for each
@@ -103,13 +109,13 @@ product of the values. The algebra \emph{decides head normal forms} over a set o
 a term over that set has a head normal form exactly when its value is accepting.
 \end{definition}
 
-A deterministic bottom-up tree automaton is such an algebra, and the automaton of~\citep{dots}
-is one with $35$ elements, an image of a $38$-element model of the rule of $S$~\citep{s1}.
+A deterministic bottom-up tree automaton is such an algebra. For $S$ alone, Barendregt,
+Endrullis, Klop and Waldmann gave one with $35$ states and asked whether it accepts exactly the
+terms with a head normal form~\citep{dots}; it does~\citep{s1}.
 
 \begin{theorem}\label{thm:s}
-An algebra that decides head normal forms over $\{S\}$ has at least $35$ elements. So $35$ is
-the least number.
-\textup{(\lean{HnfIndexS.s\_hnf\_index\_ge\_35}; the second sentence uses~\citep{s1}.)}
+An algebra with $35$ elements decides head normal forms over $\{S\}$, and none with fewer does.
+\textup{(\lean{HnfIndexS.s\_hnf\_index\_eq\_35}.)}
 \end{theorem}
 
 \begin{theorem}\label{thm:si}
@@ -118,46 +124,55 @@ An algebra that decides head normal forms over $\{S,I\}$ has at least $43$ eleme
 \end{theorem}
 
 \begin{corollary}\label{cor:38}
-No algebra with $38$ elements decides head normal forms over $\{S,I\}$; in particular the model
-of~\citep{s1} does not extend to $I$ so as to decide them.
+No algebra with $38$ elements decides head normal forms over $\{S,I\}$. In particular, no choice
+of a value for $I$ and of accepting elements makes the $38$-element model of~\citep{s1} decide
+them.
 \textup{(\lean{SI4HnfIndex.no\_38\_state\_hnf\_algebra\_SI}.)}
 \end{corollary}
 
 \begin{proof}[Proof of Theorems~\ref{thm:s} and~\ref{thm:si}]
-A \emph{context} is a term with one hole; $c[t]$ is $c$ with $t$ in the hole. If two terms $u$,
-$v$ have the same value in an algebra, then so have $c[u]$ and $c[v]$, by induction on~$c$. So
-if the algebra decides head normal forms and, for some context $c$ over the set, exactly one of
-$c[u]$ and $c[v]$ has a head normal form, then $u$ and $v$ have different values. Hence $N$
-terms, every two of which are separated in this way, force $N$ elements
-(\lean{HnfAlg.card\_ge\_of\_pairwise\_sep}).
+The algebra with $35$ elements is the automaton of~\citep{dots}, with its table and its one
+rejecting state (\lean{HnfIndexS.alg35}); that it decides is~\citep{s1}.
+
+For the lower bounds, a \emph{context} is a term with one hole $[\,]$, and $c[t]$ is $c$ with
+$t$ in the hole. If two terms $u$, $v$ have the same value in an algebra, then so have $c[u]$
+and $c[v]$, by induction on~$c$. Suppose that the algebra decides head normal forms and that,
+for some context $c$ over the set of combinators, exactly one of $c[u]$ and $c[v]$ has one. Then
+$u$ and $v$ have different values. Hence an algebra that decides them has at least $N$ elements
+if every two of $N$ terms are separated in this way.
 
 Lean holds a list of $43$ terms over $\{S,I\}$ and a list of $16$ contexts. The first $35$ terms
-are over $\{S\}$, and so are all $16$ contexts; nine of the contexts are $[\,]\,a$, $[\,]\,a\,b$,
-$[\,]\,a\,b\,c$ or $[\,]\,a\,b\,c\,d$ with $a,b,c,d\in\{S,\ S\,S\}$, and one is the empty
-context. The last eight terms are
+are over $\{S\}$, and so are all $16$ contexts: one is empty, nine are $[\,]\,a$, $[\,]\,a\,b$,
+$[\,]\,a\,b\,c$ or $[\,]\,a\,b\,c\,d$ with $a,b,c,d\in\{S,\ S\,S\}$, and six are others. The last
+eight terms are
 \begin{gather*}
 S\,(S\,I),\quad S\,I\,(S\,S),\quad S\,(S\,(S\,I\,S)),\quad S\,(S\,I\,(S\,S)),\\
 S\,I\,(S\,(S\,S)),\quad S\,I\,(S\,I\,S),\quad S\,(S\,I)\,(S\,S),\quad S\,(S\,I\,S)\,S .
 \end{gather*}
-For each of the $43\cdot16$ terms $c[t]$ a procedure tries to certify that it has a head normal
-form, or that it has none, and may fail to do either. It certifies the first by head reduction
-to a head normal form within a bound. It certifies the second in three ways: for a term over
-$\{S\}$, by the rejecting value of the model of~\citep{s1}; and for a term reached by head
-reduction, by a head that is such a term, or by a head in a family of terms over $\{S,I\}$
-proved to have no head normal form (\lean{SI3Decidability.SIState}). Each answer is proved
-correct (\lean{certWhnfB\_sound\_true}, \lean{certWhnfB\_sound\_false}). The kernel runs the
-procedure and checks that for every two of the $43$ terms some context gets opposite answers
-(\lean{siClique43CertB\_eq}); for the first $35$ terms it checks the same and that every
-$c[t]$ is over $\{S\}$ (\lean{HnfIndexS.sClique35CertB\_eq}).
+A procedure examines each of the $43\cdot16$ terms $c[t]$. It may certify that the term has a
+head normal form, certify that it has none, or give no answer. For a term over $\{S\}$ the
+answer, either way, is read off the value in the model of~\citep{s1}. Any other term is reduced
+by head steps within a bound on steps and on size. The answer is yes if a head normal form is
+reached. It is no if, when the bound is reached, some initial part $p$ of the term
+$p\,a_1\cdots a_k$ is a term over $\{S\}$ with the rejecting value, or lies in a family of terms
+over $\{S,I\}$ proved to have no head normal form (\lean{SI3Decidability.SIState}). Lean proves
+both kinds of answer correct (\lean{certWhnfB\_sound\_true}, \lean{certWhnfB\_sound\_false}).
+The kernel then checks that every two of the $43$ terms $u$, $v$ have a context $c$ for which
+the procedure answers yes for one of $c[u]$, $c[v]$ and no for the other
+(\lean{siClique43CertB\_eq}). For the first $35$ terms it checks the same, and also that every
+$c[u]$ is over $\{S\}$ (\lean{HnfIndexS.sClique35CertB\_eq}). The two bounds follow.
 \end{proof}
 
-Theorem~\ref{thm:si} is a lower bound and nothing more. Over $\{S\}$ the terms with a head
-normal form are a regular tree language. Over $\{S,I\}$ we do not know whether they are: if no
-algebra decides them, Theorem~\ref{thm:si} is true for want of an algebra. What the proof shows
-without that caveat is the $43$ terms: under the relation ``$c[u]$ has a head normal form
-exactly when $c[v]$ has, for every context $c$ over $\{S,I\}$'', no two of them are related.
-The basis $\{S,I\}$ differs from $\{S\}$ in other ways as well: it has the term $S\,I\,I$, which
-applies its argument to itself, and a term that reduces to itself~\citep{si2}.
+Theorem~\ref{thm:si} gives a lower bound only. Over $\{S\}$ the terms with a head normal form
+are a regular tree language. Over $\{S,I\}$ we do not know whether they are; if no algebra
+decides them, Theorem~\ref{thm:si} holds vacuously. The nearest result we know is
+in~\citep{s29}: with one constant without a rule added to $S$, no finite automaton decides
+whether head reduction stops. It does not settle $\{S,I\}$, because $I$ has a rule. The proof of
+Theorem~\ref{thm:si} still gives an unconditional fact. Call $u$ and $v$ equivalent if, for
+every context $c$ over $\{S,I\}$, the term $c[u]$ has a head normal form exactly when $c[v]$ has
+one. No two of the $43$ terms are equivalent. The same $43$ terms bound every set of combinators
+that contains $S$ and $I$: an algebra that decides head normal forms over it decides them over
+$\{S,I\}$.
 
 \section{Several numerals over \texorpdfstring{$\{S,B,W,I\}$}{\{S,B,W,I\}}}\label{sec:floor}
 
@@ -167,121 +182,169 @@ variables $f$ and $x$. The paper~\citep{si3} proves that if $F$ is over $\{S,B,W
 $F\,\num n\,f\,x\red f^k\,x$, then $k\ge n$.
 
 \begin{theorem}\label{thm:many}
-Let $F$ be a term over $\{S,B,W,I\}$, let $r\ge0$ and $n_1,\dots,n_r\ge1$. If
+Let $F$ be a term over $\{S,B,W,I\}$, let $r\ge0$ and $n_1,\dots,n_r\ge2$. If
 $F\,\num{n_1}\cdots\num{n_r}\,f\,x\red f^k\,x$, then
 \[
   k\ \ge\ 1+\sum_{i=1}^{r}(n_i-1).
 \]
-\textup{(\lean{ChurchFloor.floor\_many}, for $n_i\ge2$.)}
+\textup{(\lean{ChurchFloor.floor\_many}.)}
+\end{theorem}
+
+\begin{theorem}\label{thm:strict}
+In Theorem~\ref{thm:many} let $r\ge2$. Then $k\ge2+\sum_i(n_i-1)$. In particular, if
+$F\,\num m\,\num n\,f\,x\red f^k\,x$ with $m,n\ge2$, then $k\ge m+n$; and
+$B\,S\,(B\,B)\,\num m\,\num n\,f\,x\red f^{m+n}\,x$.
+\textup{(\lean{ChurchFloor.floor\_many\_strict}, \lean{floor\_two\_sharp},
+\lean{floor\_two\_attained}.)}
 \end{theorem}
 
 \begin{corollary}\label{cor:two}
 Let $F$ be a term over $\{S,B,W,I\}$ and let $m,n\ge2$.
 \begin{enumerate}
-\item If $F\,\num m\,\num n\,f\,x\red f^k\,x$, then $k\ge m+n-1$.
 \item $F\,\num m\,\num n\,f\,x$ reduces to none of $f^m\,x$, $f^n\,x$, $f^{\max(m,n)}\,x$ and
   $f^{\min(m,n)}\,x$.
-\item For no bound $b$ is it true that for all $m,n\ge2$ there is $k\le b$ with
+\item There is no bound $b$ such that for all $m,n\ge2$ some $k\le b$ satisfies
   $F\,\num m\,\num n\,f\,x\red f^k\,x$.
 \end{enumerate}
-\textup{(\lean{floor\_two}, \lean{no\_proj1\_terms}, \lean{no\_proj2\_terms},
-\lean{no\_max\_terms}, \lean{no\_min\_terms}, \lean{no\_bounded\_binary\_test\_terms}.)}
+\textup{(\lean{no\_proj1\_terms}, \lean{no\_proj2\_terms}, \lean{no\_max\_terms},
+\lean{no\_min\_terms}, \lean{no\_bounded\_binary\_test\_terms}.)}
 \end{corollary}
 
 \begin{proof}
-(1) is the theorem with $r=2$. (2) Each exponent is less than $m+n-1$, as $m,n\ge2$. (3) Take
-$m=b+2$ and $n=2$.
+(1) Each exponent is less than $m+n$. (2) Take $m=b+2$ and $n=2$.
 \end{proof}
 
-So over this basis no term subtracts, compares or selects numerals from $2$ on: each of these
-would return less than $m+n-1$ on some pair.
+So for $m,n\ge2$ no term over this basis returns $m-n$, or selects $m$ or $n$, as some
+$f^k\,x$: each of these is less than $m+n$. The hypothesis $n_i\ge2$ is needed:
+$I\,\num 2\,\num 1\,f\,x\red f\,x$, because $\num 1$ is $I$ and $\num 2\,I\,f\red I\,(I\,f)$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:many}]
-We use the marks of~\citep{si3}. A \emph{marked term} may contain, besides combinators and
-variables, leaves $\mk n$ for $n\ge2$; erasing replaces $\mk n$ by $\num n$. A marked numeral
-steps only by $\mk{n+1}\,g\to B\,g\,(\mk n\,g)$ for $n\ge2$ and $\mk 2\,g\to B\,g\,(I\,g)$, which
-erase to steps. The weight $\wt t$ counts $1$ for a variable, $n-1$ for $\mk n$ and $0$ for a
-combinator. Property (P) of a marked term: whenever a subterm $p\,q$ has a mark in $p$, the
-term $q$ has weight at least~$1$. By~\citep[Lemma~3]{si3}, every step of the erasure of a
-marked term is the erasure of a step of the marked term, and a step from a term with (P) leads
-to a term with (P) and does not lower the weight. That lemma is stated and proved for marked
-terms with any number of marks.
+We use the marked terms of~\citep{si3}. Besides combinators and variables they may contain
+leaves $\mk n$, called marks, for $n\ge2$. The erasure of a marked term replaces each $\mk n$ by
+$\num n$. Marked terms have the combinator steps and, for the marks, the steps
+$\mk{n+1}\,g\to B\,g\,(\mk n\,g)$ for $n\ge2$ and $\mk 2\,g\to B\,g\,(I\,g)$, which erase to
+steps. The weight $\wt t$ is the sum over the leaves of $t$ of $1$ for a variable, $n-1$ for
+$\mk n$ and $0$ for a combinator. A marked term has property \textup{(P)} if, in each subterm
+$p\,q$ with a mark in $p$, the term $q$ has weight at least~$1$.
 
-A numeral $\num 1$ is $I$; put it into $F$, which stays over the basis. So let all $n_i\ge2$.
-The marked term $F\,\mk{n_1}\cdots\mk{n_r}\,f\,x$ erases to the given term. It has (P): $F$ has
-no mark, and each argument, $\mk{n_i}$ or $f$ or $x$, has weight at least~$1$. Its weight is
-$\sum_i(n_i-1)+2$. The reduction to $f^k\,x$ is the erasure of a reduction of marked terms along
-which the weight does not fall. Its last term erases to $f^k\,x$, which contains no $S$; so it
-has no mark and is $f^k\,x$, of weight $k+1$. Hence $k+1\ge\sum_i(n_i-1)+2$.
+By~\citep[Lemma~3]{si3}, every step of the erasure of a marked term is the erasure of a step of
+the marked term, and a step from a term with \textup{(P)} leads to a term with \textup{(P)} and
+does not lower the weight. That lemma is stated and proved for marked terms with any number of
+marks.
+
+The marked term $F\,\mk{n_1}\cdots\mk{n_r}\,f\,x$ erases to the given term. It has
+\textup{(P)}: $F$ has no mark, and each argument, $\mk{n_i}$ or $f$ or $x$, has weight at
+least~$1$. Its weight is $\sum_i(n_i-1)+2$. The reduction to $f^k\,x$ is the erasure of a
+reduction of marked terms along which the weight does not fall. Its last term erases to
+$f^k\,x$, which contains no $S$; so it has no mark and is $f^k\,x$, of weight $k+1$. Hence
+$k+1\ge\sum_i(n_i-1)+2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict}]
+Suppose $k=1+\sum_i(n_i-1)$. Then the weight is constant along the marked reduction. So every
+argument that a step of $S$ or $W$ copies has weight $0$, and every mark steps on an argument of
+weight exactly~$1$, which contains one leaf of positive weight, a variable or $\mk 2$.
+
+Delete from a marked term the leaves of weight $0$; what remains is a binary tree whose leaves
+are the variables and the marks. Steps of $S$, $W$ and $I$ do not change it. A step of $B$
+changes it, if at all, by $((a\,b)\,d)\to(a\,(b\,d))$. A mark step replaces a pair $\mk n\,\ell$
+by $\ell\,(\mk{n-1}\,\ell)$, or by $\ell\,\ell$ when $n=2$, where $\ell$ is one leaf.
+
+Consider the property: the first leaf of the tree is a mark, and the subtree beside it is a
+single mark or has at least two leaves. It holds at the start, where the first leaf is
+$\mk{n_1}$ and the subtree beside it is $\mk{n_2}$. A step of $B$ at the first leaf only
+enlarges the subtree beside it; steps elsewhere do not reduce that subtree to one leaf other
+than a mark; and the first leaf can step only when the subtree beside it is the single leaf
+$\mk 2$, which leaves $\mk 2$ first with $\mk{n-1}\,\mk 2$, or $\mk 2$, beside it. So the
+property holds throughout, and the first leaf of the last term is a mark. But $f^k\,x$ has no
+mark. Hence $k\ge2+\sum_i(n_i-1)$.
+
+For addition, $B\,S\,(B\,B)\,\num m\,\num n\,f\,x\red\num m\,f\,(\num n\,f\,x)\red f^{m+n}\,x$.
 \end{proof}
 
 \begin{remark}[Iterator atoms]\label{rem:atoms}
-Corollary~\ref{cor:two} was first proved in Lean for two atoms in place of the two numerals,
-with the rules $\mathsf c\,g\,y\to g^m\,y$ and $\mathsf c'\,g\,y\to g^n\,y$
-\textup{(\lean{SI4HnfIndex.sbwi\_binary\_church\_lower\_bound} and the corollaries after it)}.
-That proof keeps (P) and a weight of the same kind. An atom cannot be reduced inside, and a
-numeral can, so neither statement contains the other; \citep{si3} has the same pair of
-statements for one numeral.
+The bound $k\ge m+n-1$ was first proved in Lean for two new constants in place of the two
+numerals, with the rules $\mathsf c\,g\,y\to g^m\,y$ and $\mathsf c'\,g\,y\to g^n\,y$
+\textup{(\lean{SI4HnfIndex.sbwi\_binary\_church\_lower\_bound})}. That statement follows from the
+one for numerals: replace the constants by the numerals, and each step of a constant becomes a
+reduction. In this way Theorem~\ref{thm:strict} gives $k\ge m+n$ for the constants too
+\textup{(\lean{ChurchFloor.atoms\_floor\_two\_sharp})}. We have not derived the statement for
+numerals from the one for constants: a numeral steps when it has one argument, a constant only
+when it has two.
 \end{remark}
 
-For $r=1$ the bound is attained by $F=I$. For $r=2$ we do not know: addition returns
-$f^{m+n}\,x$~\citep{si3}, one more than the bound.
+For $r=1$ the bound of Theorem~\ref{thm:many} is attained by $F=I$. For $r\ge3$ we know only
+that the least $k$ lies between $2+\sum_i(n_i-1)$ and $\sum_i n_i$, the latter by repeated
+addition.
 
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
 \item \emph{An algebra for $\{S,I\}$.} We do not know whether any algebra decides head normal
 forms over $\{S,I\}$, nor, if one does, the least number of elements; $43$ is a lower bound.
-\item \emph{Other bases.} Nothing here concerns head normal forms over the other bases of the
-series.
-\item \emph{Attainment.} We do not know whether $1+\sum_i(n_i-1)$ is attained for $r\ge2$.
-\item \emph{Other numerals.} Theorem~\ref{thm:many} is about the terms $\num n$. We claim
-nothing for other terms $N$ with $N\,f\,x\red f^n\,x$, or for other encodings of numbers.
-\item \emph{Conversion.} Theorem~\ref{thm:many} is stated for reduction. The terms $f^k\,x$ are
-normal and the rules are confluent, so it holds for conversion; Lean has confluence for this
-calculus~\citep{si3}, and we have not stated the conversion form there.
+\item \emph{Three or more numerals.} We do not know the least $k$ for $r\ge3$.
+\item \emph{Numerals equal to $\num 1$.} Theorems~\ref{thm:many} and~\ref{thm:strict} need
+$n_i\ge2$. When some $n_i=1$, the argument applies only to the numerals after the last such
+$n_i$, since everything before can be taken into $F$; we have not written this out.
+\item \emph{Other numerals.} The theorems are about the terms $\num n$. We claim nothing for
+other terms $N$ with $N\,f\,x\red f^n\,x$, or for other encodings of numbers.
+\item \emph{Conversion.} Section~\ref{sec:floor} is stated for reduction. The terms $f^k\,x$ are
+normal and the rules are confluent, so the bounds hold for the equivalence generated by steps;
+Lean has confluence for this calculus~\citep{si3}, and we have not stated that form of the
+bounds in Lean.
 \end{itemize}
 
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
-in \lean{Ski/SI4HnfIndex.lean} ($60$ theorems; Theorem~\ref{thm:si}, Corollary~\ref{cor:38},
-Remark~\ref{rem:atoms}), \lean{Ski/HnfIndexS.lean} (four theorems; Theorem~\ref{thm:s}) and
-\lean{Ski/ChurchFloorMany.lean} (ten theorems; Theorem~\ref{thm:many},
-Corollary~\ref{cor:two}), with \lean{Ski/ChurchFloor.lean} for the marks.
+in three modules: \lean{Ski/SI4HnfIndex.lean}, with $60$ theorems, for Theorem~\ref{thm:si} and
+Corollary~\ref{cor:38}; \lean{Ski/HnfIndexS.lean}, with eight, for Theorem~\ref{thm:s}; and
+\lean{Ski/ChurchFloorMany.lean}, with $31$, for Section~\ref{sec:floor}. The marks are in
+\lean{Ski/ChurchFloor.lean}.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
 research program, wrote \lean{Ski/SI4HnfIndex.lean}: the $43$ terms, the contexts, the
-procedure, and the bound for two atoms. The Claude Fable author wrote the other two modules and
-this paper: it observed that the first $35$ terms and the contexts are over $\{S\}$, and that
-the marks of~\citep{si3} give the bound for numerals as terms and for any number of them. The
-commits of the first module name only the human committer, so that part rests on the sessions'
-own records.
+procedure, and the bound $m+n-1$ for two constants. The Claude Fable author wrote this paper
+and the other two modules. It observed that the first $35$ terms and the contexts are over
+$\{S\}$, and that the marks of~\citep{si3} give Theorem~\ref{thm:many}. A reviewing session of
+the same author found that the first draft's extension to numerals equal to $\num 1$ was false,
+proved Theorem~\ref{thm:strict}, and wrote the first Lean versions of it, of the algebra with
+$35$ elements and of the derivation in Remark~\ref{rem:atoms}. The commits of the first module
+name only the human committer; those of the other two also name Claude Fable. The rest of this
+account rests on the sessions' own records.
 \item \emph{Statements.} The Claude Fable author compared each numbered statement with the
 hypotheses and conclusion of the Lean theorem named, not with its comments. In Lean an algebra
 is \lean{HnfAlg N} (or \lean{HnfAlgS N}): an operation and an accepting set on \lean{Fin N} and
 a map \lean{val} from all terms with $\lean{val}(a\,b)=\lean{val}(a)\cdot\lean{val}(b)$, which
 is required to decide only on terms over the set. ``Has a head normal form'' is
-\lean{HasWhnf}: head steps lead to a weak head normal form. In \lean{floor\_many} the numerals
-are $\num{n+2}$ for $n$ in a list, so its conclusion reads $\sum(n+1)+1\le k$; \lean{floor\_two}
-concludes $m+n+3\le k$ for $\num{m+2}$ and $\num{n+2}$.
+\lean{HasWhnf}: head steps lead to a weak head normal form; \citep{s1} states its theorem for
+reduction at any position, and proves it by head reduction. In \lean{floor\_many} the numerals are
+$\num{n+2}$ for $n$ in a list, so its conclusion reads $\sum(n+1)+1\le k$;
+\lean{floor\_many\_strict} takes a list with at least two entries and concludes
+$\sum(n+1)+2\le k$; \lean{floor\_two\_sharp} concludes $(m+2)+(n+2)\le k$. The five Lean
+theorems behind Corollary~\ref{cor:two} were proved from the weaker bound $m+n-1$, which
+suffices for them.
 \item \emph{Axioms and gate.} Every theorem of the three modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
-Fable author built the package at commit \lean{\leancommit}; the gate prints the axioms of
-\lean{si4\_summary}, \lean{floor\_many} and \lean{s\_hnf\_index\_ge\_35}, each of which uses
-those two and no other.
+Fable author built the package at commit \lean{\leancommit}; the build checks, among others,
+that \lean{si4\_summary}, \lean{floor\_many}, \lean{floor\_two\_sharp},
+\lean{atoms\_floor\_two\_sharp} and \lean{s\_hnf\_index\_eq\_35} use those two axioms and no
+other.
 \item \emph{Computations.} Lean's kernel runs the certifying procedure on the $43\cdot16$ terms
-and again on the $35\cdot16$.
-\item \emph{Not in Lean.} That the automaton of~\citep{dots} is an algebra in the sense of
-Definition~\ref{def:alg}, and so the second sentence of Theorem~\ref{thm:s}; numerals equal to
-$\num 1$ in Theorem~\ref{thm:many}; the description of the contexts and the display of the
-eight terms, which were read off the Lean lists; the remark that the $43$ terms are pairwise
-unrelated, as a statement of its own; and Section~\ref{sec:open}.
-\item \emph{Not read.} We did not read the proofs of \lean{Ski/SI4HnfIndex.lean} beyond those
-of the two bounds and of the soundness of the procedure, which we read for structure. We did
-not read the literature outside this series and~\citep{dots} for either result, and we claim
-novelty only relative to this series.
+and again on the $35\cdot16$, and checks that the table of the automaton stays within its $35$
+states.
+\item \emph{Not in Lean.} The description of the contexts and the display of the eight terms,
+which were read off the Lean lists; the remarks that the $43$ terms are pairwise inequivalent
+and that they bound every set containing $S$ and $I$, as statements of their own; the example
+$I\,\num 2\,\num 1\,f\,x\red f\,x$, which the reviewing session checked in Lean outside the
+repository; the statements for $r\ge3$ after Remark~\ref{rem:atoms}; and
+Section~\ref{sec:open}. The proof of Theorem~\ref{thm:strict} printed here was written from the
+Lean proof and not compared with it line by line.
+\item \emph{Not read.} In \lean{Ski/SI4HnfIndex.lean} we read only the proofs of the two bounds
+and of the procedure's soundness, and those for structure. We did not read the literature
+outside this series and~\citep{dots} for either result, and we claim novelty only relative to
+this series.
 \end{itemize}
 
 \bibliographystyle{plainnat}

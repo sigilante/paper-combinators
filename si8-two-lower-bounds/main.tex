@@ -3,7 +3,7 @@
 %% DRAFT 2026-12-30 (skiadj).  Neutral amsart shell, as the series.
 %% Sources: lean-ski.  Ski/SI4HnfIndex.lean (kiri; #238, master 1050bad): the 43 terms, contexts,
 %%   certifier, and the bound m + n - 1 for two iterator ATOMS.  Ski/HnfIndexS.lean and
-%%   Ski/ChurchFloorMany.lean (skiadj; branch skiadj/church-floor-many, f983e73 on 1050bad).
+%%   Ski/ChurchFloorMany.lean (skiadj; lean-ski #240, merged as 15fb639).
 %%   Ski/ChurchFloor.lean (SI3): the marks, P, wt, run.
 %% Paper-to-Lean map (binders read):
 %%   thm:s ........... HnfIndexS.s_hnf_index_eq_35 (s_hnf_index_ge_35, alg35)
@@ -32,7 +32,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{f983e73}
+\newcommand{\leancommit}{15fb639}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -296,7 +296,7 @@ bounds in Lean.
 
 \section{Verification}\label{sec:verif}
 
-The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit} of \lean{master},
 in three modules: \lean{Ski/SI4HnfIndex.lean}, with $60$ theorems, for Theorem~\ref{thm:si} and
 Corollary~\ref{cor:38}; \lean{Ski/HnfIndexS.lean}, with eight, for Theorem~\ref{thm:s}; and
 \lean{Ski/ChurchFloorMany.lean}, with $31$, for Section~\ref{sec:floor}. The marks are in

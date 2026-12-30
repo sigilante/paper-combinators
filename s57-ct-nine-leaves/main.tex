@@ -76,11 +76,11 @@ of certain kinds. We prove it when both terms have at most ten leaves, that is, 
 of~$S$. There are $892$ such terms without head normal form: $15$ with eight leaves, $136$ with
 nine and $741$ with ten. Those with at most nine leaves fall into exactly $65$ classes under
 conversion, and all $892$ into exactly $345$; we choose a representative of each class, and
-each term has a common reduct with its representative, or a chain of them. A finite model of
+each term is joined to its representative by a chain of common reducts. A finite model of
 the rule gives every term a value that conversion preserves. For any two representatives with
 at most nine leaves these values differ on some tooth or on some tooth of a tooth; with ten
-leaves one must sometimes also look at the two arguments of a tooth's head normal form. Hence
-two terms with at most nine leaves are convertible if their $n$th teeth are convertible for
+leaves we also use the two arguments of a tooth's head normal form. Hence
+two such terms with at most nine leaves are convertible if their $n$th teeth are convertible for
 $n=1,2,3,4,5$ and~$8$, and two with at most ten if they are for $n=1,\dots,8$, $11$, $13$
 and~$14$. The same method shows that eight terms from earlier papers of this series are
 pairwise not convertible, and so are the members of two infinite families. Lean~4 proves the
@@ -136,7 +136,7 @@ Both terms must be small: the theorem does not fix one term and let the other ra
 $\Ter$, so it does not answer the question of~\citep{s15}. It rests on two classifications
 (Theorems~\ref{thm:classes} and~\ref{thm:ten}): the $151$ terms with at most nine leaves form
 $65$ classes, the $892$ with at most ten form $345$, and a finite computation on teeth tells
-any two classes apart. Section~\ref{sec:inv} recalls the invariant, which is in~\citep{s55},
+any two classes apart, with the arguments of head normal forms of teeth used as well at ten leaves. Section~\ref{sec:inv} recalls the invariant, which is in~\citep{s55},
 and extends it. Section~\ref{sec:classes} has the classifications and the proof of
 Theorem~\ref{cor:ct}, Section~\ref{sec:more} eight terms and two families,
 Section~\ref{sec:open} what is not proved, and Section~\ref{sec:verif} what was checked and how.
@@ -165,10 +165,10 @@ Theorem~\ref{thm:inv} is the tooth lemma, applied along the path. It gives a tes
 two terms not convertible. It cannot show them convertible, and it says nothing when a
 computation returns nothing.
 
-With ten leaves this test is no longer enough, and a path gets two more kinds of step. Besides
+With ten leaves we also use two more kinds of step. Besides
 passing to a tooth, a path may pass from a term with head normal form $S\,a\,b$ to $a$, or to
 $b$; Lean finds the head normal form by head reduction within the fuel
-(\lean{WordProblemBot10.bTreeFold?}). Theorem~\ref{thm:inv} holds for these paths too
+(\lean{WordProblemBot10.bTreeFold?}). Theorem~\ref{thm:inv} holds for these paths too, with the same fuel for both terms
 (\lean{bTreeFold?\_conv}): if $S\,a\,b\conv S\,a'\,b'$, then $a\conv a'$ and $b\conv b'$
 (\lean{conv\_S2\_inv}; \citep[Lemma~5]{s11}).
 
@@ -300,12 +300,12 @@ $(0,\mathrm R)$, the left and the right argument of the head normal form of the 
 (\lean{botLe10JoinCertB\_eq}).
 \end{proof}
 
-The steps into a head normal form are needed for this tree. For
+For example, the tree uses such a step for
 \[
 u=S\,S\,S\,(S\,S\,S)\,(S\,S\,S),\qquad v=S\,S\,S\,(S\,S\,S)\,(S\,S\,(S\,S)),
 \]
-with nine and ten leaves, the first teeth both have block $31$, and the right arguments of
-their head normal forms have blocks $25$ and $36$; so $u\not\conv v$
+with nine and ten leaves. Their first teeth both have block $31$. The left arguments of the head normal forms of these teeth have blocks $33$ and $25$ (by evaluation), and the right arguments
+have blocks $25$ and $36$, which Lean states; so $u\not\conv v$
 (\lean{size10\_hnf2\_child\_separation\_witness}).
 
 \begin{proof}[Proof of Theorem~\ref{cor:ct}(b)]
@@ -338,7 +338,7 @@ convertible.
 The kernel evaluates the blocks, with fuel~$25$, on the eight along the paths $(0)$, $(1)$,
 $(2)$, $(3)$, $(4)$, $(0,0)$, $(1,0)$ and $(0,\mathrm L)$ and finds for each pair a path with
 two different blocks (\lean{canonDyn8SepCertB\_eq}). Apply Theorem~\ref{thm:inv}, extended.
-Without $e_{10}$ the first seven paths suffice.
+By evaluation, the paths $(0)$, $(1)$, $(2)$, $(3)$ already separate the eight.
 \end{proof}
 
 The paper~\citep{s55} shows that no two of $w_{12}$, $t_{13}$, $w_{10}$, $W_8$, $X_T$ and
@@ -346,7 +346,7 @@ $w_9=S\,(S\,(S\,S\,S))\,(S\,S)\,(S\,S)$ are convertible, and~\citep{s56} that
 $e_{10}\not\conv e_{11}$. The terms $w_8$, $W_8$ and $X_T$ are
 the last, fourth and first representatives of Table~\ref{tab:eight}, so their three pairs are in
 the classification with eight leaves of~\citep{s55,s56}; the pairs among $w_8$, $W_8$, $X_T$,
-$w_{10}$ and $e_{10}$, which have at most ten leaves, are also instances of
+$w_{10}$ and $e_{10}$, which have at most ten leaves and are themselves among the $r'_i$, are also instances of
 Theorem~\ref{thm:ten}, though Lean does not derive them from it.
 
 Let $I_0=w_8\,(S\,S)$ and $I_{k+1}=I_k\,S$.
@@ -369,7 +369,7 @@ below $k$ and $1$ at depth~$k$.
 The proposition is an instance of the tooth lemma and no more: if $g$ and $g'$ have no head
 normal form and $g\,x\conv g'\,x'$, then $x\conv x'$ (\lean{Ncfp.lemma\_T} gives this, the two
 terms being their own first stable frames). Any $g$ without head normal form therefore gives
-infinitely many classes $g\,x$, one for each class of $x$. Lean has a second family of this kind, $e_{10}\,(S\,S)$ followed by $k$ arguments $S$, whose members are pairwise not convertible and whose head runs keep the jumps of $e_{10}$ (\lean{infExp\_pairwise\_not\_conv}, \lean{infExp\_isSpike3\_iff}).
+infinitely many classes $g\,x$, one for each class of $x$. Lean has a second family of this kind, $e_{10}\,(S\,S)$ followed by $k$ arguments $S$, whose members are pairwise not convertible and whose head runs jump by $3$ at exactly the same steps as that of $e_{10}$ (\lean{infExp\_pairwise\_not\_conv}, \lean{infExp\_isSpike3\_iff}).
 
 \section{What is not proved}\label{sec:open}
 
@@ -380,7 +380,7 @@ with one term fixed to $X_T$ stays open.
 \item \emph{Eleven leaves.} We do not classify the terms with eleven leaves without head normal form;
 \citep{s15} counts $3{,}200$ of them. We do not know whether teeth and the arguments of their head normal forms still separate the classes there.
 \item \emph{A decision procedure.} Theorems~\ref{thm:classes} and~\ref{thm:ten} decide conversion among $892$
-terms by looking up their representatives. For other terms it bounds neither the depth at which
+terms by looking up their representatives. For other terms they bound neither the depth at which
 teeth differ nor the size of a common reduct; \citep{s4} asks for the latter bound.
 \item \emph{Head runs.} We do not determine which of the classes contain two terms whose
 head runs never meet.
@@ -395,11 +395,11 @@ Theorem~\ref{thm:inv}, in \lean{Ski/ClassicOpen.lean} and \lean{Ski/ClassicOpen2
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-research program, wrote the first, third and fourth of these modules and chose the terms and the
-family. The Claude Fable author wrote this paper from the Lean statements, found
-Theorem~\ref{cor:ct} and proved it by hand; a reviewing session of the same author checked that
-proof and wrote it in Lean, and the Claude Fable author made that the second module. The commits
-of the first, third and fourth modules name only the human committer; that of the second also names Claude Fable. The rest of this account rests on the sessions' own records.
+research program, wrote \lean{Ski/WordProblemBot.lean}, \lean{Ski/WordProblemBot10.lean}, \lean{Ski/ClassicOpen.lean} and \lean{Ski/ClassicOpen2.lean}, and chose the terms and the
+families. The Claude Fable author wrote this paper from the Lean statements, found
+Theorem~\ref{cor:ct}(a) and proved it by hand; a reviewing session of the same author checked that
+proof and wrote it in Lean, and the Claude Fable author made that \lean{Ski/CtNine.lean}; it then wrote \lean{Ski/CtTen.lean} for part~(b) directly in Lean. The commits
+of the four modules of the Gemini author name only the human committer; those of \lean{Ski/CtNine.lean} and \lean{Ski/CtTen.lean} also name Claude Fable. The rest of this account rests on the sessions' own records.
 \item \emph{Statements.} The Claude Fable author compared every numbered statement that names a
 Lean theorem with that theorem's hypotheses and conclusion, not with its comments. In Lean the
 $r_i$ are \lean{botLe9Reps.getD i S} for $i<65$, counted from $0$; ``no head normal form'' is
@@ -416,9 +416,9 @@ the axioms of \lean{ct\_nine}, \lean{spineTooth?\_eq\_tooth},
 \lean{size9\_four\_internal\_wstep\_merges}, \lean{canonDyn7\_pairwise\_not\_conv},
 \lean{infBot\_pairwise\_not\_conv}, \lean{infBot\_fold}, \lean{not\_conv\_of\_sigsDisjointB} and
 \lean{conv\_of\_convOfJoinB}; none uses an axiom other than those two.
-\item \emph{Computations.} Lean's kernel lists the terms with eight and nine leaves, evaluates
-the model on them, runs the $151$ pairs of reductions, and computes nested teeth with fuel~$25$
-on the $65$ representatives and on the seven terms.
+\item \emph{Computations.} Lean's kernel lists the terms with eight, nine and ten leaves, evaluates
+the model on them, runs the reductions that join the $892$ terms to their representatives, checks the two certificates that separate the representatives, with fuel~$25$,
+and computes the blocks along the listed paths on the eight terms.
 \item \emph{Not in Lean.} The following are not Lean theorems. (i) The counts $151$, $61$ and
 four, the bound four on the positions, and the count of $54$ computations, out of $65\cdot8$,
 that return nothing (all on the two paths of length two, where the first tooth is returned with
@@ -427,7 +427,7 @@ outside the repository. (ii) The absence of repetitions in the two lists of term
 seven terms are of block~$36$; the same author checked these in the kernel outside the
 repository. (iii) Table~\ref{tab:eight}, evaluated in the same way; the certificate computes
 these values without stating them. So are the statements that $65$ terms need no step, that terms with eight leaves reach their representatives by head steps, that the eight representatives are those of~\citep{s55,s56}, and the caption's remark on dashes. (iv) That the terms of Proposition~\ref{prop:internal} have
-nine leaves, and the sentence after Theorem~\ref{cor:ct}'s proof about which teeth differ.
+nine leaves, and the sentence after the proof of Theorem~\ref{cor:ct}(a) about which teeth differ.
 \item \emph{Ten leaves.} Theorem~\ref{cor:ct}(b), Theorem~\ref{thm:ten}, the extension of
 Theorem~\ref{thm:inv}, the term $e_{10}$ in Theorem~\ref{thm:seven} and the second family were
 added after the first version of this paper. They are in \lean{Ski/WordProblemBot10.lean} ($40$
@@ -443,7 +443,7 @@ most ten leaves is in it. \lean{ct\_ten} takes the depths $d=n-1$ from the list
 other than those two. Not Lean theorems, but evaluated from the Lean definitions outside the
 repository: the counts $741$ and $892$; the split $8$, $57$, $280$; that the $65$ terms $r_i$
 are among the $r'_i$; the number $27$ of paths, their lengths and which two continue into a
-head normal form. We did not check that the list of $892$ terms has no repetitions, and we did
+head normal form. Also evaluated and not proved: that the list of $892$ terms has no repetitions; the blocks $33$ and $25$ in the example after Theorem~\ref{thm:ten}; that four paths separate the eight terms; that five of the eight are among the $r'_i$. We have no proof that paths through teeth alone could not separate all $345$ representatives: with fuel~$25$ a reviewing session found six pairs that no such path of the lengths and depths it tried separates. We did
 not read the chains of reductions.
 \item \emph{Not checked.} We did not read the proofs of~\citep{s11,s12,s15}, and of~\citep{s6}
 we compared only the statement. We did not read the literature outside this series, and we claim

@@ -341,19 +341,26 @@ basis fixes the rightmost leaf of a term~\citep{si1}.
 
 \subsection*{What the results say together}
 
-Over $\{S,B,W,I\}$ there is a fixed-point combinator (Proposition~\ref{prop:has}(3)) and there
-are terms that raise a numeral as fast as a tower (Proposition~5$'$); and yet no term lowers a
-numeral, and none sends all numerals into a bounded set of values (Theorem~\ref{thm:floor},
-Corollary~\ref{cor:pred}). With $C$ in place of $W$ the second of these fails for one short term
-(Proposition~\ref{prop:C}(2)). So what this basis lacks for a test on a numeral is neither
-recursion nor growth. Our proof of the bound fails exactly at the rule of $C$, which lets an
-argument pass a term that contains the numeral (the paragraph after Proposition~\ref{prop:C}).
+Over $\{S,B,W,I\}$ there is a fixed-point combinator (Proposition~\ref{prop:has}(3)), and one
+term sends every $\num m$ with $m\ge2$ to at least $\tau_m$ iterations (Proposition~5$'$(4)); yet
+no term lowers a numeral, and none sends all numerals into a bounded set of values
+(Theorem~\ref{thm:floor}, Corollary~\ref{cor:pred}). With $C$ in place of $W$, or added to it,
+both of these fail, and for one short term: $B\,B\,(C\,I\,I)$ sends every $\num n$ to the value
+$1$ (Proposition~\ref{prop:C}(2)). So a fixed-point combinator and fast growth do not suffice for
+a test on numerals, if a test is a term that sends every $\num n$, applied to $f$ and $x$, to one
+of finitely many $f^k\,x$. Our proof of the bound fails at the rule of $C$ and only there: in
+$C\,a\,b\,d\to a\,d\,b$ the argument $b$ comes to stand to the right of $d$, which may contain
+the numeral, and $b$ may have weight zero (the paragraph after Proposition~\ref{prop:C}).
 
-Each clause above is the Lean theorem cited at its statement; this paragraph only sets them side
-by side, and it is not itself a Lean statement. It does not say two things. We exhibit over
-$\{S,B,C,I\}$ a term that sends every numeral to the same value, not a term that tells two
-numerals apart. And ``fails at the rule of $C$'' describes our proof; we do not prove that a
-basis with such a term must contain $C$ or a combinator that exchanges arguments.
+What is in Lean and what is not. The first two sentences follow from the Lean theorems cited at
+those statements; the fixed-point combinator and the fast-growing term are proved there over
+$\{S,B,I\}$, and hold over the larger basis because its steps include those of the smaller. The
+last two sentences, and this paragraph as a whole, are not Lean statements. Three limits. As
+before, all this is about the terms $\num n$ and answers $f^k\,x$, not other encodings. We
+exhibit over $\{S,B,C,I\}$ a term that sends every numeral to the same value, not a test with two
+different answers. And that our proof fails at the rule of $C$ does not show that $C$ is needed:
+we do not prove that every non-erasing basis with a term that sends all numerals to one value
+defines $C$. (With erasure the question is trivial: $K\,I\,\num n\,f\,x\red f\,x$.)
 
 \section{Verification}\label{sec:verif}
 
@@ -406,7 +413,7 @@ built the package at that commit and printed the axioms of \lean{exp\_sbi\_spec}
 and of \lean{raise\_ge\_tower} and \lean{tower2\_le\_lvl} (\lean{propext} and
 \lean{Quot.sound}). We read the statements of the first of these modules and not all of its
 proofs.
-\item \emph{Not in Lean.} The paragraph ``What the results say together'', which joins theorems by hand; that $I$ attains the bound, as a statement; a conversion version of
+\item \emph{Not in Lean.} The paragraph after Proposition~\ref{prop:C}, on where the proof fails for $C$, and the subsection ``What the results say together'', which joins theorems by hand; that $I$ attains the bound, as a statement; a conversion version of
 the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
 conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit
 \lean{\confcommit}, not at \lean{\leancommit}.

@@ -1,0 +1,337 @@
+%% S57: the converse of the tooth lemma for terms with at most nine leaves.
+%% DRAFT 2026-12-30 (skiadj).  Neutral amsart shell, as S1--S56.
+%% Sources: lean-ski, Ski/WordProblemBot.lean (kiri; #235), read and built by skiadj at branch
+%%   commit 3fac49e (2013 jobs); Ski/ClassicOpen2.lean and Ski/ClassicOpen.lean on master.
+%% Paper-to-Lean map (binders read; namespace WordProblemBot = W, ClassicOpen2 = C2):
+%%   thm:inv ......... ClassicOpen.toothFold?_conv, C2.treeTooth?_conv, C2.treeToothFold?_conv,
+%%                     C2.not_conv_of_treeToothFold?_ne   (= S55 Thms 10, 16; content S6/S11)
+%%   thm:classes ..... W.botLe9_exact_conv_partition, W.botLe9_reps_pairwise_not_conv,
+%%                     W.botLe9JoinCertB_eq, W.botLe9SepCertB_eq, W.conv_of_convOfJoinB,
+%%                     W.not_conv_of_sigsDisjointB
+%%   prop:internal ... W.size9_four_internal_wstep_merges
+%%   cor:ct .......... BY HAND from thm:classes, thm:inv and S11 Lemma 5 (teeth of convertible
+%%                     terms are convertible).  Not in Lean.
+%%   thm:seven ....... W.canonDyn7_pairwise_not_conv
+%%   prop:inf ........ W.infBot_pure, W.infBot_fold, W.infBot_toothFold?_lt, W.infBot_toothFold?_eq,
+%%                     W.infBot_pairwise_not_conv
+%% NOT Lean statements: the counts 151, 61, 57, 4 as theorems (15, 136, 65 are conjuncts of the
+%%   certificate botLe9JoinCertB); Nodup of the two lists; "distinct head-reduction orbits";
+%%   "741 terms of size 10".  Counted or checked by skiadj in scratch where the paper says so.
+%% OVERLAP: S55 Thms 10, 11, 16 and its sentence on the eight classes; S56's sentence on the eight
+%%   classes; S11 (CT conjecture, tooth lemma); S12.  This paper claims the nine-leaf
+%%   classification, the corollary on CT, the seven terms and the family.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{3fac49e}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\Ter}{\mathcal S}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\hred}{\twoheadrightarrow_h}
+\newcommand{\conv}{=_\beta}
+\newcommand{\fold}{\operatorname{fold}}
+\newcommand{\rest}{\mathrm{rest}}
+
+\title[The converse of the tooth lemma up to nine leaves]{The Converse of the Tooth Lemma for
+Terms of the Combinator $\bm S$ With at Most Nine Leaves: Sixty-Five Conversion Classes Without
+Head Normal Form}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The head run of a closed term built from the combinator $S$, if it never reaches a head normal
+form, splits off an infinite sequence of arguments, its teeth. Convertible terms have convertible
+teeth; whether the converse holds is open, and it is known when one of the two terms is of
+certain kinds. We settle it when both terms have at most nine leaves. There are $151$ such terms
+without head normal form, $15$ with eight leaves and $136$ with nine. They fall into exactly $65$
+classes under conversion: each term reduces to a common reduct with one of $65$ listed terms in at
+most five steps, and the $65$ are pairwise not convertible, because the values in a finite model
+of teeth, and of teeth of teeth, differ along one of eight paths. So two of the $151$ terms are
+convertible as soon as their teeth number $1,2,3,4,5$ and $8$ are. The same invariant separates
+seven terms studied in earlier papers of this series, and an infinite family. The statements
+about classes and separation are proved in Lean~4; the statement about teeth is drawn from them
+by hand. Terms with ten leaves are not classified, and no decision procedure is given.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\Ter$ be the set of closed terms built from $S$ by application, with the rule
+$S\,x\,y\,z\to x\,z\,(y\,z)$ at any position, its reflexive--transitive closure $\red$, head
+reduction $\hred$, and convertibility $\conv$. The number of leaves of a term is the number of
+occurrences of $S$ in it. A finite model $\fold\colon\Ter\to\{0,\dots,37\}$ of the rule, with
+table $\beta$, is invariant under conversion, and $\fold t=36$ exactly when $t$ has no head
+normal form~\citep{s1}. We call $\fold t$ the \emph{block} of $t$.
+
+Let $t$ have no head normal form. Its head run passes terms $g\,x$ with $\fold g=36$; the first
+of them, $f\,w$, is the \emph{first stable frame} of $t$~\citep{s6,s11}. Put $\tau_1(t)=w$ and
+$\rest(t)=f$; again $\rest(t)$ has no head normal form. The \emph{teeth} of $t$ are
+$\tau_{n+1}(t)=\tau_1(\rest^n(t))$. The \emph{tooth lemma}~\citep[Lemma~4]{s6},
+\citep[Lemma~5]{s11} says that if $t\conv t'$, then $\tau_n(t)\conv\tau_n(t')$ for all $n$. Its
+converse is a conjecture of~\citep{s11}:
+
+\medskip
+\noindent\textbf{CT.} \emph{If $p,q\in\Ter$ have no head normal form and
+$\tau_n(p)\conv\tau_n(q)$ for all $n\ge1$, then $p\conv q$.}
+\medskip
+
+It is proved when one of the terms is a certain term $p_K$~\citep{s11} or has a counter
+run~\citep{s12}; in general it is open. Whether conversion in $\Ter$ is decidable is open
+too~\citep{s4}, and terms without head normal form are the case that normal forms do not reach.
+
+\begin{theorem}[CT up to nine leaves]\label{cor:ct}
+Let $p,q\in\Ter$ have no head normal form and at most nine leaves each. If
+$\tau_n(p)\conv\tau_n(q)$ for $n\in\{1,2,3,4,5,8\}$, then $p\conv q$.
+\end{theorem}
+
+This follows by hand from a classification that Lean checks (Theorem~\ref{thm:classes}): the
+$151$ terms in question form $65$ classes, and a finite computation on teeth tells the $65$
+apart. Section~\ref{sec:inv} recalls the invariant, which is in~\citep{s55}.
+Section~\ref{sec:classes} has the classification and the proof of Theorem~\ref{cor:ct},
+Section~\ref{sec:more} the seven terms and the family, Section~\ref{sec:open} what is not
+proved, and Section~\ref{sec:verif} what was checked and how.
+
+\section{The invariant}\label{sec:inv}
+
+Lean computes teeth with a bound on head steps, the \emph{fuel}. The function
+\lean{firstStable? fuel t} takes fewer than \lean{fuel} head steps looking for a term $g\,x$ with
+$\fold g=36$, and returns the pair; it returns nothing if the head run ends or the fuel runs out
+first. When it returns, the pair is the first stable frame
+(\lean{ClassicOpen.firstStable?\_sound}). For a list of depths $d_1,\dots,d_j$, a \emph{path},
+the function \lean{treeTooth? fuel} takes the tooth $\tau_{d_1+1}$ of the term, then the tooth
+$\tau_{d_2+1}$ of that tooth, and so on, with the fuel counted anew for each frame; depths count
+from $0$. The function \lean{treeToothFold?} returns the block of the result. A path of length
+one gives the block of one tooth.
+
+\begin{theorem}[\citep{s55}]\label{thm:inv}
+Let $u,v\in\Ter$ with $u\conv v$. If \lean{treeTooth?} returns $w_u$ on $u$ and $w_v$ on $v$
+along the same path, each with its own fuel, then $w_u\conv w_v$. So if \lean{treeToothFold?}
+returns different blocks on $u$ and $v$ along one path, then $u\not\conv v$.
+\textup{(\lean{ClassicOpen2.treeTooth?\_conv}, \lean{ClassicOpen2.treeToothFold?\_conv},
+\lean{ClassicOpen2.not\_conv\_of\_treeToothFold?\_ne}.)}
+\end{theorem}
+
+This is the tooth lemma, applied along the path. It gives a test that can show two terms not
+convertible. It cannot show them convertible, and it says nothing when a computation returns
+nothing.
+
+\section{Sixty-five classes}\label{sec:classes}
+
+No term with at most seven leaves is without head normal form~\citep{s56}. Lean lists the terms
+with eight and with nine leaves and keeps those of block~$36$: there are $15$ and $136$. From
+these lists it takes $65$ terms $r_1,\dots,r_{65}$: eight with eight leaves, which are those
+of~\citep{s55,s56}, and $57$ with nine.
+
+\begin{theorem}[the classes]\label{thm:classes}
+Let $r_1,\dots,r_{65}$ be the terms above.
+\begin{enumerate}
+\item[(a)] If $i\ne j$, then $r_i\not\conv r_j$.
+\item[(b)] Every $t\in\Ter$ without head normal form and with at most nine leaves is convertible
+  to exactly one of $r_1,\dots,r_{65}$.
+\end{enumerate}
+\textup{(\lean{botLe9\_reps\_pairwise\_not\_conv}, \lean{botLe9\_exact\_conv\_partition}.)}
+\end{theorem}
+
+\begin{proof}[Proof structure]
+(a) The kernel evaluates \lean{treeToothFold?} with fuel~$25$ on each $r_i$ along the eight paths
+\[
+(1),\ (0),\ (7),\ (2),\ (2,1),\ (3,0),\ (3),\ (4),
+\]
+and checks that for every pair $i\ne j$ some path returns a block on both and the two blocks
+differ (\lean{botLe9SepCertB\_eq}). Theorem~\ref{thm:inv} applies
+(\lean{not\_conv\_of\_sigsDisjointB}).
+(b) For each of the $151$ listed terms $t$ Lean holds an index $i$ and two lists of positions.
+The kernel contracts the redexes of $t$ at the positions of the first list in turn, those of
+$r_i$ at the positions of the second, and checks that the results are the same term
+(\lean{botLe9JoinCertB\_eq}); so $t\conv r_i$ (\lean{conv\_of\_convOfJoinB}). The list of terms
+with a given number of leaves is complete (\lean{A6Wall2Diag.mem\_termsOfSize}). Uniqueness
+is~(a).
+\end{proof}
+
+So the $151$ terms form exactly $65$ classes under conversion. Table~\ref{tab:eight} shows the
+eight terms with eight leaves and what the kernel computes on them. The first lists of~(b) have
+at most three positions and the second at most two; $65$ terms need none, being the $r_i$
+themselves. The $136$ terms with nine leaves lie in $61$ classes, four of which contain a term
+with eight leaves. We read these counts off the Lean lists by evaluation; they are not Lean
+theorems, and neither is the count $151$, though $15$, $136$ and $65$ are checked in the
+certificate.
+
+\begin{table}[t]
+\centering
+\caption{The eight terms with eight leaves among the $r_i$, and the blocks that
+\lean{treeToothFold? 25} returns along the eight paths. A dash: nothing is returned.}
+\label{tab:eight}
+\begin{tabular}{lcccccccc}
+\toprule
+Term & $(1)$ & $(0)$ & $(7)$ & $(2)$ & $(2,1)$ & $(3,0)$ & $(3)$ & $(4)$ \\
+\midrule
+$S\,(S\,S\,S)\,S\,(S\,S\,S)$     & 31 & 31 & 36 & 36 & 31 & --- & 31 & 25 \\
+$S\,S\,S\,(S\,(S\,S\,S))\,S$     & 36 & 31 & 36 & 36 & 27 & --- & 31 & 31 \\
+$S\,(S\,S)\,S\,(S\,S\,S)\,S$     & 27 & 31 & 36 & 31 & --- & 36 & 36 & 36 \\
+$S\,S\,S\,(S\,S)\,(S\,S)\,S$     & 31 & 36 & 36 & 36 & 31 & 36 & 36 & 36 \\
+$S\,(S\,S\,S)\,S\,(S\,S)\,S$     & 31 & 36 & 31 & 36 & 36 & 25 & 36 & 25 \\
+$S\,S\,S\,(S\,(S\,S))\,S\,S$     & 27 & 36 & 31 & 27 & --- & 36 & 36 & 36 \\
+$S\,(S\,S)\,S\,(S\,S)\,S\,S$     & 27 & 36 & 36 & 36 & 36 & --- & 27 & 36 \\
+$S\,S\,S\,(S\,S)\,S\,S\,S$       & 36 & 31 & 31 & 36 & 36 & 31 & 36 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{cor:ct}]
+By Theorem~\ref{thm:classes}(b), $p\conv r_i$ and $q\conv r_j$ for some $i,j$. Suppose $i\ne j$.
+By the proof of Theorem~\ref{thm:classes}(a) there is a path $(d)$ or $(d,d')$ along which the
+computation returns different blocks on $r_i$ and on $r_j$; here $d\in\{0,1,2,3,4,7\}$. Let
+$n=d+1$. The first step of each computation returns $\tau_n(r_i)$ and $\tau_n(r_j)$. If these
+were convertible, then their blocks would agree, and by Theorem~\ref{thm:inv}, applied to them
+along the path $(d')$, so would the blocks returned along $(d,d')$. So
+$\tau_n(r_i)\not\conv\tau_n(r_j)$. By the tooth lemma $\tau_n(p)\conv\tau_n(r_i)$ and
+$\tau_n(q)\conv\tau_n(r_j)$, so $\tau_n(p)\not\conv\tau_n(q)$, against the hypothesis. Hence
+$i=j$ and $p\conv q$.
+\end{proof}
+
+The proof gives more than CT asks: six teeth suffice, and non-convertible teeth are told apart by
+their blocks or by the block of one of their own teeth.
+
+At eight leaves a term reaches the listed term of its class by head steps~\citep{s56}. At nine
+leaves the lists of positions also use steps inside an argument. Lean states four of them:
+\begin{proposition}[steps inside an argument]\label{prop:internal}
+\begin{proposition}[steps inside an argument; \lean{size9\_four\_internal\_wstep\_merges}]\label{prop:internal}
+Each of the following is one step, and all eight terms have nine leaves:
+\begin{align*}
+S\,(S\,S\,S)\,S\,(S\,S\,S\,S)&\to S\,(S\,S\,S)\,S\,(S\,S\,(S\,S)),\\
+S\,S\,S\,(S\,(S\,S\,S\,S))\,S&\to S\,S\,S\,(S\,(S\,S\,(S\,S)))\,S,\\
+S\,S\,S\,(S\,(S\,S)\,S\,S)\,S&\to S\,S\,S\,(S\,S\,S\,(S\,S))\,S,\\
+S\,(S\,S)\,S\,(S\,S\,S\,S)\,S&\to S\,(S\,S)\,S\,(S\,S\,(S\,S))\,S.
+\end{align*}
+\end{proposition}
+
+We do not show that the head runs of the two sides of a line never meet.
+
+\section{Seven terms and an infinite family}\label{sec:more}
+
+Let $A=S\,(S\,S)\,(S\,S)$. Earlier papers follow the head runs of
+\begin{align*}
+w_8&=S\,S\,S\,(S\,S)\,S\,S\,S, & w_{12}&=S\,A\,S\,A, \\
+t_{13}&=A\,A\,(S\,S\,S), & w_{10}&=S\,S\,(S\,S)\,(S\,S)\,(S\,S)\,(S\,S),\\
+e_{11}&=S\,S\,S\,(S\,(S\,S\,(S\,(S\,(S\,S)))))\,S
+\end{align*}
+\citep{s53,s54,s56}, and~\citep{s55} adds $W_8=S\,S\,S\,(S\,S)\,(S\,S)\,S$ and
+$X_T=S\,(S\,S\,S)\,S\,(S\,S\,S)$. All seven have no head normal form.
+
+\begin{theorem}[seven terms]\label{thm:seven}
+No two of $w_8$, $w_{12}$, $t_{13}$, $e_{11}$, $w_{10}$, $W_8$, $X_T$ are convertible.
+\textup{(\lean{canonDyn7\_pairwise\_not\_conv}.)}
+\end{theorem}
+
+\begin{proof}[Proof structure]
+The kernel evaluates \lean{treeToothFold? 25} on the seven along the paths $(0)$, $(1)$, $(2)$,
+$(3)$, $(4)$, $(0,0)$, $(1,0)$ and finds for each pair a path with two different blocks
+(\lean{canonDyn7SepCertB\_eq}). Apply Theorem~\ref{thm:inv}.
+\end{proof}
+
+For the six terms $w_{12}$, $t_{13}$, $w_{10}$, $W_8$, $X_T$ and
+$w_9=S\,(S\,(S\,S\,S))\,(S\,S)\,(S\,S)$ this is in~\citep{s55}; new are the pairs with $w_8$ or
+$e_{11}$. The three terms with eight leaves are $r_i$ of Table~\ref{tab:eight}.
+
+Let $I_0=w_8\,(S\,S)$ and $I_{k+1}=I_k\,S$.
+
+\begin{proposition}[an infinite family]\label{prop:inf}
+No $I_k$ has a head normal form; $\tau_n(I_k)=S$ for $n\le k$ and $\tau_{k+1}(I_k)=S\,S$; and
+$I_m\not\conv I_n$ for $m\ne n$.
+\textup{(\lean{infBot\_fold}, \lean{infBot\_toothFold?\_lt}, \lean{infBot\_toothFold?\_eq},
+\lean{infBot\_pairwise\_not\_conv}.)}
+\end{proposition}
+
+\begin{proof}
+A term $g\,x$ with $\fold g=36$ is its own first stable frame, and $\fold(g\,x)=36$. So the teeth
+of $I_k$ are its arguments, read from the right. For $m<n$ the tooth $\tau_{m+1}$ is $S\,S$ for
+$I_m$ and $S$ for $I_n$, of blocks $1$ and $0$. Apply Theorem~\ref{thm:inv}. Lean states the
+teeth as blocks: $0$ at depths below $k$ and $1$ at depth~$k$.
+\end{proof}
+
+The proposition is an instance of the tooth lemma and no more: if $g$ and $g'$ have no head
+normal form and $g\,x\conv g'\,x'$, then $x\conv x'$. Any $g$ without head normal form therefore
+gives infinitely many classes $g\,x$, one for each class of $x$.
+
+\section{What is not proved}\label{sec:open}
+
+\begin{itemize}
+\item \emph{CT.} Theorem~\ref{cor:ct} needs both terms to have at most nine leaves. For a term
+with at most nine leaves and an arbitrary term, we prove nothing.
+\item \emph{Ten leaves.} We do not classify the terms with ten leaves without head normal form.
+\item \emph{A decision procedure.} Theorem~\ref{thm:classes} decides conversion among $151$
+terms by a table. It gives no bound, for other terms, on the steps to a common reduct or on the
+depth at which teeth differ; the first is what~\citep{s4} asks for.
+\item \emph{Teeth that are not computed.} Of the $65\cdot8$ computations behind
+Theorem~\ref{thm:classes}(a), $54$ return nothing within the fuel. The theorem does not need
+them, and we do not know what more fuel would return.
+\item \emph{Head runs.} We do not say which of the $65$ classes contain two terms whose head
+runs never meet.
+\end{itemize}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit},
+in \lean{Ski/WordProblemBot.lean} ($21$ theorems; Sections~\ref{sec:classes}
+and~\ref{sec:more}) and, for Theorem~\ref{thm:inv}, in \lean{Ski/ClassicOpen.lean} and
+\lean{Ski/ClassicOpen2.lean}.
+
+\begin{itemize}
+\item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
+research program, wrote the Lean modules and chose the terms and the family. The Claude Fable
+author wrote this paper from the Lean statements, and Theorem~\ref{cor:ct} with its proof. The
+Lean commits name only the human committer, so this rests on the sessions' own records.
+\item \emph{Statements.} Every numbered statement that names a Lean theorem was compared with
+its hypotheses and conclusion, not with its comments. In Lean the $r_i$ are
+\lean{botLe9Reps.getD i S} for $i<65$, counted from $0$; ``no head normal form'' is
+$\fold t=36$; and Theorem~\ref{thm:classes}(b) assumes at most nine leaves, not eight or nine.
+Proposition~\ref{prop:inf} is in Lean with blocks of teeth at fuel~$1$; that the teeth are the
+terms $S$ and $S\,S$ is by hand.
+\item \emph{Axioms and gate.} Every theorem of \lean{Ski/WordProblemBot.lean} is listed in the
+repository's \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}.
+The Claude Fable author built the package at commit \lean{\leancommit} and printed the axioms of
+\lean{botLe9\_exact\_conv\_partition}, \lean{botLe9\_reps\_pairwise\_not\_conv},
+\lean{size9\_four\_internal\_wstep\_merges}, \lean{canonDyn7\_pairwise\_not\_conv},
+\lean{infBot\_pairwise\_not\_conv}, \lean{infBot\_fold}, \lean{not\_conv\_of\_sigsDisjointB} and
+\lean{conv\_of\_convOfJoinB}; none uses an axiom other than those two.
+\item \emph{Computations.} Lean's kernel lists the terms with eight and nine leaves, evaluates
+the model on them, runs the $151$ pairs of reductions, and computes nested teeth with fuel~$25$
+on the $65$ terms and on the seven.
+\item \emph{Not in Lean.} Theorem~\ref{cor:ct} and its proof; the remark after
+Proposition~\ref{prop:inf}; the counts $151$, $61$, four, $54$ and the bounds three and two on
+the lists of positions, which the Claude Fable author evaluated from the Lean definitions
+outside the repository; that the two lists of terms have no repetitions, which it checked in the
+kernel outside the repository; and Table~\ref{tab:eight}, which it evaluated in the same way
+(the certificate checks these values without stating them).
+\item \emph{Not checked.} We did not compare the tooth lemma of~\citep{s6,s11} with the Lean
+theorem behind Theorem~\ref{thm:inv} beyond their statements. We did not read the literature
+outside this series, and we claim no statement here as new beyond the series.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

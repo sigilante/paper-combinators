@@ -66,12 +66,13 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{625b016}
+\newcommand{\leancommit}{91679ea}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremprime}{Theorem~15$\bm{'}$}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -107,7 +108,7 @@ eleven-leaf term has stages of $96\cdot2^m-4$ steps; each ends in a jump of $3$,
 in it exceeds $2$. In these three runs the differences of consecutive spine lengths are not
 eventually periodic. Every endless head run shows two consecutive spine lengths, so it takes at
 least two residues mod~$m$; for every $m\ge3$ a term with $2m+9$ leaves takes exactly two.
-Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. We do not show that eleven leaves are needed for stages of
+A ten-leaf term has stages of $120\cdot2^m-12$ steps. Section~\ref{sec:verif} lists the forms in which Lean~4 proves these statements, and the steps that remain by hand. We do not show that ten leaves are needed for stages of
 exponential length.
 \end{abstract}
 \maketitle
@@ -496,6 +497,28 @@ Sections~\ref{sec:w8} and~\ref{sec:w11} and in that of~\citep{s53} the stage len
 in the number of the stage; here the stage length plus $4$ doubles from stage to stage. We do not
 know what other rates occur.
 
+Eleven leaves are not needed for stages that double. Let
+$e_{10}=S\,S\,S\,(S\,(S\,(S\,(S\,S\,S))))\,S$, with ten leaves.
+
+\begin{theoremprime}[\lean{e10\_fold}, \lean{e10\_stage\_orb}, \lean{e10\_stage\_step},
+\lean{e10\_isSpike3\_iff}, \lean{e10\_not\_eventually\_periodic}]
+The term $e_{10}$ has no head normal form. Let $(t_n)$ be its head run, and let $\eta_0=54$,
+$\eta_{m+1}=\eta_m+120\cdot2^m-12$. Then $d_n=3$ exactly when $n=\eta_m$ for some $m$, and the
+sequence $(d_n^+)$ is not eventually periodic.
+\end{theoremprime}
+
+We do not rewrite the proof. In Lean it has the pattern of Theorem~\ref{thm:e11}, with terms
+$a'_0=S\,(S\,(S\,(S\,(S\,(S\,S\,S))))\,S)$, $a'_{m+1}=S\,(S\,a'_m\,(a'_m\,(S\,a'_m)))$ and
+$b'_m=a'_m\,(S\,a'_m)$: the term $t_{\eta_m+1}$ is $S\,a'_m\,b'_m\,a'_{m+1}$ applied to a list,
+and a stage takes it to the next in $120\cdot2^m-12$ steps, with jumps of at most $2$ before the
+last, which is~$3$. The first $55$ steps are a computation. So $\eta_m=120\cdot2^m-12m-66$; this
+closed form is by hand. The Lean statement for $e_{10}$ indexes a jump by the step it starts
+from, that for $e_{11}$ by the step it reaches. The two terms are not convertible
+(\lean{e10\_not\_conv\_e11}): the invariant of~\citep{s55} takes the values $31$ and $36$ on their
+second teeth. We do not show that ten leaves are needed; with eight leaves there are fifteen
+terms without head normal form and with nine there are $136$~\citep{s57}, and we have no theorem
+about their stages.
+
 \section{Two residues mod $m$}\label{sec:W}
 
 The three runs above each come from one term. Here we show that every endless run takes at least
@@ -621,7 +644,7 @@ no list of arguments makes the output of this observer constant
 \item \emph{Fewest leaves.} Only one number of leaves is shown least: eight, for a term without
 head normal form (Proposition~\ref{prop:seven}). For $m=3$ the $2m+9=15$ leaves of $W_3$ are not
 the fewest: the term of~\citep{s53} has twelve. For $m\ge4$ we do not know, and we do not show
-that eleven is the fewest for the properties of $w_{11}$ or of $e_{11}$.
+that eleven is the fewest for the property of $w_{11}$, or ten for that of $e_{10}$ and $e_{11}$.
 \item \emph{Periodicity for $W_m$.} We do not know whether the jumps of $W_m$ are eventually
 periodic.
 \item \emph{The beginnings of the runs.} The first $104$ steps of $w_8$, $19$ of $w_{11}$ and $10$
@@ -639,7 +662,7 @@ and~\ref{sec:w11}), \lean{Ski/SDynamicsGrowth.lean} ($64$ theorems; Sections~\re
 and~\ref{sec:W}), \lean{Ski/SpineConsecutive.lean} ($22$ theorems;
 Proposition~\ref{prop:two}, the link to~\citep{s18}, the closed forms, and the occurrence of both
 residues in Theorem~\ref{thm:W}) and \lean{Ski/SDynamicsSharp.lean} ($19$ theorems; the head runs
-of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run). The two theorems on conversion of the fifteen terms are in \lean{Ski/ClassicOpen2.lean}, by the same author.
+of Proposition~\ref{prop:seven}, the fifteen eight-leaf terms, and the jumps of $3$ of $e_{11}$ along the whole run), and in \lean{Ski/SDynamicsSuper.lean} ($22$ theorems; Theorem~15$'$), by the same author. The two theorems on conversion of the fifteen terms are in \lean{Ski/ClassicOpen2.lean}, by the same author.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
@@ -648,9 +671,9 @@ committer, so this attribution rests on the sessions' own records. The Claude Fa
 author wrote the third module and none of the others. It compared every numbered statement with the Lean statement. Proposition~\ref{prop:two} and the link to~\citep{s18} were found and proved by hand in review passes of the Claude Fable author, and then mechanized in the third module; the proof of the first sharpens that of \lean{FireUnbounded.spine\_len\_parity\_both}. The other
 proofs printed here were rewritten from a reading of the Lean proofs and redone by hand in
 review, not compared with the Lean proofs line by line.
-\item \emph{Axioms and gate.} Every theorem of the four modules is listed in the repository's
+\item \emph{Axioms and gate.} Every theorem of these modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
-Fable author built the package at commit \lean{\leancommit} and printed the axioms of eighteen of the $22$ theorems of the third module (at commit \lean{8cd6d01}, which \lean{\leancommit} contains), of nine of the fourth, of the two cited from \lean{Ski/ClassicOpen2.lean}, and of
+Fable author built the package at commit \lean{\leancommit} and printed the axioms of eighteen of the $22$ theorems of the third module (at commit \lean{8cd6d01}, which \lean{\leancommit} contains), of nine of the fourth, of seven of \lean{Ski/SDynamicsSuper.lean}, of the two cited from \lean{Ski/ClassicOpen2.lean}, and of
 \lean{min\_nonperiodic\_size\_eight}, \lean{w8\_stage\_step}, \lean{w11\_avoids\_mod5},
 \lean{w11\_not\_eventually\_periodic}, \lean{w11\_avoids\_mod5\_all\_residues},
 \lean{e11\_stage\_step}, \lean{e11\_exponential\_stage\_gaps}, \lean{e11\_not\_eventually\_periodic},

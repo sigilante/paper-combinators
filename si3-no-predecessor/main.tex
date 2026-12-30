@@ -339,6 +339,22 @@ variables $x$, $y$, $z$ \textup{(\lean{CubeInterior.no\_pair\_in\_SBWI})}: conve
 basis fixes the rightmost leaf of a term~\citep{si1}.
 \end{remark}
 
+\subsection*{What the results say together}
+
+Over $\{S,B,W,I\}$ there is a fixed-point combinator (Proposition~\ref{prop:has}(3)) and there
+are terms that raise a numeral as fast as a tower (Proposition~5$'$); and yet no term lowers a
+numeral, and none sends all numerals into a bounded set of values (Theorem~\ref{thm:floor},
+Corollary~\ref{cor:pred}). With $C$ in place of $W$ the second of these fails for one short term
+(Proposition~\ref{prop:C}(2)). So what this basis lacks for a test on a numeral is neither
+recursion nor growth. Our proof of the bound fails exactly at the rule of $C$, which lets an
+argument pass a term that contains the numeral (the paragraph after Proposition~\ref{prop:C}).
+
+Each clause above is the Lean theorem cited at its statement; this paragraph only sets them side
+by side, and it is not itself a Lean statement. It does not say two things. We exhibit over
+$\{S,B,C,I\}$ a term that sends every numeral to the same value, not a term that tells two
+numerals apart. And ``fails at the rule of $C$'' describes our proof; we do not prove that a
+basis with such a term must contain $C$ or a combinator that exchanges arguments.
+
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit}.
@@ -390,7 +406,7 @@ built the package at that commit and printed the axioms of \lean{exp\_sbi\_spec}
 and of \lean{raise\_ge\_tower} and \lean{tower2\_le\_lvl} (\lean{propext} and
 \lean{Quot.sound}). We read the statements of the first of these modules and not all of its
 proofs.
-\item \emph{Not in Lean.} That $I$ attains the bound, as a statement; a conversion version of
+\item \emph{Not in Lean.} The paragraph ``What the results say together'', which joins theorems by hand; that $I$ attains the bound, as a statement; a conversion version of
 the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
 conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit
 \lean{\confcommit}, not at \lean{\leancommit}.

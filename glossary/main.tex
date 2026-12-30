@@ -2625,8 +2625,8 @@ eleven-leaf term $w_{11}=S\,(S\,(S\,S)\,(S\,S))\,S\,(S\,(S\,S))\,S$ never has sp
 \end{entry}
 
 \begin{entry}{g:spine-jump}{spine-length jump $d_n$; stages with growing gaps}{2026-12-29}
-\src{S56, \S1, Lemma~1, Thms.~6, 9, 15}
-\lean{\texttt{SDynamicsMin.w8\_stage\_step}, \texttt{SDynamicsMin.w8\_not\_eventually\_periodic}, \texttt{SDynamicsGrowth.e11\_stage\_step}, \texttt{SDynamicsGrowth.e11\_not\_eventually\_periodic}}
+\src{S56, \S1, Lemma~1, Thms.~6, 9, 15, 15$'$}
+\lean{\texttt{SDynamicsMin.w8\_stage\_step}, \texttt{SDynamicsMin.w8\_not\_eventually\_periodic}, \texttt{SDynamicsGrowth.e11\_stage\_step}, \texttt{SDynamicsGrowth.e11\_not\_eventually\_periodic}, \texttt{SDynamicsSuper.e10\_isSpike3\_iff}}
 The jump at step $n$ of a head run is $d_n=\ell(t_{n+1})-\ell(t_n)$. If a value $v\ge1$ is taken at
 steps $\sigma_m$ and not at the $g_m-1$ steps after each, with $g_m>m$, then $(\max(d_n,0))$ is not
 eventually periodic. This holds for $w_8=S\,S\,S\,(S\,S)\,S\,S\,S$ (eight leaves, the fewest of a term

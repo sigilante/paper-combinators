@@ -2636,6 +2636,29 @@ $e_{11}$, whose stages take $96\cdot2^m-4$ steps and end in a jump of $3$. The L
 differences of natural numbers. \see{g:spine-length}, \see{g:stage}
 \end{entry}
 
+\begin{entry}{g:tooth-fold}{tooth fold; nested tooth; path}{2026-12-30}
+\src{S55, \S\S1, 3, 4}
+\lean{\texttt{ClassicOpen.toothFold?}, \texttt{ClassicOpen.toothFold?\_conv}, \texttt{A6Wall2Diag.treeToothFold?}, \texttt{ClassicOpen2.treeToothFold?\_conv}}
+For a term $u$ without head normal form, the fold (block, in the $38$-state model) of the tooth at
+depth $d$ of the spine of first stable splits of $u$. A \emph{path} $d_1,\dots,d_j$ takes the tooth
+at depth $d_1$, then the tooth at depth $d_2$ of that term, and so on: a nested tooth. Lean computes
+both with a bound on head steps (fuel) and proves that convertible terms give equal folds wherever
+both computations return (S55, Thms.~10 and~15). So different folds separate terms; equal folds, or
+a computation that does not return, decide nothing. If $p\,p\conv p$, every computed nested tooth of
+$p$ is convertible to $p$ and has fold $36$ (S55, Thm.~14), which excludes every term with at most
+ten leaves. S55 says ``first stable split'' for the first stable frame of S6, and counts depth from $0$: its tooth at depth $d$ is the $\tau_{d+1}$ of S11. \see{g:tooth},
+\see{g:a6-walls}
+\end{entry}
+
+\begin{entry}{g:a6-walls}{walls (of the pointwise fixed-point question)}{2026-12-30}
+\src{S55, \S1}
+Working label of S55 for three families of cases that S51 leaves for $f\,t\conv t$ in closed pure
+$S$: (1) $f\red S\,S\,y$ and the equations $t\conv S\,t\,v$; (2) ten blocks of $f$ for $t$ in
+block~$31$; (3) $t$ in block~$36$, with the diagonal $p\,p\conv p$. S51 does not use the word in this
+sense; its ``structural wall'' is one theorem on the diagonal. The case $t$ in block~$25$ is outside
+all three. \see{g:tooth-fold}
+\end{entry}
+
 \begin{entry}{g:spine-pair}{spine pair}{2026-11-28}
 \src{S15, \S4, Lemma~8}
 A pair $p\not\conv q$ of terms without an hnf with $\tau_n(p)\conv\tau_n(q)$ for all $n\ge1$: a

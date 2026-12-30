@@ -26,7 +26,7 @@
 %% 2026-12-30 (night): Ski/A6Wrap.lean (kiri, lean-ski #234; read and built at branch commit
 %%   d073a39, 2012 jobs) folded in: thm:w32 is now four blocks (no_S_St_w_v_w34, no_S_St_w_v_34),
 %%   no_fp_block21_y19/_y20, Wall 1 remark (blocks 10, 20 for normalizing y are S51's
-%%   no_fp_SS_hnf1_norm plus shape10_head/shape20_head; new: no_fp_SS_y10_r6, no_fp_SS_y20_r16),
+%%   no_fp_SS_hnf1_norm plus shape10_head/shape20_head; no_fp_SS_y10_r6 and no_fp_SS_y20_r16 are instances too: S r is normalizing there),
 %%   thm:period2 (block16/24_toothFold?_spec, block16/24_not_conv_of_sz_le_10).
 %%   #234 merged as 31c68e2 (A6Wrap.lean identical to d073a39); built there too.
 %% Paper-to-Lean map (gate Ski/Audit.lean):
@@ -243,9 +243,9 @@ $t\conv S\,t\,(S\,t\,(S\,t))$, which \lean{Ncfp.ncfp\_holes} rules out.
 Two more blocks are dead for normalizing $y$, by a theorem of~\citep{s51}: every term of
 block~$10$ or~$20$ has the form $S\,r$ (\lean{A6Wrap.shape10\_head}, \lean{A6Wrap.shape20\_head}),
 and~\citep{s51} excludes normalizing $y$ with a head normal form $S\,n$. Lean collects eleven
-blocks for normalizing $y$, namely $0,1,2,4,5,8,10,11,17,19,20$
-(\lean{A6Wrap.no\_fp\_SS\_dead\_y\_norm11}). Without the hypothesis two cases fall: if
-$f\red S\,S\,(S\,r)$ with $\fold r=6$ or $\fold r=16$, then $f$ has no pointwise fixed point
+blocks for normalizing $y$, namely $0,1,2,4,5,8,10,11,17,19,20$ (block~$3$ is in Theorem~\ref{thm:dead10})
+(\lean{A6Wrap.no\_fp\_SS\_dead\_y\_norm11}). In two cases the hypothesis holds by itself: if
+$\fold r=6$ or $\fold r=16$, then $S\,r$ is normalizing, so no $f\red S\,S\,(S\,r)$ has a pointwise fixed point
 (\lean{A6Wrap.no\_fp\_SS\_y10\_r6}, \lean{A6Wrap.no\_fp\_SS\_y20\_r16}); such $S\,r$ are in
 blocks~$10$ and~$20$.
 
@@ -515,10 +515,10 @@ with $u\conv t$.
 \begin{proof}[Proof structure]
 (1) If $\fold t=36$ and $t\conv t\,a\,b$, then every computed tooth fold of a term convertible
 to $t$ is $\fold b$ at even depth and $\fold a$ at odd depth
-(\lean{A6Wrap.period2\_toothFold?\_spec}); the two fixed-point equations have this form. (2) A
+(\lean{A6Wrap.period2\_toothFold?\_spec}); the two fixed-point equations give this form after $f\,t$ is reduced. (2) A
 term with at most seven leaves has a head normal form~\citep{s56}. For eight, nine and ten leaves
-the kernel checks, with fuel~$30$, that no term of block~$36$ has computed tooth folds
-$31,27,31,27$ or $31,12,31,12$ at depths $0$ to~$3$ (\lean{A6Wrap.b16\_24\_sz10CertB\_eq}).
+the kernel checks, with fuel~$30$, that for each term of block~$36$ and each of the two patterns
+$31,27,31,27$ and $31,12,31,12$, some tooth at depth $0$ to~$3$ is returned with a fold other than the pattern's (\lean{A6Wrap.b16\_24\_sz10CertB\_eq}); by~(1) the term is not convertible to~$t$.
 \end{proof}
 
 \subsection{The diagonal \texorpdfstring{$p\,p\conv p$}{p p = p}}\label{subsec:diag}
@@ -690,18 +690,18 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
 \item \emph{Axioms and gate.} Every theorem of the six modules is listed in the gate, which
   admits only \lean{propext} and \lean{Quot.sound}. The Claude Fable session built the package at
   commit \lean{\leancommit} and printed the axioms of thirty-seven theorems, at least one behind each
-  row of Table~\ref{tab:map} except those of Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}. None of the thirty-seven uses an
+  row of Table~\ref{tab:map} except the two rows of \lean{A6Walls} for Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}. None of the thirty-seven uses an
   axiom other than \lean{propext} and \lean{Quot.sound}.
 \item \emph{Computations.} Finite tables and runs are evaluated by Lean's kernel: the
   certificates on the $38\times38$ table, the sixteen entries of Table~\ref{tab:canon}, and, for
-  Theorem~\ref{thm:nested}, nested teeth on every term of block~$36$ with eight, nine or ten leaves, and for Theorem~\ref{thm:period2} the first four teeth of the same terms.
+  Theorem~\ref{thm:nested}, nested teeth on every term of block~$36$ with eight, nine or ten leaves, and for Theorem~\ref{thm:period2} at most the first four teeth of the same terms.
 \item \emph{Not in Lean.} The counts of pairs for blocks~$14$ and~$21$ are upper bounds in the
   certificates (``at most these pairs''). That $W_8$ and $X_T$ are in block~$36$ is in Lean in another module (they are two of the fifteen terms of \lean{SDynamicsSharp.bot8Terms\_eq\_filter}). That the terms
   named for blocks~$14$, $15$, $16$ and~$24$ are in those blocks, and that the three terms after
   Theorem~\ref{thm:norm} are in block~$30$ are table evaluations that the Claude Fable session
   ran in Lean outside the repository, as it did the instance $w_{12}$ of
   Corollary~\ref{cor:self}. The sentence after Theorem~\ref{thm:blk16_24} and
-  Corollary~\ref{cor:self} are drawn by hand from the theorems cited.
+  Corollary~\ref{cor:self} are drawn by hand from the theorems cited, as is the clause on blocks~$10$ and~$20$ in Section~\ref{sec:open}(b).
 \item \emph{Not read.} The descents behind Theorems~\ref{thm:tower}, \ref{thm:blk29_12}, \ref{thm:norm}, \ref{thm:blk21_12}
   and~\ref{thm:w32}, about $3{,}600$ lines of Lean in all, were not re-derived by hand; a reviewing session read some of them for structure, and neither author
   session read them line by line. What we print about those of Theorems~\ref{thm:tower}, \ref{thm:blk29_12} and~\ref{thm:blk21_12} is the Gemini author's

@@ -12,6 +12,8 @@
 %%                     no_bounded_test_in_SBWI (iterator atom; Lean's proof has its own second clause)
 %%   prop:has ........ WeakBases.churchSBI_spec; CubeInterior.succ_sbi_spec, add_sbi_spec,
 %%                     mul_sbi_spec, Theta_sbi_spec
+%%   Proposition 5' ... SI6Power.exp_sbi_spec, powSelf_sbi_spec, tower2_sbi_spec (at \growcommit)
+%%                     part (4): SI3Raise.raise_inBasis_SI, raise_spec, raise_ge_tower, tower2_le_lvl, lvl_one
 %%   prop:C .......... SI3Decidability.absorb_sbci_spec, church_absorb_spec, no_absorb_in_SBWI;
 %%                     ChurchFloor.one_sbci_steps, one_sbci_spec
 %%   rem:pair ........ CubeInterior.no_pair_in_SBWI
@@ -46,8 +48,11 @@
 \newcommand{\leancommit}{d0644e8}
 %% A later lean-ski commit (master), which has confluence of the basis calculus and the conversion versions.
 \newcommand{\confcommit}{c45f3ce}
+%% The lean-ski commit with Ski/SI6Power.lean (kiri, #245, merged as 27a0517) and Ski/SI3Raise.lean (skiadj, #247, merged as 1d5ec04; built there, 2025 jobs).
+\newcommand{\growcommit}{1d5ec04}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem*{propositiongrow}{Proposition~5$\bm{'}$}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -85,7 +90,7 @@ $F\,\num n\,f\,x$ reduce to $f^{n-1}\,x$, and no such $F$ sends every $\num n$, 
 and $x$, to some $f^k\,x$ with $k$ below a fixed bound.
 The proof marks the numeral, gives each term a weight, and keeps one invariant: a subterm that
 contains the marked numeral is never applied to a term of weight zero. With $C$ the invariant
-fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. The theorem and its
+fails, and $B\,B\,(C\,I\,I)\,\num n\,f\,x$ reduces to $f\,x$ for every $n$. Numerals can be raised, however: over $\{S,B,I\}$ alone $\num m\,\num n$ iterates $n^m$ times, $S\,I\,I\,\num n$ iterates $n^n$ times, and one term sends every $\num m$ with $m\ge2$ to at least $\tau_m$ iterations, where $\tau_0=2$ and $\tau_{k+1}=\tau_k^{\tau_k}$. The theorem and its
 corollary, and the reductions stated here, are checked in Lean~4.
 \end{abstract}
 \maketitle
@@ -259,6 +264,47 @@ f\,(S\,I\,I\,A\,f)$, and $S\,I\,I\,A\to I\,A\,(I\,A)\red A\,A$.
 So $\{S,B,I\}$ has numerals, the three operations and a fixed-point combinator, and by
 Theorem~\ref{thm:floor} even $\{S,B,W,I\}$ has no term that lowers a numeral.
 
+The basis cannot lower a numeral, but it raises one fast. Let $\tau_0=2$ and
+$\tau_{k+1}=\tau_k^{\tau_k}$, so that $\tau_1=4$ and $\tau_2=256$.
+
+\begin{propositiongrow}
+For all terms $f$, $x$ and all $m,n\ge 1$, by steps of $S$, $B$ and $I$:
+\begin{enumerate}
+\item $\num m\,\num n\,f\,x\red f^{\,n^m}\,x$ \textup{(\lean{SI6Power.exp\_sbi\_spec})};
+\item $S\,I\,I\,\num n\,f\,x\red f^{\,n^n}\,x$ \textup{(\lean{powSelf\_sbi\_spec})};
+\item $\num m\,(S\,I\,I)\,\num 2\,f\,x\red f^{\,\tau_m}\,x$ \textup{(\lean{tower2\_sbi\_spec})}.
+\item Let $R=S\,(S\,I\,(S\,S\,I))\,I$, a term over $\{S,I\}$, and for $m\ge1$ let
+$\lambda_0=m$ and $\lambda_{j+1}=(\lambda_j^{\,m})^{\lambda_j^{\,m}}$. Then
+$R\,\num m\,f\,x\red f^{\,\lambda_m}\,x$, and $\lambda_m\ge\tau_m$ for $m\ge2$; for $m=1$,
+$\lambda_1=1$ \textup{(\lean{SI3Raise.raise\_inBasis\_SI}, \lean{raise\_spec}, \lean{tower2\_le\_lvl}, \lean{raise\_ge\_tower}, \lean{lvl\_one})}.
+\end{enumerate}
+\end{propositiongrow}
+
+\begin{proof}
+Let $c$ be a term and $N\ge1$ with $c\,g\,y\red g^N\,y$ for all terms $g$, $y$. Then
+$c^m\,f\,x\red f^{\,N^m}\,x$ for all $f$, $x$ and $m\ge0$, where $c^m\,f$ is $c$ applied $m$
+times to $f$: for $m=0$ this is $f\,x$, and
+$c\,(c^m\,f)\,x\red(c^m\,f)^N\,x$, to which the case of $m$ applies $N$ times, from the inside
+out. (1) By Proposition~\ref{prop:has}(1), $\num m\,\num n\,f\red\num n^m\,f$; take $c=\num n$
+and $N=n$. (2) $S\,I\,I\,c\to I\,c\,(I\,c)\red c\,c$, and (1) with $m=n$. (3) By
+Proposition~\ref{prop:has}(1), $\num m\,(S\,I\,I)\,\num 2\red(S\,I\,I)^m\,\num 2$. Let
+$c_0=\num 2$ and $c_{k+1}=S\,I\,I\,c_k$. By induction $c_k\,g\,y\red g^{\tau_k}\,y$ for all $g$,
+$y$: $c_{k+1}\,g\,y\red c_k\,c_k\,g\,y\red c_k^{\tau_k}\,g\,y$, and the claim above, with $c=c_k$ and $N=m=\tau_k$, gives
+$g^{\,\tau_k^{\tau_k}}\,y$.
+(4) Say that $c$ acts as $N$ if $c\,g\,y\red g^N\,y$ for all $g$, $y$. By the claim above, if
+$a$ acts as $N$ and $b$ as $M$ then $a\,b$ acts as $M^N$. Now
+$R\,c\to S\,I\,(S\,S\,I)\,c\,(I\,c)\to I\,c\,(S\,S\,I\,c)\,(I\,c)\red c\,(S\,S\,I\,c)\,c$, and
+$S\,S\,I\,c\,q\to S\,c\,(I\,c)\,q\to c\,q\,(I\,c\,q)\to c\,q\,(c\,q)$. Let $c=\num m$. If $q$ acts
+as $Q$, then $c\,q$ acts as $Q^m$ and $S\,S\,I\,c\,q$ as $(Q^m)^{Q^m}$. So
+$(S\,S\,I\,c)^j\,c$ acts as $\lambda_j$, by induction on $j$, and
+$R\,c\red c\,(S\,S\,I\,c)\,c\red(S\,S\,I\,c)^m\,c$ by Proposition~\ref{prop:has}(1). Last,
+$\tau_j\le\lambda_j$ for $m\ge2$ by induction: $\tau_0=2\le m$, and if $\tau\le\lambda$ then
+$\tau^\tau\le\lambda^\lambda\le(\lambda^m)^{\lambda^m}$.
+\end{proof}
+
+Part~(1) is the classical exponentiation of numerals by application, and none of parts (1)--(3) is new as arithmetic; what we record
+is that they need no combinator beyond $S$, $B$ and $I$. In (3) the numeral that is raised is $\num 2$, by the term $\num m\,(S\,I\,I)$, which depends on $m$; in (4) one term raises every numeral from $\num 2$ on. The term $R$ contains no $B$; the numerals from $\num 2$ on do, and the reduction uses the rule of $B$. We made no search of the literature for $R$.
+
 \begin{proposition}\label{prop:C}
 \begin{enumerate}
 \item No term $F$ over $\{S,B,W,I\}$ has $F\,x\,y\red x\,I\,y$ for distinct variables $x$, $y$
@@ -299,14 +345,14 @@ The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean
 Theorem~\ref{thm:floor}, its corollary, Lemma~\ref{lem:marks} and the last reduction of
 Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box} and the rest of Proposition~\ref{prop:C} are in
 \lean{Ski/SI3Decidability.lean}, and Proposition~\ref{prop:has} and Remark~\ref{rem:pair} in
-\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}.
+\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}. Proposition~5$'$ is in two more modules, \lean{Ski/SI6Power.lean} and \lean{Ski/SI3Raise.lean}, at a later commit, and the conversion versions are in two more; see below.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author wrote the other three modules,
 \lean{WeakBases}, \lean{CubeInterior} and \lean{SI3Decidability}, in a separate session of this
 research program. They hold the black-box bound of
 Remark~\ref{rem:box}, property \textup{(P)} in the two forms used there and in
-Proposition~\ref{prop:C}(1), and the terms of Section~\ref{sec:has} other than
+Proposition~\ref{prop:C}(1), and the terms of Section~\ref{sec:has} other than those of Proposition~5$'$, for which see below, and
 $B\,B\,(C\,I\,I)$. The commits to these name only the human committer, so the attribution rests
 on the program's records. The Claude Fable author wrote \lean{ChurchFloor} and this paper. What
 is new in \lean{ChurchFloor} is the marking of the numeral terms, the weight, and
@@ -327,6 +373,23 @@ $J$, with its own step relation, and $n$ is a parameter of that relation.
 printed in the remark is on paper only. For Proposition~\ref{prop:C}(1), Lean uses \textup{(P)}
 with $x$ as the mark, as printed, stated as an invariant of its own and not as an instance of
 Lemma~\ref{lem:marks}.
+\item \emph{Proposition~5$'$.} It was added after the first version of this paper. Parts
+(1)--(3) are in \lean{Ski/SI6Power.lean} ($11$ theorems), by the Google Gemini 4 Neon author,
+and part~(4) in \lean{Ski/SI3Raise.lean} ($15$ theorems), by the Claude Fable author; both are
+at the later commit \lean{\growcommit} of \lean{master}, and every theorem of both is in the
+gate. In Lean part~(3) reads: for every $m$,
+\lean{churchSBI}~$m$ applied to \lean{powSelf\_sbi}, \lean{churchSBI}~$1$, $f$ and $x$ reduces
+to $f^{\,\lean{tower2}\,(m+1)}\,x$, with \lean{tower2}~$0=2$; in part~(4), $\lambda_j$ is
+\lean{lvl}~$m$~$j$, and the inequality is \lean{tower2\_le\_lvl}. The term $R$ and its two
+reductions were proposed by a reviewing session of the Claude Fable author, which had the bound
+by hand; the module was written after it. The proof of (1)--(3) printed here was written
+from the Lean statements and follows the Lean lemmas \lean{iterApp\_churchSBI} and
+\lean{churchSBI\_powSelf\_step}; that of (4) follows the second module. The Claude Fable author
+built the package at that commit and printed the axioms of \lean{exp\_sbi\_spec},
+\lean{powSelf\_sbi\_spec}, \lean{tower2\_sbi\_spec} and \lean{raise\_spec} (\lean{propext} only)
+and of \lean{raise\_ge\_tower} and \lean{tower2\_le\_lvl} (\lean{propext} and
+\lean{Quot.sound}). We read the statements of the first of these modules and not all of its
+proofs.
 \item \emph{Not in Lean.} That $I$ attains the bound, as a statement; a conversion version of
 the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
 conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit

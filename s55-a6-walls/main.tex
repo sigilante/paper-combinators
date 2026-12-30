@@ -29,7 +29,7 @@
 %%   branch commit 444853e, 2025 jobs): thm:w32 is now THREE blocks (no_S_St_w_v_w25, no_S_St_w_v_35); block 21
 %%   restricted by the block of y (no_fp_block21_restricts_y).  NOT used: no_fp_block14_restricts_to_80 (it is
 %%   A6Walls.block14_exact without "fold t = 31") and diag_fp_not_conv_e9/e10 (instances of
-%%   ClassicOpen2.diag_fp_not_conv_of_sz_le_10).  \leancommit to become 7b183bd after a build there.
+%%   ClassicOpen2.diag_fp_not_conv_of_sz_le_10).  \leancommit is now 0f55f7e.
 %% 2026-12-30 (night): Ski/A6Wrap.lean (kiri, lean-ski #234; read and built at branch commit
 %%   d073a39, 2012 jobs) folded in: thm:w32 is now four blocks (no_S_St_w_v_w34, no_S_St_w_v_34),
 %%   no_fp_block21_y19/_y20, Wall 1 remark (blocks 10, 20 for normalizing y are S51's
@@ -164,8 +164,8 @@ shape, on which nothing here bears (Section~\ref{sec:open}). The rest we group i
   up to $\conv$, terms of block~$36$.
 \end{itemize}
 
-The Lean~4 theorems are in six modules of~\citep{leanski}: \lean{Ski.A6Walls},
-\lean{Ski.ClassicOpen}, \lean{Ski.A6Close2}, \lean{Ski.A6Wall2Diag}, \lean{Ski.ClassicOpen2} and \lean{Ski.A6Wrap}. The current version
+The Lean~4 theorems are in eight modules of~\citep{leanski}: \lean{Ski.A6Walls},
+\lean{Ski.ClassicOpen}, \lean{Ski.A6Close2}, \lean{Ski.A6Wall2Diag}, \lean{Ski.ClassicOpen2}, \lean{Ski.A6Wrap}, \lean{Ski.A6Wall2Close} and \lean{Ski.A6W30Close}. The current version
 of~\citep{s51} already states, without proof and with the same Lean names,
 Theorems~\ref{thm:tower}, \ref{thm:blk14_29} and~\ref{thm:dead10} and the statements about
 spines in Theorem~\ref{thm:blk16_24}; we repeat them because later theorems, or
@@ -349,7 +349,7 @@ $t\not\conv S\,(S\,t\,w)\,v$.
 This contains both parts of Theorem~\ref{thm:blk21_12}. Lean reaches it in steps: the first
 theorem leaves eight blocks, Theorem~\ref{thm:blk21_12} removes $12$ and $27$, and four further
 descents remove $22$, $34$, $25$ and $30$. We have not read these descents by hand. More cases of
-block~$21$ fall with it: $S\,(S\,S)\,x$ has no pointwise fixed point if $x\red S\,S\,y$ with $\beta\,(\fold y)\,31\notin\{30,31,36\}$ (\lean{A6Wall2Close.no\_fp\_block21\_2\_12\_of\_not30\_31\_36}); by an evaluation of the table of $\beta$ these are the nine blocks $\fold y\in\{0,1,4,5,10,11,13,19,20\}$. A fixed point with $f$ in block~$21$ has $f=S\,(S\,S)\,x$ with $\fold x=12$ and $x\red S\,S\,y$ for some $y$ with $\beta\,(\fold y)\,31\in\{31,36\}$ (\lean{A6Wall2Close.no\_fp\_block21\_restricts\_y}, \lean{A6W30Close.no\_fp\_block21\_restricts\_y\_31\_36}); by the same evaluation this excludes three more blocks, $2$, $8$ and $17$, and leaves $26$. Earlier modules had three of these cases:
+block~$21$ fall with it: $S\,(S\,S)\,x$ has no pointwise fixed point if $x\red S\,S\,y$ with $\beta\,(\fold y)\,31\notin\{30,31,36\}$ (\lean{A6Wall2Close.no\_fp\_block21\_2\_12\_of\_not30\_31\_36}); by an evaluation of the table of $\beta$ these are the nine blocks $\fold y\in\{0,1,4,5,10,11,13,19,20\}$. A fixed point with $f$ in block~$21$ has $f=S\,(S\,S)\,x$ with $\fold x=12$ and $x\red S\,S\,y$ for some $y$ with $\beta\,(\fold y)\,31\in\{31,36\}$ (\lean{A6Wall2Close.no\_fp\_block21\_restricts\_y}, \lean{A6W30Close.no\_fp\_block21\_restricts\_y\_31\_36}); by the same evaluation this excludes three more blocks, $2$, $8$ and $17$, and leaves $26$ (the block of $y$ depends only on $x$, by the Church--Rosser property). Earlier modules had three of these cases:
 $x\red S\,S\,(S\,(S\,(S\,S)))$, whose $y$ is in block~$4$, and $x\red S\,S\,y$ with $\fold y=19$ or $\fold y=20$
 (\lean{ClassicOpen2.no\_fp\_block21\_y4}, \lean{A6Wrap.no\_fp\_block21\_y19},
 \lean{A6Wrap.no\_fp\_block21\_y20}); such $x$ are in block~$12$.
@@ -686,7 +686,7 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
   research program, wrote the eight modules and the first version of this paper. A Claude Fable
   session of the program revised the paper against the Lean statements and added
   Theorems~\ref{thm:norm}, \ref{thm:w32}, \ref{thm:period2}, \ref{thm:nested} and~\ref{thm:treeconv} and Corollary~\ref{cor:self} from
-  the last three modules. The Lean commits name only the human committer, so this rests on the sessions'
+  \lean{A6Wall2Diag}, \lean{ClassicOpen2} and \lean{A6Wrap}, and later the blocks $25$ and $30$ of Theorem~\ref{thm:w32} from the two modules added last. The Lean commits name only the human committer, so this rests on the sessions'
   own records.
 \item \emph{Statements.} Every numbered theorem was compared with the hypotheses and conclusion
   of the Lean theorems named, not with their comments. The Lean names say more than the
@@ -698,8 +698,8 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
   returns one at every depth.
 \item \emph{Axioms and gate.} Every theorem of the eight modules is listed in the gate, which
   admits only \lean{propext} and \lean{Quot.sound}. The Claude Fable session built the package at
-  commit \lean{\leancommit} and printed the axioms of thirty-seven theorems, at least one behind each
-  row of Table~\ref{tab:map} except the two rows of \lean{A6Walls} for Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}; for the two modules added last it printed those of the six theorems named in Table~\ref{tab:map} other than \lean{no\_S\_St\_w\_v\_w25}. None of these uses an
+  commit \lean{\leancommit}. At earlier commits, the last of them \lean{31c68e2}, it had printed the axioms of thirty-seven theorems, at least one behind each
+  row of Table~\ref{tab:map} except the two rows of \lean{A6Walls} for Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}; at \lean{\leancommit} it printed, in addition, those of six theorems of the two modules added last (those named in Table~\ref{tab:map} other than \lean{no\_S\_St\_w\_v\_w25}), and a reviewing session printed those of every Lean name in Table~\ref{tab:map}. None of these uses an
   axiom other than \lean{propext} and \lean{Quot.sound}.
 \item \emph{Computations.} Finite tables and runs are evaluated by Lean's kernel: the
   certificates on the $38\times38$ table, the sixteen entries of Table~\ref{tab:canon}, and, for
@@ -711,9 +711,9 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
   ran in Lean outside the repository, as it did the instance $w_{12}$ of
   Corollary~\ref{cor:self}. The sentence after Theorem~\ref{thm:blk16_24} and
   Corollary~\ref{cor:self} are drawn by hand from the theorems cited, as is the clause on blocks~$10$ and~$20$ in Section~\ref{sec:open}(b).
-\item \emph{The two modules added last.} \lean{Ski/A6Wall2Close.lean} and \lean{Ski/A6W30Close.lean} came after the first versions of this paper; from them we take the blocks $25$ and $30$ of Theorem~\ref{thm:w32} and the restriction on $y$ in block~$21$, and we read their statements, not their proofs. The lists of blocks of $y$ are evaluations of the table $\beta$ that the Claude Fable session ran in Lean outside the repository. Two further theorems of the first of these modules are not used here because they repeat earlier ones: its theorem on block~$14$ is Theorem~\ref{thm:blk14_29}(1) without $\fold t=31$, and its two theorems on diagonal fixed points are instances of Theorem~\ref{thm:nested}.
+\item \emph{The two modules added last.} \lean{Ski/A6Wall2Close.lean} and \lean{Ski/A6W30Close.lean} came after the first versions of this paper; from them we take the blocks $25$ and $30$ of Theorem~\ref{thm:w32} and the restriction on $y$ in block~$21$, and we read their statements, not their proofs. The lists of blocks of $y$ are evaluations of the table $\beta$ that the Claude Fable session ran in Lean outside the repository. Further theorems of the first of these modules are not used here because they repeat earlier ones: its theorems on four pairs of block~$21$ are contained in Theorem~\ref{thm:blk21_12}; its theorem on block~$14$ is Theorem~\ref{thm:blk14_29}(1) without $\fold t=31$, and its two theorems on diagonal fixed points are instances of Theorem~\ref{thm:nested}(2).
 \item \emph{Not read.} The descents behind Theorems~\ref{thm:tower}, \ref{thm:blk29_12}, \ref{thm:norm}, \ref{thm:blk21_12}
-  and~\ref{thm:w32}, about $3{,}600$ lines of Lean in all, were not re-derived by hand; a reviewing session read some of them for structure, and neither author
+  and~\ref{thm:w32}, about $5{,}100$ lines of Lean in all, were not re-derived by hand; a reviewing session read some of them for structure, not those for blocks $25$ and $30$, and neither author
   session read them line by line. What we print about those of Theorems~\ref{thm:tower}, \ref{thm:blk29_12} and~\ref{thm:blk21_12} is the Gemini author's
   description, which a reviewing session found to agree with the Lean for the first two. We did not read the literature outside this series, and we claim no statement
   here as new beyond the series.

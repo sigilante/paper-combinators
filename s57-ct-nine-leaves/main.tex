@@ -1,6 +1,6 @@
 %% S57: the converse of the tooth lemma for terms with at most nine leaves; UPDATED 2026-12-30 to ten
 %%   leaves: Ski/WordProblemBot10.lean (kiri; lean-ski #239, master 02d03d8) and Ski/CtTen.lean (skiadj;
-%%   local branch skiadj/ct-ten-2, b4d9f22).  \leancommit MUST become the master commit containing CtTen.
+%%   lean-ski #241, merged as 4e1896d; built there by skiadj, 2020 jobs).
 %%   thm:ten = botLe10_reps_pairwise_not_conv, botLe10_exact_conv_partition + CtTen.mem_botLe10List;
 %%   cor:ct(b) = CtTen.ct_ten; thm:seven now canonDyn8_pairwise_not_conv; second family infExp.
 %% DRAFT 2026-12-30 (skiadj).  Neutral amsart shell, as S1--S56.
@@ -38,7 +38,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{91679ea}
+\newcommand{\leancommit}{4e1896d}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -411,7 +411,7 @@ eight or nine. Proposition~\ref{prop:inf} is in Lean with blocks of teeth at fue
 teeth are the terms $S$ and $S\,S$ is by hand.
 \item \emph{Axioms and gate.} Every theorem of \lean{Ski/WordProblemBot.lean} and of
 \lean{Ski/CtNine.lean} is listed in the repository's \lean{\#audit\_clean} gate, which admits
-only \lean{propext} and \lean{Quot.sound}. The Claude Fable author built the package at the tree of \lean{\leancommit} and printed
+only \lean{propext} and \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and printed
 the axioms of \lean{ct\_nine}, \lean{spineTooth?\_eq\_tooth},
 \lean{botLe9\_exact\_conv\_partition}, \lean{botLe9\_reps\_pairwise\_not\_conv},
 \lean{size9\_four\_internal\_wstep\_merges}, \lean{canonDyn7\_pairwise\_not\_conv},

@@ -13,8 +13,8 @@
 %%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
 %%   fig:spiral ....... spiral_fig.py from terms.txt (terms printed from Lean: evalSF; astSF of S S S S S S S S)
 %% NOT Lean statements: every attribution; the comparison with the no-quotation theorems; "What is not proved".
-%% The calculus is Jay and Given-Wilson's (JSL 2011).  Read 2027-01-01 from the UTS repository copy: abstract, start of
-%%   Section 1, Theorem 3.2, Section 4 through Theorem 4.4.  Rules compared with the Lean module: they agree.
+%% The calculus is Jay and Given-Wilson's (JSL 2011).  Read 2027-01-01 from the UTS repository copy: abstract, start of Section 1,
+%%   parts of Section 2 (definitions, Thm 2.3), start of Section 3, Thm 3.2 and remark, Section 4 through Thm 4.4.  Rules compared: they agree.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -69,7 +69,7 @@ terms without a step are exactly those built from $S$, $F$ and their partial app
 such terms. The combinators $K$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable.
 Reduction is confluent, so normal forms are unique. One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity, and the two are not convertible. One term decides
 whether two normal terms are the same. One term sends every normal term to its quotation, and
-another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$ and the definability of the equality of normal terms are theirs, and we claim none of the mathematics as new; what
+another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$ the definability of the equality of normal terms and, up to conversion, the existence of a quoting term for normal terms are theirs, and we claim none of the mathematics as new; what
 we contribute is the mechanization, which uses no axiom beyond propositional extensionality, and
 none at all for most of the statements. Each statement names the Lean theorems it rests on, and
 Section~\ref{sec:verif} gives the table and says what was read.
@@ -83,15 +83,15 @@ Section~\ref{sec:verif} gives the table and says what was read.
 
 In combinatory logic with $S$ and $K$ a term cannot inspect the structure of its argument: it
 can only apply it. Jay and Given-Wilson~\citep{jgw11} add a combinator $F$ that can. Their
-$SF$-calculus defines the equality of normal forms and, more generally, pattern-matching
-functions on them, not all of which $S$ and $K$ define. This paper reports a Lean~4
+$SF$-calculus defines the equality of normal forms and, more generally, the pattern-matching
+functions whose patterns are normal forms, not all of which $S$ and $K$ define. This paper reports a Lean~4
 development~\citep{leanski} of part of that calculus. One of the authors wrote the development,
 and another wrote the paper from the statements of its theorems; Section~\ref{sec:verif} says
 what that means.
 
-We claim none of the mathematics as new. We read part of~\citep{jgw11}, in the copy held by the authors' university repository: its abstract, the opening of its Section~1, the definitions of truth, falsehood, the fixed-point combinator, symbolic functions and representation in its Section~2, the statement of its Theorem~2.3, its Theorem~3.2 with the remark that follows it, and its Section~4 through Theorem~4.4. We did not read the rest. Their rules are those of the Lean module, and their six factorable forms are its two atoms and four compounds. That paper proves that reduction is confluent (Theorem~4.2); it says that all normal forms are partially applied operators and that these are the factorable forms (Section~1 and Lemma~4.1), which is the content of Theorem~\ref{thm:sfnorm} below, though not in its inductive form; it sets $K=F\,F$ and $I=S\,K\,K$, takes $K$ and $K\,I$ for truth and falsehood, and uses a fixed-point combinator; $B$, $C$ and $W$ are not named in the parts we read, and follow from the combinatory completeness it states as Theorem~2.3. It opens with the pair $S\,K\,K$, $S\,K\,S$ and the remark that a computable function tells them apart; it shows that factorization of $SK$-combinators is not representable in the $SK$-calculus (Theorem~3.2); it defines a term \emph{equal} for the equality of normal forms, with the answers $K$ and $K\,I$ (Theorem~4.3); and it states that every symbolic computation restricted to normal forms is representable (Theorem~4.4).
+We claim none of the mathematics as new. We read part of~\citep{jgw11}, in the copy held by the authors' university repository: its abstract, the opening of its Section~1, the definitions of truth, falsehood, symbolic functions and representation and the mention of a fixed-point combinator in its Section~2, the statement of its Theorem~2.3, the definition of symbolic computation that opens its Section~3, its Theorem~3.2 with the remark that follows it, and its Section~4 through Theorem~4.4. We did not read the rest. Their rules are those of the Lean module, and their six factorable forms are its two atoms and four compounds. That paper proves that reduction is confluent (Theorem~4.2); it says that all normal forms are partially applied operators and that these are the factorable forms (Section~1 and Lemma~4.1), from which Theorem~\ref{thm:sfnorm} below follows by induction on the term, though the equivalence itself is not stated there; it sets $K=F\,F$ and $I=S\,K\,K$, takes $K$ and $K\,I$ for truth and falsehood, and uses a fixed-point combinator; $B$, $C$ and $W$ are not named in the parts we read, and follow from the combinatory completeness it states as Theorem~2.3. It opens with the pair $S\,K\,K$, $S\,K\,S$ and the remark that a computable function tells them apart; it shows that factorization of $SK$-combinators is not representable in the $SK$-calculus (Theorem~3.2); it defines a term \emph{equal} for the equality of normal forms, with the answers $K$ and $K\,I$ (Theorem~4.3); and it states that every symbolic computation restricted to normal forms is representable (Theorem~4.4).
 
-We found no explicit quoting term or unquoter there. The proof of its Theorem~4.4 says how the encoding of a normal argument is obtained, by factoring it and testing the atoms, and that theorem gives a term $Q$ with $Q\,M$ convertible to the quotation of $M$ for normal $M$, representation being defined there by equality; Theorem~\ref{thm:sfquote}(1) below gives a reduction, for an explicit term. Its Section~3 already remarks that the encoding of a combinator is not representable by an $SK$-combinator.
+We found no explicit quoting term or unquoter there. The proof of its Theorem~4.4 says how the encoding of a normal argument is obtained, by factoring it and testing the atoms, and that theorem gives a term $Q$ with $Q\,M$ convertible to the quotation of $M$ for normal $M$, representation being defined there by equality; Theorem~\ref{thm:sfquote}(1) below gives a reduction, for an explicit term. Its Section~3 already remarks that encoding a combinator onto the tape of a Turing machine, as a list of operators, is not representable by an $SK$-combinator.
 
 Theorem~\ref{thm:sfquote} needs a word. For $S$, $K$, $I$ no term computes the quotation of~\citep{davis-si}; for $\{S,B,I\}$ and $\{S,B,C,I\}$ none computes an encoding whose values at $B\,I\,I$ and $I$ have non-joinable $\lambda$-translations~\citep{si10}.
 The proofs use two different normal terms with joinable $\lambda$-translations:
@@ -133,7 +133,7 @@ Two terms are \emph{convertible} if they are related by the equivalence generate
 \end{theoremconf}
 
 Part~(1) is Theorem~4.2 of~\citep{jgw11}, proved there from orthogonality of the rules; the Lean
-proof uses parallel reduction and complete developments, as its definitions \lean{SFPar} and \lean{sfdev} and its comments show; we did not read it.
+proof uses parallel reduction and complete developments, as its definitions \lean{SFPar} and \lean{sfdev} and its comments show; the author who wrote this paper did not read it.
 
 \begin{proposition}[definability]\label{prop:sfdef}
 Let $K=F\,F$, $I=S\,K\,K$, $B=S\,(K\,S)\,K$ and $C=S\,(B\,B\,S)\,(K\,K)$. There are terms $W$ and $\Theta$ of the $SF$-calculus
@@ -234,7 +234,7 @@ Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
-\lean{master}, in two modules: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions) and \lean{Ski/SFConfluence.lean} ($41$ and $7$). The first
+\lean{master}, in two modules: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions) and \lean{Ski/SFConfluence.lean} ($41$ and $7$), counting inductive types as definitions. The first
 module imports nothing else from the repository. Table~\ref{tab:map} maps the statements to them.
 
 \begin{table}[t]
@@ -275,7 +275,7 @@ Prop.~5$'$ & \lean{not\_sfconv\_true\_false}, \lean{not\_sfconv\_SKS\_SKK}, \lea
   Theorem~\ref{thm:sfquote} as breaking the theorems that no term computes a quotation. That is
   not a Lean statement, and we do not assert it: see the paragraph on Theorem~\ref{thm:sfquote} in
   Section~\ref{sec:intro}.
-\item \emph{Proofs.} We read no proof in either module.
+\item \emph{Proofs.} The author who wrote this paper read no proof in either module. A reviewing session read the proofs in \lean{Ski/SFConfluence.lean} and compared the statements of both modules with the paper.
 \item \emph{Axioms and gate.} Every theorem and definition of the first module is listed in the
   repository's \lean{\#audit\_clean} gate ($109$ names), which admits only \lean{propext} and
   \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and
@@ -287,7 +287,7 @@ Prop.~5$'$ & \lean{not\_sfconv\_true\_false}, \lean{not\_sfconv\_SKS\_SKK}, \lea
   the first version of this paper; it imports the first module only. ``Convertible'' is Lean's
   \lean{SFConv}, the reflexive, symmetric and transitive closure of the step relation. In
   Proposition~5$'$ the terms are Lean's \lean{eqSF}, \lean{quoteSF}, \lean{evalSF} and, for
-  $\delta$, \lean{diagQuoteSF}. We read its statements and not its proofs. The Claude Fable
+  $\delta$, \lean{diagQuoteSF}. The Claude Fable
   author built the package with it and printed the axioms of the thirteen theorems cited from it: the eight on
   conversion and the confluence theorem use \lean{propext} only, and \lean{diagQuoteSF\_spec},
   \lean{evalSF\_diagQuoteSF\_spec}, \lean{selfQuoteSF\_spec} and \lean{evalFP\_sf\_spec} use
@@ -297,7 +297,7 @@ Prop.~5$'$ & \lean{not\_sfconv\_true\_false}, \lean{not\_sfconv\_SKS\_SKK}, \lea
   Section~\ref{sec:open}; the figure, which is drawn by a script from terms printed from Lean and checked only against that printout; and every attribution.
 \item \emph{Literature.} The Claude Fable author read the parts of~\citep{jgw11} listed in
   Section~\ref{sec:intro}, in the copy from the authors' university repository, which may differ
-  from the journal's; the attributions to its Theorems~3.2, 4.2, 4.3 and~4.4 are from that
+  from the journal's; the attributions to its Theorems~2.3, 3.2, 4.2, 4.3 and~4.4 and its Lemma~4.1 are from that
   reading. The rest was not read. The rules and factorable forms of its Section~4
   were compared with \lean{SFStep}, \lean{SFAtom} and \lean{SFCompound}: they agree. That no quoting term or
   unquoter appears there rests on a text search of the whole copy, not on a reading. We did not

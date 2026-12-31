@@ -60,8 +60,8 @@ quoting terms over these four and recovering them. A quotation $\q M$ of each su
 closed $\LI$-term, and one closed $\LI$-term $E$ recovers every $M$ from it: $E\,\q M$ reduces
 to $M$, whether or not $M$ has a normal form. The usual encodings select one handler and discard
 the others; here the handlers that are not selected are applied to $I$ three times, which turns
-each into $I$. No term computes the quotation, for this or for any encoding that tells
-$B\,I\,I$ from $I$. We also record that no term over $\{S,B,W,I\}$ selects one of its arguments,
+each into $I$. No $\lambda$-term computes this quotation, and no combinator term computes any encoding into combinator terms that tells
+$B\,I\,I$ from $I$. We also record that no term over $\{S,B,W,I\}$ returns the first of two arguments,
 and say why this does not separate that set from $\{S,B,C,I\}$. Self-interpreters and the
 impossibility of quotation are classical; what we contribute is the quotation without erasing
 and the mechanization. Each statement names the Lean theorems it rests on, and
@@ -79,8 +79,8 @@ term of the calculus, an \emph{unquoter} (often called a self-interpreter):
 $E\,\q M$ is convertible to $M$. For the $\lambda$-calculus such pairs are
 classical~\citep{barendregt91,mogensen92}, and their usual encodings select one of several
 handlers and discard the others. For $S$, $K$ and $I$ a paper of this program gives an
-interpreter and an unquoter and proves that no term computes its quotation~\citep{davis-si};
-both are mechanized~\citep{simech}.
+interpreter and an unquoter, and shows that no term computes its quotation~\citep{davis-si};
+the interpreter and the unquoter are mechanized in~\citep{simech}.
 
 This paper asks what remains when nothing may be erased. The combinators $S$, $B$, $C$, $I$
 generate the closed terms of the $\LI$-calculus~\citep{si9}. We give a quotation of the terms
@@ -88,14 +88,13 @@ over these four into closed $\LI$-terms and an unquoter that is a closed $\LI$-t
 (Theorems~\ref{thm:quote} and~\ref{thm:unquote}). A handler that is not selected cannot be
 discarded; the encoding applies it to three copies of $I$, which turns each of the five
 handlers into $I$. We then record what cannot be done: no term computes the quotation
-(Theorems~\ref{thm:noquote} and~\ref{thm:noquoteL}), for the reason that holds in every
-calculus with a conversion relation, namely that $B\,I\,I$ and $I$ are convertible as functions
-and have different quotations.
+(Theorems~\ref{thm:noquote} and~\ref{thm:noquoteL}). The reason is that $B\,I\,I$ and $I$
+are different normal combinator terms whose $\lambda$-translations are joinable, while their
+quotations are not.
 
 A companion paper~\citep{sfmech} reports the mechanization of the $SF$-calculus of Jay and
 Given-Wilson~\citep{jgw11}, where a combinator that inspects the syntax of its argument makes
-quotation of normal terms definable. That does not contradict the theorems here, which are about
-terms compared up to conversion.
+quotation of normal terms definable. That does not contradict the theorems here: their proofs translate the calculus into the $\lambda$-calculus, where $B\,I\,I$ and $I$ become joinable, and the factorization combinator separates terms, such as $S\,K\,S$ and $S\,K\,K$, that act alike.
 
 \section{Setting}\label{sec:setting}
 
@@ -188,17 +187,17 @@ Let $x$, $y$ be distinct variables, and take the rules of $S$, $B$, $W$ and $I$.
 \lean{no\_ast\_destructor\_in\_SBWI}.)}
 \end{proposition}
 
-Parts (2) and (3) are cases of (1). In Lean the terms $t$, $D$, $t_0$, $t_1$, $q$ are arbitrary
+Part~(2) is a case of (1), and so is the statement of (3) for $v_3$; for $v_0$, $v_1$, $v_2$ identify $v_3$ with the variable in question. Lean proves (3) directly. In Lean the terms $t$, $D$, $t_0$, $t_1$, $q$ are arbitrary
 combinator terms; they may contain variables and the constants $C$, $T$, $J$, which have no
 rule here.
 
 \begin{remark}\label{rem:allbases}
-Proposition~\ref{prop:proj} does not separate $\{S,B,W,I\}$ from $\{S,B,C,I\}$. For reduction,
-and for $t$ over the subset, part~(1) holds for every subset of the seven: no rule drops an
-argument, so $t\,x\,y$ does not reduce to $x$ (\lean{WeakBases.no\_K\_in\_nonerasing},
-in~\citep{si1}). What $\{S,B,C,I\}$ has and $\{S,B,W,I\}$ lacks is not selection but the
-absorption that the quotation above uses: over $\{S,B,C,I\}$ the term $C\,I\,I$ sends $x$, $y$
-to $x\,I\,y$, and over $\{S,B,W,I\}$ no term does~\citep{si3}. We do not prove here that no
+Proposition~\ref{prop:proj} does not separate $\{S,B,W,I\}$ from $\{S,B,C,I\}$. Part~(1)
+holds for every subset of the seven: by confluence a term convertible to the variable $x$ reduces to it, and no rule drops an
+argument, so every reduct of $t\,x\,y$ contains $y$. For reduction and $t$ over the subset this is \lean{WeakBases.no\_K\_in\_nonerasing}
+of~\citep{si1}; the form for conversion and arbitrary $t$ is by hand. What $\{S,B,C,I\}$ has and $\{S,B,W,I\}$ lacks is not selection but
+absorption of the kind the quotation uses: over $\{S,B,C,I\}$ the term $C\,I\,I$, applied to $x$ and $y$, reduces
+to $x\,I\,y$, and no term over $\{S,B,W,I\}$ does~\citep{si3} (one copy of $I$; the quotation uses three). We do not prove here that no
 quotation with an unquoter exists over $\{S,B,W,I\}$.
 \end{remark}
 
@@ -216,9 +215,9 @@ No $\lambda$-term $Q$ has $Q\,\tr M\join\q M$ for every term $M$ over $\{S,B,C,I
 \end{theorem}
 
 The reason is the same in both: $B\,I\,I$ and $I$ are different normal combinator terms, and
-$\tr{(B\,I\,I)}\red\tr I$ (\lean{trBTerm\_BII\_steps\_I}), so a term applied to them gives
-joinable results, while their quotations are not joinable. For $S$, $K$ and $I$ the same
-argument with $S\,K\,S$ and $S\,K\,K$ is in~\citep{davis-si}.
+$\tr{(B\,I\,I)}\red\tr I$ (\lean{trBTerm\_BII\_steps\_I}), so the translations of $Q\,(B\,I\,I)$ and $Q\,I$ are
+joinable, while the translated encodings are not: by hypothesis in Theorem~\ref{thm:noquote}, and by \lean{quoteSBCI\_BII\_not\_conv\_I} in Theorem~\ref{thm:noquoteL}. For $S$, $K$ and $I$ the result is in~\citep{davis-si}, by a related
+argument with the terms $S\,K\,X$; its Lean proof, \lean{no\_quote} in \lean{Ski/Quote.lean}, uses $S\,K\,S$ and $S\,K\,K$ in the way used here.
 
 \section{What is not proved}\label{sec:open}
 
@@ -226,8 +225,8 @@ argument with $S\,K\,S$ and $S\,K\,K$ is in~\citep{davis-si}.
 \item We do not prove that $\{S,B,W,I\}$ has no quotation with an unquoter
   (Remark~\ref{rem:allbases}).
 \item The unquoter recovers a term; it is not shown to compute a normal form.
-\item Theorem~\ref{thm:noquote} needs its hypothesis on the encoding; a constant encoding is
-  computed by a constant term.
+\item Theorem~\ref{thm:noquote} needs its hypothesis on the encoding: the identity encoding $e(M)=M$ is
+  computed by $I$. No Lean theorem here covers a general encoding into $\lambda$-terms; Theorem~\ref{thm:noquoteL} is about the displayed quotation.
 \item We do not prove that the quotation is the smallest of its kind, or compare it with other
   encodings.
 \end{itemize}
@@ -252,7 +251,7 @@ Thm.~\ref{thm:quote} & \lean{quoteSBCI\_closed\_lamI}, \lean{quoteSBCI\_inj} & e
 Thm.~\ref{thm:unquote} & \lean{evalSBCI\_closed\_lamI}, \lean{evalSBCI\_spec} & exact (reduction)\\
 Cor.~\ref{cor:unquote} & \lean{evalComb\_SBCI\_exists}, \lean{evalX22\_exists} & exact (joinability)\\
 Prop.~\ref{prop:proj} & \lean{no\_first\_proj\_in\_SBWI}, \lean{no\_tag\_dispatch\_in\_SBWI}, \lean{no\_ast\_destructor\_in\_SBWI} & exact, for fixed variables\\
-Rem.~\ref{rem:allbases} & \lean{WeakBases.no\_K\_in\_nonerasing}; \citep{si3} & cited; the comparison is by hand\\
+Rem.~\ref{rem:allbases} & \lean{WeakBases.no\_K\_in\_nonerasing}, \lean{SI3Decidability.absorb\_sbci\_spec}, \lean{SI3Decidability.no\_absorb\_in\_SBWI} & cited; the comparison is by hand\\
 Thm.~\ref{thm:noquote} & \lean{no\_quote\_SBI\_general}, \lean{no\_quote\_SBCI\_general} & exact\\
 Thm.~\ref{thm:noquoteL} & \lean{no\_quote\_lamI\_quoteSBCI} & exact\\
 \bottomrule
@@ -269,13 +268,13 @@ Thm.~\ref{thm:noquoteL} & \lean{no\_quote\_lamI\_quoteSBCI} & exact\\
   main differences between the paper's words and Lean's are these. (i) ``Joinable'' is Lean's
   \lean{LConv}; ``convertible'' for combinator terms is \lean{BConv}. (ii) The displayed
   quotation is Lean's \lean{quoteSBCI} written with names; Lean uses de~Bruijn indices, and on
-  constants other than the four it returns $\q I$, a case the theorems exclude. (iii) In
+  variables and on constants other than the four it returns $\q I$, a case the theorems exclude. (iii) In
   Proposition~\ref{prop:proj} Lean fixes the variables by number.
 \item \emph{A comment that says more than the theorems.} The Lean comments describe
   Proposition~\ref{prop:proj} as fixing $C$ as a threshold. That is not a Lean statement, and we
   do not assert it: see Remark~\ref{rem:allbases}.
 \item \emph{Proofs.} We read no proof in the module. The sentences that say how a result
-  follows (after Corollary~\ref{cor:unquote}; ``Parts (2) and (3) are cases of (1)''; the
+  follows (after Corollary~\ref{cor:unquote}; the sentence after Proposition~\ref{prop:proj}; the
   paragraph after Theorem~\ref{thm:noquoteL}) come from the statements and from the lemma names
   cited there.
 \item \emph{Axioms and gate.} Every theorem and definition of the module is listed in the

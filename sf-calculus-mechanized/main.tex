@@ -58,7 +58,7 @@ terms without a step are exactly those built from $S$, $F$ and their partial app
 such terms. The combinators $K$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable.
 One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity. One term decides
 whether two normal terms are the same. One term sends every normal term to its quotation, and
-another recovers every term, normal or not, from its quotation. The mathematics is theirs; what
+another recovers every term, normal or not, from its quotation. We claim none of the mathematics as new; what
 we contribute is the mechanization, which uses no axiom beyond propositional extensionality, and
 none at all for most of the statements. Each statement names the Lean theorems it rests on, and
 Section~\ref{sec:verif} gives the table and says what was read.
@@ -82,11 +82,11 @@ We claim none of the mathematics as new. We did not read~\citep{jgw11} beyond it
 we do not say which of the statements below are printed there and in what form; the equality of
 normal forms is named in the abstract.
 
-The last theorem needs a word. For $S$, $K$ and $I$, and for combinators that do not erase, no
-term of the calculus computes a quotation of its argument~\citep{davis-si,si10}. Those theorems
-compare terms up to conversion, and a quotation does not respect conversion. They are not
-contradicted here. In the $SF$-calculus the quoting term is applied to normal terms only, and
-$F$ sees their syntax; for terms that are not normal Theorem~\ref{thm:sfquote}(1) says nothing.
+The last theorem needs a word. For $S$, $K$, $I$, and for $\{S,B,I\}$ and $\{S,B,C,I\}$, no
+term computes a quotation of its argument~\citep{davis-si,si10}, even if the argument is normal: two
+different normal terms have joinable $\lambda$-translations, so no term of those calculi can treat them differently. That argument
+fails here because $F$ sees syntax: Proposition~\ref{prop:sks} separates two such terms. The restriction to normal terms in
+Theorem~\ref{thm:sfquote}(1) is a different matter: $F$ acts only on atoms and compounds.
 
 \section{The calculus and its normal terms}\label{sec:sf}
 
@@ -108,7 +108,7 @@ $y$ are normal, so are $S\,x$, $S\,x\,y$, $F\,x$ and $F\,x\,y$.
 \end{theorem}
 
 \begin{proposition}[definability]\label{prop:sfdef}
-With $K=F\,F$ and $I=S\,K\,K$ there are terms $B$, $C$, $W$ and $\Theta$ of the $SF$-calculus
+Let $K=F\,F$, $I=S\,K\,K$, $B=S\,(K\,S)\,K$ and $C=S\,(B\,B\,S)\,(K\,K)$. There are terms $W$ and $\Theta$ of the $SF$-calculus
 such that, for all terms $x$, $y$, $z$, $f$,
 \begin{gather*}
 K\,x\,y\red x,\quad I\,x\red x,\quad B\,x\,y\,z\red x\,(y\,z),\\
@@ -135,8 +135,8 @@ $\mathit{eq}\,M\,N\red\mathsf f$ otherwise.
 \textup{(\lean{SFReify.eqSF\_spec}.)}
 \end{theorem}
 
-Lean defines a quotation $\q M$ of every term $M$ of the $SF$-calculus by recursion on $M$
-(\lean{astSF}), with one term for each atom and a pairing for application.
+The quotation $\q M$ of a term $M$ of the $SF$-calculus is defined by $\q S=B\,K\,K$, $\q F=K\,K$ and
+$\q{M\,N}=K\,(K\,(C\,(C\,I\,\q M)\,\q N))$ (\lean{astSF}). So $\q S\,s\,f\,a\red s$, $\q F\,s\,f\,a\red f$ and $\q{M\,N}\,s\,f\,a\red a\,\q M\,\q N$ for all terms $s$, $f$, $a$ (\lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}), and the map $M\mapsto\q M$ is injective (\lean{astSF\_inj}).
 
 \begin{theorem}[quoting and unquoting]\label{thm:sfquote}
 There are terms $\mathit{quote}$ and $\mathit{eval}$ of the $SF$-calculus such that
@@ -149,14 +149,14 @@ There are terms $\mathit{quote}$ and $\mathit{eval}$ of the $SF$-calculus such t
 \end{theorem}
 
 Part~(1) is stated for normal $M$ only: applied to a term that is not normal, $\mathit{quote}$
-need not return its quotation, and no statement here says what it does. Part~(2) has no such
+is not claimed to return its quotation, and no statement here says what it does. Part~(2) has no such
 restriction.
 
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
 \item We do not prove that the $SF$-calculus is confluent, and no statement here uses
-  conversion. Jay and Given-Wilson prove confluence~\citep{jgw11}.
+  conversion. We did not read~\citep{jgw11} and do not report what it proves about confluence.
 \item We do not prove that $F$ is not definable from $S$ and $K$, nor their general theorem on
   pattern-matching functions.
 \item The unquoter recovers a term; it is not shown to compute a normal form.
@@ -182,6 +182,7 @@ Thm.~\ref{thm:sfnorm} & \lean{sfNorm\_iff\_normal} & exact\\
 Prop.~\ref{prop:sfdef} & \lean{K\_sf\_steps}, \lean{I\_sf\_steps}, \lean{B\_sf\_steps}, \lean{C\_sf\_steps}, \lean{W\_sf\_steps}, \lean{Theta\_sf\_steps} & exact, for explicit terms\\
 Prop.~\ref{prop:sks} & \lean{SKS\_sf\_ext}, \lean{I\_sf\_steps}, \lean{discSKS\_sep} & exact, for an explicit term\\
 Thm.~\ref{thm:eq} & \lean{eqSF\_spec} & exact, for an explicit term\\
+Quotation & \lean{astSF}, \lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}, \lean{astSF\_inj} & exact\\
 Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} & exact, for explicit terms\\
 \bottomrule
 \end{tabular}
@@ -211,7 +212,7 @@ Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF
   \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and
   printed the axioms of seven theorems. \lean{sfNorm\_iff\_normal}, \lean{discSKS\_sep},
   \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} and
-  \lean{Theta\_sf\_steps} use no axiom, and \lean{eqSF\_spec} uses \lean{propext} only.
+  \lean{Theta\_sf\_steps} use no axiom, and \lean{eqSF\_spec} uses \lean{propext} only. A reviewing session printed the axioms of every theorem cited in this paper: none for all but \lean{eqSF\_spec} and \lean{astSF\_inj}, which use \lean{propext} only.
 \item \emph{Not in Lean.} The last paragraph of Section~\ref{sec:intro};
   Section~\ref{sec:open}; and every attribution.
 \item \emph{Literature.} We saw the abstract of~\citep{jgw11} and did not read the paper. The

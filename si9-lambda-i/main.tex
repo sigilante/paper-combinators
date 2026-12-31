@@ -1,0 +1,467 @@
+%% SI9: the lambda-I calculus, mechanized.  Ninth paper of the SI-series.
+%% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell, as the S-series.
+%% Sources: lean-ski master 0ab1fd0 (the three modules unchanged since de29114; CubeReify added by #255): Ski/LamIBasis.lean (kiri, #251), Ski/LamIFpBohm.lean (kiri, #252),
+%%   Ski/LamIConservation.lean (kiri, #254).  Built by skiadj at de29114 (2038 jobs).
+%% PAPER -> LEAN (binders read by skiadj; proofs NOT read except where the paper prints one):
+%%   thm:closure ...... LamIBasis.isLamI_steps
+%%   thm:bcwi ......... LamIBasis.lamI_complete_BCWI  (REDUCTION)
+%%   cor:ji ........... LamIBasis.lamI_complete_JI, CubeReify.lamI_complete_SBCI (joinability)
+%%   thm:one .......... LamIBasis.single_combinator_lamI_complete, single_combinator_lamI_complete_X25,
+%%                      lamX22_closed_lamI, lamX25_closed_lamI, lamX22_size, lamX25_size
+%%   thm:noI .......... LamIBasis.no_I_from_SBCWTJ
+%%   thm:craig ........ LamIBasis.no_proper_single_lamI_basis
+%%   thm:sep .......... LamIFpBohm.lamI_bohm_sep_church, bohmSepD_iff_gt, bohmSepD_closed_lamI
+%%   thm:wnalg ........ LamIFpBohm.no_finite_wn_algebra_lamI
+%%   thm:hnfalg ....... LamIFpBohm.church_numerals_inf_hnf_sep, no_finite_hnf_algebra_of_SBI, _SBI, _SBCI
+%%   prop:lark ........ LamIFpBohm.no_vx_app_y_in_SI, no_L_in_SI
+%%   thm:consB ........ LamIConservation.bwn_iff_bsn, bsn_bstep_back
+%%   thm:consL ........ LamIConservation.lamI_wn_iff_sn, lsn_lstep_back_lamI, lamI_subterm_wn
+%%   cor:solv ......... LamIConservation.lamI_solvable_implies_sn
+%%   prop:hOmega ...... hOmega_closed_lamI, hOmega_is_hnf, hOmega_lamK_solvable, hOmega_not_wn, hOmega_not_lamI_solvable
+%%   prop:K ........... LamIConservation.wn_not_sn_with_K
+%% NOT Lean statements: rem:beh (behavioural form; proved by a
+%%   reviewing session in scratch Lean, not in the repository); the eta example C T; the extension of v;
+%%   every attribution; Section "What is not proved".
+%% LITERATURE, how far read: see the Verification section.  Broda-Damas 1997 was read in full for SI1;
+%%   nothing else was read in full.  REVIEWS: Wizard and Grammarian on 69477d6, Witchhunter on d316893, all applied.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{0ab1fd0}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\join}{\downarrow}
+\newcommand{\num}[1]{\overline{#1}}
+\newcommand{\LI}{\lambda I}
+
+\title[The $\lambda I$-calculus, mechanized]{The $\bm{\lambda I}$-Calculus, Mechanized: Bases, a
+One-Point Basis, Separation of Numerals, and Conservation}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The $\LI$-calculus is the $\lambda$-calculus in which every abstraction binds a variable that
+occurs. We report Lean~4 proofs, with no axiom beyond propositional extensionality and quotient
+soundness, of statements about it in three groups. Most of the mathematics is classical. What we
+contribute is the mechanization; the introduction names the sources we know. First, bases. Write $I$,
+$B$, $C$, $W$, $S$, $T$, $J$ for the usual closed terms. Every closed $\LI$-term is a reduct of a
+term built by application from $B$, $C$, $W$ and $I$, and has a common reduct with one built from
+$J$ and $I$, and with one built from the single term $\lambda f.\,f\,J\,I\,I$. No term built from
+$S$, $B$, $C$, $W$, $T$ and $J$ reduces to $I$. No proper combinator that is a $\LI$-term
+generates both $I$ and $J$; this is a form of a theorem of Craig. Second, numerals. For
+$1\le m<n$ a closed $\LI$-term sends $\num m$ to $\lambda x.\,x\,x$ and $\num n$ to $I$. No
+finite algebra decides which closed $\LI$-terms have a normal form. For combinators with their
+rules, no finite algebra decides head normal forms over any set of these seven that contains
+$S$, $B$ and $I$. Third, conservation. A $\LI$-term has a normal form if and only if it is
+strongly normalizing, and the same holds for terms over the seven combinators with the rules of
+any subset; with $K$ it fails. Each statement names the Lean theorems it rests on, and
+Section~\ref{sec:verif} gives the table and says what was read.
+\end{abstract}
+
+\keywords{lambda-I calculus, combinatory logic, one-point basis, Craig's theorem, conservation theorem, Church numerals, Lean~4}
+\subjclass[2020]{03B40, 68V15}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Church's $\LI$-calculus~\citep{church41} allows $\lambda x.N$ only when $x$ occurs free in $N$.
+The earlier papers of this series study the combinator $S$ together with combinators whose rules
+keep every argument~\citep{si1}; the $\LI$-calculus is the $\lambda$-calculus of such
+combinators. This paper records what a Lean~4 development~\citep{leanski} proves about it. One
+of the authors wrote the development, and another wrote the paper from the statements of the
+Lean theorems; Section~\ref{sec:verif} says what that means.
+
+Most of these results are old.
+\begin{itemize}
+\item That $\{J,I\}$ generates the $\LI$-calculus is due to Rosser~\citep{rosser35}; sets such
+  as $\{B,C,W,I\}$ are classical~\citep{curryfeys,barendregt84}; that $\{S,B,C,I\}$ is a basis is an instance of~\citep[Thms.~3.7, 5.4]{broda-damas}, as noted in~\citep{si1}.
+\item One-point bases are classical. We recall that a term that packs $K$ and $S$ into one is
+  in~\citep{barendregt84}; constructions of one-point bases are
+  in~\citep{fokker92,goldberg04}. Our $\lambda f.\,f\,J\,I\,I$ follows that pattern.
+\item Craig's theorem has several parts. One says that a combination of proper combinators,
+  none of which is a selector, is not a selector~\citep[Thm.~3.2(1)]{broda-damas}; another, that
+  a basis for combinatory logic that consists of proper combinators has at least two
+  elements~\citep{curryfeys,bellot85}. Theorems~\ref{thm:noI} and~\ref{thm:craig} are forms of
+  these for $\beta$-reduction of $\lambda$-terms.
+\item The conservation theorem for $\LI$, that a term with a normal form is strongly
+  normalizing, is Church's~\citep{church41,barendregt84}.
+\end{itemize}
+We attribute none of the other statements, and we claim none of the statements as new
+mathematics. In particular we know no source that prints a one-point basis for the
+$\LI$-calculus, and we do not claim it as new: our search was short (Section~\ref{sec:verif}),
+and it is easy given the classical results. We claim that Lean checks the statements below,
+constructively, in one development. Section~\ref{sec:verif} lists the exceptions and the places
+where our wording differs from Lean's.
+
+\section{Setting}\label{sec:setting}
+
+Terms are $\lambda$-terms with de~Bruijn indices; we write them with names. A step $t\to u$
+contracts one $\beta$-redex at any position, and $\red$ is the reflexive and transitive closure.
+There is no $\eta$. A term is \emph{normal} if it has no step, and \emph{has a normal form} if
+it reduces to a normal term. Two terms are \emph{joinable}, $t\join u$, if they have a common
+reduct. Reduction is confluent (\lean{Lam.lsteps\_confluent}), so joinability is transitive
+(\lean{LamIBasis.LConv.trans}). The Lean statements use joinability, and so do we.
+
+A term is a \emph{$\LI$-term} if in each of its subterms $\lambda x.N$ the variable $x$ occurs
+free in $N$. We use the closed $\LI$-terms
+\begin{gather*}
+I=\lambda x.x,\quad B=\lambda xyz.\,x\,(y\,z),\quad C=\lambda xyz.\,x\,z\,y,\quad
+W=\lambda xy.\,x\,y\,y,\\
+S=\lambda xyz.\,x\,z\,(y\,z),\quad T=\lambda xy.\,y\,x,\quad
+J=\lambda xyzw.\,x\,y\,(x\,w\,z),
+\end{gather*}
+the term $\Delta=\lambda x.\,x\,x$, and the numerals $\num n=\lambda fx.\,f^n\,x$ for $n\ge0$;
+$\num n$ is a $\LI$-term for $n\ge1$, and $\num 0$ is not. The term $K=\lambda xy.\,x$ is not a
+$\LI$-term.
+
+For a set $G$ of terms, a term is \emph{over $G$} if it is built from members of $G$ by
+application alone. The set $G$ \emph{generates} a term $t$ if some term over $G$ is joinable
+with $t$, and $G$ is a \emph{basis} if it generates every closed $\LI$-term.
+
+\begin{theorem}[closure]\label{thm:closure}
+If $t$ is a $\LI$-term and $t\red u$, then $u$ is a $\LI$-term.
+\textup{(\lean{LamIBasis.isLamI\_steps}.)}
+\end{theorem}
+
+\section{Bases}\label{sec:bases}
+
+\begin{theorem}[$\{B,C,W,I\}$]\label{thm:bcwi}
+For every closed $\LI$-term $t$ there is a term $e$ over $\{B,C,W,I\}$ with $e\red t$.
+\textup{(\lean{LamIBasis.lamI\_complete\_BCWI}.)}
+\end{theorem}
+
+The conclusion is reduction to $t$ itself: the Lean proof translates $t$ by bracket abstraction
+and shows that the translation reduces back to $t$ by $\beta$-steps alone. For the other sets
+the Lean statements give joinability.
+
+\begin{corollary}[$\{J,I\}$ and $\{S,B,C,I\}$]\label{cor:ji}
+The sets $\{J,I\}$ and $\{S,B,C,I\}$ are bases.
+\end{corollary}
+
+\begin{proof}
+For $\{J,I\}$ this is \lean{LamIBasis.lamI\_complete\_JI}, and for $\{S,B,C,I\}$ it is
+\lean{CubeReify.lamI\_complete\_SBCI}, which Lean proves from the first and from \lean{gen\_JI\_to\_SBCI}: every term over $\{J,I\}$ is joinable with a term
+over $\{S,B,C,I\}$.
+\end{proof}
+
+\begin{theorem}[a one-point basis]\label{thm:one}
+Let $X=\lambda f.\,f\,J\,I\,I$. It is a closed $\LI$-term with $22$ nodes, counting variable
+occurrences, applications and abstractions, and $\{X\}$ is a basis. The term
+$X'=\lambda f.\,f\,J\,T\,I$, with $25$ nodes, is also a closed $\LI$-term, and $\{X'\}$ is a
+basis.
+\textup{(\lean{LamIBasis.single\_combinator\_lamI\_complete},
+\lean{single\_combinator\_lamI\_complete\_X25}, \lean{lamX22\_closed\_lamI},
+\lean{lamX25\_closed\_lamI}, \lean{lamX22\_size}, \lean{lamX25\_size}.)}
+\end{theorem}
+
+In Lean this follows from Corollary~\ref{cor:ji} and two explicit terms over $\{X\}$, one
+reducing to $I$ and one to $J$. We did not search for a smaller term, and we do not claim that
+$22$ is least.
+
+\begin{theorem}[no $I$ without $I$]\label{thm:noI}
+The set $\{S,B,C,W,T,J\}$ does not generate $I$.
+\textup{(\lean{LamIBasis.no\_I\_from\_SBCWTJ}.)}
+\end{theorem}
+
+A \emph{proper combinator} is a closed term $\lambda x_1\cdots x_n.\,N$ with $n\ge1$ in which $N$
+contains no abstraction.
+
+\begin{theorem}[a form of Craig's theorem]\label{thm:craig}
+Let $P$ be a proper combinator that is a $\LI$-term. Then there are no terms $e$ and $e'$ over
+$\{P\}$ with $e\join I$ and $e'\join J$. In particular $\{P\}$ is not a basis.
+\textup{(\lean{LamIBasis.no\_proper\_single\_lamI\_basis}; the last sentence is immediate and is
+not a Lean statement.)}
+\end{theorem}
+
+\begin{proof}
+Call a term \emph{guarded} if no subterm of it has the form $\lambda x.\,y$ with $y$ a variable.
+Guarded terms are closed under application. They are closed under $\beta$-steps: let
+$(\lambda x.N)\,a\to N[x:=a]$ be contracted inside a guarded term. Since $\lambda x.N$ is
+guarded, $N$ is not a variable, so $N$ is an application or an abstraction, and so is
+$N[x:=a]$. Hence if the redex was the body of an abstraction, the new body is still not a
+variable. The same argument applies to the body of every abstraction inside $N$, and the
+abstractions in the copies of $a$ are at most renamed. The term $I=\lambda x.x$ is normal and
+not guarded, so no guarded term is joinable with $I$. This gives Theorem~\ref{thm:noI}: the six
+combinators are guarded.
+
+Let $P=\lambda x_1\cdots x_n.\,N$. If $N$ is an application, then $P$ is guarded, and $\{P\}$
+does not generate $I$. If $N$ is a variable, then, $P$ being a closed $\LI$-term, $n=1$ and
+$P=I$; a term over $\{I\}$ reduces to $I$ and is not joinable with $J$, since $I$ and $J$ are
+normal and differ.
+\end{proof}
+
+The proof shows more: if $P\ne I$, then $\{P\}$ does not generate $I$. Theorem~\ref{thm:one}
+shows that the restriction to proper combinators is needed: the body of $X$ contains the
+abstractions $J$ and $I$.
+
+\begin{remark}\label{rem:beh}
+``Generates $I$'' means: some term $e$ over the set is joinable with $\lambda x.x$. For a closed
+term $e$ this is the same as $e\,x\red x$ for a variable $x$: such a reduction must contract a
+redex $e'\,x$ with $e\red e'=\lambda y.b$, and then $b\red y$, so $e\red\lambda y.y$. So
+Theorem~\ref{thm:noI} also says that no term over its set behaves as the identity, and the sentence after the proof of Theorem~\ref{thm:craig} says the same of $\{P\}$ when $P\ne I$. For these sets, which contain no selector, this is the form of~\citep[Thm.~3.2(1)]{broda-damas}. Theorem~\ref{thm:craig} itself does not say it: $P=I$ is allowed there, and $\{I\}$ generates $I$. The
+equivalence of the two readings of ``generates $I$'' is not in the repository; a reviewing session proved it in Lean outside it.
+\end{remark}
+
+\section{Numerals, and algebras that decide normal forms}\label{sec:num}
+
+\begin{theorem}[separating numerals]\label{thm:sep}
+\begin{enumerate}
+\item For $1\le m<n$ there is a closed $\LI$-term $E$ with $E\,\num m\red\Delta$ and
+  $E\,\num n\red I$.
+\item For every $m\ge0$ there is a closed $\LI$-term $D_m$ such that for every $k\ge0$ the term
+  $D_m\,\num k$ has a normal form if and only if $m<k$.
+\end{enumerate}
+\textup{(\lean{LamIFpBohm.lamI\_bohm\_sep\_church}, \lean{bohmSepD\_iff\_gt},
+\lean{bohmSepD\_closed\_lamI}.)}
+\end{theorem}
+
+The terms are explicit: with $P_0=\Delta$ and $P_{j+1}=\lambda y.\,y\,P_j$, Lean takes
+$E=\lambda c.\,c\,(\lambda z.\,z\,I)\,P_m$ and $D_m=\lambda c.\,c\,(\lambda z.\,z\,I)\,P_m\,\Delta$.
+Part~(1) separates two numerals by a context that is a $\LI$-term. It is not B\"ohm's theorem:
+the two targets are fixed, and the context is built from the smaller numeral.
+
+\begin{definition}\label{def:alg}
+A \emph{finite algebra} for a calculus is a finite set with a binary operation and a set of
+accepting elements, together with a map $v$ from all terms of the calculus to the set such that
+$v(a\,b)=v(a)\cdot v(b)$ for all terms $a$ and $b$. It \emph{decides} a property of a class of
+terms if, for $t$ in the class, $t$ has the property exactly when $v(t)$ is accepting.
+\end{definition}
+
+\begin{theorem}\label{thm:wnalg}
+No finite algebra for the $\lambda$-calculus decides, for closed $\LI$-terms, the property of
+having a normal form.
+\textup{(\lean{LamIFpBohm.no\_finite\_wn\_algebra\_lamI}.)}
+\end{theorem}
+
+In Lean the proof takes two numerals to which $v$ gives the same value and applies
+Theorem~\ref{thm:sep}(2). In the definition $v$ need not respect abstraction. That $v$ is
+defined on all $\lambda$-terms is no restriction: a map given on the closed $\LI$-terms only
+extends to all terms with one more element, since $a\,b$ is a closed $\LI$-term exactly when
+$a$ and $b$ are. This last remark is by hand.
+
+For combinators we prove a statement about head normal forms. Here the seven letters $S$, $B$,
+$C$, $W$, $T$, $I$, $J$ are constants, not the $\lambda$-terms above; \emph{combinator terms}
+are built by application from variables and these constants; and the rules are
+\begin{gather*}
+S\,x\,y\,z\to x\,z\,(y\,z),\quad B\,x\,y\,z\to x\,(y\,z),\quad C\,x\,y\,z\to x\,z\,y,\quad
+W\,x\,y\to x\,y\,y,\\
+T\,x\,y\to y\,x,\quad I\,x\to x,\quad J\,x\,y\,z\,w\to x\,y\,(x\,w\,z).
+\end{gather*}
+For a subset of the seven, a step uses the rule of a member of the subset at any position; a
+constant outside the subset has no rule. A \emph{head step} uses a rule at the head of the term,
+and a term \emph{has a head normal form} if the head steps from it end. Conversion is the
+equivalence generated by steps. Let $\Omega=S\,I\,I\,(S\,I\,I)$, and let $c_1=I$ and
+$c_{n+1}=S\,B\,c_n$; these are the numeral terms of~\citep{si3}.
+
+\begin{theorem}\label{thm:hnfalg}
+Let a subset of the seven combinators contain $S$, $B$ and $I$.
+\begin{enumerate}
+\item For $n\ge1$ and all combinator terms $a_0,\dots,a_r$, the term
+  $c_n\,B\,\Omega\,a_0\cdots a_r$ has a head normal form if and only if $r\le n-1$.
+\item No finite algebra for combinator terms decides, for terms built from the members of the
+  subset, the property of having a head normal form.
+\end{enumerate}
+\textup{(\lean{LamIFpBohm.church\_numerals\_inf\_hnf\_sep},
+\lean{no\_finite\_hnf\_algebra\_of\_SBI}.)}
+\end{theorem}
+
+For $S$ alone a finite algebra with $35$ elements decides head normal forms, and for $\{S,I\}$
+every such algebra has at least $100$ elements, with none known to exist~\citep{si8}.
+Theorem~\ref{thm:hnfalg} does not settle $\{S,I\}$: it uses $B$.
+
+\begin{proposition}\label{prop:lark}
+With the rules of $S$ and $I$, no term $F$ built from $S$ and $I$ makes $F\,x\,y$ convertible to
+$x\,(y\,y)$, for distinct variables $x$ and $y$. More generally none makes $F\,x\,y$ convertible
+to $x\,u$ for a normal term $u\ne y$ in which $y$ occurs.
+\textup{(\lean{LamIFpBohm.no\_L\_in\_SI}, \lean{no\_vx\_app\_y\_in\_SI}.)}
+\end{proposition}
+
+A fixed-point combinator is a term $Y$ with $Y\,f$ convertible to $f\,(Y\,f)$. One classical
+construction is $Y=S\,L\,L$ for a term $L$ with $L\,x\,y$ convertible to $x\,(y\,y)$; by
+Proposition~\ref{prop:lark} it is not available over $\{S,I\}$. Whether $\{S,I\}$ has a
+fixed-point combinator is not decided here.
+
+\section{Conservation}\label{sec:cons}
+
+A term is \emph{strongly normalizing} if every sequence of steps from it ends. Lean states this
+as accessibility for the converse of the step relation, which is the constructive form.
+
+\begin{theorem}[conservation for $\LI$]\label{thm:consL}
+Let $t$ be a $\LI$-term.
+\begin{enumerate}
+\item $t$ has a normal form if and only if $t$ is strongly normalizing.
+\item If $t\to u$ and $u$ is strongly normalizing, then so is $t$.
+\item If $t=f\,a$ has a normal form, then $f$ and $a$ are strongly normalizing.
+\end{enumerate}
+\textup{(\lean{LamIConservation.lamI\_wn\_iff\_sn}, \lean{lsn\_lstep\_back\_lamI},
+\lean{lamI\_subterm\_wn}.)}
+\end{theorem}
+
+The term need not be closed. Part~(1) is Church's theorem~\citep{church41}; in Lean, (2) and (3)
+follow from it.
+
+\begin{theorem}[conservation for combinators]\label{thm:consB}
+For combinator terms and the rules of any subset of the seven combinators, a term has a normal
+form if and only if it is strongly normalizing; and if $t\to u$ and $u$ is strongly normalizing,
+so is $t$.
+\textup{(\lean{LamIConservation.bwn\_iff\_bsn}, \lean{bsn\_bstep\_back}.)}
+\end{theorem}
+
+No rule of the seven drops an argument, so the theorem needs no hypothesis on the subset. The
+Lean type of combinators has no $K$.
+
+\begin{proposition}[with $K$]\label{prop:K}
+In the calculus of the constants $S$, $K$ and $I$ with their rules, where $K\,x\,y\to x$, the
+term $K\,I\,\Omega$ has a normal form and is not strongly normalizing.
+\textup{(\lean{LamIConservation.wn\_not\_sn\_with\_K}; this theorem uses no axiom.)}
+\end{proposition}
+
+Back in the $\lambda$-calculus, call a $\LI$-term $t$ \emph{$\LI$-solvable} if
+$t\,a_1\cdots a_k\red I$ for some closed $\LI$-terms $a_1,\dots,a_k$, $k\ge0$. A $\lambda$-term
+is in \emph{head normal form} if it has the form $\lambda x_1\cdots x_n.\,y\,N_1\cdots N_k$ with
+$y$ a variable.
+
+\begin{corollary}\label{cor:solv}
+A $\LI$-solvable $\LI$-term is strongly normalizing.
+\textup{(\lean{lamI\_solvable\_implies\_sn} in \lean{LamIConservation}.)}
+\end{corollary}
+
+\begin{proposition}\label{prop:hOmega}
+Let $H=\lambda x.\,x\,(\Delta\,\Delta)$. Then $H$ is a closed $\LI$-term in head normal form, and
+$H\,(\lambda y.\,I)\red I$; but $H$ has no normal form and is not $\LI$-solvable.
+\textup{(In \lean{LamIConservation}: \lean{hOmega\_closed\_lamI}, \lean{hOmega\_is\_hnf},
+\lean{hOmega\_lamK\_solvable}, \lean{hOmega\_not\_wn}, \lean{hOmega\_not\_lamI\_solvable}.)}
+\end{proposition}
+
+So a head normal form does not make a $\LI$-term $\LI$-solvable; the argument $\lambda y.\,I$ is
+not a $\LI$-term. This contrast with the full calculus is classical~\citep{barendregt84}.
+
+\section{What is not proved}\label{sec:open}
+
+\begin{itemize}
+\item We do not prove that $22$ nodes is least for a one-point basis.
+\item The statements about $\lambda$-terms are for $\beta$ alone. With $\eta$,
+  Theorem~\ref{thm:noI} is false: $C\,T\red\lambda xy.\,x\,y$, which $\eta$-reduces to $I$. The
+  proof of Theorem~\ref{thm:craig} fails too, because guarded terms are not closed under
+  $\eta$-steps; we do not know whether its statement holds with $\eta$.
+\item We do not prove B\"ohm's theorem for $\LI$: Theorem~\ref{thm:sep} is about numerals only.
+\item We do not decide whether $\{S,I\}$ has a fixed-point combinator, or whether a finite
+  algebra decides its head normal forms~\citep{si8}.
+\item We do not prove Theorem~\ref{thm:craig} for proper combinators that are not $\LI$-terms.
+\end{itemize}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
+\lean{master}, in three modules: \lean{Ski/LamIBasis.lean} ($82$ theorems),
+\lean{Ski/LamIFpBohm.lean} ($60$) and \lean{Ski/LamIConservation.lean} ($109$); one theorem, \lean{lamI\_complete\_SBCI}, is in a fourth, \lean{Ski/CubeReify.lean}, of which this paper uses nothing else. The three modules are unchanged since commit \lean{de29114}, at which the reviews below were made. They rest on
+\lean{Ski/Lambda.lean} ($\lambda$-terms, steps, confluence), on \lean{Ski/WeakBases.lean} and
+\lean{Ski/BConfluence.lean} (combinator terms, their steps and conversion), and, for
+Proposition~\ref{prop:K}, on the modules for the calculus of $S$, $K$ and $I$.
+Table~\ref{tab:map} maps the statements to them.
+
+\begin{table}[t]
+\caption{Statements and the Lean theorems that state them. ``Exact'' means the printed statement
+has the hypotheses and conclusion of the Lean theorem.}\label{tab:map}
+\footnotesize
+\begin{tabular}{@{}p{0.2\linewidth}p{0.47\linewidth}p{0.25\linewidth}@{}}
+\toprule
+Statement & Lean (module \lean{LamIBasis}, \lean{LamIFpBohm} or \lean{LamIConservation}) & Relation\\
+\midrule
+Thm.~\ref{thm:closure} & \lean{isLamI\_steps} & exact\\
+Thm.~\ref{thm:bcwi} & \lean{lamI\_complete\_BCWI} & exact (reduction)\\
+Cor.~\ref{cor:ji}, $\{J,I\}$ & \lean{lamI\_complete\_JI} & exact (joinability)\\
+Cor.~\ref{cor:ji}, $\{S,B,C,I\}$ & \lean{CubeReify.lamI\_complete\_SBCI} & exact (joinability)\\
+Thm.~\ref{thm:one} & \lean{single\_combinator\_lamI\_complete}, \lean{single\_combinator\_lamI\_complete\_X25}, \lean{lamX22\_closed\_lamI}, \lean{lamX25\_closed\_lamI}, \lean{lamX22\_size}, \lean{lamX25\_size} & exact\\
+Thm.~\ref{thm:noI} & \lean{no\_I\_from\_SBCWTJ} & exact\\
+Thm.~\ref{thm:craig} & \lean{no\_proper\_single\_lamI\_basis} & exact; last sentence by hand\\
+Rem.~\ref{rem:beh} & none & by hand\\
+Thm.~\ref{thm:sep} & \lean{lamI\_bohm\_sep\_church}, \lean{bohmSepD\_iff\_gt}, \lean{bohmSepD\_closed\_lamI} & exact; (2) for an explicit term\\
+Thm.~\ref{thm:wnalg} & \lean{no\_finite\_wn\_algebra\_lamI} & exact\\
+Thm.~\ref{thm:hnfalg} & \lean{church\_numerals\_inf\_hnf\_sep}, \lean{no\_finite\_hnf\_algebra\_of\_SBI} & exact, indices shifted\\
+Prop.~\ref{prop:lark} & \lean{no\_L\_in\_SI}, \lean{no\_vx\_app\_y\_in\_SI} & exact, for two fixed variables\\
+Thm.~\ref{thm:consL} & \lean{lamI\_wn\_iff\_sn}, \lean{lsn\_lstep\_back\_lamI}, \lean{lamI\_subterm\_wn} & exact\\
+Thm.~\ref{thm:consB} & \lean{bwn\_iff\_bsn}, \lean{bsn\_bstep\_back} & exact\\
+Prop.~\ref{prop:K} & \lean{wn\_not\_sn\_with\_K} & exact\\
+Cor.~\ref{cor:solv} & \lean{lamI\_solvable\_implies\_sn} & exact\\
+Prop.~\ref{prop:hOmega} & five theorems \lean{hOmega\_*} & exact\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
+  research program, wrote the three modules. The Claude Fable author wrote this paper from the
+  statements of the Lean theorems. The Lean commits name only the human committer, so this
+  attribution rests on the sessions' own records.
+\item \emph{Statements.} Every theorem, proposition and corollary was written from the
+  hypotheses and conclusion of the Lean theorems named with it, not from their comments. The half of Corollary~\ref{cor:ji} on $\{S,B,C,I\}$ was first derived by hand and is now the Lean theorem \lean{CubeReify.lamI\_complete\_SBCI}, added to the repository at our request; its statement was read like the others.
+  A reviewing session compared
+  each with its Lean theorem again and found the relations of Table~\ref{tab:map}. The main differences between the paper's
+  words and Lean's are these. (i) ``Joinable'' is Lean's \lean{LConv}, defined as
+  having a common reduct; Lean proves that it is transitive, and has no theorem that it equals
+  $\beta$-conversion. (ii) In Theorem~\ref{thm:sep} Lean's \lean{churchLam}~$n$ is $\num n$ with
+  no shift; part~(1) assumes $1\le m$, and part~(2) has no hypothesis. (iii) In
+  Theorem~\ref{thm:hnfalg} Lean's \lean{churchSBI}~$n$ is $c_{n+1}$. Lean passes the arguments
+  as $a_0$ followed by a list of length $r$, and its condition reads $r\le n$. In
+  Theorems~\ref{thm:hnfalg} and~\ref{thm:consB} a ``subset of the seven'' is a Lean
+  \lean{Basis}, a Boolean function on the seven constants. (iv) Proposition~\ref{prop:lark} is stated in Lean for the two variables numbered $0$ and $1$; other distinct variables follow by renaming. (v) Theorem~\ref{thm:sep}(2) is stated in Lean for the explicit term $D_m$, not as an existence. (vi) In Definition~\ref{def:alg} Lean takes the set to be $\{0,\dots,N-1\}$ and acceptance to be a Boolean function.
+\item \emph{Proofs.} We printed one proof, that of Theorem~\ref{thm:craig}, after reading the
+  Lean proof and its lemmas (\lean{noBareVarLam\_step}, \lean{step\_ne\_var\_of\_noBareVarLam},
+  \lean{gen\_noBareVarLam\_not\_I}, \lean{lams\_noBareVarLam}, \lean{gen\_I\_not\_conv\_J}); a
+  reviewing session found a missing case in our first version of it and checked the present
+  one against these lemmas. We
+  did not read the other proofs. The sentences that describe how Lean proves
+  Theorems~\ref{thm:bcwi}, \ref{thm:one} and~\ref{thm:wnalg} come from the theorems' statements
+  and the first lines of their proofs; the reviewing session confirmed them.
+\item \emph{Axioms and gate.} Every theorem and definition of the three modules is listed in the
+  repository's \lean{\#audit\_clean} gate ($340$ names: $251$ theorems and $89$ definitions),
+  which admits only \lean{propext} and \lean{Quot.sound}. The Claude Fable author built the
+  package at commit \lean{\leancommit} and printed the axioms of twenty-one theorems at \lean{de29114} and of \lean{lamI\_complete\_SBCI} at \lean{\leancommit}; the
+  reviewing session printed those of thirty-seven, covering every theorem, proposition and
+  corollary of this paper. None uses another axiom; \lean{wn\_not\_sn\_with\_K},
+  \lean{lamX22\_size}, \lean{lamX25\_size}, \lean{lamX22\_closed\_lamI}, \lean{lamX25\_closed\_lamI}, \lean{hOmega\_closed\_lamI} and \lean{hOmega\_lamK\_solvable} use none.
+\item \emph{Not in Lean.} The last sentence
+  of Theorem~\ref{thm:craig} and the sentence after its proof; Remark~\ref{rem:beh}; the remark
+  after Theorem~\ref{thm:wnalg} on extending $v$; in Section~\ref{sec:open}, the example
+  $C\,T$, whose $\beta$-reduction the reviewing session checked in Lean outside the repository;
+  and every attribution.
+\item \emph{Literature.} For Craig's theorem on selectors we rely on~\citep{broda-damas}, which
+  an earlier paper of this series~\citep{si1} read in full text for the theorems cited (its Theorems~3.2, 3.7 and~5.4); we did not reopen it. For the
+  two-element form we saw the statement in the abstract of~\citep{bellot85}, which also says
+  that the proof in~\citep{curryfeys} was found incomplete; we read neither proof. For one-point
+  bases we saw abstracts of~\citep{fokker92,goldberg04} and read part of a later paper by the
+  second author. The attributions to~\citep{church41,rosser35,curryfeys,barendregt84} are from memory of
+  the standard accounts and were not checked against those texts. The search for a printed
+  one-point basis of the $\LI$-calculus was a handful of web queries. We did not search for earlier mechanizations of any of these results, and ``what we contribute'' claims no priority.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

@@ -4593,8 +4593,30 @@ elements, such that a term over the given combinators has a head normal form exa
 value is accepting; a deterministic bottom-up tree automaton is one. For $S$ alone the least size
 is $35$, the automaton of Barendregt, Endrullis, Klop and Waldmann (S1 for the upper bound; SI8,
 Thm.~2, for the lower). Over $\{S,I\}$, and over every set containing $S$ and $I$, such an algebra
-has at least $100$ elements (SI8, Thm.~3), and gives at least $43$ different values to terms over $S$ alone (SI8, Thm.~3$'$); whether one exists is open. The lower bounds come from
+has at least $100$ elements (SI8, Thm.~3), and gives at least $43$ different values to terms over $S$ alone (SI8, Thm.~3$'$); whether one exists is open. Over every set of the seven non-erasing combinators that contains $S$, $B$ and $I$ none exists (SI9, Thm.~11; \texttt{LamIFpBohm.no\_finite\_hnf\_algebra\_of\_SBI}). The lower bounds come from
 terms that are pairwise separated by contexts. \see{g:si-floor-many}
+\end{entry}
+
+\begin{entry}{g:lambda-i}{$\lambda I$-term; basis for the closed $\lambda I$-terms; one-point basis}{2026-12-31}
+\src{SI9, \S\S2--3}
+\lean{\texttt{LamIBasis.IsLamI}, \texttt{LamIBasis.lamI\_complete\_BCWI}, \texttt{LamIBasis.single\_combinator\_lamI\_complete}}
+A $\lambda$-term in which every abstraction binds a variable that occurs. A set $G$ of terms
+\emph{generates} $t$ if some term built from $G$ by application has a common reduct with $t$
+($\beta$ only), and is a \emph{basis} if it generates every closed $\lambda I$-term. Bases:
+$\{B,C,W,I\}$ (with reduction to $t$ itself), $\{J,I\}$, $\{S,B,C,I\}$, and the single term
+$\lambda f.\,f\,J\,I\,I$ (SI9, Thms.~2 and~4, Cor.~3). These are classical apart from the
+mechanization; SI9 credits Rosser, Broda and Damas, and the literature on one-point bases.
+\see{g:guarded}
+\end{entry}
+
+\begin{entry}{g:guarded}{guarded term; Craig's theorem for $\lambda I$}{2026-12-31}
+\src{SI9, Thms.~5 and~6}
+\lean{\texttt{LamIBasis.NoBareVarLam}, \texttt{LamIBasis.no\_I\_from\_SBCWTJ}, \texttt{LamIBasis.no\_proper\_single\_lamI\_basis}}
+A $\lambda$-term with no subterm $\lambda x.\,y$, $y$ a variable. Guarded terms are closed under
+application and $\beta$-steps, and $I$ is not guarded; so $\{S,B,C,W,T,J\}$ does not generate
+$I$, and no proper combinator that is a $\lambda I$-term generates both $I$ and $J$. These are
+forms of Craig's theorem (Broda and Damas 1997, Thm.~3.2(1); Bellot 1985). With $\eta$ the first
+is false ($C\,T$).
 \end{entry}
 
 \begin{entry}{g:si-floor-many}{floor (of a function of numerals over $\{S,B,W,I\}$)}{2026-12-30}

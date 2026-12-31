@@ -1,11 +1,11 @@
 %% SI9: the lambda-I calculus, mechanized.  Ninth paper of the SI-series.
 %% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski master de29114: Ski/LamIBasis.lean (kiri, #251), Ski/LamIFpBohm.lean (kiri, #252),
+%% Sources: lean-ski master 0ab1fd0 (the three modules unchanged since de29114; CubeReify added by #255): Ski/LamIBasis.lean (kiri, #251), Ski/LamIFpBohm.lean (kiri, #252),
 %%   Ski/LamIConservation.lean (kiri, #254).  Built by skiadj at de29114 (2038 jobs).
 %% PAPER -> LEAN (binders read by skiadj; proofs NOT read except where the paper prints one):
 %%   thm:closure ...... LamIBasis.isLamI_steps
 %%   thm:bcwi ......... LamIBasis.lamI_complete_BCWI  (REDUCTION)
-%%   cor:ji ........... LamIBasis.lamI_complete_JI (joinability); SBCI: gen_JI_to_SBCI + by hand
+%%   cor:ji ........... LamIBasis.lamI_complete_JI, CubeReify.lamI_complete_SBCI (joinability)
 %%   thm:one .......... LamIBasis.single_combinator_lamI_complete, single_combinator_lamI_complete_X25,
 %%                      lamX22_closed_lamI, lamX25_closed_lamI, lamX22_size, lamX25_size
 %%   thm:noI .......... LamIBasis.no_I_from_SBCWTJ
@@ -19,7 +19,7 @@
 %%   cor:solv ......... LamIConservation.lamI_solvable_implies_sn
 %%   prop:hOmega ...... hOmega_closed_lamI, hOmega_is_hnf, hOmega_lamK_solvable, hOmega_not_wn, hOmega_not_lamI_solvable
 %%   prop:K ........... LamIConservation.wn_not_sn_with_K
-%% NOT Lean statements: completeness of {S,B,C,I} as one theorem; rem:beh (behavioural form; proved by a
+%% NOT Lean statements: rem:beh (behavioural form; proved by a
 %%   reviewing session in scratch Lean, not in the repository); the eta example C T; the extension of v;
 %%   every attribution; Section "What is not proved".
 %% LITERATURE, how far read: see the Verification section.  Broda-Damas 1997 was read in full for SI1;
@@ -35,7 +35,7 @@
 \usepackage{booktabs}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{de29114}
+\newcommand{\leancommit}{0ab1fd0}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -165,9 +165,9 @@ The sets $\{J,I\}$ and $\{S,B,C,I\}$ are bases.
 \end{corollary}
 
 \begin{proof}
-For $\{J,I\}$ this is \lean{LamIBasis.lamI\_complete\_JI}. Lean has no single theorem for
-$\{S,B,C,I\}$. It has \lean{gen\_JI\_to\_SBCI}: every term over $\{J,I\}$ is joinable with a term
-over $\{S,B,C,I\}$. Apply it to the term for $\{J,I\}$ and use that joinability is transitive.
+For $\{J,I\}$ this is \lean{LamIBasis.lamI\_complete\_JI}, and for $\{S,B,C,I\}$ it is
+\lean{CubeReify.lamI\_complete\_SBCI}, which Lean proves from the first and from \lean{gen\_JI\_to\_SBCI}: every term over $\{J,I\}$ is joinable with a term
+over $\{S,B,C,I\}$.
 \end{proof}
 
 \begin{theorem}[a one-point basis]\label{thm:one}
@@ -379,8 +379,8 @@ not a $\LI$-term. This contrast with the full calculus is classical~\citep{baren
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
-\lean{master}, in three modules: \lean{Ski/LamIBasis.lean} ($82$ theorems), 
-\lean{Ski/LamIFpBohm.lean} ($60$) and \lean{Ski/LamIConservation.lean} ($109$). They rest on
+\lean{master}, in three modules: \lean{Ski/LamIBasis.lean} ($82$ theorems),
+\lean{Ski/LamIFpBohm.lean} ($60$) and \lean{Ski/LamIConservation.lean} ($109$); one theorem, \lean{lamI\_complete\_SBCI}, is in a fourth, \lean{Ski/CubeReify.lean}, of which this paper uses nothing else. The three modules are unchanged since commit \lean{de29114}, at which the reviews below were made. They rest on
 \lean{Ski/Lambda.lean} ($\lambda$-terms, steps, confluence), on \lean{Ski/WeakBases.lean} and
 \lean{Ski/BConfluence.lean} (combinator terms, their steps and conversion), and, for
 Proposition~\ref{prop:K}, on the modules for the calculus of $S$, $K$ and $I$.
@@ -397,7 +397,7 @@ Statement & Lean (module \lean{LamIBasis}, \lean{LamIFpBohm} or \lean{LamIConser
 Thm.~\ref{thm:closure} & \lean{isLamI\_steps} & exact\\
 Thm.~\ref{thm:bcwi} & \lean{lamI\_complete\_BCWI} & exact (reduction)\\
 Cor.~\ref{cor:ji}, $\{J,I\}$ & \lean{lamI\_complete\_JI} & exact (joinability)\\
-Cor.~\ref{cor:ji}, $\{S,B,C,I\}$ & \lean{gen\_JI\_to\_SBCI}, \lean{LConv.trans} & by hand from these\\
+Cor.~\ref{cor:ji}, $\{S,B,C,I\}$ & \lean{CubeReify.lamI\_complete\_SBCI} & exact (joinability)\\
 Thm.~\ref{thm:one} & \lean{single\_combinator\_lamI\_complete}, \lean{single\_combinator\_lamI\_complete\_X25}, \lean{lamX22\_closed\_lamI}, \lean{lamX25\_closed\_lamI}, \lean{lamX22\_size}, \lean{lamX25\_size} & exact\\
 Thm.~\ref{thm:noI} & \lean{no\_I\_from\_SBCWTJ} & exact\\
 Thm.~\ref{thm:craig} & \lean{no\_proper\_single\_lamI\_basis} & exact; last sentence by hand\\
@@ -421,8 +421,8 @@ Prop.~\ref{prop:hOmega} & five theorems \lean{hOmega\_*} & exact\\
   statements of the Lean theorems. The Lean commits name only the human committer, so this
   attribution rests on the sessions' own records.
 \item \emph{Statements.} Every theorem, proposition and corollary was written from the
-  hypotheses and conclusion of the Lean theorems named with it, not from their comments; the
-  exception is the half of Corollary~\ref{cor:ji} on $\{S,B,C,I\}$. A reviewing session compared
+  hypotheses and conclusion of the Lean theorems named with it, not from their comments. The half of Corollary~\ref{cor:ji} on $\{S,B,C,I\}$ was first derived by hand and is now the Lean theorem \lean{CubeReify.lamI\_complete\_SBCI}, added to the repository at our request; its statement was read like the others.
+  A reviewing session compared
   each with its Lean theorem again and found the relations of Table~\ref{tab:map}. The main differences between the paper's
   words and Lean's are these. (i) ``Joinable'' is Lean's \lean{LConv}, defined as
   having a common reduct; Lean proves that it is transitive, and has no theorem that it equals
@@ -436,18 +436,18 @@ Prop.~\ref{prop:hOmega} & five theorems \lean{hOmega\_*} & exact\\
   Lean proof and its lemmas (\lean{noBareVarLam\_step}, \lean{step\_ne\_var\_of\_noBareVarLam},
   \lean{gen\_noBareVarLam\_not\_I}, \lean{lams\_noBareVarLam}, \lean{gen\_I\_not\_conv\_J}); a
   reviewing session found a missing case in our first version of it and checked the present
-  one against these lemmas. The proof of Corollary~\ref{cor:ji} for $\{S,B,C,I\}$ is ours. We
+  one against these lemmas. We
   did not read the other proofs. The sentences that describe how Lean proves
   Theorems~\ref{thm:bcwi}, \ref{thm:one} and~\ref{thm:wnalg} come from the theorems' statements
   and the first lines of their proofs; the reviewing session confirmed them.
 \item \emph{Axioms and gate.} Every theorem and definition of the three modules is listed in the
   repository's \lean{\#audit\_clean} gate ($340$ names: $251$ theorems and $89$ definitions),
   which admits only \lean{propext} and \lean{Quot.sound}. The Claude Fable author built the
-  package at commit \lean{\leancommit} and printed the axioms of twenty-one theorems; the
+  package at commit \lean{\leancommit} and printed the axioms of twenty-one theorems at \lean{de29114} and of \lean{lamI\_complete\_SBCI} at \lean{\leancommit}; the
   reviewing session printed those of thirty-seven, covering every theorem, proposition and
   corollary of this paper. None uses another axiom; \lean{wn\_not\_sn\_with\_K},
   \lean{lamX22\_size}, \lean{lamX25\_size}, \lean{lamX22\_closed\_lamI}, \lean{lamX25\_closed\_lamI}, \lean{hOmega\_closed\_lamI} and \lean{hOmega\_lamK\_solvable} use none.
-\item \emph{Not in Lean.} Completeness of $\{S,B,C,I\}$ as a single theorem; the last sentence
+\item \emph{Not in Lean.} The last sentence
   of Theorem~\ref{thm:craig} and the sentence after its proof; Remark~\ref{rem:beh}; the remark
   after Theorem~\ref{thm:wnalg} on extending $v$; in Section~\ref{sec:open}, the example
   $C\,T$, whose $\beta$-reduction the reviewing session checked in Lean outside the repository;

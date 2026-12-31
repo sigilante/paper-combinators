@@ -6,10 +6,11 @@
 %%   thm:closure ...... LamIBasis.isLamI_steps
 %%   thm:bcwi ......... LamIBasis.lamI_complete_BCWI  (REDUCTION)
 %%   cor:ji ........... LamIBasis.lamI_complete_JI (joinability); SBCI: gen_JI_to_SBCI + by hand
-%%   thm:one .......... LamIBasis.single_combinator_lamI_complete, _X25, lamX22_size (in lamIBasis_summary)
+%%   thm:one .......... LamIBasis.single_combinator_lamI_complete, single_combinator_lamI_complete_X25,
+%%                      lamX22_closed_lamI, lamX25_closed_lamI, lamX22_size, lamX25_size
 %%   thm:noI .......... LamIBasis.no_I_from_SBCWTJ
 %%   thm:craig ........ LamIBasis.no_proper_single_lamI_basis
-%%   thm:sep .......... LamIFpBohm.lamI_bohm_sep_church, bohmSepD_iff_gt
+%%   thm:sep .......... LamIFpBohm.lamI_bohm_sep_church, bohmSepD_iff_gt, bohmSepD_closed_lamI
 %%   thm:wnalg ........ LamIFpBohm.no_finite_wn_algebra_lamI
 %%   thm:hnfalg ....... LamIFpBohm.church_numerals_inf_hnf_sep, no_finite_hnf_algebra_of_SBI, _SBI, _SBCI
 %%   prop:lark ........ LamIFpBohm.no_vx_app_y_in_SI, no_L_in_SI
@@ -22,7 +23,7 @@
 %%   reviewing session in scratch Lean, not in the repository); the eta example C T; the extension of v;
 %%   every attribution; Section "What is not proved".
 %% LITERATURE, how far read: see the Verification section.  Broda-Damas 1997 was read in full for SI1;
-%%   nothing else was read in full.  REVIEWS: Wizard and Grammarian on 69477d6, both applied.
+%%   nothing else was read in full.  REVIEWS: Wizard and Grammarian on 69477d6, Witchhunter on d316893, all applied.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -67,8 +68,8 @@ One-Point Basis, Separation of Numerals, and Conservation}
 \begin{abstract}
 The $\LI$-calculus is the $\lambda$-calculus in which every abstraction binds a variable that
 occurs. We report Lean~4 proofs, with no axiom beyond propositional extensionality and quotient
-soundness, of statements about it in three groups. Most of the mathematics is classical. What is
-new is the mechanization; the introduction names the sources we know. First, bases. Write $I$,
+soundness, of statements about it in three groups. Most of the mathematics is classical. What we
+contribute is the mechanization; the introduction names the sources we know. First, bases. Write $I$,
 $B$, $C$, $W$, $S$, $T$, $J$ for the usual closed terms. Every closed $\LI$-term is a reduct of a
 term built by application from $B$, $C$, $W$ and $I$, and has a common reduct with one built from
 $J$ and $I$, and with one built from the single term $\lambda f.\,f\,J\,I\,I$. No term built from
@@ -79,7 +80,7 @@ finite algebra decides which closed $\LI$-terms have a normal form. For combinat
 rules, no finite algebra decides head normal forms over any set of these seven that contains
 $S$, $B$ and $I$. Third, conservation. A $\LI$-term has a normal form if and only if it is
 strongly normalizing, and the same holds for terms over the seven combinators with the rules of
-any subset; with $K$ it fails. Each statement names its Lean theorem, and
+any subset; with $K$ it fails. Each statement names the Lean theorems it rests on, and
 Section~\ref{sec:verif} gives the table and says what was read.
 \end{abstract}
 
@@ -99,9 +100,9 @@ Lean theorems; Section~\ref{sec:verif} says what that means.
 Most of these results are old.
 \begin{itemize}
 \item That $\{J,I\}$ generates the $\LI$-calculus is due to Rosser~\citep{rosser35}; sets such
-  as $\{B,C,W,I\}$ are classical~\citep{curryfeys,barendregt84}.
-\item One-point bases are classical. A term that packs $K$ and $S$ into one is
-  in~\citep{barendregt84}, and schemas that pack finitely many terms into one are
+  as $\{B,C,W,I\}$ are classical~\citep{curryfeys,barendregt84}; that $\{S,B,C,I\}$ is a basis is an instance of~\citep[Thms.~3.7, 5.4]{broda-damas}, as noted in~\citep{si1}.
+\item One-point bases are classical. We recall that a term that packs $K$ and $S$ into one is
+  in~\citep{barendregt84}; constructions of one-point bases are
   in~\citep{fokker92,goldberg04}. Our $\lambda f.\,f\,J\,I\,I$ follows that pattern.
 \item Craig's theorem has several parts. One says that a combination of proper combinators,
   none of which is a selector, is not a selector~\citep[Thm.~3.2(1)]{broda-damas}; another, that
@@ -124,7 +125,7 @@ Terms are $\lambda$-terms with de~Bruijn indices; we write them with names. A st
 contracts one $\beta$-redex at any position, and $\red$ is the reflexive and transitive closure.
 There is no $\eta$. A term is \emph{normal} if it has no step, and \emph{has a normal form} if
 it reduces to a normal term. Two terms are \emph{joinable}, $t\join u$, if they have a common
-reduct. Reduction is confluent (\lean{Lambda.lsteps\_confluent}), so joinability is transitive
+reduct. Reduction is confluent (\lean{Lam.lsteps\_confluent}), so joinability is transitive
 (\lean{LamIBasis.LConv.trans}). The Lean statements use joinability, and so do we.
 
 A term is a \emph{$\LI$-term} if in each of its subterms $\lambda x.N$ the variable $x$ occurs
@@ -223,9 +224,8 @@ abstractions $J$ and $I$.
 ``Generates $I$'' means: some term $e$ over the set is joinable with $\lambda x.x$. For a closed
 term $e$ this is the same as $e\,x\red x$ for a variable $x$: such a reduction must contract a
 redex $e'\,x$ with $e\red e'=\lambda y.b$, and then $b\red y$, so $e\red\lambda y.y$. So
-Theorems~\ref{thm:noI} and~\ref{thm:craig} also say that no term over the set behaves as the
-identity, which is the form of~\citep[Thm.~3.2(1)]{broda-damas} for these sets. This
-equivalence is not in the repository; a reviewing session proved it in Lean outside it.
+Theorem~\ref{thm:noI} also says that no term over its set behaves as the identity, and the sentence after the proof of Theorem~\ref{thm:craig} says the same of $\{P\}$ when $P\ne I$. For these sets, which contain no selector, this is the form of~\citep[Thm.~3.2(1)]{broda-damas}. Theorem~\ref{thm:craig} itself does not say it: $P=I$ is allowed there, and $\{I\}$ generates $I$. The
+equivalence of the two readings of ``generates $I$'' is not in the repository; a reviewing session proved it in Lean outside it.
 \end{remark}
 
 \section{Numerals, and algebras that decide normal forms}\label{sec:num}
@@ -398,14 +398,14 @@ Thm.~\ref{thm:closure} & \lean{isLamI\_steps} & exact\\
 Thm.~\ref{thm:bcwi} & \lean{lamI\_complete\_BCWI} & exact (reduction)\\
 Cor.~\ref{cor:ji}, $\{J,I\}$ & \lean{lamI\_complete\_JI} & exact (joinability)\\
 Cor.~\ref{cor:ji}, $\{S,B,C,I\}$ & \lean{gen\_JI\_to\_SBCI}, \lean{LConv.trans} & by hand from these\\
-Thm.~\ref{thm:one} & \lean{single\_combinator\_lamI\_complete}, \lean{\_X25}, sizes & exact\\
+Thm.~\ref{thm:one} & \lean{single\_combinator\_lamI\_complete}, \lean{single\_combinator\_lamI\_complete\_X25}, \lean{lamX22\_closed\_lamI}, \lean{lamX25\_closed\_lamI}, \lean{lamX22\_size}, \lean{lamX25\_size} & exact\\
 Thm.~\ref{thm:noI} & \lean{no\_I\_from\_SBCWTJ} & exact\\
 Thm.~\ref{thm:craig} & \lean{no\_proper\_single\_lamI\_basis} & exact; last sentence by hand\\
 Rem.~\ref{rem:beh} & none & by hand\\
-Thm.~\ref{thm:sep} & \lean{lamI\_bohm\_sep\_church}, \lean{bohmSepD\_iff\_gt} & exact\\
+Thm.~\ref{thm:sep} & \lean{lamI\_bohm\_sep\_church}, \lean{bohmSepD\_iff\_gt}, \lean{bohmSepD\_closed\_lamI} & exact; (2) for an explicit term\\
 Thm.~\ref{thm:wnalg} & \lean{no\_finite\_wn\_algebra\_lamI} & exact\\
 Thm.~\ref{thm:hnfalg} & \lean{church\_numerals\_inf\_hnf\_sep}, \lean{no\_finite\_hnf\_algebra\_of\_SBI} & exact, indices shifted\\
-Prop.~\ref{prop:lark} & \lean{no\_L\_in\_SI}, \lean{no\_vx\_app\_y\_in\_SI} & exact\\
+Prop.~\ref{prop:lark} & \lean{no\_L\_in\_SI}, \lean{no\_vx\_app\_y\_in\_SI} & exact, for two fixed variables\\
 Thm.~\ref{thm:consL} & \lean{lamI\_wn\_iff\_sn}, \lean{lsn\_lstep\_back\_lamI}, \lean{lamI\_subterm\_wn} & exact\\
 Thm.~\ref{thm:consB} & \lean{bwn\_iff\_bsn}, \lean{bsn\_bstep\_back} & exact\\
 Prop.~\ref{prop:K} & \lean{wn\_not\_sn\_with\_K} & exact\\
@@ -423,15 +423,15 @@ Prop.~\ref{prop:hOmega} & five theorems \lean{hOmega\_*} & exact\\
 \item \emph{Statements.} Every theorem, proposition and corollary was written from the
   hypotheses and conclusion of the Lean theorems named with it, not from their comments; the
   exception is the half of Corollary~\ref{cor:ji} on $\{S,B,C,I\}$. A reviewing session compared
-  each with its Lean theorem again and found the relations of Table~\ref{tab:map}. The paper's
-  words differ from Lean's in three places. (i) ``Joinable'' is Lean's \lean{LConv}, defined as
+  each with its Lean theorem again and found the relations of Table~\ref{tab:map}. The main differences between the paper's
+  words and Lean's are these. (i) ``Joinable'' is Lean's \lean{LConv}, defined as
   having a common reduct; Lean proves that it is transitive, and has no theorem that it equals
   $\beta$-conversion. (ii) In Theorem~\ref{thm:sep} Lean's \lean{churchLam}~$n$ is $\num n$ with
   no shift; part~(1) assumes $1\le m$, and part~(2) has no hypothesis. (iii) In
   Theorem~\ref{thm:hnfalg} Lean's \lean{churchSBI}~$n$ is $c_{n+1}$. Lean passes the arguments
   as $a_0$ followed by a list of length $r$, and its condition reads $r\le n$. In
   Theorems~\ref{thm:hnfalg} and~\ref{thm:consB} a ``subset of the seven'' is a Lean
-  \lean{Basis}, a Boolean function on the seven constants.
+  \lean{Basis}, a Boolean function on the seven constants. (iv) Proposition~\ref{prop:lark} is stated in Lean for the two variables numbered $0$ and $1$; other distinct variables follow by renaming. (v) Theorem~\ref{thm:sep}(2) is stated in Lean for the explicit term $D_m$, not as an existence. (vi) In Definition~\ref{def:alg} Lean takes the set to be $\{0,\dots,N-1\}$ and acceptance to be a Boolean function.
 \item \emph{Proofs.} We printed one proof, that of Theorem~\ref{thm:craig}, after reading the
   Lean proof and its lemmas (\lean{noBareVarLam\_step}, \lean{step\_ne\_var\_of\_noBareVarLam},
   \lean{gen\_noBareVarLam\_not\_I}, \lean{lams\_noBareVarLam}, \lean{gen\_I\_not\_conv\_J}); a
@@ -446,20 +446,20 @@ Prop.~\ref{prop:hOmega} & five theorems \lean{hOmega\_*} & exact\\
   package at commit \lean{\leancommit} and printed the axioms of twenty-one theorems; the
   reviewing session printed those of thirty-seven, covering every theorem, proposition and
   corollary of this paper. None uses another axiom; \lean{wn\_not\_sn\_with\_K},
-  \lean{lamX22\_size}, \lean{hOmega\_closed\_lamI} and \lean{hOmega\_lamK\_solvable} use none.
+  \lean{lamX22\_size}, \lean{lamX25\_size}, \lean{lamX22\_closed\_lamI}, \lean{lamX25\_closed\_lamI}, \lean{hOmega\_closed\_lamI} and \lean{hOmega\_lamK\_solvable} use none.
 \item \emph{Not in Lean.} Completeness of $\{S,B,C,I\}$ as a single theorem; the last sentence
   of Theorem~\ref{thm:craig} and the sentence after its proof; Remark~\ref{rem:beh}; the remark
   after Theorem~\ref{thm:wnalg} on extending $v$; in Section~\ref{sec:open}, the example
   $C\,T$, whose $\beta$-reduction the reviewing session checked in Lean outside the repository;
-  and every attribution in Section~\ref{sec:intro}.
+  and every attribution.
 \item \emph{Literature.} For Craig's theorem on selectors we rely on~\citep{broda-damas}, which
-  an earlier paper of this series~\citep{si1} read in full; we did not reopen it. For the
+  an earlier paper of this series~\citep{si1} read in full text for the theorems cited (its Theorems~3.2, 3.7 and~5.4); we did not reopen it. For the
   two-element form we saw the statement in the abstract of~\citep{bellot85}, which also says
   that the proof in~\citep{curryfeys} was found incomplete; we read neither proof. For one-point
   bases we saw abstracts of~\citep{fokker92,goldberg04} and read part of a later paper by the
-  second author. The attributions to~\citep{church41,rosser35,barendregt84} are from memory of
+  second author. The attributions to~\citep{church41,rosser35,curryfeys,barendregt84} are from memory of
   the standard accounts and were not checked against those texts. The search for a printed
-  one-point basis of the $\LI$-calculus was a handful of web queries.
+  one-point basis of the $\LI$-calculus was a handful of web queries. We did not search for earlier mechanizations of any of these results, and ``what we contribute'' claims no priority.
 \end{itemize}
 
 \bibliographystyle{plainnat}

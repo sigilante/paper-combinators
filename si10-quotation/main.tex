@@ -1,7 +1,7 @@
-%% SI10: quotation and unquoting without erasing; the factorization combinator.  Tenth paper of the SI-series.
+%% SI10: quotation and unquoting without erasing.  Tenth paper of the SI-series.
 %% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell, as the S-series.
-%% Sources: lean-ski master f6ecd6a: Ski/CubeReify.lean (kiri, #255), Ski/SFReify.lean (kiri, #256).
-%%   Built by skiadj at f6ecd6a (2040 jobs).
+%% Sources: lean-ski master f6ecd6a: Ski/CubeReify.lean (kiri, #255).  Built by skiadj at f6ecd6a (2040 jobs).
+%% The {S,F} material of Ski/SFReify.lean is a separate, standalone paper (sf-calculus-mechanized/).
 %% PAPER -> LEAN (binders read by skiadj; proofs NOT read):
 %%   thm:tr ........... CubeReify.trBTerm_bconv, trBTerm_closed_lamI
 %%   thm:quote ........ CubeReify.quoteSBCI_closed_lamI, quoteSBCI_inj
@@ -10,13 +10,8 @@
 %%   prop:proj ........ CubeReify.no_first_proj_in_SBWI, no_tag_dispatch_in_SBWI, no_ast_destructor_in_SBWI
 %%   thm:noquote ...... CubeReify.no_quote_SBI_general, no_quote_SBCI_general
 %%   thm:noquoteL ..... CubeReify.no_quote_lamI_quoteSBCI
-%%   thm:sfnorm ....... SFReify.sfNorm_iff_normal
-%%   prop:sfdef ....... SFReify.K_sf_steps, I_sf_steps, B_sf_steps, C_sf_steps, W_sf_steps, Theta_sf_steps
-%%   prop:sks ......... SFReify.SKS_sf_ext, I_sf_steps, discSKS_sep
-%%   thm:eq ........... SFReify.eqSF_spec
-%%   thm:sfquote ...... SFReify.quoteSF_spec, evalSF_spec, evalSF_quoteSF_roundtrip
 %% NOT Lean statements: rem:allbases (it cites WeakBases.no_K_in_nonerasing and SI3); every attribution;
-%%   the sentence that Section 5 does not contradict Section 4; Section "What is not proved".
+%%   Section "What is not proved".
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -48,8 +43,7 @@
 \newcommand{\q}[1]{\ulcorner #1\urcorner}
 \newcommand{\tr}[1]{#1^{\lambda}}
 
-\title[Quotation and unquoting without erasing]{Quotation and Unquoting without Erasing, and
-What the Factorization Combinator Adds}
+\title[Quotation and unquoting without erasing]{Quotation and Unquoting without Erasing}
 \author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
 \address{ZeroAttest, Champaign, Illinois, USA}
 \email{NDavis@ZeroAttest.com}
@@ -60,23 +54,21 @@ What the Factorization Combinator Adds}
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-We report Lean~4 proofs of statements about quoting terms and recovering them, in two calculi
-that differ in one respect. The first is the calculus of the combinators $S$, $B$, $C$ and $I$,
-none of which erases an argument, read inside the $\LI$-calculus. There a closed $\LI$-term $E$
-recovers every term $M$ over these combinators from a quotation $\q M$ that is itself a closed
-$\LI$-term: $E\,\q M$ reduces to $M$. No term of the calculus computes the quotation, for this
-or for any encoding that tells $B\,I\,I$ from $I$. The second calculus is the $SF$-calculus of
-Jay and Given-Wilson, whose combinator $F$ inspects whether its argument is an atom or a
-compound. There Lean proves that the normal terms are the expected ones, that $K$, $I$, $B$,
-$C$, $W$ and a fixed-point combinator are definable, that one term decides equality of normal
-terms, that one term sends every normal term to its quotation, and that another recovers every
-term from its quotation. The mathematics of the second part is theirs; what we contribute is
-the mechanization, and for the first part the explicit quotation without erasing. Each statement
-names the Lean theorems it rests on, and Section~\ref{sec:verif} gives the table and says what
-was read.
+The combinators $S$, $B$, $C$ and $I$ erase no argument, and read as $\lambda$-terms they
+generate the closed terms of the $\LI$-calculus. We report Lean~4 proofs of statements about
+quoting terms over these four and recovering them. A quotation $\q M$ of each such term $M$ is a
+closed $\LI$-term, and one closed $\LI$-term $E$ recovers every $M$ from it: $E\,\q M$ reduces
+to $M$, whether or not $M$ has a normal form. The usual encodings select one handler and discard
+the others; here the handlers that are not selected are applied to $I$ three times, which turns
+each into $I$. No term computes the quotation, for this or for any encoding that tells
+$B\,I\,I$ from $I$. We also record that no term over $\{S,B,W,I\}$ selects one of its arguments,
+and say why this does not separate that set from $\{S,B,C,I\}$. Self-interpreters and the
+impossibility of quotation are classical; what we contribute is the quotation without erasing
+and the mechanization. Each statement names the Lean theorems it rests on, and
+Section~\ref{sec:verif} gives the table and says what was read.
 \end{abstract}
 
-\keywords{combinatory logic, lambda-I calculus, quotation, self-interpreter, factorization calculus, SF-calculus, Lean~4}
+\keywords{combinatory logic, lambda-I calculus, quotation, self-interpreter, non-erasing combinators, Lean~4}
 \subjclass[2020]{03B40, 68V15}
 \maketitle
 
@@ -90,9 +82,7 @@ handlers and discard the others. For $S$, $K$ and $I$ a paper of this program gi
 interpreter and an unquoter and proves that no term computes its quotation~\citep{davis-si};
 both are mechanized~\citep{simech}.
 
-This paper reports two Lean developments~\citep{leanski}.
-
-The first asks what remains when nothing may be erased. The combinators $S$, $B$, $C$, $I$
+This paper asks what remains when nothing may be erased. The combinators $S$, $B$, $C$, $I$
 generate the closed terms of the $\LI$-calculus~\citep{si9}. We give a quotation of the terms
 over these four into closed $\LI$-terms and an unquoter that is a closed $\LI$-term
 (Theorems~\ref{thm:quote} and~\ref{thm:unquote}). A handler that is not selected cannot be
@@ -102,17 +92,10 @@ handlers into $I$. We then record what cannot be done: no term computes the quot
 calculus with a conversion relation, namely that $B\,I\,I$ and $I$ are convertible as functions
 and have different quotations.
 
-The second is the $SF$-calculus of Jay and Given-Wilson~\citep{jgw11}, in which the combinator
-$F$ branches on whether its first argument is an atom or a compound and, in the second case,
-hands over its two parts. Their paper shows that this calculus defines structural equality of
-normal forms and more. Lean proves the statements of Section~\ref{sec:sf}: normal forms,
-definability of the usual combinators, a term that tells $S\,K\,S$ from $S\,K\,K$, equality,
-quotation and unquoting. We claim none of that mathematics as new.
-
-Section~\ref{sec:sf} does not contradict Section~\ref{sec:no}. The theorems that no term
-computes a quotation are about calculi whose terms are compared up to a conversion that the
-quotation does not respect. In the $SF$-calculus the quoting term is applied to normal terms,
-and $F$ sees their syntax.
+A companion paper~\citep{sfmech} reports the mechanization of the $SF$-calculus of Jay and
+Given-Wilson~\citep{jgw11}, where a combinator that inspects the syntax of its argument makes
+quotation of normal terms definable. That does not contradict the theorems here, which are about
+terms compared up to conversion.
 
 \section{Setting}\label{sec:setting}
 
@@ -237,91 +220,24 @@ $\tr{(B\,I\,I)}\red\tr I$ (\lean{trBTerm\_BII\_steps\_I}), so a term applied to 
 joinable results, while their quotations are not joinable. For $S$, $K$ and $I$ the same
 argument with $S\,K\,S$ and $S\,K\,K$ is in~\citep{davis-si}.
 
-\section{The factorization combinator}\label{sec:sf}
-
-The terms of the $SF$-calculus~\citep{jgw11} are built by application from two constants $S$
-and $F$; there are no variables. The \emph{atoms} are $S$ and $F$. A \emph{compound} is a term
-of one of the forms $S\,x$, $S\,x\,y$, $F\,x$, $F\,x\,y$; we write it $u\,v$, with $v$ its last
-argument. The rules, at any position, are
-\[
-S\,x\,y\,z\to x\,z\,(y\,z),\qquad
-F\,a\,y\,z\to y\ \ \text{($a$ an atom)},\qquad
-F\,(u\,v)\,y\,z\to z\,u\,v\ \ \text{($u\,v$ a compound)}.
-\]
-Write $\red$ for reduction in this calculus too.
-
-\begin{theorem}[normal terms]\label{thm:sfnorm}
-A term has no step if and only if it is built by the clauses: $S$ and $F$ are normal; if $x$ and
-$y$ are normal, so are $S\,x$, $S\,x\,y$, $F\,x$ and $F\,x\,y$.
-\textup{(\lean{SFReify.sfNorm\_iff\_normal}.)}
-\end{theorem}
-
-\begin{proposition}[definability]\label{prop:sfdef}
-With $K=F\,F$ and $I=S\,K\,K$ there are terms $B$, $C$, $W$ and $\Theta$ of the $SF$-calculus
-such that, for all terms $x$, $y$, $z$, $f$,
-\begin{gather*}
-K\,x\,y\red x,\quad I\,x\red x,\quad B\,x\,y\,z\red x\,(y\,z),\quad C\,x\,y\,z\red x\,z\,y,\quad
-W\,x\,y\red x\,y\,y,\\
-\Theta\,f\red f\,(\Theta\,f).
-\end{gather*}
-\textup{(\lean{SFReify.K\_sf\_steps}, \lean{I\_sf\_steps}, \lean{B\_sf\_steps},
-\lean{C\_sf\_steps}, \lean{W\_sf\_steps}, \lean{Theta\_sf\_steps}.)}
-\end{proposition}
-
-Let $\mathsf{t}=K$ and $\mathsf{f}=K\,I$, so that $\mathsf{t}\,x\,y\red x$ and
-$\mathsf{f}\,x\,y\red y$.
-
-\begin{proposition}[two identities told apart]\label{prop:sks}
-The terms $S\,K\,S$ and $S\,K\,K$ satisfy $S\,K\,S\,x\red x$ and $S\,K\,K\,x\red x$ for every
-$x$, and there is a term $d$ with $d\,(S\,K\,S)\red\mathsf t$ and $d\,(S\,K\,K)\red\mathsf f$.
-\textup{(\lean{SFReify.SKS\_sf\_ext}, \lean{I\_sf\_steps}, \lean{discSKS\_sep}.)}
-\end{proposition}
-
-\begin{theorem}[equality of normal terms]\label{thm:eq}
-There is a term $\mathit{eq}$ such that for all normal terms $M$ and $N$,
-$\mathit{eq}\,M\,N\red\mathsf t$ if $M$ and $N$ are the same term, and
-$\mathit{eq}\,M\,N\red\mathsf f$ otherwise.
-\textup{(\lean{SFReify.eqSF\_spec}.)}
-\end{theorem}
-
-Lean defines a quotation $\q M$ of every term $M$ of the $SF$-calculus by recursion on $M$
-(\lean{astSF}), with one term for each atom and a pairing for application.
-
-\begin{theorem}[quoting and unquoting]\label{thm:sfquote}
-There are terms $\mathit{quote}$ and $\mathit{eval}$ of the $SF$-calculus such that
-\begin{enumerate}
-\item $\mathit{quote}\,M\red\q M$ for every normal term $M$;
-\item $\mathit{eval}\,\q M\red M$ for every term $M$;
-\item $\mathit{eval}\,(\mathit{quote}\,M)\red M$ for every normal term $M$.
-\end{enumerate}
-\textup{(\lean{SFReify.quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip}.)}
-\end{theorem}
-
-Part~(1) is stated for normal $M$ only: applied to a term that is not normal, $\mathit{quote}$
-need not return its quotation, and no statement here says what it does. Part~(2) has no such
-restriction.
-
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
 \item We do not prove that $\{S,B,W,I\}$ has no quotation with an unquoter
   (Remark~\ref{rem:allbases}).
-\item We do not prove that the $SF$-calculus is confluent, and no statement of
-  Section~\ref{sec:sf} uses conversion. Jay and Given-Wilson prove confluence~\citep{jgw11}.
-\item We do not prove that $F$ is not definable from $S$ and $K$, which is their theorem, nor
-  their general result on pattern-matching functions.
-\item The unquoters recover a term; none of them is shown to compute its normal form.
+\item The unquoter recovers a term; it is not shown to compute a normal form.
 \item Theorem~\ref{thm:noquote} needs its hypothesis on the encoding; a constant encoding is
   computed by a constant term.
+\item We do not prove that the quotation is the smallest of its kind, or compare it with other
+  encodings.
 \end{itemize}
 
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
-\lean{master}, in two modules: \lean{Ski/CubeReify.lean} ($60$ theorems;
-Sections~\ref{sec:setting}--\ref{sec:no}) and \lean{Ski/SFReify.lean} ($60$ theorems;
-Section~\ref{sec:sf}). The first rests on the modules for $\lambda$-terms and combinator terms
-used in~\citep{si9}. Table~\ref{tab:map} maps the statements to them.
+\lean{master}, in the module \lean{Ski/CubeReify.lean} ($60$ theorems). It rests on the modules
+for $\lambda$-terms and combinator terms used in~\citep{si9}. Table~\ref{tab:map} maps the
+statements to it.
 
 \begin{table}[t]
 \caption{Statements and the Lean theorems that state them. ``Exact'' means the printed statement
@@ -329,7 +245,7 @@ has the hypotheses and conclusion of the Lean theorems.}\label{tab:map}
 \footnotesize
 \begin{tabular}{@{}p{0.17\linewidth}p{0.5\linewidth}p{0.26\linewidth}@{}}
 \toprule
-Statement & Lean (\lean{CubeReify} or \lean{SFReify}) & Relation\\
+Statement & Lean (module \lean{CubeReify}) & Relation\\
 \midrule
 Thm.~\ref{thm:tr} & \lean{trBTerm\_bconv}, \lean{trBTerm\_closed\_lamI} & exact\\
 Thm.~\ref{thm:quote} & \lean{quoteSBCI\_closed\_lamI}, \lean{quoteSBCI\_inj} & exact\\
@@ -339,18 +255,13 @@ Prop.~\ref{prop:proj} & \lean{no\_first\_proj\_in\_SBWI}, \lean{no\_tag\_dispatc
 Rem.~\ref{rem:allbases} & \lean{WeakBases.no\_K\_in\_nonerasing}; \citep{si3} & cited; the comparison is by hand\\
 Thm.~\ref{thm:noquote} & \lean{no\_quote\_SBI\_general}, \lean{no\_quote\_SBCI\_general} & exact\\
 Thm.~\ref{thm:noquoteL} & \lean{no\_quote\_lamI\_quoteSBCI} & exact\\
-Thm.~\ref{thm:sfnorm} & \lean{sfNorm\_iff\_normal} & exact\\
-Prop.~\ref{prop:sfdef} & six theorems \lean{*\_sf\_steps} & exact\\
-Prop.~\ref{prop:sks} & \lean{SKS\_sf\_ext}, \lean{I\_sf\_steps}, \lean{discSKS\_sep} & exact\\
-Thm.~\ref{thm:eq} & \lean{eqSF\_spec} & exact\\
-Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} & exact\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-  research program, wrote the two modules. The Claude Fable author wrote this paper from the
+  research program, wrote the module. The Claude Fable author wrote this paper from the
   statements of the Lean theorems. The Lean commits name only the human committer, so this
   attribution rests on the sessions' own records.
 \item \emph{Statements.} Every theorem, proposition and corollary was written from the
@@ -359,34 +270,25 @@ Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF
   \lean{LConv}; ``convertible'' for combinator terms is \lean{BConv}. (ii) The displayed
   quotation is Lean's \lean{quoteSBCI} written with names; Lean uses de~Bruijn indices, and on
   constants other than the four it returns $\q I$, a case the theorems exclude. (iii) In
-  Proposition~\ref{prop:proj} Lean fixes the variables by number. (iv) In Lean the existence
-  statements of Section~\ref{sec:sf} are about explicit terms (\lean{B\_sf}, \lean{Theta\_sf},
-  \lean{discSKS}, \lean{eqSF}, \lean{quoteSF}, \lean{evalSF}), which we do not print. (v)
-  Theorem~\ref{thm:eq} is stated in Lean with one conclusion,
-  ``if $M=N$ then $\mathsf t$ else $\mathsf f$''.
-\item \emph{Comments that say more than the theorems.} The Lean comments describe
-  Proposition~\ref{prop:proj} as fixing $C$ as a threshold, and Theorem~\ref{thm:sfquote} as
-  breaking the theorems of Section~\ref{sec:no}. Neither is a Lean statement, and we assert
-  neither: see Remark~\ref{rem:allbases} and the last paragraph of Section~\ref{sec:intro}.
-\item \emph{Proofs.} We read no proof in the two modules. The sentences that say how a result
+  Proposition~\ref{prop:proj} Lean fixes the variables by number.
+\item \emph{A comment that says more than the theorems.} The Lean comments describe
+  Proposition~\ref{prop:proj} as fixing $C$ as a threshold. That is not a Lean statement, and we
+  do not assert it: see Remark~\ref{rem:allbases}.
+\item \emph{Proofs.} We read no proof in the module. The sentences that say how a result
   follows (after Corollary~\ref{cor:unquote}; ``Parts (2) and (3) are cases of (1)''; the
   paragraph after Theorem~\ref{thm:noquoteL}) come from the statements and from the lemma names
   cited there.
-\item \emph{Axioms and gate.} Every theorem and definition of the two modules is listed in the
-  repository's \lean{\#audit\_clean} gate ($73$ and $109$ names), which admits only
-  \lean{propext} and \lean{Quot.sound}. The Claude Fable author built the package at commit
-  \lean{\leancommit} and printed the axioms of nineteen theorems, at least one for every row of
-  Table~\ref{tab:map} that names a theorem of these modules. None uses another axiom; of the
-  nineteen, \lean{sfNorm\_iff\_normal}, \lean{discSKS\_sep}, \lean{quoteSF\_spec},
-  \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} and \lean{Theta\_sf\_steps} use none.
-\item \emph{Not in Lean.} Remark~\ref{rem:allbases} as a comparison; the last paragraph of
-  Section~\ref{sec:intro}; Section~\ref{sec:open}; and every attribution.
-\item \emph{Literature.} We saw the abstract of~\citep{jgw11} and did not read the paper; the
-  rules of Section~\ref{sec:sf} are those of the Lean module, and we did not compare them with
-  the paper's line by line. The references~\citep{barendregt91,mogensen92} are cited from
-  memory of their content, with bibliographic details from a search listing. We did not search
-  for earlier mechanizations of the $SF$-calculus or for an earlier quotation of a non-erasing
-  calculus, and we claim no priority.
+\item \emph{Axioms and gate.} Every theorem and definition of the module is listed in the
+  repository's \lean{\#audit\_clean} gate ($73$ names), which admits only \lean{propext} and
+  \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and
+  printed the axioms of twelve theorems, at least one for every row of Table~\ref{tab:map} that
+  names a theorem of the module. None uses another axiom.
+\item \emph{Not in Lean.} Remark~\ref{rem:allbases} as a comparison; Section~\ref{sec:open};
+  and every attribution.
+\item \emph{Literature.} The references~\citep{barendregt91,mogensen92} are cited from memory of
+  their content, with bibliographic details from a search listing; we did not reopen them. We
+  did not search for an earlier quotation of a non-erasing calculus, or for earlier
+  mechanizations, and we claim no priority.
 \end{itemize}
 
 \bibliographystyle{plainnat}

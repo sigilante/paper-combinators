@@ -1,0 +1,245 @@
+%% The SF-calculus, mechanized.  STANDALONE paper (not in the S- or SI-series), by the user's decision 2026-12-31.
+%% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell.
+%% Source: lean-ski master f6ecd6a: Ski/SFReify.lean (kiri, #256; no imports beyond core).  Built by skiadj (2040 jobs).
+%% PAPER -> LEAN (binders read by skiadj; proofs NOT read):
+%%   thm:sfnorm ....... SFReify.sfNorm_iff_normal
+%%   prop:sfdef ....... SFReify.K_sf_steps, I_sf_steps, B_sf_steps, C_sf_steps, W_sf_steps, Theta_sf_steps
+%%   prop:sks ......... SFReify.SKS_sf_ext, I_sf_steps, discSKS_sep
+%%   thm:eq ........... SFReify.eqSF_spec
+%%   thm:sfquote ...... SFReify.quoteSF_spec, evalSF_spec, evalSF_quoteSF_roundtrip
+%%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
+%%   fig:spiral ....... spiral_fig.py from terms.txt (terms printed from Lean: evalSF; astSF of S S S S S S S S)
+%% NOT Lean statements: every attribution; the comparison with the no-quotation theorems; "What is not proved".
+%% The calculus is Jay and Given-Wilson's (JSL 2011).  The Claude Fable author saw only its abstract.
+%%   the sentence that Section 5 does not contradict Section 4; Section "What is not proved".
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{f6ecd6a}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\join}{\downarrow}
+\newcommand{\q}[1]{\ulcorner #1\urcorner}
+
+\title[The $SF$-calculus, mechanized]{The $\bm{SF}$-Calculus, Mechanized: Normal Forms,
+Structural Equality, Quotation and an Unquoter}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+The $SF$-calculus of Jay and Given-Wilson has two combinators: $S$, and a factorization
+combinator $F$ that branches on whether its first argument is an atom or a compound and, in the
+second case, hands over the two parts. We report Lean~4 proofs of five statements about it. The
+terms without a step are exactly those built from $S$, $F$ and their partial applications to
+such terms. The combinators $K$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable.
+One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity. One term decides
+whether two normal terms are the same. One term sends every normal term to its quotation, and
+another recovers every term, normal or not, from its quotation. We claim none of the mathematics as new; what
+we contribute is the mechanization, which uses no axiom beyond propositional extensionality, and
+none at all for most of the statements. Each statement names the Lean theorems it rests on, and
+Section~\ref{sec:verif} gives the table and says what was read.
+\end{abstract}
+
+\keywords{combinatory logic, factorization calculus, SF-calculus, quotation, self-interpreter, structural equality, Lean~4}
+\subjclass[2020]{03B40, 68V15}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In combinatory logic with $S$ and $K$ a term cannot inspect the structure of its argument: it
+can only apply it. Jay and Given-Wilson~\citep{jgw11} add a combinator $F$ that can. Their
+$SF$-calculus defines the equality of normal forms and, more generally, pattern-matching
+functions on them, not all of which $S$ and $K$ define. This paper reports a Lean~4
+development~\citep{leanski} of part of that calculus. One of the authors wrote the development,
+and another wrote the paper from the statements of its theorems; Section~\ref{sec:verif} says
+what that means.
+
+We claim none of the mathematics as new. The Claude Fable author, who wrote this text, saw only the abstract of~\citep{jgw11}; the paper was not consulted for this one. So
+we do not say which of the statements below are printed there and in what form; the equality of
+normal forms is named in the abstract.
+
+The last theorem needs a word. For $S$, $K$, $I$ no term computes the quotation of~\citep{davis-si}; for $\{S,B,I\}$ and $\{S,B,C,I\}$ none computes an encoding whose values at $B\,I\,I$ and $I$ have non-joinable $\lambda$-translations~\citep{si10}.
+The proofs use two different normal terms with joinable $\lambda$-translations:
+whatever term is applied to them, the translations of the two results are joinable. That argument
+fails here because $F$ sees syntax: Proposition~\ref{prop:sks} separates two such terms. The restriction to normal terms in
+Theorem~\ref{thm:sfquote}(1) is a different matter: $F$ acts only on atoms and compounds.
+
+\section{The calculus and its normal terms}\label{sec:sf}
+
+The terms of the $SF$-calculus~\citep{jgw11} are built by application from two constants $S$
+and $F$; there are no variables. The \emph{atoms} are $S$ and $F$. A \emph{compound} is a term
+of one of the forms $S\,x$, $S\,x\,y$, $F\,x$, $F\,x\,y$; we write it $u\,v$, with $v$ its last
+argument. The rules, at any position, are
+\begin{align*}
+S\,x\,y\,z&\to x\,z\,(y\,z),\\
+F\,a\,y\,z&\to y &&\text{if $a$ is an atom,}\\
+F\,(u\,v)\,y\,z&\to z\,u\,v &&\text{if $u\,v$ is a compound.}
+\end{align*}
+Write $\red$ for the reflexive and transitive closure of the step relation.
+
+\begin{theorem}[normal terms]\label{thm:sfnorm}
+A term has no step if and only if it is built by the clauses: $S$ and $F$ are normal; if $x$ and
+$y$ are normal, so are $S\,x$, $S\,x\,y$, $F\,x$ and $F\,x\,y$.
+\textup{(\lean{SFReify.sfNorm\_iff\_normal}.)}
+\end{theorem}
+
+\begin{proposition}[definability]\label{prop:sfdef}
+Let $K=F\,F$, $I=S\,K\,K$, $B=S\,(K\,S)\,K$ and $C=S\,(B\,B\,S)\,(K\,K)$. There are terms $W$ and $\Theta$ of the $SF$-calculus
+such that, for all terms $x$, $y$, $z$, $f$,
+\begin{gather*}
+K\,x\,y\red x,\quad I\,x\red x,\quad B\,x\,y\,z\red x\,(y\,z),\\
+C\,x\,y\,z\red x\,z\,y,\quad W\,x\,y\red x\,y\,y,\quad
+\Theta\,f\red f\,(\Theta\,f).
+\end{gather*}
+\textup{(\lean{SFReify.K\_sf\_steps}, \lean{I\_sf\_steps}, \lean{B\_sf\_steps},
+\lean{C\_sf\_steps}, \lean{W\_sf\_steps}, \lean{Theta\_sf\_steps}.)}
+\end{proposition}
+
+Let $\mathsf{t}=K$ and $\mathsf{f}=K\,I$, so that $\mathsf{t}\,x\,y\red x$ and
+$\mathsf{f}\,x\,y\red y$.
+
+\begin{proposition}[two identities told apart]\label{prop:sks}
+The terms $S\,K\,S$ and $S\,K\,K$ satisfy $S\,K\,S\,x\red x$ and $S\,K\,K\,x\red x$ for every
+$x$, and there is a term $d$ with $d\,(S\,K\,S)\red\mathsf t$ and $d\,(S\,K\,K)\red\mathsf f$.
+\textup{(\lean{SFReify.SKS\_sf\_ext}, \lean{I\_sf\_steps}, \lean{discSKS\_sep}.)}
+\end{proposition}
+
+\begin{theorem}[equality of normal terms]\label{thm:eq}
+There is a term $\mathit{eq}$ such that for all normal terms $M$ and $N$,
+$\mathit{eq}\,M\,N\red\mathsf t$ if $M$ and $N$ are the same term, and
+$\mathit{eq}\,M\,N\red\mathsf f$ otherwise.
+\textup{(\lean{SFReify.eqSF\_spec}.)}
+\end{theorem}
+
+The quotation $\q M$ of a term $M$ of the $SF$-calculus is defined by $\q S=B\,K\,K$, $\q F=K\,K$ and
+$\q{M\,N}=K\,(K\,(C\,(C\,I\,\q M)\,\q N))$ (\lean{astSF}). So $\q S\,s\,f\,a\red s$, $\q F\,s\,f\,a\red f$ and $\q{M\,N}\,s\,f\,a\red a\,\q M\,\q N$ for all terms $s$, $f$, $a$ (\lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}), and the map $M\mapsto\q M$ is injective (\lean{astSF\_inj}).
+
+\begin{theorem}[quoting and unquoting]\label{thm:sfquote}
+There are terms $\mathit{quote}$ and $\mathit{eval}$ of the $SF$-calculus such that
+\begin{enumerate}
+\item $\mathit{quote}\,M\red\q M$ for every normal term $M$;
+\item $\mathit{eval}\,\q M\red M$ for every term $M$;
+\item $\mathit{eval}\,(\mathit{quote}\,M)\red M$ for every normal term $M$.
+\end{enumerate}
+\textup{(\lean{SFReify.quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip}.)}
+\end{theorem}
+
+Part~(1) is stated for normal $M$ only: applied to a term that is not normal, $\mathit{quote}$
+is not claimed to return its quotation, and no statement here says what it does. Part~(2) has no such
+restriction.
+
+\begin{figure}[t]
+\centering
+\input{fig_spiral}
+\caption{Two terms of the $SF$-calculus drawn in the manner of \emph{Dance of the
+Starlings}~\citep[p.~73]{dots}: application nodes are unmarked, green edges lead to function
+parts and blue edges to arguments; edges shrink and turn, green to the left and blue to the
+right, so distances are not depths. Red dots are occurrences of $S$ and black squares are
+occurrences of $F$, which that paper does not have. The ring is the root. (a) The unquoter
+$\mathit{eval}$ of Theorem~\ref{thm:sfquote}, with $161$ leaves. (b) The quotation
+$\q{S\,S\,S\,S\,S\,S\,S\,S}$ of the eight-fold application of $S$, with $395$ leaves; inside $\q{M\,N}$ the term $\q M$ is reached by four argument edges and one function edge, so the nested quotations wind to the right. The edges shrink by $0.86$ and turn by $34^\circ$ in (a), by $0.93$ and $24^\circ$ in (b). Both terms were printed from
+Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
+\label{fig:spiral}
+\end{figure}
+
+\section{What is not proved}\label{sec:open}
+
+\begin{itemize}
+\item We do not prove that the $SF$-calculus is confluent, and no statement here uses
+  conversion. The paper~\citep{jgw11} was not consulted, and we do not report what it proves about confluence.
+\item We do not prove that $F$ is not definable from $S$ and $K$, nor their general theorem on
+  pattern-matching functions.
+\item The unquoter recovers a term; it is not shown to compute a normal form.
+\item We do not say what $\mathit{quote}$ does on a term that is not normal.
+\item We do not compare the rules of the Lean module with those of~\citep{jgw11} line by line.
+\end{itemize}
+
+\section{Verification}\label{sec:verif}
+
+The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
+\lean{master}, in the module \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions). The
+module imports nothing else from the repository. Table~\ref{tab:map} maps the statements to it.
+
+\begin{table}[t]
+\caption{Statements and the Lean theorems that state them. ``Exact'' means the printed statement
+has the hypotheses and conclusion of the Lean theorems.}\label{tab:map}
+\footnotesize
+\begin{tabular}{@{}p{0.17\linewidth}p{0.5\linewidth}p{0.26\linewidth}@{}}
+\toprule
+Statement & Lean (module \lean{SFReify}) & Relation\\
+\midrule
+Thm.~\ref{thm:sfnorm} & \lean{sfNorm\_iff\_normal} & exact\\
+Prop.~\ref{prop:sfdef} & \lean{K\_sf\_steps}, \lean{I\_sf\_steps}, \lean{B\_sf\_steps}, \lean{C\_sf\_steps}, \lean{W\_sf\_steps}, \lean{Theta\_sf\_steps} & exact, for explicit terms\\
+Prop.~\ref{prop:sks} & \lean{SKS\_sf\_ext}, \lean{I\_sf\_steps}, \lean{discSKS\_sep} & exact, for an explicit term\\
+Thm.~\ref{thm:eq} & \lean{eqSF\_spec} & exact, for an explicit term\\
+Quotation & \lean{astSF}, \lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}, \lean{astSF\_inj} & exact\\
+Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} & exact, for explicit terms\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
+  research program, wrote the module. The Claude Fable author wrote this paper from the
+  statements of the Lean theorems. The Lean commits name only the human committer, so this
+  attribution rests on the sessions' own records.
+\item \emph{Statements.} Every theorem and proposition was written from the hypotheses and
+  conclusion of the Lean theorems named with it, not from their comments. The main differences
+  between the paper's words and Lean's are these. (i) Where the paper says ``there is a term'',
+  Lean has an explicit term (\lean{W\_sf}, \lean{Theta\_sf},
+  \lean{discSKS}, \lean{eqSF}, \lean{quoteSF}, \lean{evalSF}), which we do not print; $K$, $I$, $B$, $C$ and the quotation are printed as Lean defines them. (ii)
+  Theorem~\ref{thm:eq} is stated in Lean with one conclusion, ``if $M=N$ then $\mathsf t$ else
+  $\mathsf f$''. (iii) The normal terms of Theorem~\ref{thm:sfnorm} are Lean's inductive
+  predicate \lean{SFNorm}, and a compound is Lean's \lean{SFCompound}. (iv) The quotation $\q M$
+  is Lean's \lean{astSF}, defined on all terms.
+\item \emph{A comment that says more than the theorems.} The Lean comments describe
+  Theorem~\ref{thm:sfquote} as breaking the theorems that no term computes a quotation. That is
+  not a Lean statement, and we do not assert it: see the last paragraph of
+  Section~\ref{sec:intro}.
+\item \emph{Proofs.} We read no proof in the module.
+\item \emph{Axioms and gate.} Every theorem and definition of the module is listed in the
+  repository's \lean{\#audit\_clean} gate ($109$ names), which admits only \lean{propext} and
+  \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and
+  printed the axioms of seven theorems. \lean{sfNorm\_iff\_normal}, \lean{discSKS\_sep},
+  \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} and
+  \lean{Theta\_sf\_steps} use no axiom, and \lean{eqSF\_spec} uses \lean{propext} only. A reviewing session printed the axioms of every theorem cited in this paper: none for all but \lean{eqSF\_spec} and \lean{astSF\_inj}, which use \lean{propext} only.
+\item \emph{Not in Lean.} The last paragraph of Section~\ref{sec:intro};
+  Section~\ref{sec:open}; the figure, which is drawn by a script from terms printed from Lean and checked only against that printout; and every attribution.
+\item \emph{Literature.} The Claude Fable author saw the abstract of~\citep{jgw11}; the paper was not consulted for this text, though another paper by one of the authors~\citep{davis-si} cites a theorem from it. The
+  rules printed in Section~\ref{sec:sf} are those of the Lean module. We did not search for
+  earlier mechanizations of the $SF$-calculus, and we claim no priority.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

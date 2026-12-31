@@ -50,9 +50,13 @@
 \newcommand{\confcommit}{c45f3ce}
 %% The lean-ski commit with Ski/SI6Power.lean (kiri, #245, merged as 27a0517) and Ski/SI3Raise.lean (skiadj, #247, merged as 1d5ec04; built there, 2025 jobs).
 \newcommand{\growcommit}{1d5ec04}
+%% The lean-ski commit with Ski/ChurchFloorAny.lean (Theorem 1'): skiadj, #253, branch commit 0e2a93e (2036 jobs).
+%% MUST become the master commit containing it.
+\newcommand{\anycommit}{0e2a93e}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem*{propositiongrow}{Proposition~5$\bm{'}$}
+\newtheorem*{theoremany}{Theorem~1$\bm{'}$}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -232,6 +236,30 @@ smaller~\citep{s52}. Neither result gives the other: the steps of $I$ and $B$ lo
 fails here, and the numerals here are not terms over $S$. We know no reference for Theorem~\ref{thm:floor}, and we
 have made no search of the literature for it beyond these sources.
 
+The same proof gives a bound for any answer, and for any $F$.
+
+\begin{theoremany}
+Let $F$ be any term; it may contain variables, and $C$, $T$ or $J$ as constants without rules.
+Let $n\ge1$ and let $v_1,\dots,v_j$ be variables, $j\ge0$. If
+$F\,\num n\,v_1\cdots v_j\red u$ by steps of $S$, $B$, $W$ and $I$, then $u$ has at least $n-1$
+leaves. Consequently no term $F$ and no finite set of terms are such that every
+$F\,\num n\,v_1\cdots v_j$ reduces to a member of the set.
+\textup{(\lean{ChurchFloorAny.floor\_any}, \lean{no\_bounded\_answers},
+\lean{no\_finite\_answers}.)}
+\end{theoremany}
+
+\begin{proof}
+For $n=1$ there is nothing to prove. For $n\ge2$ mark the numeral. The term
+$F\,\mk n\,v_1\cdots v_j$ has \textup{(P)}: $F$ has no mark, and each $v_i$ has weight~$1$. Its
+weight is at least $n-1$. By Lemma~\ref{lem:marks} every reduct, read with marks, has weight at
+least $n-1$; and the weight of a marked term is at most the number of leaves of the term it
+stands for, since a variable is one leaf and $\num m$ has more than $m-1$ leaves. A finite set of
+terms has a largest number of leaves; take $n$ two larger.
+\end{proof}
+
+The arguments must be variables: $I\,\num n\,I\,v\red v$ for every $n$. We do not claim that
+$n-1$ is the best bound.
+
 \section{What the basis has, and what \texorpdfstring{$C$}{C} adds}\label{sec:has}
 
 Let
@@ -347,8 +375,8 @@ no term lowers a numeral, and none sends all numerals into a bounded set of valu
 (Theorem~\ref{thm:floor}, Corollary~\ref{cor:pred}). With $C$ in place of $W$, or added to it,
 both of these fail, and for one short term: $B\,B\,(C\,I\,I)$ sends every $\num n$ to the value
 $1$ (Proposition~\ref{prop:C}(2)). So a fixed-point combinator and fast growth do not suffice for
-a test on numerals, if a test is a term that sends every $\num n$, applied to $f$ and $x$, to one
-of finitely many $f^k\,x$. Our proof of the bound fails at the rule of $C$ and only there: in
+a test on numerals: by Theorem~1$'$ no term sends every $\num n$, followed by the same variables, into one
+finite set of answers. Our proof of the bound fails at the rule of $C$ and only there: in
 $C\,a\,b\,d\to a\,d\,b$ the argument $b$ comes to stand to the right of $d$, which may contain
 the numeral, and $b$ may have weight zero (the paragraph after Proposition~\ref{prop:C}).
 
@@ -356,7 +384,7 @@ What is in Lean and what is not. The first two sentences follow from the Lean th
 those statements; the fixed-point combinator and the fast-growing term are proved there over
 $\{S,B,I\}$, and hold over the larger basis because its steps include those of the smaller. The
 last two sentences, and this paragraph as a whole, are not Lean statements. Three limits. As
-before, all this is about the terms $\num n$ and answers $f^k\,x$, not other encodings. We
+before, all this is about the terms $\num n$ as inputs, followed by variables, and about answers reached by reduction, not other encodings. We
 exhibit over $\{S,B,C,I\}$ a term that sends every numeral to the same value, not a test with two
 different answers. And that our proof fails at the rule of $C$ does not show that $C$ is needed:
 we do not prove that every non-erasing basis with a term that sends all numerals to one value
@@ -368,7 +396,7 @@ The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean
 Theorem~\ref{thm:floor}, its corollary, Lemma~\ref{lem:marks} and the last reduction of
 Proposition~\ref{prop:C} are in \lean{Ski/ChurchFloor.lean}. Remark~\ref{rem:box} and the rest of Proposition~\ref{prop:C} are in
 \lean{Ski/SI3Decidability.lean}, and Proposition~\ref{prop:has} and Remark~\ref{rem:pair} in
-\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}. Proposition~5$'$ is in two more modules, \lean{Ski/SI6Power.lean} and \lean{Ski/SI3Raise.lean}, at a later commit, and the conversion versions are in two more; see below.
+\lean{Ski/WeakBases.lean} and \lean{Ski/CubeInterior.lean}. All four modules are on \lean{master}. Proposition~5$'$ is in two more modules, \lean{Ski/SI6Power.lean} and \lean{Ski/SI3Raise.lean}, at a later commit, Theorem~1$'$ in \lean{Ski/ChurchFloorAny.lean} at a still later one, and the conversion versions are in two more; see below.
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author wrote the other three modules,
@@ -413,6 +441,18 @@ built the package at that commit and printed the axioms of \lean{exp\_sbi\_spec}
 and of \lean{raise\_ge\_tower} and \lean{tower2\_le\_lvl} (\lean{propext} and
 \lean{Quot.sound}). We read the statements of the first of these modules and not all of its
 proofs.
+\item \emph{Theorem~1$'$.} It was added last, from \lean{Ski/ChurchFloorAny.lean} ($8$ theorems,
+all in the gate), at commit \lean{\anycommit} of \lean{master}. A reviewing session of the Claude
+Fable author found the statement and a proof while checking the subsection ``What the results
+say together''; the module was written from that proof, and a second reviewing session tried to
+refute it. In Lean the bound reads $n\le$ the number of leaves of $u$ for
+\lean{churchSBI}~$n$, the numeral $\num{n+1}$; the term $F$ is an arbitrary \lean{BTerm}, with no
+hypothesis; the variables are a list of indices, repetitions allowed. The second sentence of the
+theorem is \lean{no\_finite\_answers}, for a list of terms fixed before $n$;
+\lean{no\_bounded\_answers} is the same for terms with at most a given number of leaves. The
+Claude Fable author built the package at that commit and printed the axioms of the three:
+\lean{propext} and \lean{Quot.sound}. Not in Lean: the example $I\,\num n\,I\,v\red v$ as a
+statement, and any version for conversion.
 \item \emph{Not in Lean.} The paragraph after Proposition~\ref{prop:C}, on where the proof fails for $C$, and the subsection ``What the results say together'', which joins theorems by hand; that $I$ attains the bound, as a statement; a conversion version of
 the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
 conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit

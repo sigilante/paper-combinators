@@ -7,8 +7,10 @@
 %%   prop:sks ......... SFReify.SKS_sf_ext, I_sf_steps, discSKS_sep
 %%   thm:eq ........... SFReify.eqSF_spec
 %%   thm:sfquote ...... SFReify.quoteSF_spec, evalSF_spec, evalSF_quoteSF_roundtrip
+%%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
+%%   fig:spiral ....... spiral_fig.py from terms.txt (terms printed from Lean: evalSF; astSF of S S S S S S S S)
 %% NOT Lean statements: every attribution; the comparison with the no-quotation theorems; "What is not proved".
-%% The mathematics is Jay and Given-Wilson's (JSL 2011); only its abstract was seen.
+%% The calculus is Jay and Given-Wilson's (JSL 2011).  The Claude Fable author saw only its abstract.
 %%   the sentence that Section 5 does not contradict Section 4; Section "What is not proved".
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
@@ -19,6 +21,10 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 \usepackage{booktabs}
+\usepackage{tikz}
+\definecolor{treegreen}{HTML}{2F7D32}
+\definecolor{treeblue}{HTML}{26418F}
+\definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
 \newcommand{\leancommit}{f6ecd6a}
@@ -73,18 +79,18 @@ Section~\ref{sec:verif} gives the table and says what was read.
 In combinatory logic with $S$ and $K$ a term cannot inspect the structure of its argument: it
 can only apply it. Jay and Given-Wilson~\citep{jgw11} add a combinator $F$ that can. Their
 $SF$-calculus defines the equality of normal forms and, more generally, pattern-matching
-functions on them, none of which $S$ and $K$ define. This paper reports a Lean~4
+functions on them, not all of which $S$ and $K$ define. This paper reports a Lean~4
 development~\citep{leanski} of part of that calculus. One of the authors wrote the development,
 and another wrote the paper from the statements of its theorems; Section~\ref{sec:verif} says
 what that means.
 
-We claim none of the mathematics as new. We did not read~\citep{jgw11} beyond its abstract, so
+We claim none of the mathematics as new. The Claude Fable author, who wrote this text, saw only the abstract of~\citep{jgw11}; the paper was not consulted for this one. So
 we do not say which of the statements below are printed there and in what form; the equality of
 normal forms is named in the abstract.
 
-The last theorem needs a word. For $S$, $K$, $I$, and for $\{S,B,I\}$ and $\{S,B,C,I\}$, no
-term computes a quotation of its argument~\citep{davis-si,si10}, even if the argument is normal: two
-different normal terms have joinable $\lambda$-translations, so no term of those calculi can treat them differently. That argument
+The last theorem needs a word. For $S$, $K$, $I$ no term computes the quotation of~\citep{davis-si}; for $\{S,B,I\}$ and $\{S,B,C,I\}$ none computes an encoding whose values at $B\,I\,I$ and $I$ have non-joinable $\lambda$-translations~\citep{si10}.
+The proofs use two different normal terms with joinable $\lambda$-translations:
+whatever term is applied to them, the translations of the two results are joinable. That argument
 fails here because $F$ sees syntax: Proposition~\ref{prop:sks} separates two such terms. The restriction to normal terms in
 Theorem~\ref{thm:sfquote}(1) is a different matter: $F$ acts only on atoms and compounds.
 
@@ -152,11 +158,25 @@ Part~(1) is stated for normal $M$ only: applied to a term that is not normal, $\
 is not claimed to return its quotation, and no statement here says what it does. Part~(2) has no such
 restriction.
 
+\begin{figure}[t]
+\centering
+\input{fig_spiral}
+\caption{Two terms of the $SF$-calculus drawn in the manner of \emph{Dance of the
+Starlings}~\citep[p.~73]{dots}: application nodes are unmarked, green edges lead to function
+parts and blue edges to arguments; edges shrink and turn, green to the left and blue to the
+right, so distances are not depths. Red dots are occurrences of $S$ and black squares are
+occurrences of $F$, which that paper does not have. The ring is the root. (a) The unquoter
+$\mathit{eval}$ of Theorem~\ref{thm:sfquote}, with $161$ leaves. (b) The quotation
+$\q{S\,S\,S\,S\,S\,S\,S\,S}$ of the eight-fold application of $S$, with $395$ leaves; inside $\q{M\,N}$ the term $\q M$ is reached by four argument edges and one function edge, so the nested quotations wind to the right. The edges shrink by $0.86$ and turn by $34^\circ$ in (a), by $0.93$ and $24^\circ$ in (b). Both terms were printed from
+Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
+\label{fig:spiral}
+\end{figure}
+
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
 \item We do not prove that the $SF$-calculus is confluent, and no statement here uses
-  conversion. We did not read~\citep{jgw11} and do not report what it proves about confluence.
+  conversion. The paper~\citep{jgw11} was not consulted, and we do not report what it proves about confluence.
 \item We do not prove that $F$ is not definable from $S$ and $K$, nor their general theorem on
   pattern-matching functions.
 \item The unquoter recovers a term; it is not shown to compute a normal form.
@@ -196,8 +216,8 @@ Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF
 \item \emph{Statements.} Every theorem and proposition was written from the hypotheses and
   conclusion of the Lean theorems named with it, not from their comments. The main differences
   between the paper's words and Lean's are these. (i) Where the paper says ``there is a term'',
-  Lean has an explicit term (\lean{B\_sf}, \lean{C\_sf}, \lean{W\_sf}, \lean{Theta\_sf},
-  \lean{discSKS}, \lean{eqSF}, \lean{quoteSF}, \lean{evalSF}), which we do not print. (ii)
+  Lean has an explicit term (\lean{W\_sf}, \lean{Theta\_sf},
+  \lean{discSKS}, \lean{eqSF}, \lean{quoteSF}, \lean{evalSF}), which we do not print; $K$, $I$, $B$, $C$ and the quotation are printed as Lean defines them. (ii)
   Theorem~\ref{thm:eq} is stated in Lean with one conclusion, ``if $M=N$ then $\mathsf t$ else
   $\mathsf f$''. (iii) The normal terms of Theorem~\ref{thm:sfnorm} are Lean's inductive
   predicate \lean{SFNorm}, and a compound is Lean's \lean{SFCompound}. (iv) The quotation $\q M$
@@ -214,8 +234,8 @@ Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF
   \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} and
   \lean{Theta\_sf\_steps} use no axiom, and \lean{eqSF\_spec} uses \lean{propext} only. A reviewing session printed the axioms of every theorem cited in this paper: none for all but \lean{eqSF\_spec} and \lean{astSF\_inj}, which use \lean{propext} only.
 \item \emph{Not in Lean.} The last paragraph of Section~\ref{sec:intro};
-  Section~\ref{sec:open}; and every attribution.
-\item \emph{Literature.} We saw the abstract of~\citep{jgw11} and did not read the paper. The
+  Section~\ref{sec:open}; the figure, which is drawn by a script from terms printed from Lean and checked only against that printout; and every attribution.
+\item \emph{Literature.} The Claude Fable author saw the abstract of~\citep{jgw11}; the paper was not consulted for this text, though another paper by one of the authors~\citep{davis-si} cites a theorem from it. The
   rules printed in Section~\ref{sec:sf} are those of the Lean module. We did not search for
   earlier mechanizations of the $SF$-calculus, and we claim no priority.
 \end{itemize}

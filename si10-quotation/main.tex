@@ -10,7 +10,8 @@
 %%   prop:proj ........ CubeReify.no_first_proj_in_SBWI, no_tag_dispatch_in_SBWI, no_ast_destructor_in_SBWI
 %%   thm:noquote ...... CubeReify.no_quote_SBI_general, no_quote_SBCI_general
 %%   thm:noquoteL ..... CubeReify.no_quote_lamI_quoteSBCI
-%% NOT Lean statements: rem:allbases (it cites WeakBases.no_K_in_nonerasing and SI3); every attribution;
+%% NOT Lean statements: rem:allbases (the comparison, and part (1) for conversion, arbitrary t, every subset); the
+%%   derivation of prop:proj(3) from (1); the paragraph on the companion paper; every attribution;
 %%   Section "What is not proved".
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
@@ -60,11 +61,11 @@ quoting terms over these four and recovering them. A quotation $\q M$ of each su
 closed $\LI$-term, and one closed $\LI$-term $E$ recovers every $M$ from it: $E\,\q M$ reduces
 to $M$, whether or not $M$ has a normal form. The usual encodings select one handler and discard
 the others; here the handlers that are not selected are applied to $I$ three times, which turns
-each into $I$. No $\lambda$-term computes this quotation, and no combinator term computes any encoding into combinator terms that tells
-$B\,I\,I$ from $I$. We also record that no term over $\{S,B,W,I\}$ returns the first of two arguments,
+each into $I$. No $\lambda$-term computes this quotation. Over $\{S,B,I\}$ and over $\{S,B,C,I\}$, no combinator term computes an encoding into combinator terms whose values at
+$B\,I\,I$ and $I$ have $\lambda$-translations with no common reduct. We also record that no term over $\{S,B,W,I\}$ returns the first of two arguments,
 and say why this does not separate that set from $\{S,B,C,I\}$. Self-interpreters and the
-impossibility of quotation are classical; what we contribute is the quotation without erasing
-and the mechanization. Each statement names the Lean theorems it rests on, and
+impossibility of quotation are classical, and we did not search for earlier quotations in the $\LI$-calculus; what we contribute is this explicit encoding, with absorption by $I$,
+and its mechanization. Each statement names the Lean theorems it rests on, and
 Section~\ref{sec:verif} gives the table and says what was read.
 \end{abstract}
 
@@ -76,7 +77,7 @@ Section~\ref{sec:verif} gives the table and says what was read.
 
 A \emph{quotation} assigns to each term $M$ a term $\q M$ from which $M$ can be recovered by a
 term of the calculus, an \emph{unquoter} (often called a self-interpreter):
-$E\,\q M$ is convertible to $M$. For the $\lambda$-calculus such pairs are
+$E\,\q M$ is convertible to $M$. The identity map, with unquoter $I$, meets this definition; we are concerned with quotations whose values at $B\,I\,I$ and $I$ have $\lambda$-translations with no common reduct. For the $\lambda$-calculus such pairs are
 classical~\citep{barendregt91,mogensen92}, and their usual encodings select one of several
 handlers and discard the others. For $S$, $K$ and $I$ a paper of this program gives an
 interpreter and an unquoter, and shows that no term computes its quotation~\citep{davis-si};
@@ -87,12 +88,12 @@ generate the closed terms of the $\LI$-calculus~\citep{si9}. We give a quotation
 over these four into closed $\LI$-terms and an unquoter that is a closed $\LI$-term
 (Theorems~\ref{thm:quote} and~\ref{thm:unquote}). A handler that is not selected cannot be
 discarded; the encoding applies it to three copies of $I$, which turns each of the five
-handlers into $I$. We then record what cannot be done: no term computes the quotation
-(Theorems~\ref{thm:noquote} and~\ref{thm:noquoteL}). The reason is that $B\,I\,I$ and $I$
+handlers into $I$. We then record what cannot be done: no $\lambda$-term computes the quotation (Theorem~\ref{thm:noquoteL}), and no combinator term computes an encoding that separates $B\,I\,I$ from $I$ in the sense of Theorem~\ref{thm:noquote}. Both results are classical in kind.
+The reason is that $B\,I\,I$ and $I$
 are different normal combinator terms whose $\lambda$-translations are joinable, while their
 quotations are not.
 
-A companion paper~\citep{sfmech} reports the mechanization of the $SF$-calculus of Jay and
+A companion paper~\citep{sfmech} reports the mechanization of part of the $SF$-calculus of Jay and
 Given-Wilson~\citep{jgw11}, where a combinator that inspects the syntax of its argument makes
 quotation of normal terms definable. That does not contradict the theorems here: their proofs translate the calculus into the $\lambda$-calculus, where $B\,I\,I$ and $I$ become joinable, and the factorization combinator separates terms, such as $S\,K\,S$ and $S\,K\,K$, that act alike.
 
@@ -197,7 +198,7 @@ holds for every subset of the seven: by confluence a term convertible to the var
 argument, so every reduct of $t\,x\,y$ contains $y$. For reduction and $t$ over the subset this is \lean{WeakBases.no\_K\_in\_nonerasing}
 of~\citep{si1}; the form for conversion and arbitrary $t$ is by hand. What $\{S,B,C,I\}$ has and $\{S,B,W,I\}$ lacks is not selection but
 absorption of the kind the quotation uses: over $\{S,B,C,I\}$ the term $C\,I\,I$, applied to $x$ and $y$, reduces
-to $x\,I\,y$, and no term over $\{S,B,W,I\}$ does~\citep{si3} (one copy of $I$; the quotation uses three). We do not prove here that no
+to $x\,I\,y$, and no term over $\{S,B,W,I\}$ does~\citep{si3} (one copy of $I$; the quotation uses three). We do not prove here that no such
 quotation with an unquoter exists over $\{S,B,W,I\}$.
 \end{remark}
 
@@ -222,11 +223,11 @@ argument with the terms $S\,K\,X$; its Lean proof, \lean{no\_quote} in \lean{Ski
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
-\item We do not prove that $\{S,B,W,I\}$ has no quotation with an unquoter
+\item We do not prove that $\{S,B,W,I\}$ has no such quotation with an unquoter
   (Remark~\ref{rem:allbases}).
 \item The unquoter recovers a term; it is not shown to compute a normal form.
 \item Theorem~\ref{thm:noquote} needs its hypothesis on the encoding: the identity encoding $e(M)=M$ is
-  computed by $I$. No Lean theorem here covers a general encoding into $\lambda$-terms; Theorem~\ref{thm:noquoteL} is about the displayed quotation.
+  computed by $I$; its values at $B\,I\,I$ and $I$ have joinable translations, so the hypothesis fails. No Lean theorem here covers a general encoding into $\lambda$-terms; Theorem~\ref{thm:noquoteL} is about the displayed quotation.
 \item We do not prove that the quotation is the smallest of its kind, or compare it with other
   encodings.
 \end{itemize}
@@ -273,7 +274,7 @@ Thm.~\ref{thm:noquoteL} & \lean{no\_quote\_lamI\_quoteSBCI} & exact\\
 \item \emph{A comment that says more than the theorems.} The Lean comments describe
   Proposition~\ref{prop:proj} as fixing $C$ as a threshold. That is not a Lean statement, and we
   do not assert it: see Remark~\ref{rem:allbases}.
-\item \emph{Proofs.} We read no proof in the module. The sentences that say how a result
+\item \emph{Proofs.} The Claude Fable author read no proof in the module. A reviewing session read the proofs of Proposition~\ref{prop:proj}(3) and of \lean{no\_quote} in \lean{Ski/Quote.lean}; the sentences about them rest on that. The other sentences that say how a result
   follows (after Corollary~\ref{cor:unquote}; the sentence after Proposition~\ref{prop:proj}; the
   paragraph after Theorem~\ref{thm:noquoteL}) come from the statements and from the lemma names
   cited there.
@@ -282,12 +283,12 @@ Thm.~\ref{thm:noquoteL} & \lean{no\_quote\_lamI\_quoteSBCI} & exact\\
   \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and
   printed the axioms of twelve theorems, at least one for every row of Table~\ref{tab:map} that
   names a theorem of the module. None uses another axiom.
-\item \emph{Not in Lean.} Remark~\ref{rem:allbases} as a comparison; Section~\ref{sec:open};
+\item \emph{Not in Lean.} Remark~\ref{rem:allbases}, both the comparison and part~(1) for conversion, for arbitrary $t$ and for every subset; the derivation of Proposition~\ref{prop:proj}(3) from (1); the paragraph on the companion paper; Section~\ref{sec:open};
   and every attribution.
 \item \emph{Literature.} The references~\citep{barendregt91,mogensen92} are cited from memory of
   their content, with bibliographic details from a search listing; we did not reopen them. We
   did not search for an earlier quotation of a non-erasing calculus, or for earlier
-  mechanizations, and we claim no priority.
+  mechanizations, and we claim no priority. A reviewing session recalled, without opening it, that Kleene's enumerator of 1936 was built in the $\lambda$-calculus of that time, which was the $\LI$-calculus; we did not check how it compares.
 \end{itemize}
 
 \bibliographystyle{plainnat}

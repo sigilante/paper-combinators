@@ -13,6 +13,8 @@
 %%   prop:has ........ WeakBases.churchSBI_spec; CubeInterior.succ_sbi_spec, add_sbi_spec,
 %%                     mul_sbi_spec, Theta_sbi_spec
 %%   Proposition 5' ... SI6Power.exp_sbi_spec, powSelf_sbi_spec, tower2_sbi_spec (at \growcommit)
+%%   Theorem 1'"'"' ....... ChurchFloorAny.floor_any, no_bounded_answers, no_finite_answers (at \anycommit)
+%%                     NOT in Lean: I n I v ->> v as a statement; the bound n-1+j; conversion
 %%                     part (4): SI3Raise.raise_inBasis_SI, raise_spec, raise_ge_tower, tower2_le_lvl, lvl_one
 %%   prop:C .......... SI3Decidability.absorb_sbci_spec, church_absorb_spec, no_absorb_in_SBWI;
 %%                     ChurchFloor.one_sbci_steps, one_sbci_spec
@@ -241,14 +243,14 @@ The same proof gives a bound for any answer, and for any $F$.
 Let $F$ be any term; it may contain variables, and $C$, $T$ or $J$ as constants without rules.
 Let $n\ge1$ and let $v_1,\dots,v_j$ be variables, $j\ge0$. If
 $F\,\num n\,v_1\cdots v_j\red u$ by steps of $S$, $B$, $W$ and $I$, then $u$ has at least $n-1$
-leaves. Consequently no term $F$ and no finite set of terms are such that every
-$F\,\num n\,v_1\cdots v_j$ reduces to a member of the set.
+leaves. Consequently, for no term $F$, no variables $v_1,\dots,v_j$ and no finite set of terms, all
+fixed before $n$, does $F\,\num n\,v_1\cdots v_j$ reduce to a member of the set for every $n\ge1$.
 \textup{(\lean{ChurchFloorAny.floor\_any}, \lean{no\_bounded\_answers},
 \lean{no\_finite\_answers}.)}
 \end{theoremany}
 
 \begin{proof}
-For $n=1$ there is nothing to prove. For $n\ge2$ mark the numeral. The term
+For $n=1$ there is nothing to prove. For $n\ge2$ mark the numeral. Allow $C$, $T$ and $J$ as further leaves of marked terms, of weight $0$ and with no step; Lemma~\ref{lem:marks} holds with the same proof, since no redex has one of them at its head. The term
 $F\,\mk n\,v_1\cdots v_j$ has \textup{(P)}: $F$ has no mark, and each $v_i$ has weight~$1$. Its
 weight is at least $n-1$. By Lemma~\ref{lem:marks} every reduct, read with marks, has weight at
 least $n-1$; and the weight of a marked term is at most the number of leaves of the term it
@@ -256,8 +258,8 @@ stands for, since a variable is one leaf and $\num m$ has more than $m-1$ leaves
 terms has a largest number of leaves; take $n$ two larger.
 \end{proof}
 
-The arguments must be variables: $I\,\num n\,I\,v\red v$ for every $n$. We do not claim that
-$n-1$ is the best bound.
+The arguments cannot be arbitrary terms: $I\,\num n\,I\,v\red v$ for every $n$. (The proof needs only that each argument contains a variable.) The proof gives $n-1+j$ leaves for $n\ge2$, so
+$n-1$ is not the best bound when $j\ge1$; we do not know the best.
 
 \section{What the basis has, and what \texorpdfstring{$C$}{C} adds}\label{sec:has}
 
@@ -374,16 +376,16 @@ no term lowers a numeral, and none sends all numerals into a bounded set of valu
 (Theorem~\ref{thm:floor}, Corollary~\ref{cor:pred}). With $C$ in place of $W$, or added to it,
 both of these fail, and for one short term: $B\,B\,(C\,I\,I)$ sends every $\num n$ to the value
 $1$ (Proposition~\ref{prop:C}(2)). So a fixed-point combinator and fast growth do not suffice for
-a test on numerals: by Theorem~1$'$ no term sends every $\num n$, followed by the same variables, into one
-finite set of answers. Our proof of the bound fails at the rule of $C$ and only there: in
+a test on numerals, if a test is a term that sends every $\num n$, followed by the same variables, into one
+finite set of answers: by Theorem~1$'$ no term does this by steps of $S$, $B$, $W$ and $I$. Our proof of the bound fails at the rule of $C$ and only there: in
 $C\,a\,b\,d\to a\,d\,b$ the argument $b$ comes to stand to the right of $d$, which may contain
 the numeral, and $b$ may have weight zero (the paragraph after Proposition~\ref{prop:C}).
 
 What is in Lean and what is not. The first two sentences follow from the Lean theorems cited at
 those statements; the fixed-point combinator and the fast-growing term are proved there over
 $\{S,B,I\}$, and hold over the larger basis because its steps include those of the smaller. The
-last two sentences, and this paragraph as a whole, are not Lean statements. Three limits. As
-before, all this is about the terms $\num n$ as inputs, followed by variables, and about answers reached by reduction, not other encodings. We
+In the third sentence, the statement about finite sets of answers is Theorem~1$'$, which is in Lean; that a fixed-point combinator and fast growth do not suffice is a conclusion drawn by hand from it and the first sentence. The last sentence, and the joining of these statements in one paragraph, are not in Lean. Three limits.
+All this is about the terms $\num n$ as inputs, not other encodings of numbers; Theorem~1$'$ is about arguments that are variables and answers reached by reduction. We
 exhibit over $\{S,B,C,I\}$ a term that sends every numeral to the same value, not a test with two
 different answers. And that our proof fails at the rule of $C$ does not show that $C$ is needed:
 we do not prove that every non-erasing basis with a term that sends all numerals to one value
@@ -444,14 +446,14 @@ proofs.
 all in the gate), at commit \lean{\anycommit} of \lean{master}. A reviewing session of the Claude
 Fable author found the statement and a proof while checking the subsection ``What the results
 say together''; the module was written from that proof, and a second reviewing session tried to
-refute it. In Lean the bound reads $n\le$ the number of leaves of $u$ for
+refute it and did not; it asked for changes to the documentation only. In Lean the bound reads $n\le$ the number of leaves of $u$ for
 \lean{churchSBI}~$n$, the numeral $\num{n+1}$; the term $F$ is an arbitrary \lean{BTerm}, with no
 hypothesis; the variables are a list of indices, repetitions allowed. The second sentence of the
 theorem is \lean{no\_finite\_answers}, for a list of terms fixed before $n$;
 \lean{no\_bounded\_answers} is the same for terms with at most a given number of leaves. The
 Claude Fable author built the package at that commit and printed the axioms of the three:
-\lean{propext} and \lean{Quot.sound}. Not in Lean: the example $I\,\num n\,I\,v\red v$ as a
-statement, and any version for conversion.
+\lean{propext} and \lean{Quot.sound}. Not in Lean: the example $I\,\num n\,I\,v\red v$ as a statement (a reviewing session checked it in Lean outside the repository), the bound $n-1+j$ (likewise), the remark that an argument need only contain a variable, the case of $C$, $T$, $J$ in the printed proof as a statement about the paper's lemma (the Lean lemma covers all constants),
+and any version for conversion.
 \item \emph{Not in Lean.} The paragraph after Proposition~\ref{prop:C}, on where the proof fails for $C$, and the subsection ``What the results say together'', which joins theorems by hand; that $I$ attains the bound, as a statement; a conversion version of
 the black-box bound of Remark~\ref{rem:box}, whose atom has a step relation of its own. The
 conversion versions mentioned after Corollary~\ref{cor:pred} are in Lean at the later commit

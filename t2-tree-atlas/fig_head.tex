@@ -1,5 +1,5 @@
 %% Figure fig:head: the head position (Jay's head reduction, p.87) and what each rule erases.
-\begin{tikzpicture}[x=0.8cm,y=0.8cm,line cap=round]
+\begin{tikzpicture}[x=0.7cm,y=0.66cm,line cap=round]
 %% (a) the head position
 \begin{scope}
 \node[font=\small,anchor=west] at (-3.3,0.6) {(a) where the head redex lies};
@@ -25,7 +25,7 @@
   dropping trailing branches ($a$) and entering the first of three branches.};
 \end{scope}
 %% (b) what each rule erases
-\begin{scope}[yshift=-3.75cm]
+\begin{scope}[yshift=-3.3cm]
 \node[font=\small,anchor=west] at (-3.3,0.55) {(b) what the step at $r$ erases, and what Lemma~\ref{lem:perp} needs strongly normalizing};
 \begin{scope}[yshift=-0.35cm]
   \node[nd] (r) at (0,0) {};
@@ -37,7 +37,7 @@
   \pic at (3.7,-0.2) {sub=y};
   \node[font=\footnotesize,anchor=west,align=left] at (5.0,-0.6) {$(K)$ erases $z$\\ needs: $C[y]$ and $z$};
 \end{scope}
-\begin{scope}[yshift=-1.8cm]
+\begin{scope}[yshift=-1.6cm]
   \node[nd] (r) at (0,0) {};
   \node[nd] (s) at (-1,-0.55) {};
   \pic at (-1,-1.1) {sub=x};
@@ -48,7 +48,7 @@
   \node at (3.7,-0.8) {\small $y\,z\,(x\,z)$};
   \node[font=\footnotesize,anchor=west,align=left] at (5.0,-0.8) {$(S)$ erases nothing\\ needs: $C[y\,z\,(x\,z)]$};
 \end{scope}
-\begin{scope}[yshift=-3.75cm]
+\begin{scope}[yshift=-3.3cm]
   \node[nd] (r) at (0,0) {};
   \node[nd] (f) at (-1.3,-0.55) {};
   \pic at (-1.75,-1.1) {sub=w};

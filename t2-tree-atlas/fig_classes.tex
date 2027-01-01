@@ -1,6 +1,6 @@
 %% Figure fig:classes: three persistent heads, each with its last argument, a program.
 %% A shaded box stands for the branches of the persistent part; the last branch is drawn in full.
-\begin{tikzpicture}[x=0.55cm,y=0.38cm,line cap=round]
+\begin{tikzpicture}[x=0.55cm,y=0.31cm,line cap=round]
 %% ---- a:  h_a (3 branches) applied to E(E(E 4))
 \begin{scope}[xshift=0cm]
 \node[nd] (r) at (0,0) {};
@@ -12,9 +12,9 @@
 \pic at (1.1,-3.5) {chn=2}; \node[nd] (f3) at (2.3,-3.5) {};
 \pic at (1.8,-4.5) {chn=2}; \pic at (2.8,-4.5) {chn=5};
 \draw (r)--(f1) (f1)--(0.4,-2.5) (f1)--(f2) (f2)--(1.1,-3.5) (f2)--(f3) (f3)--(1.8,-4.5) (f3)--(2.8,-4.5);
-\node[font=\small] at (0.2,-12.0) {$T_a\red h_a\;p_a$};
-\node[font=\footnotesize] at (0.2,-13.3) {$p_a=E(E(E\,\ch{4}))$};
-\node[font=\footnotesize] at (0.2,-14.5) {14 nodes, after 3 branches};
+\node[font=\small] at (0.2,-11.4) {$T_a\red h_a\;p_a$};
+\node[font=\footnotesize] at (0.2,-12.8) {$p_a=E(E(E\,\ch{4}))$};
+\node[font=\footnotesize] at (0.2,-14.2) {14 nodes, after 3 branches};
 \end{scope}
 %% ---- b:  head with 9 branches applied to N(E(E 2))
 \begin{scope}[xshift=4.3cm]
@@ -27,9 +27,9 @@
 \pic at (0.4,-3.5) {chn=2}; \node[nd] (f2) at (1.6,-3.5) {};
 \pic at (1.1,-4.5) {chn=2}; \pic at (2.1,-4.5) {chn=3};
 \draw (r)--(s) (s)--(f1) (f1)--(0.4,-3.5) (f1)--(f2) (f2)--(1.1,-4.5) (f2)--(2.1,-4.5);
-\node[font=\small] at (0.2,-12.0) {$T_b\red f_b\;p_b$};
-\node[font=\footnotesize] at (0.2,-13.3) {$p_b=\N\,(E(E\,\ch{2}))$};
-\node[font=\footnotesize] at (0.2,-14.5) {10 nodes, after 9 branches};
+\node[font=\small] at (0.2,-11.4) {$T_b\red f_b\;p_b$};
+\node[font=\footnotesize] at (0.2,-12.8) {$p_b=\N\,(E(E\,\ch{2}))$};
+\node[font=\footnotesize] at (0.2,-14.2) {10 nodes, after 9 branches};
 \end{scope}
 %% ---- c:  head with 13 branches applied to N 3 (N 2 (N 1 6))
 \begin{scope}[xshift=8.6cm]
@@ -42,8 +42,8 @@
 \pic at (1.1,-3.5) {chn=3}; \node[nd] (f3) at (2.3,-3.5) {};
 \pic at (1.8,-4.5) {chn=2}; \pic at (2.8,-4.5) {chn=7};
 \draw (r)--(f1) (f1)--(0.4,-2.5) (f1)--(f2) (f2)--(1.1,-3.5) (f2)--(f3) (f3)--(1.8,-4.5) (f3)--(2.8,-4.5);
-\node[font=\small] at (0.2,-12.0) {$T_d\to T_c\red f_c\;p_c$};
-\node[font=\footnotesize] at (0.2,-13.3) {$p_c=\N\,\ch{3}\,(\N\,\ch{2}\,(\N\,\ch{1}\,\ch{6}))$};
-\node[font=\footnotesize] at (0.2,-14.5) {19 nodes, after 13 branches};
+\node[font=\small] at (0.2,-11.4) {$T_d\to T_c\red f_c\;p_c$};
+\node[font=\footnotesize] at (0.2,-12.8) {$p_c=\N\,\ch{3}\,(\N\,\ch{2}\,(\N\,\ch{1}\,\ch{6}))$};
+\node[font=\footnotesize] at (0.2,-14.2) {19 nodes, after 13 branches};
 \end{scope}
 \end{tikzpicture}

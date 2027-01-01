@@ -1,6 +1,6 @@
 %% Figure fig:sf: the kernel-free calculus.  Top: the 12-node tree and its 16th kernel-free development.
 %% Bottom: the 22-node tree s and the fork N C s it reaches.
-\begin{tikzpicture}[x=0.62cm,y=0.4cm,line cap=round]
+\begin{tikzpicture}[x=0.62cm,y=0.33cm,line cap=round]
 %% ---- top left: N 4 2 2
 \begin{scope}[xshift=0.9cm]
 \node[nd] (r) at (0,0) {};
@@ -13,18 +13,18 @@
 %% ---- top right: the 16th development, six branches
 \begin{scope}[xshift=7.3cm]
 \node[nd] (r) at (0,0) {};
-\node[nd] (l) at (-3.5,-1.8) {};
-\pic at (-2.1,-1.8) {subn={9}};
-\pic at (-0.7,-1.8) {subn={12}};
-\pic at (0.7,-1.8) {subg=s};
-\pic at (2.1,-1.8) {subn={140}};
-\pic at (3.5,-1.8) {subn={425}};
-\draw (r)--(l) (r)--(-2.1,-1.8) (r)--(-0.7,-1.8) (r)--(0.7,-1.8) (r)--(2.1,-1.8) (r)--(3.5,-1.8);
-\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-3.8,-4.0) -- node[below=4pt,font=\footnotesize,align=center] {a kernel redex:\\it never fires} (-0.2,-4.0);
-\node[font=\footnotesize,align=center] at (2.6,-5.4) {610 nodes; the fourth\\branch is $s$};
+\node[nd] (l) at (-4.0,-1.8) {};
+\pic at (-2.5,-1.8) {subn={9}};
+\pic at (-0.9,-1.8) {subn={12}};
+\pic at (0.6,-1.8) {subg=s};
+\pic at (2.2,-1.8) {subn={140}};
+\pic at (3.8,-1.8) {subn={425}};
+\draw (r)--(l) (r)--(-2.5,-1.8) (r)--(-0.9,-1.8) (r)--(0.6,-1.8) (r)--(2.2,-1.8) (r)--(3.8,-1.8);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (-4.5,-5.0) -- node[below=4pt,font=\footnotesize,align=center] {a kernel redex:\\it never fires} (-0.3,-5.0);
+\node[font=\footnotesize,align=center] at (2.4,-6.6) {610 nodes; the fourth\\branch is $s$};
 \end{scope}
 %% ---- bottom left: s = N B N C, drawn in full
-\begin{scope}[yshift=-3.5cm,xshift=1.3cm]
+\begin{scope}[yshift=-3.35cm,xshift=1.3cm]
 \node[nd] (r) at (0,0) {};
 \node[nd] (b) at (-1.6,-1) {}; \node[nd] (a) at (-1.6,-2) {};
 \pic at (-2.0,-3) {chn=3}; \pic at (-1.2,-3) {chn=3};
@@ -40,12 +40,12 @@
 \node[font=\footnotesize] at (2.2,-0.9) {$C$};
 \node[font=\small] at (-0.6,-9.3) {$s=\N\,B\,\N\,C$, 22 nodes};
 \end{scope}
-\begin{scope}[yshift=-3.5cm]
+\begin{scope}[yshift=-3.35cm]
 \node at (7.3,-2.2) {$\red$};
 \node[font=\footnotesize,align=center] at (7.3,-4.2) {5 kernel-free steps:\\$S$, $S$, $S$, $F$, $F$};
 \end{scope}
 %% ---- bottom right: N C s
-\begin{scope}[yshift=-3.5cm,xshift=7.1cm]
+\begin{scope}[yshift=-3.35cm,xshift=7.1cm]
 \node[nd] (r) at (0,0) {};
 \pic at (-0.9,-1.8) {sub=C};
 \pic at (0.9,-1.8) {subg=s};

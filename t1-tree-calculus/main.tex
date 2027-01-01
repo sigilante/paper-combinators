@@ -164,7 +164,8 @@ in the stem-free calculus every tree is strongly normalizing (Proposition~\ref{p
 the fork-free calculus reduction is confluent and the images of $S$, $K$, $I$ reduce as in the
 full calculus, but no tree sends the image of $S\,K\,S$ to true and that of $S\,K\,K$ to false
 (Proposition~\ref{prop:ks}); in the kernel-free calculus no application reduces to the bare
-node (Proposition~\ref{prop:sf}).
+node (Proposition~\ref{prop:sf}). Statements marked ``Lean proof outside the module'' or
+``evaluated in Lean'' are in the files kept with this paper (Section~\ref{sec:verif}).
 
 \textbf{What we do not claim.} We do not claim the first tree without a normal form, nor the
 first machine-checked one: both are Jay's. We give \emph{a} least tree without a normal form,
@@ -592,9 +593,10 @@ module \lean{Ski/TreeDynamics.lean} at commit \texttt{\leancommit}: it has 113 t
 definitions, and builds on \lean{Ski/TreeCalc.lean} and \lean{Ski/TreeIntensional.lean}. All
 146 theorems and definitions are in the library's \texttt{\#audit\_clean} gate, which admits
 only \texttt{propext} and \texttt{Quot.sound}. No theorem uses \texttt{Classical.choice}, and
-the module contains no \texttt{sorry} and no \texttt{native\_decide}. The package builds at
+the code of the module uses neither \texttt{sorry} nor \texttt{native\_decide}. The package builds at
 that commit: 2054 jobs, exit code 0, no error and no \texttt{sorry} in the log. The statements
-are taken from the theorem statements of the module, not from the comments of the file. The
+are taken from the theorem statements of the module, not from the comments of the file, which say more than the theorems state; this paper
+does not rely on them. The
 account of the proof of Theorem~\ref{thm:criterion} follows that proof step by step; the
 accounts of the census and of Propositions~\ref{prop:kf}, \ref{prop:ks}(2), \ref{prop:ks}(3)
 and~\ref{prop:sf} rest on the definitions and the statements, and their proofs rest on the
@@ -630,7 +632,7 @@ sides are left-linear and do not overlap; the figures.
 This paper contains no search or enumeration beyond the module's census.
 
 \textbf{Jay's work and other literature.} We read pp.~5--6, 8--10, 23--33, 36--38, 41--47,
-54, 60, 79--82, 85--90, 92--100, 110--120 and 125--126 of the book, viewed pp.~28--29 as page
+54, 60, 68, 79--82, 85--90, 92--100, 110--120 and 125--126 of the book, viewed pp.~28--29 as page
 images, and searched the whole text and the nine Coq files by keyword (normal form,
 termination, size, smallest, enumeration and the like). Of the Coq files we read the parts of
 \texttt{Rewriting\_theorems.v}, \texttt{Rewriting\_partI.v} and \texttt{Tree\_Calculus.v} that

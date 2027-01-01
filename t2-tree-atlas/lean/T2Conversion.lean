@@ -1,3 +1,7 @@
+/-
+T2, Lean proofs and evaluations outside the modules: Remark 9 and reducts of omega omega.
+Run with `lake env lean T2Conversion.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+-/
 import Ski.TreeAtlas2
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2
 set_option autoImplicit false
@@ -13,7 +17,7 @@ def itLS : Nat → TreeTerm → TreeTerm
 #eval (splitSpine 0 (treedevSFN 16 sf12)).2.map treeSize
 #eval (splitSpine 0 (treedevSFN 16 sf12)).2.map (fun x => x == s22)
 
-/-- RT:355 analogue -/
+/-- Lean form of Jay's `omega_omega_doesn't_halt` (Rewriting_theorems.v). -/
 theorem omega24_reduct_ge3 {u : TreeTerm} (h : TreeSteps omega24 u) : spineLen u ≥ 3 :=
   treedev_head_cycle_steps_ge3 (h := omega24) (P := 3) (extra := []) (args := []) (by omega)
     omega24_treedev3 (allSpineGe3_sound (by decide +kernel)) h

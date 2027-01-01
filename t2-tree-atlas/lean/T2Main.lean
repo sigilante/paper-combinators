@@ -1,8 +1,12 @@
+/-
+T2, Lean proofs and evaluations outside the modules: the four trees, last arguments, the 14- and 27-node trees, stages from s.
+Run with `lake env lean T2Main.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+-/
 import Ski.TreeAtlas2
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2
 set_option autoImplicit false
 
-/-! Scratch file for the T2 paper: evaluations of NAMED terms and small proofs. No search. -/
+/-! The four eleven-node trees, last arguments, the 14- and 27-node trees, stages from s. -/
 
 abbrev n0 : TreeTerm := Δ
 abbrev n1 : TreeTerm := Δ ▲ Δ

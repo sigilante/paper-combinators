@@ -1,3 +1,7 @@
+/-
+T2, Lean proofs and evaluations outside the modules: Section 7.3; omega omega without the fork rule.
+Run with `lake env lean T2ForkFree.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+-/
 import Ski.SFTreeThresholds
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2 SFTreeThresholds
 set_option autoImplicit false

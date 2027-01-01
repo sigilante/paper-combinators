@@ -1,3 +1,7 @@
+/-
+T2, Lean proofs and evaluations outside the modules: Remark 17 from Jay's Theorem 38 as a hypothesis; the four stems.
+Run with `lake env lean T2Theorem38.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+-/
 import Ski.SFTreeThresholds
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2 SFTreeThresholds
 set_option autoImplicit false
@@ -112,7 +116,7 @@ theorem lsfull {a b} (h : StepsLS a b) : TreeSteps a b := by
 theorem TA0 : TA 0 4 (devLSN 12 ls12_c) := by
   obtain ⟨a,b,c,d,e⟩ := dev12; rw [e]; exact .app _ (.app _ (.app _ (.app _ .base)))
 /-- the remark: no reduct of the 12-node tree is factorable -/
-theorem remark19 (J : Thm38) {u} (s : TreeSteps ls12_c u) : 3 ≤ spineLen u := by
+theorem no_factorable_reduct_ls12 (J : Thm38) {u} (s : TreeSteps ls12_c u) : 3 ≤ spineLen u := by
   refine Nat.lt_of_not_le fun hle => ?_
   obtain ⟨w, p, q⟩ := treeSteps_confluent s (lsfull (stepsLS_devLSN 12 ls12_c))
   have := X.pers J ⟨_,_,_,TA0,.refl _⟩ q
@@ -135,7 +139,7 @@ theorem TA.wide (J : Thm38) {n m t} (h : TA n m t) : ∀ u, TreeSteps t u → m 
   induction h with
   | base => intro u s; have := X.pers J ⟨_,_,_,TA.base,.refl _⟩ s; omega
   | app a _ ih => intro u s; have := steps_app_ge3 (by omega) ih s; omega
-/-- the "open" question: no irreducible reduct in the fork-free calculus -/
+/-- No irreducible reduct in the fork-free calculus. -/
 theorem ls12_no_LS_irr (J : Thm38) : ¬ ∃ N, StepsLS ls12_c N ∧ ∀ u, ¬ StepLS N u := by
   rintro ⟨N, h, i⟩
   have irr : ∀ {w}, StepsLS N w → w = N := by
@@ -163,9 +167,14 @@ theorem stem_notWN {t} (h : ¬ TreeWN t) : ¬ TreeWN (Δ ▲ t) := by
   obtain ⟨t', e, r⟩ := key s rfl
   subst e
   refine h ⟨t', r, (treeNorm_iff_normal _).mpr fun u hu => (treeNorm_iff_normal _).mp n _ (.appR Δ hu)⟩
-example : treeSize (Δ ▲ omega11_a) = 12 ∧ ¬ TreeWN (Δ ▲ omega11_a) := ⟨rfl, stem_notWN omega11_a_not_WN⟩
+theorem four_stems : ¬ TreeWN (Δ ▲ omega11_a) ∧ ¬ TreeWN (Δ ▲ omega11_b) ∧
+    ¬ TreeWN (Δ ▲ omega11_c) ∧ ¬ TreeWN (Δ ▲ omega11_d) :=
+  ⟨stem_notWN omega11_a_not_WN, stem_notWN omega11_b_not_WN,
+   stem_notWN omega11_c_not_WN, stem_notWN omega11_d_not_WN⟩
+example : treeSize (Δ ▲ omega11_a) = 12 := rfl
+#print axioms four_stems
 #print axioms tower
-#print axioms remark19
+#print axioms no_factorable_reduct_ls12
 #print axioms ls12_no_LS_irr
 #print axioms stem_notWN
 -- K w w w

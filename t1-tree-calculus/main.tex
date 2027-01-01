@@ -80,9 +80,9 @@ tree has none is Jay's result, for a tree of 24 nodes by our count. Second, we r
 at a time. In the stem-free calculus every tree is strongly normalizing. In the fork-free
 calculus reduction is confluent and the images of $S$, $K$ and $I$ reduce as before, but no
 tree sends the image of $S\,K\,S$ to true and that of $S\,K\,K$ to false. In the kernel-free
-calculus no application reduces to the bare node. We do not prove
-that the 11-node tree is the only one of its size, that every 10-node tree is strongly
-normalizing, or any bound on reduction lengths. The proofs use no axiom beyond propositional
+calculus no application reduces to the bare node. We do not say
+how many 11-node trees have no normal form, whether every 10-node tree is strongly
+normalizing, or how long reductions can be. The proofs use no axiom beyond propositional
 extensionality and the soundness of quotients.
 \end{abstract}
 
@@ -118,7 +118,8 @@ triage rules as primitive. We know that variant only from a web summary, have no
 specification, and claim nothing about it.
 
 \textbf{What is Jay's.} The calculus, its rules, its programs and the terminology above are his.
-So are the facts this paper starts from. He exhibits a tree without a normal form twice. On
+So are the facts this paper starts from. He exhibits trees without a normal form or value in several places
+\citep[pp.~44, 46, 68, 86, 97]{jaybook}. The one we compare with is on pp.~44 and~86. On
 p.~44 he writes it out, $D\,I\,I=\N(\N(\N(\N\N)(\N\N)))(\N(\N\N)(\N\N))$ applied to itself, as
 ``a concrete example of a combinator whose evaluation never ends'', which ``can never be
 stabilised''. On p.~86 he names the same tree $\omega=\N(\N I)I$ and shows that
@@ -143,7 +144,7 @@ question, or a statement relating size to normalization, in the book or in the n
 of~\citep{jaytreecoq}. And the three rules delete, duplicate and decompose. \emph{What can be
 proved of the calculus when one of the three is removed?} We did not find a study of the
 calculus with a rule removed in the book or in the nine Coq files of~\citep{jaytreecoq}. The
-nearest passages are the two just quoted and two more: a rule that does not query its
+nearest passages are those quoted above from pp.~28 and~114 of the book, and two more: a rule that does not query its
 arguments ``would limit the expressive power to that of combinatory logic''
 \citep[p.~27]{jaybook}, and, of $SK$-calculus, ``deleting and copying are all that you need to
 represent any other combinator'' \citep[p.~93]{jaybook}. We made no search of the wider
@@ -160,7 +161,7 @@ the stem-free, fork-free and kernel-free calculi.
 
 \textbf{What we do not claim.} We do not claim the first tree without a normal form, nor the
 first machine-checked one: both are Jay's. We give \emph{a} least tree without a normal form,
-not \emph{the} least: the module does not prove uniqueness at size eleven. Nor does it say
+not \emph{the} least: the module does not say how many there are at size eleven. Nor does it say
 whether every 10-node tree is strongly normalizing, which 11-node trees have normal forms, or
 how long reductions can be. The last three results are three facts about three subsystems;
 they do not characterize what each rule contributes.
@@ -383,9 +384,10 @@ Jay's Coq lemma shows that no reduct of $\omega\,\omega$ is factorable, that is,
 or fork with arbitrary branches. Theorem~\ref{thm:eleven} states only that $\T$ has no normal
 form. The stronger statement holds too: every reduct of $\T$ has at least three branches at the
 root, so none is a leaf, stem or fork. It follows by the same lemmas. A reduct $u$ of $\T$
-reduces to $\dev^{n}(\T)$ for some $n\ge 5$ (\lean{treePars\_to\_treedevN}), whose root has at
-least three branches; and a tree with at most two branches at the root keeps that number under
-reduction, which is Jay's \texttt{t\_red\_preserves\_factorable}. The same argument gives the
+reduces to $\dev^{n}(\T)$ for some $n$ (\lean{treePars\_to\_treedevN}) and, developing further, we
+may take $n\ge 5$; the root of that tree has at least three branches. And a tree with at most
+two branches at the root still has at most two after any reduction; for the full calculus
+this is what Jay's \texttt{t\_red\_preserves\_factorable} says of factorable trees. The same argument gives the
 stronger conclusion for the criterion in general. Two reviewing sessions proved both in Lean
 scratch files.
 \end{remark}
@@ -426,8 +428,8 @@ stem-free calculus.
 
 The kernel rule removes the two nodes of $\N\N$ and all of $z$; the fork rule removes two nodes
 and all of $y$. Strong normalization follows by the standard argument from a decreasing
-measure. That only the stem rule copies is Jay's observation, in both passages quoted in
-Section~\ref{sec:intro}. It follows at once, though the module does not state it, that an
+measure. That only the stem rule copies is Jay's observation, in the passages quoted in
+Section~\ref{sec:intro} from pp.~28 and~114 of his book. It follows at once, though the module does not state it, that an
 infinite reduction of the full calculus uses the stem rule infinitely often.
 
 \subsection{The fork-free calculus}
@@ -461,7 +463,7 @@ same tree. Part~(2) is proved as in \lean{Ski/TreeCalc.lean}, by a complete deve
 the two rules.
 
 Part~(3) adapts the idea of Jay's Theorem~48, for the pair he uses in Theorem~49
-\citep[pp.~95, 97, 99]{jaybook}. The proof identifies the normal forms of the two images,
+\citep[pp.~95--97, 99]{jaybook}. The proof identifies the normal forms of the two images,
 $\N(\N S)K$ and $\N(\N K)K$, by a relation that also ignores the second argument of $K$,
 shows that a step on one side is matched by steps on the other, and concludes by confluence,
 since true and false are distinct programs. It is an analogue of his theorem, not a
@@ -487,8 +489,9 @@ The fork-free calculus can still inspect its argument to some extent, and the te
 it is Jay's. He remarks that the order $y\,z\,(x\,z)$ in the stem rule lets $y$ expose that $x$
 came from a stem \citep[p.~29]{jaybook}, and defines
 $\textit{isLeaf}=\textit{query}\{K,K\,I,K\,I\}$ \citep[p.~36]{jaybook}. His \textit{isLeaf},
-unchanged, sends $\N$ to true and every stem $\N u$ to false by kernel and stem steps only; it
-needs the fork rule only on forks. A Lean scratch proof checks this, with no axiom. So
+unchanged, sends $\N$ to true and every stem $\N u$ to false by kernel and stem steps only, for
+every tree $u$; a Lean scratch proof checks this, with no axiom. On a fork it needs the fork
+rule. So
 Proposition~\ref{prop:ks}(3) concerns one pair of trees; some inspection survives without the fork rule.
 \end{remark}
 
@@ -519,7 +522,7 @@ announces results on three of them; we have not yet read it, and a second paper 
 it.
 \begin{enumerate}
 \item \emph{Strong normalization at size 10.} Every 9-node tree is strongly normalizing and
-$\T$, with 11 nodes, is not; the module says nothing of size 10. Announced in the further
+$\T$, with 11 nodes, is not; the module says nothing of strong normalization at size 10. Announced in the further
 module.
 \item \emph{The trees of size 11.} Which of them have normal forms, and how many do not. The
 module defines a second 11-node tree, \lean{omega11\_b}, and proves only its size. Announced in
@@ -595,12 +598,15 @@ statements with the binders and re-ran the evaluations.
 and 95--97, the opening of Chapter~10 and the passages cited on pp.~36--38, 41, 42, 44, 54,
 60, 80, 93, 98 and 99, and viewed pp.~28--29 as page images; an earlier prior-work check read
 further pages of Chapters~1, 3, 4, 7, 8 and 10 and searched the whole text by keyword. Of the
-Coq files we read the parts of \texttt{Rewriting\_theorems.v} and \texttt{Tree\_Calculus.v}
-that hold the definitions and lemmas cited, and searched all nine by keyword (normal form,
+Coq files we read the parts of \texttt{Rewriting\_theorems.v}, \texttt{Rewriting\_partI.v} and
+\texttt{Tree\_Calculus.v} that hold the definitions and lemmas cited, and searched all nine by keyword (normal form,
 termination, size, smallest, enumeration and the like). ``Did not find'' means by this reading
 and these searches. We compiled nothing of his, did not check his proofs, and read none of his
 other papers or repositories. We cite Takahashi~\citep{takahashi} for the method and did not
-consult the paper.
+consult the paper. Two facts are called standard in the text without a reference: that
+orthogonal rewriting systems are confluent, and that iterated complete development is
+cofinal. We state them from general knowledge of rewriting theory and looked up no source; we
+checked by hand that the three left sides are left-linear and do not overlap.
 
 \textbf{Comments in the Lean file that say more than its theorems.} The statements above are
 the binders. The comments of the module go further in these places, and should not be quoted

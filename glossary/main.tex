@@ -4646,7 +4646,7 @@ $K=F\,F$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable; a term 
 $S\,K\,S$ from $S\,K\,K$; a term decides equality of normal terms; a term quotes every normal
 term and another recovers every term from its quotation; reduction is confluent, and $S\,K\,S$ and $S\,K\,K$ are not convertible though they agree on every argument (\texttt{SFConfluence.sfsteps\_confluent}, \texttt{not\_sfconv\_SKS\_SKK}); the term $S\,F$ alone generates every term, and no other term with at most two leaves does (\texttt{SFBasis.sf\_unique\_min\_single\_basis}); a term counts the leaves of a normal term (\texttt{SFBasis.sizeSF\_spec}); no term over $S$, $K$, $I$ factorizes, counts leaves, or sends $S\,K\,S$ and $S\,K\,K$ to terms whose $\lambda$-translations have different normal forms (\texttt{SFNonEmbed.no\_F\_in\_SKI}, which mechanizes the non-representability half of Jay and Given-Wilson's Theorem~3.2 for $S$, $K$, $I$, and its companions). This does not contradict the
 no-quotation theorems for $S$, $K$, $I$ and for the non-erasing sets: their proofs pass through
-$\lambda$-terms, and $F$ sees syntax. None of the mathematics is claimed as new, and Jay's Coq development (\url{https://github.com/Barry-Jay/SF}) already has confluence, the normal terms and the equality term.
+$\lambda$-terms, and $F$ sees syntax. None of the mathematics is claimed as new, and Jay's Coq development (\url{https://github.com/Barry-Jay/SF}) already has confluence, the normal terms and the equality term, and terms for pattern matching and for size.
 \see{g:quotation-nonerasing}
 \end{entry}
 

@@ -76,8 +76,8 @@ terms without a step are exactly those built from $S$, $F$ and their partial app
 such terms. The combinators $K$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable.
 Reduction is confluent, so normal forms are unique. The single term $S\,F$ generates every term, and no other term with at most two leaves does. One term counts the leaves of a normal term. No term over $S$, $K$ and $I$ counts leaves, factorizes, or sends $S\,K\,S$ to $K$ and $S\,K\,K$ to $K\,I$; the second of these is the non-representability half of their Theorem~3.2, for $S$, $K$ and $I$. One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity, and the two are not convertible. One term decides
 whether two normal terms are the same. One term sends every normal term to its quotation, and
-another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$, the compound test and the two projections, the definability of the equality of normal terms and, up to conversion, the existence of a quoting term for normal terms are theirs, and we claim none of the mathematics as new. Nor is this the first mechanization: a Coq development by Jay already proves confluence, the description of the normal terms and the equality of closed normal terms, and has terms for pattern matching and for size. What
-we contribute is a Lean~4 development that also covers the quotation and the unquoter, the generator and the comparison with $S$, $K$ and $I$, which we did not find there. It uses no axiom beyond propositional extensionality, except that the uniqueness of $S\,F$ and the five theorems on $S$, $K$, $I$ also use the soundness of quotients; most of the theorems cited use none.
+another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$, the compound test and the two projections, the definability of the equality of normal terms and, up to conversion, the existence of a quoting term for normal terms are theirs, and we claim none of the mathematics as new. Nor is this the first mechanization: a Coq development by Jay already proves confluence, the description of the normal terms and the equality of closed normal terms, and has terms for pattern matching and for size; his later Coq proofs for tree calculus also cover the $SF$-calculus, and show for $S$ and $K$ that no term separates two identities. What
+we contribute is a Lean~4 development that also covers the quotation and the unquoter and the generator, which we did not find in either. It uses no axiom beyond propositional extensionality, except that the uniqueness of $S\,F$ and the five theorems on $S$, $K$, $I$ also use the soundness of quotients; most of the theorems cited use none.
 Each statement names the Lean theorems it rests on, and
 Section~\ref{sec:verif} gives the table and says what was read.
 \end{abstract}
@@ -158,9 +158,34 @@ development has the construction or a more general one. A search, ignoring case,
 repository's seventeen Coq files for ``quote'', ``unquote'' and ``interpret'' finds nothing. We
 found there no quotation of $SF$-terms (it does represent variables and abstractions as normal
 $SF$-terms), no unquoter, no one-term generator, no conversion relation for the $SF$-calculus,
-and no counterpart of Theorem~\ref{thm:noski}. The same author's repositories for related
+and no counterpart of Theorem~\ref{thm:noski}; the next paragraph names one elsewhere. The same author's other repositories for related
 calculi, which we list in Section~\ref{sec:verif} and have not read,
 include files on self-interpretation.
+
+\textbf{A later development by the same author.} The Coq proofs for Jay's book on tree
+calculus~\citep{jaytreecoq}, of 2020 and 2021, have a chapter on the $SF$-calculus and one on
+combinatory logic. We read the statements named here and the definitions they use, not the
+proofs, and not yet the book. In \texttt{Divide\_and\_Conquer\_in\_SF\_Calculus.v} the
+$SF$-calculus is given by the same rules, written out case by case, and its programs are
+defined by the six clauses of Theorem~\ref{thm:sfnorm}. The file has equality of programs again
+(\texttt{equal\_sf\_programs}, \texttt{unequal\_sf\_programs}); a term \texttt{size} with its
+value at $F$ and its recursion on compounds (\texttt{size\_Fop}, \texttt{size\_compound}), so
+the count of leaves of Proposition~3$'$(3) is his construction; a test for the atom $F$
+(\texttt{isF\_F}, \texttt{isF\_S}); and translations between tree calculus and the
+$SF$-calculus in both directions
+(\texttt{meaningful\_translation\_from\_tree\_to\_sf},
+\texttt{meaningful\_translation\_from\_sf\_to\_tree}). In
+\texttt{Incompleteness\_of\_Combinatory\_Logic.v}, for the calculus of $S$ and $K$ with
+variables, it proves that no term separates two closed normal terms that both act as the
+identity (\texttt{no\_separable\_identities\_in\_SK}), that no term decides equality of closed
+normal terms (\texttt{equality\_of\_programs\_is\_not\_definable\_in\_SK}), and that tree
+calculus has no translation into it that preserves application, variables, reduction up to a
+common reduct and the normalizability of programs (\texttt{no\_translation\_tree\_to\_sk}).
+The first of these covers every pair of identities, where Theorem~\ref{thm:noski}(1) below is
+about $S\,K\,S$ against $S\,K\,K$ and against $I$; the third is a statement of non-embedding
+that this paper does not have. So Theorem~\ref{thm:noski}, too, follows mechanized results of
+his, in a calculus without the constant $I$ and with a different notion of separation; we have
+not compared the statements further than this.
 
 Theorem~\ref{thm:sfquote} needs a word. For $S$, $K$, $I$ no term computes the quotation of~\citep{davis-si}; for $\{S,B,I\}$ and $\{S,B,C,I\}$ none computes an encoding whose values at $B\,I\,I$ and $I$ have non-joinable $\lambda$-translations~\citep{si10}.
 The proofs use two different normal terms with joinable $\lambda$-translations:
@@ -374,7 +399,7 @@ In the calculus of $S$, $K$, $I$:
 \lean{no\_size\_in\_SKI}. The proofs are in Lean only.)}
 \end{theorem}
 
-None of this is new. Part~(3) is the second half of Theorem~3.2 of~\citep{jgw11}, that factorization is not representable, transferred from $SK$-combinators to the calculus with $I$ a constant. We ask nothing of $\Phi\,I\,y\,z$, although $I$ would be an atom there, so the statement is the stronger for that. We do not mechanize the first half, that factorization is a symbolic computation.
+None of this is new, and Jay's Coq proofs for his book~\citep{jaytreecoq} already have, for $S$ and $K$, that no term separates two identities and that equality of normal terms is not definable (Section~\ref{sec:intro}). Part~(3) is the second half of Theorem~3.2 of~\citep{jgw11}, that factorization is not representable, transferred from $SK$-combinators to the calculus with $I$ a constant. We ask nothing of $\Phi\,I\,y\,z$, although $I$ would be an atom there, so the statement is the stronger for that. We do not mechanize the first half, that factorization is a symbolic computation.
 Part~(1) makes precise the observation that opens their paper and, for $I$, the remark in their Section~2 that every $S\,K\,X$ represents the identity; part~(2) is what their proof of Theorem~3.2 refutes; part~(4) we did not find in the parts we read, and it follows from part~(1). Their proof of Theorem~3.2 argues from $S\,K\,X$
 and the $\lambda$-calculus in
 the same way. What Theorem~\ref{thm:noski} contributes is the mechanization. Together with

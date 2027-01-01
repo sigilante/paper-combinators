@@ -1,4 +1,7 @@
 %% S55: post-S51 walls of Open Question A6 and non-normalizing fold = 36 separation.
+%% UPDATED 2027-01-01: Theorem 13' (A6Wall3.diag_inf_teeth, block16_inf_teeth, block24_inf_teeth) and Proposition 13''
+%%   (diag_min_no_0step, block16/24_min_no_0step, block16_shift_min_no_1step, block24_shift_min_1step_forces_nonlit):
+%%   Ski/A6Wall3.lean (kiri; lean-ski #262, merged as 63c104d, whose tree is that of the branch commit 81a77f8 built by skiadj, 2046 jobs).  Its five block-30/12 theorems are instances of thm:norm and are not used.
 %% DRAFT 2026-12-29 (kiri); REVISED 2026-12-30 (skiadj) against the binders at lean-ski master
 %% 625b016 (first pass at 364753d).  Binder-level digest: notes/A6-S55-DIGEST.md of the program (not in this repo).
 %% Sources in lean-ski (all on master at 625b016):
@@ -71,7 +74,7 @@
 \usepackage{array}
 
 %% The lean-ski commits this paper rests on.
-\newcommand{\leancommit}{0613669}
+\newcommand{\leancommit}{63c104d}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -81,6 +84,8 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{question}[theorem]{Question}
 \newtheorem*{theoremeightprime}{Theorem~8$\bm{'}$}
+\newtheorem*{theoremthirteenprime}{Theorem~13$\bm{'}$}
+\newtheorem*{propositionthirteenpp}{Proposition~13$\bm{''}$}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -168,7 +173,7 @@ shape, on which nothing here bears (Section~\ref{sec:open}). The rest we group i
   up to $\conv$, terms of block~$36$.
 \end{itemize}
 
-The Lean~4 theorems are in nine modules of~\citep{leanski}: \lean{Ski.A6B14Wall3}, \lean{Ski.A6Walls},
+The Lean~4 theorems are in ten modules of~\citep{leanski}: \lean{Ski.A6Wall3}, \lean{Ski.A6B14Wall3}, \lean{Ski.A6Walls},
 \lean{Ski.ClassicOpen}, \lean{Ski.A6Close2}, \lean{Ski.A6Wall2Diag}, \lean{Ski.ClassicOpen2}, \lean{Ski.A6Wrap}, \lean{Ski.A6Wall2Close} and \lean{Ski.A6W30Close}. The current version
 of~\citep{s51} already states, without proof and with the same Lean names,
 Theorems~\ref{thm:tower}, \ref{thm:blk14_29} and~\ref{thm:dead10} and the statements about
@@ -640,6 +645,64 @@ For reduction in place of conversion a stronger statement holds: no $p\in\Ter$ r
 or to $p$ applied to any nonempty list of terms (\lean{A6Wall2Diag.no\_diag\_fp\_wsteps},
 \lean{A6Wall2Diag.no\_left\_comb\_wsteps}).
 
+\subsection{Rests and teeth as terms, and terms of least size}\label{subsec:rests}
+
+A term $u\in\Ter$ without head normal form has a first stable split $g\,x$, and only one
+(\lean{S11.first\_stable\_spec}, \lean{S11.first\_stable\_unique}; the notation that follows is that of~\citep{s11}). Write $\mathrm{rest}(u)=g$ and $\tau(u)=x$, and let
+$\mathrm{rest}^0(u)=u$, $\mathrm{rest}^{n+1}(u)=\mathrm{rest}(\mathrm{rest}^n(u))$ and
+$\tau_{n+1}(u)=\tau(\mathrm{rest}^n(u))$. These are Lean's \lean{S11.restN} and \lean{S11.tooth},
+which take no fuel; the tooth at depth~$d$ of Section~\ref{sec:intro} is $\tau_{d+1}$. Theorem~\ref{thm:blk16_24} gives the first two rests and teeth as terms, Theorem~\ref{thm:diag_spine}(2) the first, and Theorems~\ref{thm:period2} and~\ref{thm:diag_spine}(3) the folds of the computed teeth at every depth; for the diagonal, Theorem~\ref{thm:nested}(1) gives every computed tooth as a term. Iterating the first splits, with no fuel, gives the rests and teeth at every depth as terms.
+
+\begin{theoremthirteenprime}
+\begin{enumerate}
+\item If $p\in\Ter$ and $p\,p\conv p$, then $p$ has no head normal form, and for every $n$,
+  $\mathrm{rest}^n(p)\conv p$ and $\tau_{n+1}(p)\conv p$.
+\item If $f,t\in\Ter$, $\fold f=16$ and $f\,t\conv t$, then $t$ has no head normal form, and for
+  every $k$,
+  \begin{gather*}
+  \mathrm{rest}^{2k}(t)\conv t,\qquad \mathrm{rest}^{2k+1}(t)\conv t\,(S\,t),\\
+  \tau_{2k+1}(t)\conv S\,t\,(S\,t),\qquad \tau_{2k+2}(t)\conv S\,t .
+  \end{gather*}
+\item If $f,t\in\Ter$, $\fold f=24$ and $f\,t\conv t$, then $t$ has no head normal form, and for
+  every $k$,
+  \begin{gather*}
+  \mathrm{rest}^{2k}(t)\conv t,\qquad \mathrm{rest}^{2k+1}(t)\conv t\,(S\,S\,t),\\
+  \tau_{2k+1}(t)\conv S\,t\,(S\,S\,t),\qquad \tau_{2k+2}(t)\conv S\,S\,t .
+  \end{gather*}
+\end{enumerate}
+\textup{((1) \lean{A6Wall3.diag\_inf\_teeth}; (2) \lean{block16\_inf\_teeth}; (3)
+\lean{block24\_inf\_teeth}. The proofs are in Lean only.)}
+\end{theoremthirteenprime}
+
+The theorem is stated for $p$ and $t$. Rests and teeth are invariant under conversion (\lean{S11.inv\_restN}, \lean{S11.inv\_tooth}), so the same holds for every term of $\Ter$ convertible to them; that consequence is not a theorem of the repository. The
+next statement is about a smallest term in a class, or in two classes together. The size of a term is its number of leaves.
+
+\begin{propositionthirteenpp}
+\begin{enumerate}
+\item Let $p\in\Ter$ with $p\,p\conv p$, and let $a\,b\in\Ter$ be convertible to $p$ and no
+  larger than any term of $\Ter$ convertible to $p$. Then $\fold a\ne36$.
+\item Let $f,t\in\Ter$ with $f\,t\conv t$ and $\fold f=16$ or $\fold f=24$, and let $s=S\,t$ or $s=S\,S\,t$
+  respectively. Let $a\,b\in\Ter$ be convertible to $t$ or to $t\,s$, and no larger than any term
+  of $\Ter$ convertible to $t$ or to $t\,s$. Then $\fold a\ne36$.
+\item In~(2) let $\fold f=16$ and $a\,b\conv t\,s$. Then there are no $a_1,b_1$ with
+  $a\hred S\,a_1\,b_1$ and $\fold(a_1\,b)=36$.
+\item In~(2) let $\fold f=24$ and $a\,b\conv t\,s$, and suppose $a\hred S\,a_1\,b_1$ with
+  $\fold(a_1\,b)=36$. Then there is $y\in\Ter$ with $\fold y\ne36$, $y\,S\conv t$ and
+  $b_1\,b\hred S\,S\,y\,S$.
+\end{enumerate}
+\textup{((1) \lean{A6Wall3.diag\_min\_no\_0step}; (2) \lean{block16\_min\_no\_0step},
+\lean{block24\_min\_no\_0step}; (3) \lean{block16\_shift\_min\_no\_1step}; (4)
+\lean{block24\_shift\_min\_1step\_forces\_nonlit}. The proofs are in Lean only.)}
+\end{propositionthirteenpp}
+
+Part~(1) and part~(2) say that a smallest term is not its own first stable split: its head run
+takes at least one step before the left part has fold~$36$. If $a\hred S\,a_1\,b_1$, then
+$a\,b\hred a_1\,b\,(b_1\,b)$, so part~(3) says: if a smallest term of the two classes together lies in the class of $t\,s$, then for block~$16$ one such passage
+does not yet give a left part of fold~$36$. Part~(4) does not exclude
+the corresponding passage for block~$24$; it says what the right part must then reduce to. Parts~(3) and~(4) say nothing if every smallest term is convertible to $t$.
+Theorem~13$'$ and Proposition~13$''$ are conditional on a fixed point, and hold vacuously
+if there is none.
+
 \section{What remains open}\label{sec:open}
 
 \begin{enumerate}
@@ -656,7 +719,7 @@ or to $p$ applied to any nonempty list of terms (\lean{A6Wall2Diag.no\_diag\_fp\
   namely $9,18,22,27,28,30$, are open (\citep{s51} notes that in $9,18,27,28$ the term $f$ is not normalizing); for block~$22$, $f\red S\,(S\,(S\,S))\,w$ with $\fold w\ne0$, and a fixed point gives the relation of Theorem~8$'$(1); in block~$30$ the terms $S\,(S\,S)\,(S\,c)$ with $c$
   normalizing are excluded.
 \item[(d)] \emph{Wall~3.} Theorems~\ref{thm:blk16_24}, \ref{thm:period2}, \ref{thm:diag_spine}
-  and~\ref{thm:nested} give necessary conditions, not contradictions. A fixed point of the term of block~$16$ or~$24$ would have at least twelve leaves, as would every term convertible to it. A diagonal fixed point $p$
+  and~\ref{thm:nested}, Theorem~13$'$ and Proposition~13$''$ give necessary conditions, not contradictions. A fixed point of the term of block~$16$ or~$24$ would have at least twelve leaves, as would every term convertible to it. A diagonal fixed point $p$
   would have at least twelve leaves, and every computed nested tooth would be convertible to $p$; we do
   not exclude such a term.
 \item[(e)] \emph{The word problem on block~$36$.} Theorems~\ref{thm:tooth} and~\ref{thm:treeconv} are sound tests for
@@ -667,7 +730,7 @@ or to $p$ applied to any nonempty list of terms (\lean{A6Wall2Diag.no\_diag\_fp\
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit} of
-\lean{master}, in nine modules: \lean{Ski/A6B14Wall3.lean} ($49$ theorems), \lean{Ski/A6Wall2Close.lean} ($20$), \lean{Ski/A6W30Close.lean} ($13$), \lean{Ski/A6Walls.lean} ($29$ theorems),
+\lean{master}, in ten modules: \lean{Ski/A6Wall3.lean} ($18$ theorems), \lean{Ski/A6B14Wall3.lean} ($49$), \lean{Ski/A6Wall2Close.lean} ($20$), \lean{Ski/A6W30Close.lean} ($13$), \lean{Ski/A6Walls.lean} ($29$ theorems),
 \lean{Ski/ClassicOpen.lean} ($16$), \lean{Ski/A6Close2.lean} ($22$), \lean{Ski/ClassicOpen2.lean} ($18$), \lean{Ski/A6Wrap.lean} ($24$) and
 \lean{Ski/A6Wall2Diag.lean} ($34$). Table~\ref{tab:map} maps the results to them.
 
@@ -699,6 +762,8 @@ Thm.~\ref{thm:diag_spine} & \lean{A6Close2} & \lean{no\_diag\_fp\_of\_hnf}, \lea
 Thm.~\ref{thm:nested} & \lean{A6Wall2Diag} & \lean{diag\_fp\_treeTooth?\_conv}, \lean{diag\_fp\_treeToothFold?\_eq\_36}, \lean{diag\_fp\_not\_conv\_of\_sz\_le\_9}, \lean{diag\_fp\_not\_conv\_dynamics} \\
  & \lean{ClassicOpen2} & \lean{sz10DiagCertB\_eq}, \lean{diag\_fp\_not\_conv\_of\_sz\_le\_10} \\
 Thm.~8$'$ & \lean{A6B14Wall3} & \lean{block22\_normal\_head}, \lean{block22\_fp\_bot\_spine}, \lean{block14\_fp\_bot\_spine} \\
+Thm.~13$'$ & \lean{A6Wall3} & \lean{diag\_inf\_teeth}, \lean{block16\_inf\_teeth}, \lean{block24\_inf\_teeth} \\
+Prop.~13$''$ & \lean{A6Wall3} & \lean{diag\_min\_no\_0step}, \lean{block16\_min\_no\_0step}, \lean{block24\_min\_no\_0step}, \lean{block16\_shift\_min\_no\_1step}, \lean{block24\_shift\_min\_1step\_forces\_nonlit} \\
 Thms.~\ref{thm:period2}(2), \ref{thm:nested}(2) & \lean{A6B14Wall3} & \lean{block16\_not\_conv\_of\_sz\_le\_11}, \lean{block24\_not\_conv\_of\_sz\_le\_11}, \lean{diag\_fp\_not\_conv\_of\_sz\_le\_11} \\
 Thm.~\ref{thm:treeconv} & \lean{ClassicOpen2} & \lean{spineTooth?\_conv}, \lean{treeTooth?\_conv}, \lean{treeToothFold?\_conv}, \lean{not\_conv\_of\_treeToothFold?\_ne} \\
 Thm.~\ref{thm:dead10} & \lean{A6Wrap} & \lean{no\_fp\_SS\_y10\_r6}, \lean{no\_fp\_SS\_y20\_r16}, \lean{no\_fp\_SS\_dead\_y\_norm11} \\
@@ -712,7 +777,7 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-  research program, wrote the nine modules and the first version of this paper. A Claude Fable
+  research program, wrote the ten modules and the first version of this paper. A Claude Fable
   session of the program revised the paper against the Lean statements and added
   Theorems~\ref{thm:norm}, \ref{thm:w32}, \ref{thm:period2}, \ref{thm:nested} and~\ref{thm:treeconv} and Corollary~\ref{cor:self} from
   \lean{A6Wall2Diag}, \lean{ClassicOpen2} and \lean{A6Wrap}, and later the blocks $25$ and $30$ of Theorem~\ref{thm:w32} from \lean{A6Wall2Close} and \lean{A6W30Close}, and Theorem~8$'$ and the bound of eleven leaves from \lean{A6B14Wall3}. The Lean commits name only the human committer, so this rests on the sessions'
@@ -723,11 +788,11 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
   equivalences; \lean{no\_diag\_fp\_of\_hnf} assumes $\fold p\ne36$; and the two spine theorems of Theorem~\ref{thm:blk16_24},
   \lean{block15\_forces\_bot\_left\_comb} and \lean{diag\_fp\_forces\_bot\_and\_self\_tooth} assert only
   that a first stable split with the stated properties exists. The tooth
-  theorems speak of teeth that the bounded computation returns; no Lean theorem says that it
+  theorems, except Theorem~13$'$, which uses the total functions of~\citep{s11}, speak of teeth that the bounded computation returns; no Lean theorem says that it
   returns one at every depth.
-\item \emph{Axioms and gate.} Every theorem of the nine modules is listed in the gate, which
+\item \emph{Axioms and gate.} Every theorem of the ten modules is listed in the gate, which
   admits only \lean{propext} and \lean{Quot.sound}. The Claude Fable session built the package at
-  commit \lean{\leancommit}. At earlier commits, the last of them \lean{31c68e2}, it had printed the axioms of thirty-seven theorems, at least one behind each
+  commit \lean{81a77f8}, whose files are those of \lean{\leancommit}. At earlier commits, the last of them \lean{31c68e2}, it had printed the axioms of thirty-seven theorems, at least one behind each
   row of Table~\ref{tab:map} except the two rows of \lean{A6Walls} for Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}; at \lean{0f55f7e} it printed, in addition, those of six theorems of \lean{A6Wall2Close} and \lean{A6W30Close} (those named in Table~\ref{tab:map} other than \lean{no\_S\_St\_w\_v\_w25}), and a reviewing session printed those of every Lean name in the rows of Table~\ref{tab:map} for the eight earlier modules. None of these uses an
   axiom other than \lean{propext} and \lean{Quot.sound}.
 \item \emph{Computations.} Finite tables and runs are evaluated by Lean's kernel: the
@@ -748,10 +813,25 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
   \lean{block22\_fp\_bot\_spine} with \lean{block22\_normal\_head},
   and (2) is \lean{block14\_fp\_bot\_spine}. Its
   seven theorems on blocks~$30$ and~$12$ are not used here: each follows from
-  Theorem~\ref{thm:norm} (\lean{A6Wall2Diag.no\_fp\_S\_SS\_Sc\_norm}) or from the exclusion in~\citep{s51} of normalizing $y$ with a head normal form $S\,n$ (\lean{A6Close.no\_fp\_SS\_hnf1\_norm}, in a module outside the nine), once the argument is shown to be normalizing; two of them repeat \lean{A6Wrap.no\_fp\_SS\_y10\_r6} and \lean{no\_fp\_SS\_y20\_r16}.
+  Theorem~\ref{thm:norm} (\lean{A6Wall2Diag.no\_fp\_S\_SS\_Sc\_norm}) or from the exclusion in~\citep{s51} of normalizing $y$ with a head normal form $S\,n$ (\lean{A6Close.no\_fp\_SS\_hnf1\_norm}, in a module outside the ten), once the argument is shown to be normalizing; two of them repeat \lean{A6Wrap.no\_fp\_SS\_y10\_r6} and \lean{no\_fp\_SS\_y20\_r16}.
   There are $23{,}714$ closed terms with at most eleven leaves, $16{,}796$ of them with exactly eleven (the lengths of Lean's lists \lean{termsOfSize}, evaluated by a reviewing session). The eighteen checks run over the lists for eleven leaves only; ten and fewer come from the earlier theorems.
   A reviewing session printed the axioms of all $49$ theorems of the module at the branch commit \lean{868bac6}: none uses an axiom other than \lean{propext} and \lean{Quot.sound}.
   The theorems are stated for all terms with at most eleven leaves.
+\item \emph{\lean{A6Wall3}.} \lean{Ski/A6Wall3.lean} ($18$ theorems, all in the gate), by the
+  Google Gemini 4 Neon author, came after the versions above and gives Theorem~13$'$ and
+  Proposition~13$''$. In Lean, $\mathrm{rest}^n$ and $\tau_n$ are \lean{S11.restN} and
+  \lean{S11.tooth} of \lean{Ski/S11Teeth.lean}, total functions whose values on a term with a
+  head normal form mean nothing; the theorems prove that $p$ and $t$ have none. ``No larger
+  than any term convertible'' is a hypothesis over all terms of $\Ter$, with \lean{sz}; $\hred$
+  is \lean{Steps}. The Claude Fable session read the statements of the module, not its proofs; a reviewing session read all of it and printed the axioms of all eighteen theorems. The Claude Fable
+  session built the package at the branch commit \lean{81a77f8}, whose files are identical to those of \lean{\leancommit}, and printed the axioms of thirteen of its theorems, among
+  them every one cited here: none uses an axiom other than \lean{propext} and \lean{Quot.sound}.
+  Five further theorems are not used here. \lean{norm\_of\_fold24} says that the one term of block~$24$ is normalizing, an instance of \lean{WeakNormBlocks.normalizing\_of\_alwaysNormBlock}. The other four exclude fixed points: \lean{no\_fp\_block30\_2\_20\_24} in block~$30$, \lean{no\_fp\_block12\_y20\_24} for $f\red S\,S\,(S\,r)$, and \lean{no\_fp\_block30\_2\_5} and \lean{no\_fp\_block30\_2\_10\_06}, whose terms are, despite the names, in block~$29$ and are already excluded by Theorem~\ref{thm:blk29_12}. The three on $S\,(S\,S)\,(S\,c)$ follow from Theorem~\ref{thm:norm}
+  (\lean{A6Wall2Diag.no\_fp\_S\_SS\_Sc\_norm}), and the one on $S\,S\,(S\,r)$ from \lean{A6Close.no\_fp\_SS\_hnf1\_norm}, once $c$ or $S\,r$
+  is shown to be normalizing; here $c$ is the term of block~$24$, a term of block~$6$, or $S\,S\,S$, and $r$ is the term of block~$24$.
+  The Lean comments describe Proposition~13$''$ in terms of a
+  count of steps of a named move of~\citep{s11}, and by a reviewing session's reading that count is one more than the index that paper's move uses; the theorems state only what is printed here. The remarks
+  after Proposition~13$''$ are ours and not in Lean. The Claude Fable session wrote the subsection.
 \item \emph{Not read.} The descents behind Theorems~\ref{thm:tower}, \ref{thm:blk29_12}, \ref{thm:norm}, \ref{thm:blk21_12}
   and~\ref{thm:w32}, about $5{,}100$ lines of Lean in all, were not re-derived by hand; a reviewing session read some of them for structure, not those for blocks $25$ and $30$, nor the proofs of \lean{Ski.A6B14Wall3} ($670$ lines), and neither author
   session read them line by line. What we print about those of Theorems~\ref{thm:tower}, \ref{thm:blk29_12} and~\ref{thm:blk21_12} is the Gemini author's

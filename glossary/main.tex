@@ -4644,7 +4644,7 @@ x\,z\,(y\,z)$; $F\,a\,y\,z\to y$ for an atom $a$; $F\,(u\,v)\,y\,z\to z\,u\,v$ f
 $u\,v$. Lean proves: the normal terms are those built from atoms and compounds of normal terms;
 $K=F\,F$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable; a term separates
 $S\,K\,S$ from $S\,K\,K$; a term decides equality of normal terms; a term quotes every normal
-term and another recovers every term from its quotation; reduction is confluent, and $S\,K\,S$ and $S\,K\,K$ are not convertible though they agree on every argument (\texttt{SFConfluence.sfsteps\_confluent}, \texttt{not\_sfconv\_SKS\_SKK}); the term $S\,F$ alone generates every term, and no other term with at most two leaves does (\texttt{SFBasis.sf\_unique\_min\_single\_basis}); a term counts the leaves of a normal term (\texttt{SFBasis.sizeSF\_spec}). This does not contradict the
+term and another recovers every term from its quotation; reduction is confluent, and $S\,K\,S$ and $S\,K\,K$ are not convertible though they agree on every argument (\texttt{SFConfluence.sfsteps\_confluent}, \texttt{not\_sfconv\_SKS\_SKK}); the term $S\,F$ alone generates every term, and no other term with at most two leaves does (\texttt{SFBasis.sf\_unique\_min\_single\_basis}); a term counts the leaves of a normal term (\texttt{SFBasis.sizeSF\_spec}); no term over $S$, $K$, $I$ factorizes, separates $S\,K\,S$ from $S\,K\,K$ or counts leaves (\texttt{SFNonEmbed.no\_F\_in\_SKI}, a mechanization of Jay and Given-Wilson's Theorem~3.2, and its companions). This does not contradict the
 no-quotation theorems for $S$, $K$, $I$ and for the non-erasing sets: their proofs pass through
 $\lambda$-terms, and $F$ sees syntax. None of the mathematics is claimed as new.
 \see{g:quotation-nonerasing}

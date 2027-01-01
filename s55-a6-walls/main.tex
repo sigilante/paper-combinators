@@ -1,7 +1,7 @@
 %% S55: post-S51 walls of Open Question A6 and non-normalizing fold = 36 separation.
 %% UPDATED 2027-01-01: Theorem 13' (A6Wall3.diag_inf_teeth, block16_inf_teeth, block24_inf_teeth) and Proposition 13''
 %%   (diag_min_no_0step, block16/24_min_no_0step, block16_shift_min_no_1step, block24_shift_min_1step_forces_nonlit):
-%%   Ski/A6Wall3.lean (kiri; lean-ski #262).  Its five block-30/12 theorems are instances of thm:norm and are not used.
+%%   Ski/A6Wall3.lean (kiri; lean-ski #262, merged as 63c104d, whose tree is that of the branch commit 81a77f8 built by skiadj, 2046 jobs).  Its five block-30/12 theorems are instances of thm:norm and are not used.
 %% DRAFT 2026-12-29 (kiri); REVISED 2026-12-30 (skiadj) against the binders at lean-ski master
 %% 625b016 (first pass at 364753d).  Binder-level digest: notes/A6-S55-DIGEST.md of the program (not in this repo).
 %% Sources in lean-ski (all on master at 625b016):
@@ -74,7 +74,7 @@
 \usepackage{array}
 
 %% The lean-ski commits this paper rests on.
-\newcommand{\leancommit}{0613669}
+\newcommand{\leancommit}{63c104d}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -792,7 +792,7 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
   returns one at every depth.
 \item \emph{Axioms and gate.} Every theorem of the ten modules is listed in the gate, which
   admits only \lean{propext} and \lean{Quot.sound}. The Claude Fable session built the package at
-  commit \lean{\leancommit}. At earlier commits, the last of them \lean{31c68e2}, it had printed the axioms of thirty-seven theorems, at least one behind each
+  commit \lean{81a77f8}, whose files are those of \lean{\leancommit}. At earlier commits, the last of them \lean{31c68e2}, it had printed the axioms of thirty-seven theorems, at least one behind each
   row of Table~\ref{tab:map} except the two rows of \lean{A6Walls} for Theorems~\ref{thm:blk14_29} and~\ref{thm:dead10}; at \lean{0f55f7e} it printed, in addition, those of six theorems of \lean{A6Wall2Close} and \lean{A6W30Close} (those named in Table~\ref{tab:map} other than \lean{no\_S\_St\_w\_v\_w25}), and a reviewing session printed those of every Lean name in the rows of Table~\ref{tab:map} for the eight earlier modules. None of these uses an
   axiom other than \lean{propext} and \lean{Quot.sound}.
 \item \emph{Computations.} Finite tables and runs are evaluated by Lean's kernel: the
@@ -824,7 +824,7 @@ Thm.~\ref{thm:period2} & \lean{A6Wrap} & \lean{period2\_toothFold?\_spec}, \lean
   head normal form mean nothing; the theorems prove that $p$ and $t$ have none. ``No larger
   than any term convertible'' is a hypothesis over all terms of $\Ter$, with \lean{sz}; $\hred$
   is \lean{Steps}. The Claude Fable session read the statements of the module, not its proofs; a reviewing session read all of it and printed the axioms of all eighteen theorems. The Claude Fable
-  session built the package with it and printed the axioms of thirteen of its theorems, among
+  session built the package at the branch commit \lean{81a77f8}, whose files are identical to those of \lean{\leancommit}, and printed the axioms of thirteen of its theorems, among
   them every one cited here: none uses an axiom other than \lean{propext} and \lean{Quot.sound}.
   Five further theorems are not used here. \lean{norm\_of\_fold24} says that the one term of block~$24$ is normalizing, an instance of \lean{WeakNormBlocks.normalizing\_of\_alwaysNormBlock}. The other four exclude fixed points: \lean{no\_fp\_block30\_2\_20\_24} in block~$30$, \lean{no\_fp\_block12\_y20\_24} for $f\red S\,S\,(S\,r)$, and \lean{no\_fp\_block30\_2\_5} and \lean{no\_fp\_block30\_2\_10\_06}, whose terms are, despite the names, in block~$29$ and are already excluded by Theorem~\ref{thm:blk29_12}. The three on $S\,(S\,S)\,(S\,c)$ follow from Theorem~\ref{thm:norm}
   (\lean{A6Wall2Diag.no\_fp\_S\_SS\_Sc\_norm}), and the one on $S\,S\,(S\,r)$ from \lean{A6Close.no\_fp\_SS\_hnf1\_norm}, once $c$ or $S\,r$

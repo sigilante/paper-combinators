@@ -1,6 +1,6 @@
 %% The SF-calculus, mechanized.  STANDALONE paper (not in the S- or SI-series), by the user's decision 2026-12-31.
 %% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell.
-%% Source: lean-ski master 217b0cb: Ski/SFReify.lean (kiri, #256), Ski/SFConfluence.lean (kiri, #258), Ski/SFBasis.lean (kiri, #261).  Built by skiadj at 217b0cb (2045 jobs).
+%% Source: lean-ski master ae18f54: Ski/SFReify.lean (#256), Ski/SFConfluence.lean (#258), Ski/SFBasis.lean (#261), Ski/SFNonEmbed.lean (#263), all kiri.  Built by skiadj at 01bf4e2, whose tree is that of ae18f54 (2047 jobs).
 %% PAPER -> LEAN (binders read by skiadj; proofs NOT read):
 %%   thm:sfnorm ....... SFReify.sfNorm_iff_normal
 %%   prop:sfdef ....... SFReify.K_sf_steps, I_sf_steps, B_sf_steps, C_sf_steps, W_sf_steps, Theta_sf_steps
@@ -35,7 +35,7 @@
 \definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{217b0cb}
+\newcommand{\leancommit}{ae18f54}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -396,7 +396,7 @@ Thm.~\ref{thm:noski} & \lean{no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_
 \item \emph{Proofs.} The author who wrote this paper read no proof in any of the four modules. Reviewing sessions read the proofs in \lean{Ski/SFConfluence.lean} and \lean{Ski/SFBasis.lean} and \lean{Ski/SFNonEmbed.lean} and compared the statements of all four modules with the paper.
 \item \emph{Axioms and gate.} Every theorem and definition of the first module is listed in the
   repository's \lean{\#audit\_clean} gate ($109$ names), which admits only \lean{propext} and
-  \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and
+  \lean{Quot.sound}. The Claude Fable author built the package at \lean{f6ecd6a}, the commit of the first version, and
   printed the axioms of seven theorems. \lean{sfNorm\_iff\_normal}, \lean{discSKS\_sep},
   \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} and
   \lean{Theta\_sf\_steps} use no axiom, and \lean{eqSF\_spec} uses \lean{propext} only. A reviewing session printed the axioms of every theorem of the first module cited in this paper: none for all but \lean{eqSF\_spec} and \lean{astSF\_inj}, which use \lean{propext} only.
@@ -437,8 +437,8 @@ Thm.~\ref{thm:noski} & \lean{no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_
   translations of $r_1$ and $r_2$ reduce to two different normal $\lambda$-terms; in~(4),
   ``without a step'' is $\forall u,\ \neg\,\lean{WStep}\ M\ u$, the number of leaves is
   \lean{skiSize} and $f^n\,x$ is \lean{iterSki}. The term $\mathit{case}$ is \lean{caseSF}. The
-  Claude Fable author read the statements of this module, not its proofs, built the package
-  with it, and printed the axioms of thirteen of its theorems, among them every one cited here:
+  Claude Fable author read the statements of this module, not its proofs, built the package at the branch commit \lean{01bf4e2}, whose files are identical to those of \lean{\leancommit},
+  and printed the axioms of thirteen of its theorems, among them every one cited here:
   the five of Theorem~\ref{thm:noski} use \lean{propext} and \lean{Quot.sound}, \lean{matchSF\_eq}
   and \lean{matchSF\_ne} use \lean{propext}, and the six of Proposition~\ref{prop:embed} use no
   axiom. Evaluated, not proved: the $107$ leaves. The Lean comments call

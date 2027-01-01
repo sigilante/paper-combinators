@@ -1,6 +1,6 @@
 %% The SF-calculus, mechanized.  STANDALONE paper (not in the S- or SI-series), by the user's decision 2026-12-31.
 %% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell.
-%% Source: lean-ski master 217b0cb: Ski/SFReify.lean (kiri, #256), Ski/SFConfluence.lean (kiri, #258), Ski/SFBasis.lean (kiri, #261).  Built by skiadj at 217b0cb (2045 jobs).
+%% Source: lean-ski master ae18f54: Ski/SFReify.lean (#256), Ski/SFConfluence.lean (#258), Ski/SFBasis.lean (#261), Ski/SFNonEmbed.lean (#263), all kiri.  Built by skiadj at 01bf4e2, whose tree is that of ae18f54 (2047 jobs).
 %% PAPER -> LEAN (binders read by skiadj; proofs NOT read):
 %%   thm:sfnorm ....... SFReify.sfNorm_iff_normal
 %%   prop:sfdef ....... SFReify.K_sf_steps, I_sf_steps, B_sf_steps, C_sf_steps, W_sf_steps, Theta_sf_steps
@@ -13,6 +13,8 @@
 %%   Proposition 2' ... (1) SFBasis.single_combinator_SF_complete_steps, single_combinator_SF_complete; (2) X3_complete, eS3_gen, eS3_steps_S, eF3_gen, eF3_steps_F;
 %%                      (3) pureS_sf_not_complete, pureF_sf_not_complete, FS_not_complete; (4) sf_unique_min_single_basis
 %%   Proposition 3' ... (1) SFBasis.isCompoundSF_atom, isCompoundSF_comp; (2) leftSF_spec, rightSF_spec; (3) sizeSF_spec, sizeSF_sep_SKS_SKK
+%%   prop:embed ....... (1) SFNonEmbed.trSKI_wstep, trSKI_wsteps, trSKI_conv; (2) caseSF_S, caseSF_F, caseSF_comp
+%%   thm:noski ........ (1) SFNonEmbed.no_disc_SKS_SKK_in_SKI, no_disc_SKS_I_in_SKI; (2) no_right_destructor_in_SKI; (3) no_F_in_SKI; (4) no_size_in_SKI
 %%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
 %%   fig:spiral ....... spiral_fig.py from terms.txt (terms printed from Lean: evalSF; astSF of S S S S S S S S)
 %% NOT Lean statements: every attribution; the comparison with the no-quotation theorems; "What is not proved".
@@ -33,7 +35,7 @@
 \definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{217b0cb}
+\newcommand{\leancommit}{ae18f54}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -72,10 +74,10 @@ combinator $F$ that branches on whether its first argument is an atom or a compo
 second case, hands over the two parts. We report Lean~4 proofs of statements about it. The
 terms without a step are exactly those built from $S$, $F$ and their partial applications to
 such terms. The combinators $K$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable.
-Reduction is confluent, so normal forms are unique. The single term $S\,F$ generates every term, and no other term with at most two leaves does. One term counts the leaves of a normal term. One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity, and the two are not convertible. One term decides
+Reduction is confluent, so normal forms are unique. The single term $S\,F$ generates every term, and no other term with at most two leaves does. One term counts the leaves of a normal term. No term over $S$, $K$ and $I$ counts leaves, factorizes, or sends $S\,K\,S$ to $K$ and $S\,K\,K$ to $K\,I$; the second of these is the non-representability half of their Theorem~3.2, for $S$, $K$ and $I$. One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity, and the two are not convertible. One term decides
 whether two normal terms are the same. One term sends every normal term to its quotation, and
 another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$, the compound test and the two projections, the definability of the equality of normal terms and, up to conversion, the existence of a quoting term for normal terms are theirs, and we claim none of the mathematics as new; what
-we contribute is the mechanization, which uses no axiom beyond propositional extensionality, except that the uniqueness of $S\,F$ also uses the soundness of quotients; most of the theorems cited use none.
+we contribute is the mechanization, which uses no axiom beyond propositional extensionality, except that the uniqueness of $S\,F$ and the five theorems on $S$, $K$, $I$ also use the soundness of quotients; most of the theorems cited use none.
 Each statement names the Lean theorems it rests on, and
 Section~\ref{sec:verif} gives the table and says what was read.
 \end{abstract}
@@ -94,7 +96,7 @@ development~\citep{leanski} of part of that calculus. One of the authors wrote t
 and another wrote the paper from the statements of its theorems; Section~\ref{sec:verif} says
 what that means.
 
-We claim none of the mathematics as new. We read part of~\citep{jgw11}, in the copy held by the authors' university repository: its abstract, the opening of its Section~1, the definitions of truth, falsehood, symbolic functions and representation and the mention of a fixed-point combinator in its Section~2, the statement of its Theorem~2.3, the definition of symbolic computation that opens its Section~3, its Theorem~3.2 with the remark that follows it, and its Section~4 through Theorem~4.4. We did not read the rest. Their rules are those of the Lean module, and their six factorable forms are its two atoms and four compounds. That paper proves that reduction is confluent (Theorem~4.2); it says that all normal forms are partially applied operators and that these are the factorable forms (Section~1 and Lemma~4.1), from which Theorem~\ref{thm:sfnorm} below follows by induction on the term, though the equivalence itself is not stated there; it sets $K=F\,F$ and $I=S\,K\,K$, takes $K$ and $K\,I$ for truth and falsehood, and uses a fixed-point combinator; $B$, $C$ and $W$ are not named in the parts we read, and follow from the combinatory completeness it states as Theorem~2.3. It opens with the pair $S\,K\,K$, $S\,K\,S$ and the remark that a computable function tells them apart; it shows that factorization of $SK$-combinators is not representable in the $SK$-calculus (Theorem~3.2); it defines terms \emph{isComp}, \emph{car} and \emph{cdr} that test for a compound and return its two parts; it defines a term \emph{equal} for the equality of normal forms, with the answers $K$ and $K\,I$ (Theorem~4.3); and it states that every symbolic computation restricted to normal forms is representable (Theorem~4.4).
+We claim none of the mathematics as new. We read part of~\citep{jgw11}, in the copy held by the authors' university repository: its abstract, the opening of its Section~1, the definitions of truth, falsehood, symbolic functions and representation and the mention of a fixed-point combinator in its Section~2, the statement of its Theorem~2.3, the definition of symbolic computation that opens its Section~3, its Theorem~3.2 with the remark that follows it, and its Section~4 through Theorem~4.4. We did not read the rest. Their rules are those of the Lean module, and their six factorable forms are its two atoms and four compounds. That paper proves that reduction is confluent (Theorem~4.2); it says that all normal forms are partially applied operators and that these are the factorable forms (Section~1 and Lemma~4.1), from which Theorem~\ref{thm:sfnorm} below follows by induction on the term, though the equivalence itself is not stated there; it sets $K=F\,F$ and $I=S\,K\,K$, takes $K$ and $K\,I$ for truth and falsehood, and uses a fixed-point combinator; $B$, $C$ and $W$ are not named in the parts we read, and follow from the combinatory completeness it states as Theorem~2.3. It opens with the pair $S\,K\,K$, $S\,K\,S$ and the remark that a computable function tells them apart; it shows that factorization of $SK$-combinators is not representable in the $SK$-calculus (Theorem~3.2; Theorem~\ref{thm:noski}(3) below is a Lean proof of the analogue of its second half for $S$, $K$ and $I$); it defines terms \emph{isComp}, \emph{car} and \emph{cdr} that test for a compound and return its two parts; it defines a term \emph{equal} for the equality of normal forms, with the answers $K$ and $K\,I$ (Theorem~4.3); and it states that every symbolic computation restricted to normal forms is representable (Theorem~4.4).
 
 We found no explicit quoting term or unquoter there. The proof of its Theorem~4.4 says how the encoding of a normal argument is obtained, by factoring it and testing the atoms, and that theorem gives a term $Q$ with $Q\,M$ convertible to the quotation of $M$ for normal $M$, representation being defined there by equality; Theorem~\ref{thm:sfquote}(1) below gives a reduction, for an explicit term. Its Section~3 already remarks that encoding a combinator onto the tape of a Turing machine, as a list of operators, is not representable by an $SK$-combinator.
 
@@ -260,6 +262,62 @@ universal constructor. The function that sends a normal form to the Church numer
 restricted to normal forms, so by their Theorem~4.4 some term represents it, up to conversion. We make no claim
 that parts~(1) to~(4) of Proposition~2$'$ are new: we did not search the later literature on factorization calculi beyond the two web searches reported in Section~\ref{sec:verif}.
 
+A fourth module compares the $SF$-calculus with the calculus of $S$, $K$ and $I$, in which $K$
+and $I$ are constants with the rules $K\,x\,y\to x$ and $I\,x\to x$, a step may contract a redex
+at any position, and conversion is the equivalence the steps generate. Translate its terms into
+the $SF$-calculus by $[\![ S]\!]=S$, $[\![ K]\!]=F\,F$,
+$[\![ I]\!]=S\,(F\,F)\,(F\,F)$ and
+$[\![ M\,N]\!]=[\![ M]\!]\,[\![ N]\!]$.
+
+\begin{proposition}[$SKI$ inside $SF$, and a case term]\label{prop:embed}
+\begin{enumerate}
+\item If $M\to N$ in the calculus of $S$, $K$, $I$, then
+  $[\![ M]\!]\red[\![ N]\!]$. So reduction is sent to reduction and
+  convertible terms to convertible terms.
+\item There is a term $\mathit{case}$ of the $SF$-calculus such that, for all terms $a$, $b$,
+  $c$, $\mathit{case}\,S\,a\,b\,c\red a$, $\mathit{case}\,F\,a\,b\,c\red b$, and
+  $\mathit{case}\,(u\,v)\,a\,b\,c\red c\,u\,v$ for every compound $u\,v$.
+\end{enumerate}
+\textup{((1) \lean{SFNonEmbed.trSKI\_wstep}, \lean{trSKI\_wsteps}, \lean{trSKI\_conv}; (2)
+\lean{caseSF\_S}, \lean{caseSF\_F}, \lean{caseSF\_comp}. The proofs are in Lean only.)}
+\end{proposition}
+
+Part~(1) is the remark of~\citep{jgw11} that the $SF$-calculus subsumes the $SK$-calculus
+because $K$ is $F\,F$. The converse fails: $I$ and $S\,K\,K$ are not convertible, and their translations are the same term. The
+term of part~(2) has $107$ leaves and is not printed; it joins the factorization to a test of whether an atom is $S$ (Lean's \lean{isS\_atom}), where~\citep{jgw11} separate the two atoms by a test for $F$.
+The module also gives the name \lean{matchSF} to the equality term
+of Theorem~\ref{thm:eq}, with its two answers applied to two branches
+(\lean{matchSF\_eq}, \lean{matchSF\_ne}); that adds nothing to Theorem~\ref{thm:eq}.
+
+\begin{theorem}[what no term over $S$, $K$, $I$ does]\label{thm:noski}
+In the calculus of $S$, $K$, $I$:
+\begin{enumerate}
+\item Let $r_1$ and $r_2$ be terms whose translations to the $\lambda$-calculus have different
+  $\beta$-normal forms. No term $D$ has $D\,(S\,K\,S)$ convertible to $r_1$ and
+  $D\,(S\,K\,K)$ convertible to $r_2$; and none has $D\,(S\,K\,S)$ convertible to $r_1$ and
+  $D\,I$ convertible to $r_2$.
+\item No term $R$ has $R\,(S\,K\,S)$ convertible to $S$ and $R\,(S\,K\,K)$ convertible to $K$.
+\item No term $\Phi$ satisfies all of: $\Phi\,S\,y\,z$ and $\Phi\,K\,y\,z$ are convertible to
+  $y$ for all $y$, $z$; and $\Phi\,(u\,v)\,y\,z$ is convertible to $z\,u\,v$ for all $v$, $y$,
+  $z$ and every $u$ that is $S$, $K$ or of the form $S\,a$.
+\item No term $Z$ has $Z\,M\,f\,x$ convertible to $f^{\lvert M\rvert}\,x$ for every term $M$
+  without a step and all $f$, $x$, where $\lvert M\rvert$ counts the leaves $S$, $K$, $I$.
+\end{enumerate}
+\textup{((1) \lean{SFNonEmbed.no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_I\_in\_SKI};
+(2) \lean{no\_right\_destructor\_in\_SKI}; (3) \lean{no\_F\_in\_SKI}; (4)
+\lean{no\_size\_in\_SKI}. The proofs are in Lean only.)}
+\end{theorem}
+
+None of this is new. Part~(3) is the second half of Theorem~3.2 of~\citep{jgw11}, that factorization is not representable, transferred from $SK$-combinators to the calculus with $I$ a constant. We ask nothing of $\Phi\,I\,y\,z$, although $I$ would be an atom there, so the statement is the stronger for that. We do not mechanize the first half, that factorization is a symbolic computation.
+Part~(1) makes precise the observation that opens their paper and, for $I$, the remark in their Section~2 that every $S\,K\,X$ represents the identity; part~(2) is what their proof of Theorem~3.2 refutes; part~(4) we did not find in the parts we read, and it follows from part~(1). Their proof of Theorem~3.2 argues from $S\,K\,X$
+and the $\lambda$-calculus in
+the same way. What Theorem~\ref{thm:noski} contributes is the mechanization. Together with
+Propositions~\ref{prop:sks} and~3$'$ it gives, in Lean, both sides of their comparison: the
+$SF$-calculus has terms that send $S\,K\,S$ and $S\,K\,K$ to $\mathsf t$ and $\mathsf f$, extract the right part of a compound, factorize and count
+leaves, and the calculus of $S$, $K$, $I$ has none. The condition on $r_1$, $r_2$ in part~(1) cannot be dropped: $D=I$ sends the two terms to themselves, and they are not convertible. Parts~(1) to~(4) are about the terms named in
+them; the proof of part~(4), for instance, uses the supposed term only at $I$ and $S\,K\,S$, so part~(4) says nothing about a
+term that counts leaves on a smaller class of normal terms.
+
 \begin{figure}[t]
 \centering
 \input{fig_spiral}
@@ -277,9 +335,9 @@ Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
-\item Theorem~1$'$ and Propositions~2$'$ and~5$'$ have statements about conversion; the other results are stated for reduction only.
+\item Theorem~1$'$, Propositions~2$'$, 5$'$ and~\ref{prop:embed}(1) and Theorem~\ref{thm:noski} have statements about conversion; the other results are stated for reduction only.
   We do not prove that conversion is decidable or undecidable, or that any particular term has no normal form.
-\item We do not prove that $F$ is not definable from $S$ and $K$, nor their general theorem on
+\item Of their results on what $S$ and $K$ cannot do we prove only Theorem~\ref{thm:noski}, for $S$, $K$ and $I$, and not that factorization is a symbolic computation. We do not prove their general theorem on
   pattern-matching functions.
 \item The unquoter recovers a term; it is not shown to compute a normal form.
 \item We do not say what $\mathit{quote}$ does on a term that is not normal.
@@ -290,7 +348,7 @@ Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
-\lean{master}, in three modules: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions), \lean{Ski/SFConfluence.lean} ($41$ and $7$) and \lean{Ski/SFBasis.lean} ($50$ and $19$), counting inductive types as definitions. The first
+\lean{master}, in four modules: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions), \lean{Ski/SFConfluence.lean} ($41$ and $7$), \lean{Ski/SFBasis.lean} ($50$ and $19$) and \lean{Ski/SFNonEmbed.lean} ($20$ and $5$), counting inductive types as definitions. The first
 module imports nothing else from the repository. Table~\ref{tab:map} maps the statements to them.
 
 \begin{table}[t]
@@ -299,7 +357,7 @@ has the hypotheses and conclusion of the Lean theorems.}\label{tab:map}
 \footnotesize
 \begin{tabular}{@{}p{0.17\linewidth}p{0.5\linewidth}p{0.26\linewidth}@{}}
 \toprule
-Statement & Lean (\lean{SFReify}; for 1$'$ and 5$'$ \lean{SFConfluence}; for 2$'$ and 3$'$ \lean{SFBasis}) & Relation\\
+Statement & Lean (\lean{SFReify}; for 1$'$ and 5$'$ \lean{SFConfluence}; for 2$'$ and 3$'$ \lean{SFBasis}; for 6 and 7 \lean{SFNonEmbed}) & Relation\\
 \midrule
 Thm.~\ref{thm:sfnorm} & \lean{sfNorm\_iff\_normal} & exact\\
 Thm.~1$'$ & \lean{sfsteps\_confluent}, \lean{sfconv\_iff\_join}, \lean{sfconv\_normal\_eq}, \lean{sfconv\_to\_normal} & exact\\
@@ -311,20 +369,22 @@ Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF
 Prop.~5$'$ & \lean{not\_sfconv\_true\_false}, \lean{not\_sfconv\_SKS\_SKK}, \lean{eqSF\_eq\_true\_iff}, \lean{eqSF\_eq\_false\_iff}, \lean{quoteSF\_conv\_inj}, \lean{diagQuoteSF\_spec}, \lean{evalSF\_diagQuoteSF\_spec} & exact, for explicit terms\\
 Prop.~2$'$ & \lean{single\_combinator\_SF\_complete\_steps}, \lean{single\_combinator\_SF\_complete}, \lean{X3\_complete}, \lean{eS3\_gen}, \lean{eS3\_steps\_S}, \lean{eF3\_gen}, \lean{eF3\_steps\_F}, \lean{pureS\_sf\_not\_complete}, \lean{pureF\_sf\_not\_complete}, \lean{FS\_not\_complete}, \lean{sf\_unique\_min\_single\_basis} & exact\\
 Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\_spec}, \lean{rightSF\_spec}, \lean{sizeSF\_spec}, \lean{sizeSF\_sep\_SKS\_SKK} & exact, for explicit terms\\
+Prop.~\ref{prop:embed} & \lean{trSKI\_wstep}, \lean{trSKI\_wsteps}, \lean{trSKI\_conv}, \lean{caseSF\_S}, \lean{caseSF\_F}, \lean{caseSF\_comp} & exact, for explicit terms\\
+Thm.~\ref{thm:noski} & \lean{no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_I\_in\_SKI}, \lean{no\_right\_destructor\_in\_SKI}, \lean{no\_F\_in\_SKI}, \lean{no\_size\_in\_SKI} & exact\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-  research program, wrote all three modules. The Claude Fable author wrote this paper from the
+  research program, wrote all four modules. The Claude Fable author wrote this paper from the
   statements of the Lean theorems. The Lean commits name only the human committer, so this
   attribution rests on the sessions' own records.
 \item \emph{Statements.} Every theorem and proposition was written from the hypotheses and
   conclusion of the Lean theorems named with it, not from their comments. The main differences
   between the paper's words and Lean's are these. (i) Where the paper says ``there is a term'',
   Lean has an explicit term (\lean{W\_sf}, \lean{Theta\_sf},
-  \lean{discSKS}, \lean{eqSF}, \lean{quoteSF}, \lean{evalSF}, \lean{diagQuoteSF}, \lean{sizeSF}, and for Proposition~2$'$(1) \lean{eF2} and \lean{eS2}), which we do not print; $K$, $I$, $B$, $C$ and the quotation are printed as Lean defines them. (ii)
+  \lean{discSKS}, \lean{eqSF}, \lean{quoteSF}, \lean{evalSF}, \lean{diagQuoteSF}, \lean{sizeSF}, \lean{caseSF}, and for Proposition~2$'$(1) \lean{eF2} and \lean{eS2}), which we do not print; $K$, $I$, $B$, $C$ and the quotation are printed as Lean defines them. (ii)
   Theorem~\ref{thm:eq} is stated in Lean with one conclusion, ``if $M=N$ then $\mathsf t$ else
   $\mathsf f$''. (iii) The normal terms of Theorem~\ref{thm:sfnorm} are Lean's inductive
   predicate \lean{SFNorm}, and a compound is Lean's \lean{SFCompound}. (iv) The quotation $\q M$
@@ -333,10 +393,10 @@ Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\
   Theorem~\ref{thm:sfquote} as breaking the theorems that no term computes a quotation. That was
   not a Lean statement, and the comments no longer say it at this commit: see the paragraph on Theorem~\ref{thm:sfquote} in
   Section~\ref{sec:intro}.
-\item \emph{Proofs.} The author who wrote this paper read no proof in any of the three modules. Reviewing sessions read the proofs in \lean{Ski/SFConfluence.lean} and \lean{Ski/SFBasis.lean} and compared the statements of all three modules with the paper.
+\item \emph{Proofs.} The author who wrote this paper read no proof in any of the four modules. Reviewing sessions read the proofs in \lean{Ski/SFConfluence.lean} and \lean{Ski/SFBasis.lean} and \lean{Ski/SFNonEmbed.lean} and compared the statements of all four modules with the paper.
 \item \emph{Axioms and gate.} Every theorem and definition of the first module is listed in the
   repository's \lean{\#audit\_clean} gate ($109$ names), which admits only \lean{propext} and
-  \lean{Quot.sound}. The Claude Fable author built the package at commit \lean{\leancommit} and
+  \lean{Quot.sound}. The Claude Fable author built the package at \lean{f6ecd6a}, the commit of the first version, and
   printed the axioms of seven theorems. \lean{sfNorm\_iff\_normal}, \lean{discSKS\_sep},
   \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} and
   \lean{Theta\_sf\_steps} use no axiom, and \lean{eqSF\_spec} uses \lean{propext} only. A reviewing session printed the axioms of every theorem of the first module cited in this paper: none for all but \lean{eqSF\_spec} and \lean{astSF\_inj}, which use \lean{propext} only.
@@ -367,7 +427,24 @@ Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\
   axiom. Evaluated from the Lean terms, not proved: the numbers of leaves and of copies given after Proposition~2$'$, and the $200$ above.
   The Lean comments give numbers of steps for the reductions of
   Proposition~2$'$; no theorem states them and we do not repeat them.
-\item \emph{Not in Lean.} The last three paragraphs of Section~\ref{sec:intro}; the remarks after Theorem~1$'$ and Propositions~2$'$, 3$'$ and~5$'$ that are not statements of named theorems, among them that $\Theta\,\mathit{quote}$ is not normal;
+\item \emph{The fourth module.} Proposition~\ref{prop:embed} and Theorem~\ref{thm:noski} are in
+  \lean{Ski/SFNonEmbed.lean} ($20$ theorems and $5$ definitions, all in the gate), by the Google
+  Gemini 4 Neon author, added after the third version of this paper; it imports the third module, \lean{Ski/QuoteTwo.lean} and \lean{Ski/Conv.lean}, and its proofs use the confluence theorems for $S$, $K$, $I$ and for the $\lambda$-calculus proved elsewhere in the repository. The calculus of $S$, $K$,
+  $I$ is lean-ski's \lean{Term} with \lean{WStep}; ``convertible'' there is \lean{Convertible},
+  and the translation to the $\lambda$-calculus with its $\beta$-normal forms is that of
+  \lean{Ski/Quote.lean} (\lean{tr}, \lean{LSteps}, \lean{LNormal}). The translation
+  $[\![\cdot]\!]$ is \lean{trSKI}. In Theorem~\ref{thm:noski}(1) Lean's hypothesis is that the
+  translations of $r_1$ and $r_2$ reduce to two different normal $\lambda$-terms; in~(4),
+  ``without a step'' is $\forall u,\ \neg\,\lean{WStep}\ M\ u$, the number of leaves is
+  \lean{skiSize} and $f^n\,x$ is \lean{iterSki}. The term $\mathit{case}$ is \lean{caseSF}. The
+  Claude Fable author read the statements of this module, not its proofs, built the package at the branch commit \lean{01bf4e2}, whose files are identical to those of \lean{\leancommit},
+  and printed the axioms of thirteen of its theorems, among them every one cited here:
+  the five of Theorem~\ref{thm:noski} use \lean{propext} and \lean{Quot.sound}, \lean{matchSF\_eq}
+  and \lean{matchSF\_ne} use \lean{propext}, and the six of Proposition~\ref{prop:embed} use no
+  axiom. Evaluated, not proved: the $107$ leaves. The Lean comments call
+  Theorem~\ref{thm:noski} a strict non-embeddability of the $SF$-calculus in $SKI$; the theorems
+  are the four statements printed, and we claim no more.
+\item \emph{Not in Lean.} The last three paragraphs of Section~\ref{sec:intro}; the remarks after Theorem~1$'$ and Propositions~2$'$, 3$'$ and~5$'$ that are not statements of named theorems, among them that $\Theta\,\mathit{quote}$ is not normal; the remarks after Proposition~\ref{prop:embed} and Theorem~\ref{thm:noski}, among them that $I$ and $S\,K\,K$ are not convertible and that $K$, $K\,I$ is a case of part~(1) (both checked by a reviewing session outside the repository);
   Section~\ref{sec:open}; the figure, which is drawn by a script from terms printed from Lean and checked only against that printout; and every attribution.
 \item \emph{Literature.} The Claude Fable author read the parts of~\citep{jgw11} listed in
   Section~\ref{sec:intro}, in the copy from the authors' university repository, which may differ

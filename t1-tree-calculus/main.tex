@@ -219,8 +219,9 @@ at once every redex present in a tree,
 \end{gather*}
 with $\dev(M\,N)=\dev\,M\;\dev\,N$ for every other application and $\dev\,\N=\N$.
 Its key property is the triangle: if $t\to_s u$ then $u\to_s\dev\,t$
-(\lean{treePar\_dev}). The theorem is his; only the route differs. A page proposed for the
-lean-ski repository (pull request \#267, commit \texttt{a7c018c}) sets the results of that
+(\lean{treePar\_dev}). The theorem is his; only the route differs. A page in the
+lean-ski repository, \texttt{docs/tree-calculus-correspondence.md} (added after the commit cited
+here, at \texttt{49df7a5}), sets the results of that
 module beside the pages of the book and the Coq lemmas they correspond to. We write $\dev^n$
 for the $n$-fold iterate (Lean \lean{treedevN}).
 

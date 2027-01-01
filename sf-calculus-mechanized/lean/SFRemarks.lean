@@ -63,6 +63,47 @@ theorem K_KI_case : ¬ ∃ D : Term, Convertible (D ⬝ (.S ⬝ .K ⬝ .S)) .K �
     Convertible (D ⬝ (.S ⬝ .K ⬝ .K)) (.K ⬝ .I) :=
   no_disc_SKS_SKK_in_SKI (.refl _) tr_K_normal trKI_steps trKI_normal (by decide)
 
+
+/-! ## The quotation has a normal form
+
+Every quotation `astSF M` reduces to a normal term of one of three shapes:
+`S (K K) K`, `K K`, or `K (K (S (S I (K q)) (K r)))` with `q`, `r` of these shapes. -/
+
+def nq : SFTerm → SFTerm
+  | .S => .S ⋆ (K_sf ⋆ K_sf) ⋆ K_sf
+  | .F => K_sf ⋆ K_sf
+  | .app f a => K_sf ⋆ (K_sf ⋆ (.S ⋆ (.S ⋆ I_sf ⋆ (K_sf ⋆ nq f)) ⋆ (K_sf ⋆ nq a)))
+theorem K_norm : SFNorm K_sf := .F1 .F
+theorem I_norm : SFNorm I_sf := .S2 K_norm K_norm
+theorem nq_norm : ∀ M, SFNorm (nq M)
+  | .S => .S2 (.F2 .F K_norm) K_norm
+  | .F => .F2 .F K_norm
+  | .app f a =>
+      .F2 .F (.F2 .F (.S2 (.S2 I_norm (.F2 .F (nq_norm f))) (.F2 .F (nq_norm a))))
+theorem C_nf (x y : SFTerm) : SFSteps (C_sf ⋆ x ⋆ y) (.S ⋆ x ⋆ (K_sf ⋆ y)) := by
+  have h1 : SFSteps (C_sf ⋆ x) (B_sf ⋆ B_sf ⋆ .S ⋆ x ⋆ (K_sf ⋆ K_sf ⋆ x)) := .single (.S _ _ _)
+  have h2 : SFSteps (B_sf ⋆ B_sf ⋆ .S ⋆ x) (B_sf ⋆ (.S ⋆ x)) := B_sf_steps _ _ _
+  have h3 : SFSteps (K_sf ⋆ K_sf ⋆ x) K_sf := K_sf_steps _ _
+  have h4 := (SFSteps.appL y (h1.trans (SFSteps.app h2 h3)))
+  exact h4.trans (B_sf_steps _ _ _)
+theorem nq_steps : ∀ M, SFSteps (astSF M) (nq M)
+  | .S => by
+      have a : SFSteps (B_sf ⋆ K_sf) ((K_sf ⋆ .S ⋆ K_sf) ⋆ (K_sf ⋆ K_sf)) := .single (.S _ _ _)
+      exact SFSteps.appL K_sf (a.trans (SFSteps.appL _ (K_sf_steps _ _)))
+  | .F => .refl _
+  | .app f a => by
+      refine SFSteps.appR _ (SFSteps.appR _ ((C_nf _ _).trans ?_))
+      refine SFSteps.app (SFSteps.appR _ ((C_nf _ _).trans ?_)) (SFSteps.appR _ (nq_steps a))
+      exact SFSteps.appR _ (SFSteps.appR _ (nq_steps f))
+/-- The unquoter also acts on the normal form of a quotation. -/
+theorem evalSF_nq (M : SFTerm) : SFConv (evalSF ⋆ nq M) M :=
+  .trans (.symm (sfconv_of_sfsteps (SFSteps.appR _ (nq_steps M)))) (sfconv_of_sfsteps (evalSF_spec M))
+#print axioms nq_norm
+#print axioms nq_steps
+#print axioms evalSF_nq
+#print axioms _root_.sf_no_quote_all
+#check @_root_.sf_no_quote_all
+
 #print axioms theta_quote_not_normal
 #print axioms I_not_conv_SKK
 #print axioms trSKI_I_eq

@@ -71,6 +71,38 @@ theorem D9_no_hnf : ¬ HnfS.HasHnf (sfToSki D9) :=
 /-- `D` under the S rule alone: it stops after the five S steps above, at `D5`, which has no
 step of the S rule. -/
 theorem D5_sOnly_normal : allStepsSOnly D5 = [] := by decide +kernel
+theorem D5_no_S_step : ∀ u, ¬ StepSOnly D5 u := by
+  intro u h
+  have hm := allStepsSOnly_complete h
+  rw [D5_sOnly_normal] at hm; cases hm
+
+/-! ## Another eight-leaf term in which `F` occurs and which has no normal form: `F W`
+
+Unlike `D`, it is not strongly normalizing under the S rule alone. -/
+
+theorem FW_size : sfSize (.F ⋆ sf7) = 8 := rfl
+theorem FW_not_pureS : ¬ PureS_SF (.F ⋆ sf7) := fun h => h.1
+theorem FW_not_WN : ¬ SFWN (.F ⋆ sf7) := by
+  have key : ∀ t M, SFSteps t M → ∀ a, t = .F ⋆ a → ∃ b, M = .F ⋆ b ∧ SFSteps a b := by
+    intro t M h
+    induction h with
+    | refl => intro a e; exact ⟨a, e, .refl a⟩
+    | step h1 _ ih =>
+      intro a e; subst e
+      cases h1 with
+      | appL _ h2 => cases h2
+      | appR _ h2 => obtain ⟨b, e, hb⟩ := ih _ rfl; exact ⟨b, e, .step h2 hb⟩
+  rintro ⟨M, hM, hn⟩
+  obtain ⟨b, rfl, hb⟩ := key _ _ hM _ rfl
+  cases hn with
+  | F1 hx => exact sf7_not_SFWN ⟨b, hb, hx⟩
+theorem sOnlySN_appR {f a : SFTerm} (h : SOnlySN (f ⋆ a)) : SOnlySN a := by
+  generalize heq : f ⋆ a = t at h
+  induction h generalizing f a with
+  | intro t _ ih =>
+    subst heq
+    exact Acc.intro a fun a' ha' => ih (f ⋆ a') (.appR f ha') rfl
+theorem FW_not_SOnlySN : ¬ SOnlySN (.F ⋆ sf7) := fun h => sf7_not_SOnlySN (sOnlySN_appR h)
 
 /-! ## Jay and Given-Wilson's Ω -/
 
@@ -115,6 +147,11 @@ theorem KSW_not_SN : ¬ SFSN (K_sf ⋆ .S ⋆ sf7) := fun h => sf7_not_SFSN (sfS
 #print axioms D9_image
 #print axioms D9_no_hnf
 #print axioms D5_sOnly_normal
+#print axioms D5_no_S_step
+#print axioms FW_size
+#print axioms FW_not_pureS
+#print axioms FW_not_WN
+#print axioms FW_not_SOnlySN
 #print axioms omega_is_SII_SII
 #print axioms I_is_SKK
 #print axioms K_is_FF

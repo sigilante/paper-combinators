@@ -1,0 +1,28 @@
+%% Figure fig:cycle: schematic of the head cycle of the 11-node tree under iterated complete development.
+\begin{tikzpicture}[x=1cm,y=1cm,
+  bx/.style={draw,minimum height=0.62cm,minimum width=0.8cm,inner sep=2pt,font=\small},
+  hd/.style={bx,fill=black!18,minimum width=1.0cm},
+  ex/.style={bx,fill=black!6}]
+\node[anchor=east,font=\small] at (-0.3,0) {$n=5$};
+\node[hd] (h0) at (0.5,0) {$h$};
+\node[bx] (a0) at (1.45,0) {$a_1$};
+\node[anchor=west,font=\footnotesize] at (7.0,0) {4 branches, 33 nodes};
+
+\node[anchor=east,font=\small] at (-0.3,-1.35) {$n=40$};
+\node[hd] (h1) at (0.5,-1.35) {$h$};
+\foreach \i/\x in {1/1.45,2/2.3,3/3.15} { \node[ex] (b1\i) at (\x,-1.35) {$b_\i$}; }
+\node[bx] (a1) at (4.0,-1.35) {$a_1$};
+\node[anchor=west,font=\footnotesize] at (7.0,-1.35) {7 branches, 92 nodes};
+
+\node[anchor=east,font=\small] at (-0.3,-2.7) {$n=75$};
+\node[hd] (h2) at (0.5,-2.7) {$h$};
+\foreach \i/\x in {1/1.45,2/2.3,3/3.15} { \node[ex] (b2\i) at (\x,-2.7) {$b_\i$}; }
+\foreach \i/\x in {1/4.0,2/4.85,3/5.7} { \node[ex] (c2\i) at (\x,-2.7) {$b_\i$}; }
+\node[bx] (a2) at (6.55,-2.7) {$a_1$};
+\node[anchor=west,font=\footnotesize] at (7.0,-2.7) {10 branches, 151 nodes};
+
+\draw[->,>=stealth] (h0.south) -- node[left,font=\footnotesize,align=right] {35 developments} (h1.north);
+\draw[->,>=stealth] (h1.south) -- node[left,font=\footnotesize,align=right] {35 developments} (h2.north);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (b11.south west) -- node[below=4pt,font=\footnotesize] {three new arguments} (b13.south east);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (b21.south west) -- node[below=4pt,font=\footnotesize] {three new arguments} (b23.south east);
+\end{tikzpicture}

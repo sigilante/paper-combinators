@@ -76,8 +76,8 @@ terms without a step are exactly those built from $S$, $F$ and their partial app
 such terms. The combinators $K$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable.
 Reduction is confluent, so normal forms are unique. The single term $S\,F$ generates every term, and no other term with at most two leaves does. One term counts the leaves of a normal term. No term over $S$, $K$ and $I$ counts leaves, factorizes, or sends $S\,K\,S$ to $K$ and $S\,K\,K$ to $K\,I$; the second of these is the non-representability half of their Theorem~3.2, for $S$, $K$ and $I$. One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity, and the two are not convertible. One term decides
 whether two normal terms are the same. One term sends every normal term to its quotation, and
-another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$, the compound test and the two projections, the definability of the equality of normal terms and, up to conversion, the existence of a quoting term for normal terms are theirs, and we claim none of the mathematics as new; what
-we contribute is the mechanization, which uses no axiom beyond propositional extensionality, except that the uniqueness of $S\,F$ and the five theorems on $S$, $K$, $I$ also use the soundness of quotients; most of the theorems cited use none.
+another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$, the compound test and the two projections, the definability of the equality of normal terms and, up to conversion, the existence of a quoting term for normal terms are theirs, and we claim none of the mathematics as new. Nor is this the first mechanization: a Coq development by Jay already proves confluence, the description of the normal terms and the equality of closed normal terms. What
+we contribute is a Lean~4 development that also covers the quotation and the unquoter, the generator and the comparison with $S$, $K$ and $I$, which we did not find there. It uses no axiom beyond propositional extensionality, except that the uniqueness of $S\,F$ and the five theorems on $S$, $K$, $I$ also use the soundness of quotients; most of the theorems cited use none.
 Each statement names the Lean theorems it rests on, and
 Section~\ref{sec:verif} gives the table and says what was read.
 \end{abstract}
@@ -99,6 +99,34 @@ what that means.
 We claim none of the mathematics as new. We read part of~\citep{jgw11}, in the copy held by the authors' university repository: its abstract, the opening of its Section~1, the definitions of truth, falsehood, symbolic functions and representation and the mention of a fixed-point combinator in its Section~2, the statement of its Theorem~2.3, the definition of symbolic computation that opens its Section~3, its Theorem~3.2 with the remark that follows it, and its Section~4 through Theorem~4.4. We did not read the rest. Their rules are those of the Lean module, and their six factorable forms are its two atoms and four compounds. That paper proves that reduction is confluent (Theorem~4.2); it says that all normal forms are partially applied operators and that these are the factorable forms (Section~1 and Lemma~4.1), from which Theorem~\ref{thm:sfnorm} below follows by induction on the term, though the equivalence itself is not stated there; it sets $K=F\,F$ and $I=S\,K\,K$, takes $K$ and $K\,I$ for truth and falsehood, and uses a fixed-point combinator; $B$, $C$ and $W$ are not named in the parts we read, and follow from the combinatory completeness it states as Theorem~2.3. It opens with the pair $S\,K\,K$, $S\,K\,S$ and the remark that a computable function tells them apart; it shows that factorization of $SK$-combinators is not representable in the $SK$-calculus (Theorem~3.2; Theorem~\ref{thm:noski}(3) below is a Lean proof of the analogue of its second half for $S$, $K$ and $I$); it defines terms \emph{isComp}, \emph{car} and \emph{cdr} that test for a compound and return its two parts; it defines a term \emph{equal} for the equality of normal forms, with the answers $K$ and $K\,I$ (Theorem~4.3); and it states that every symbolic computation restricted to normal forms is representable (Theorem~4.4).
 
 We found no explicit quoting term or unquoter there. The proof of its Theorem~4.4 says how the encoding of a normal argument is obtained, by factoring it and testing the atoms, and that theorem gives a term $Q$ with $Q\,M$ convertible to the quotation of $M$ for normal $M$, representation being defined there by equality; Theorem~\ref{thm:sfquote}(1) below gives a reduction, for an explicit term. Its Section~3 already remarks that encoding a combinator onto the tape of a Turing machine, as a list of operators, is not representable by an $SK$-combinator.
+
+\textbf{An earlier mechanization.} Jay has a Coq development of the $SF$-calculus~\citep{jaysfcoq},
+dated 2015 in its file headers and published as a repository in 2017. We read the statements of
+its theorems, not their proofs, and did not compile it. Its terms have variables as well as $S$
+and $F$; its compounds and its three rules are those of Section~\ref{sec:sf}. It proves, among
+other things:
+\begin{itemize}
+\item confluence of reduction (\texttt{confluence\_sf\_red} in \texttt{SF\_reduction.v}), by a
+  parallel reduction with the diamond property, the method of the Lean proof of
+  Theorem~1$'$(1);
+\item that every term is normal or has a step, and that a normal term has none
+  (\texttt{SF\_progress}, \texttt{normal\_is\_irreducible} in \texttt{SF\_Normal.v}), which for
+  closed terms is Theorem~\ref{thm:sfnorm}, and that a closed normal term is an atom or a
+  compound (\texttt{programs\_are\_factorable});
+\item a term that decides equality of closed normal terms with the answers $K$ and $K\,I$
+  (\texttt{equal\_programs}, \texttt{unequal\_programs} in \texttt{Equal.v}), which is
+  Theorem~\ref{thm:eq};
+\item a fixed-point combinator (\texttt{fix\_comb\_fix} in \texttt{Star.v}).
+\end{itemize}
+It goes further than this paper in other directions: an abstraction with its $\beta$ and $\xi$
+rules, a translation of a $\lambda$-calculus, and pattern-matching cases and extensions. So for
+Theorems~\ref{thm:sfnorm}, 1$'$(1) and~\ref{thm:eq} and the fixed point of
+Proposition~\ref{prop:sfdef}, ours is a second mechanization, in another prover, of results
+already formalized by an author of the calculus. A search of that repository's Coq files for
+``quote'', ``unquote'' and ``interpret'' finds nothing, and among its theorem names we saw no
+generator and no count of leaves; we did not read the files for them. The same author's
+repositories for related calculi, which we list in Section~\ref{sec:verif} and have not read,
+include files on self-interpretation.
 
 Theorem~\ref{thm:sfquote} needs a word. For $S$, $K$, $I$ no term computes the quotation of~\citep{davis-si}; for $\{S,B,I\}$ and $\{S,B,C,I\}$ none computes an encoding whose values at $B\,I\,I$ and $I$ have non-joinable $\lambda$-translations~\citep{si10}.
 The proofs use two different normal terms with joinable $\lambda$-translations:
@@ -125,6 +153,8 @@ $y$ are normal, so are $S\,x$, $S\,x\,y$, $F\,x$ and $F\,x\,y$.
 \textup{(\lean{SFReify.sfNorm\_iff\_normal}.)}
 \end{theorem}
 
+In Coq,~\citep{jaysfcoq} has Theorem~\ref{thm:sfnorm} for terms with variables (\texttt{SF\_progress}, \texttt{normal\_is\_irreducible}).
+
 Two terms are \emph{convertible} if they are related by the equivalence generated by steps.
 
 \begin{theoremconf}
@@ -139,7 +169,7 @@ Two terms are \emph{convertible} if they are related by the equivalence generate
 \lean{sfconv\_normal\_eq}, \lean{sfconv\_to\_normal}.)}
 \end{theoremconf}
 
-Part~(1) is Theorem~4.2 of~\citep{jgw11}, proved there from orthogonality of the rules; the Lean
+Part~(1) is Theorem~4.2 of~\citep{jgw11}, proved there from orthogonality of the rules, and is proved in Coq in~\citep{jaysfcoq} (\texttt{confluence\_sf\_red}), by parallel reduction as here; the Lean
 proof uses parallel reduction and complete developments, as its definitions \lean{SFPar} and \lean{sfdev} and its comments show; the author who wrote this paper did not read it.
 
 \begin{proposition}[definability]\label{prop:sfdef}
@@ -169,6 +199,8 @@ $\mathit{eq}\,M\,N\red\mathsf t$ if $M$ and $N$ are the same term, and
 $\mathit{eq}\,M\,N\red\mathsf f$ otherwise.
 \textup{(\lean{SFReify.eqSF\_spec}.)}
 \end{theorem}
+
+In Coq,~\citep{jaysfcoq} has Theorem~\ref{thm:eq} for closed normal terms (\texttt{equal\_programs}, \texttt{unequal\_programs}).
 
 The quotation $\q M$ of a term $M$ of the $SF$-calculus is defined by $\q S=B\,K\,K$, $\q F=K\,K$ and
 $\q{M\,N}=K\,(K\,(C\,(C\,I\,\q M)\,\q N))$ (\lean{astSF}). So $\q S\,s\,f\,a\red s$, $\q F\,s\,f\,a\red f$ and $\q{M\,N}\,s\,f\,a\red a\,\q M\,\q N$ for all terms $s$, $f$, $a$ (\lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}), and the map $M\mapsto\q M$ is injective (\lean{astSF\_inj}).
@@ -342,7 +374,7 @@ Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
 \item The unquoter recovers a term; it is not shown to compute a normal form.
 \item We do not say what $\mathit{quote}$ does on a term that is not normal.
 \item We do not say which terms with three or more leaves are generators, beyond the remarks after Proposition~2$'$, nor what $\mathit{size}$ does on a term that is not normal.
-\item We did not compare the terms $\mathit{eq}$ of the Lean module and \emph{equal} of~\citep{jgw11}; only their specifications agree.
+\item We did not compare the terms $\mathit{eq}$ of the Lean module, \emph{equal} of~\citep{jgw11} and \texttt{equal\_comb} of~\citep{jaysfcoq}; only their specifications agree.
 \end{itemize}
 
 \section{Verification}\label{sec:verif}
@@ -452,7 +484,7 @@ Thm.~\ref{thm:noski} & \lean{no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_
   reading. The rest was not read. The rules and factorable forms of its Section~4
   were compared with \lean{SFStep}, \lean{SFAtom} and \lean{SFCompound}: they agree. That no quoting term or
   unquoter appears there rests on a text search of the whole copy, not on a reading. We did not
-  search systematically for earlier mechanizations of the $SF$-calculus, and we claim no priority. Two web searches for a one-term generator of the $SF$-calculus, of which we read only the result summaries, found none; they report that a later paper of Jay on a calculus with $\lambda$, $S$ and $F$ states that its theorems were verified in Coq, and that Jay's later tree calculus has a single operator and a Coq library. By those summaries these are different calculi; we have read neither work.
+  search systematically for earlier mechanizations of the $SF$-calculus, and we claim no priority; the one we know of is~\citep{jaysfcoq}, described in Section~\ref{sec:intro}. Of it the Claude Fable author read the theorem statements and the definitions of terms, compounds, the two reduction relations, normal terms and programs in \texttt{SF\_Terms.v}, \texttt{SF\_reduction.v}, \texttt{SF\_Normal.v}, \texttt{SF\_Closed.v} and \texttt{Equal.v}, and the names of the theorems in its other files, as the repository stood at its last change of 2017-03-31; no proof was read and nothing was compiled. The same account lists repositories named \texttt{lambdaSF}, \texttt{Intensional-computation} (which holds a later copy of an $SF$ development), \texttt{Tree-calculus} and \texttt{typed-lambdaFactor}; we read only their file names, among which are \texttt{Self\_Interpretation.v} and \texttt{Unstar.v}. Two web searches for a one-term generator of the $SF$-calculus, of which we read only the result summaries, found none; they report that a later paper of Jay on a calculus with $\lambda$, $S$ and $F$ states that its theorems were verified in Coq, and that Jay's later tree calculus has a single operator and a Coq library. By those summaries these are different calculi; we have read neither work.
 \end{itemize}
 
 \bibliographystyle{plainnat}

@@ -402,7 +402,7 @@ In the calculus of $S$, $K$, $I$:
 None of this is new, and Jay's Coq proofs for his book~\citep{jaytreecoq} already have, for $S$ and $K$, that no term separates two identities and that equality of normal terms is not definable (Section~\ref{sec:intro}). Part~(3) is the second half of Theorem~3.2 of~\citep{jgw11}, that factorization is not representable, transferred from $SK$-combinators to the calculus with $I$ a constant. We ask nothing of $\Phi\,I\,y\,z$, although $I$ would be an atom there, so the statement is the stronger for that. We do not mechanize the first half, that factorization is a symbolic computation.
 Part~(1) makes precise the observation that opens their paper and, for $I$, the remark in their Section~2 that every $S\,K\,X$ represents the identity; part~(2) is what their proof of Theorem~3.2 refutes; part~(4) we did not find in the parts we read, and it follows from part~(1). Their proof of Theorem~3.2 argues from $S\,K\,X$
 and the $\lambda$-calculus in
-the same way. What Theorem~\ref{thm:noski} contributes is the mechanization. Together with
+the same way. What Theorem~\ref{thm:noski} contributes is a Lean mechanization for $S$, $K$ and $I$ of these particular statements. Together with
 Propositions~\ref{prop:sks} and~3$'$ it gives, in Lean, both sides of their comparison: the
 $SF$-calculus has terms that send $S\,K\,S$ and $S\,K\,K$ to $\mathsf t$ and $\mathsf f$, extract the right part of a compound, factorize and count
 leaves, and the calculus of $S$, $K$, $I$ has none. The condition on $r_1$, $r_2$ in part~(1) cannot be dropped: $D=I$ sends the two terms to themselves, and they are not convertible. Parts~(1) to~(4) are about the terms named in

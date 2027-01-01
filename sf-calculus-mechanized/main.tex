@@ -102,46 +102,64 @@ We found no explicit quoting term or unquoter there. The proof of its Theorem~4.
 
 \textbf{An earlier mechanization.} Jay has a Coq development of the $SF$-calculus~\citep{jaysfcoq},
 dated 2015 in its file headers and published as a repository in 2017. We read the statements of
-the theorems named below and the definitions they use, not their proofs, and compiled nothing;
-Section~\ref{sec:verif} says which files. Its terms have variables as well as $S$ and $F$; its
-compounds and its three rules are those of Section~\ref{sec:sf}. It has, among other things:
+the theorems named below and the definitions they use, and compiled nothing; of its proofs only
+that of confluence was read, by a reviewing session. Section~\ref{sec:verif} says which files.
+Its terms have variables as well as $S$ and $F$; its compounds and its three rules are those of
+Section~\ref{sec:sf}. Apart from confluence and the normal terms, its statements are for the
+closure of a parallel reduction, which it proves has the same reductions as the one-step
+relation (\texttt{sf\_red\_to\_sf\_seqred}, \texttt{sf\_seqred\_to\_sf\_red}). It has, among
+other things:
 \begin{itemize}
 \item confluence of reduction (\texttt{diamond\_sf\_seqred} in \texttt{SF\_reduction.v}),
-  obtained from confluence of the closure of a parallel reduction
-  (\texttt{confluence\_sf\_red}); the Lean proof of Theorem~1$'$(1) also goes by parallel
-  reduction, through complete developments, which the Coq proof does not use;
+  obtained from the diamond property of the closure of the parallel reduction
+  (\texttt{diamond\_sf\_red}, restated as \texttt{confluence\_sf\_red}). The Lean proof of
+  Theorem~1$'$(1) also goes by parallel reduction, through complete developments, which the Coq
+  proof does not use;
 \item that every term is normal or has a step, and that a normal term has none
   (\texttt{SF\_progress}, \texttt{normal\_is\_irreducible} in \texttt{SF\_Normal.v}). Its normal
-  terms include further ones headed by a variable; for closed terms this is
+  terms include further ones whose reduction is blocked by a variable, such as $x\,M$ and
+  $F\,x\,M\,N$ for a variable $x$ and normal $M$, $N$; a closed normal term is never of this
+  kind (\texttt{closed\_implies\_passive} in \texttt{SF\_Closed.v}), so for closed terms this is
   Theorem~\ref{thm:sfnorm}. It also proves that a closed normal term is an atom or a compound
   (\texttt{programs\_are\_factorable});
 \item a term that decides equality of closed normal terms with the answers $K$ and $K\,I$
   (\texttt{equal\_programs}, \texttt{unequal\_programs} in \texttt{Equal.v}), which is
   Theorem~\ref{thm:eq};
+\item the definitions $K=F\,F$ and $I=S\,K\,K$ and a bracket abstraction $\mathit{star}\,M$,
+  always normal, with $(\mathit{star}\,M)\,N\red M[N]$ (\texttt{star\_beta},
+  \texttt{star\_normal} in \texttt{Star.v}), from which the definability of $B$, $C$ and $W$ in
+  Proposition~\ref{prop:sfdef} follows; we did not find those three named there;
 \item fixed points: for every $M$ a term $\mathit{fix}\,M$, normal when $M$ is, with
   $\mathit{fix}\,M\,N\red M\,(\mathit{fix}\,M)\,N$ (\texttt{fix\_comb\_fix},
   \texttt{fix\_comb\_normal} in \texttt{Star.v}). This differs from
   $\Theta\,f\red f\,(\Theta\,f)$ in Proposition~\ref{prop:sfdef}, whose left side is not normal;
-\item pattern matching for any normal pattern (\texttt{extensions\_by\_matching},
-  \texttt{extensions\_by\_matchfail}, \texttt{match\_program} in \texttt{Extensions.v}), of which
-  the case term of Proposition~\ref{prop:embed}(2) is an instance in kind, and which is the
-  core of the general result on pattern-matching functions that this paper does not prove;
+\item pattern matching for any normal pattern: a term that on an argument matching the pattern
+  gives the body with the matched parts substituted, and otherwise passes the argument to a
+  default (\texttt{extensions\_by\_matching}, \texttt{extensions\_by\_matchfail} in
+  \texttt{Extensions.v}); every closed normal argument matches or fails
+  (\texttt{match\_program}). The case term of Proposition~\ref{prop:embed}(2) could be built
+  from it with the patterns $S$, $F$ and $x\,y$. This paper proves no general theorem of this
+  kind;
 \item arithmetic on numerals and a term \texttt{size} that adds the sizes of the two parts of a
   compound (\texttt{plus\_check}, \texttt{size\_compound} in \texttt{SF\_arithmetic.v}). We found
   no lemma there for \texttt{size} at an atom and no statement of the total like
   Proposition~3$'$(3), whose numerals are also different;
-\item an abstraction with its $\beta$ and $\xi$ rules, built on terms that perform lifting and
-  substitution (\texttt{beta}, \texttt{xi} in \texttt{Substituting.v}); the repository's
-  description says this serves a translation of a lift $\lambda$-calculus.
+\item a term \texttt{predecessor}, $F\,i\,i\,(K\,I)$, which on a compound returns its right part
+  as $\mathit{cdr}$ of Proposition~3$'$ does (\texttt{Substituting.v});
+\item a second abstraction with its $\beta$ and $\xi$ rules, built on terms that perform lifting
+  and substitution (\texttt{beta}, \texttt{xi} in \texttt{Substituting.v}). The repository's
+  description names a translation of a lift $\lambda$-calculus, which this appears to serve; we
+  did not find the translation itself among the files.
 \end{itemize}
-So for Theorems~\ref{thm:sfnorm}, 1$'$(1) and~\ref{thm:eq}, ours is a second mechanization, in
-another prover, of results already formalized by an author of the calculus, and for the case
-term and the count of leaves his development has the construction, in a more general form for
-the first. A search, ignoring case, of the repository's seventeen Coq files for ``quote'',
-``unquote'' and ``interpret'' finds nothing, and we found there no quotation of $SF$-terms, no
-unquoter, no one-term generator, no conversion relation, and no counterpart of
-Theorem~\ref{thm:noski}. The same author's repositories for related calculi, which we list in
-Section~\ref{sec:verif} and have not read,
+So for Theorems~\ref{thm:sfnorm}, 1$'$(1) and~\ref{thm:eq}, ours is a later mechanization, in
+another prover, of results already formalized by an author of the calculus. For
+Proposition~\ref{prop:sfdef}, the right projection, the case term and the count of leaves, his
+development has the construction or a more general one. A search, ignoring case, of the
+repository's seventeen Coq files for ``quote'', ``unquote'' and ``interpret'' finds nothing. We
+found there no quotation of $SF$-terms (it does represent variables and abstractions as normal
+$SF$-terms), no unquoter, no one-term generator, no conversion relation for the $SF$-calculus,
+and no counterpart of Theorem~\ref{thm:noski}. The same author's repositories for related
+calculi, which we list in Section~\ref{sec:verif} and have not read,
 include files on self-interpretation.
 
 Theorem~\ref{thm:sfquote} needs a word. For $S$, $K$, $I$ no term computes the quotation of~\citep{davis-si}; for $\{S,B,I\}$ and $\{S,B,C,I\}$ none computes an encoding whose values at $B\,I\,I$ and $I$ have non-joinable $\lambda$-translations~\citep{si10}.
@@ -169,7 +187,7 @@ $y$ are normal, so are $S\,x$, $S\,x\,y$, $F\,x$ and $F\,x\,y$.
 \textup{(\lean{SFReify.sfNorm\_iff\_normal}.)}
 \end{theorem}
 
-In Coq,~\citep{jaysfcoq} has the corresponding theorem for terms with variables, whose normal terms include further ones headed by a variable (\texttt{SF\_progress}, \texttt{normal\_is\_irreducible}); for closed terms it is Theorem~\ref{thm:sfnorm}.
+In Coq,~\citep{jaysfcoq} has the corresponding theorem for terms with variables, whose normal terms include further ones in which a variable blocks the reduction (\texttt{SF\_progress}, \texttt{normal\_is\_irreducible}); for closed terms it is Theorem~\ref{thm:sfnorm}.
 
 Two terms are \emph{convertible} if they are related by the equivalence generated by steps.
 
@@ -185,7 +203,7 @@ Two terms are \emph{convertible} if they are related by the equivalence generate
 \lean{sfconv\_normal\_eq}, \lean{sfconv\_to\_normal}.)}
 \end{theoremconf}
 
-Part~(1) is Theorem~4.2 of~\citep{jgw11}, proved there from orthogonality of the rules, and is proved in Coq in~\citep{jaysfcoq} (\texttt{diamond\_sf\_seqred}, from \texttt{confluence\_sf\_red}), also by parallel reduction, without complete developments; the Lean
+Part~(1) is Theorem~4.2 of~\citep{jgw11}, proved there from orthogonality of the rules, and is proved in Coq in~\citep{jaysfcoq} (\texttt{diamond\_sf\_seqred}, from \texttt{diamond\_sf\_red}), also by parallel reduction, without complete developments; the Lean
 proof uses parallel reduction and complete developments, as its definitions \lean{SFPar} and \lean{sfdev} and its comments show; the author who wrote this paper did not read it.
 
 \begin{proposition}[definability]\label{prop:sfdef}
@@ -308,7 +326,7 @@ $C\,(C\,F\,I)\,\mathsf f$; applied to any $x$ they reduce to the same bodies. We
 parts of~\citep{jgw11} we read; a text search of the whole copy for ``basis'' and ``size'' finds nothing, and for ``single'' only a remark on encoding constructors by one
 universal constructor. The function that sends a normal form to the Church numeral of its number of leaves is a symbolic computation
 restricted to normal forms, so by their Theorem~4.4 some term represents it, up to conversion. We make no claim
-that parts~(1) to~(4) of Proposition~2$'$ are new: we did not search the later literature on factorization calculi beyond the two web searches reported in Section~\ref{sec:verif}. For the count of leaves,~\citep{jaysfcoq} defines a term \texttt{size} in Coq and proves its recursion on compounds (\texttt{size\_compound}); it has the functions \texttt{left\_component} and \texttt{right\_component} of Coq and a definition \texttt{is\_atom}, and we found no lemma about terms like $\mathit{car}$ and $\mathit{cdr}$ there.
+that parts~(1) to~(4) of Proposition~2$'$ are new: we did not search the later literature on factorization calculi beyond the two web searches reported in Section~\ref{sec:verif}. For the count of leaves,~\citep{jaysfcoq} defines a term \texttt{size} in Coq and proves its recursion on compounds (\texttt{size\_compound}); it has the functions \texttt{left\_component} and \texttt{right\_component} of Coq, a definition \texttt{is\_atom}, and a definition \texttt{predecessor}, $F\,i\,i\,(K\,I)$, which on a compound returns its right part as $\mathit{cdr}$ does. We found no separate lemma there stating the reductions of parts~(1) and~(2), though both projections are instances of its \texttt{extensions\_by\_matching}.
 
 A fourth module compares the $SF$-calculus with the calculus of $S$, $K$ and $I$, in which $K$
 and $I$ are constants with the rules $K\,x\,y\to x$ and $I\,x\to x$, a step may contract a redex
@@ -499,7 +517,7 @@ Thm.~\ref{thm:noski} & \lean{no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_
   reading. The rest was not read. The rules and factorable forms of its Section~4
   were compared with \lean{SFStep}, \lean{SFAtom} and \lean{SFCompound}: they agree. That no quoting term or
   unquoter appears there rests on a text search of the whole copy, not on a reading. We did not
-  search systematically for earlier mechanizations of the $SF$-calculus, and we claim no priority; the one we know of is~\citep{jaysfcoq}, described in Section~\ref{sec:intro}. Of it the Claude Fable author read the definitions of terms, compounds, the two reduction relations, normal terms and programs and the theorem statements in \texttt{SF\_Terms.v}, \texttt{SF\_reduction.v}, \texttt{SF\_Normal.v}, \texttt{SF\_Closed.v} and \texttt{Equal.v}; the statements named in Section~\ref{sec:intro} from \texttt{Star.v}, \texttt{Extensions.v}, \texttt{SF\_arithmetic.v} and \texttt{Substituting.v}; and the names of the theorems in its other files. A reviewing session read the same files more fully and found the terms for size and for pattern matching that the first draft of this paragraph had missed. All this is of the repository's seventeen Coq files as it stood at its last change of 2017-03-31; two of them import modules that the repository does not contain. No proof was read and nothing was compiled, and that the size term counts leaves is our reading of its definition, not a lemma there. The same account lists repositories named \texttt{lambdaSF}, \texttt{Intensional-computation} (which holds a later copy of an $SF$ development), \texttt{Tree-calculus} and \texttt{typed-lambdaFactor}; we read only their file names, among which are \texttt{Self\_Interpretation.v} and \texttt{Unstar.v}. Two web searches for a one-term generator of the $SF$-calculus, of which we read only the result summaries, found none; they report that a later paper of Jay on a calculus with $\lambda$, $S$ and $F$ states that its theorems were verified in Coq, and that Jay's later tree calculus has a single operator and a Coq library. By those summaries these are different calculi; we have read neither work.
+  search systematically for earlier mechanizations of the $SF$-calculus, and we claim no priority; the one we know of is~\citep{jaysfcoq}, described in Section~\ref{sec:intro}. Of it the Claude Fable author read the definitions of terms, compounds, the two reduction relations, normal terms and programs (with \texttt{diamond} and \texttt{multi\_step} of \texttt{SF\_Tactics.v}) and the theorem statements in \texttt{SF\_Terms.v}, \texttt{SF\_reduction.v}, \texttt{SF\_Normal.v}, \texttt{SF\_Closed.v} and \texttt{Equal.v}; the statements named in Section~\ref{sec:intro} from \texttt{Star.v}, \texttt{Extensions.v}, \texttt{SF\_arithmetic.v} and \texttt{Substituting.v}, with the definitions they use; and the names of the theorems in its other files. Two reviewing sessions read the same files more fully, and found the terms for size, for pattern matching, for the right projection and for bracket abstraction that the first draft of this account had missed. All this is of the repository's seventeen Coq files as it stood at its last change of 2017-03-31; two of them import modules that the repository does not contain. The only proofs read were those leading to \texttt{diamond\_sf\_seqred}, by a reviewing session; nothing was compiled. That the size term counts leaves is our reading of its definition, not a lemma there: by that definition it gives $K$ at an atom, and we did not work out its value on larger terms or compare it with his numerals. The same account lists repositories named \texttt{lambdaSF}, \texttt{Intensional-computation} (which holds a later copy of an $SF$ development), \texttt{Tree-calculus} and \texttt{typed-lambdaFactor}; we read only their file names, among which are \texttt{Self\_Interpretation.v} and \texttt{Unstar.v}. Two web searches for a one-term generator of the $SF$-calculus, of which we read only the result summaries, found none; they report that a later paper of Jay on a calculus with $\lambda$, $S$ and $F$ states that its theorems were verified in Coq, and that Jay's later tree calculus has a single operator and a Coq library. By those summaries these are different calculi; we have read neither work.
 \end{itemize}
 
 \bibliographystyle{plainnat}

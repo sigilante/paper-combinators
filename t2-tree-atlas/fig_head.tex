@@ -1,0 +1,64 @@
+%% Figure fig:head: the head position (Jay's head reduction, p.87) and what each rule erases.
+\begin{tikzpicture}[x=0.68cm,y=0.6cm,line cap=round]
+%% (a) the head position
+\begin{scope}
+\node[font=\small,anchor=west] at (-3.3,0.6) {(a) where the head redex lies};
+\node[nd] (r) at (0,0) {};
+\node[nd] (p) at (-1.7,-0.8) {};
+\pic at (0.35,-0.8) {sub=y'};
+\pic at (1.3,-0.8) {sub=z'};
+\pic at (2.25,-0.8) {subg=a};
+\draw[very thick] (r)--(p);
+\draw (r)--(0.35,-0.8) (r)--(1.3,-0.8);
+\draw[dashed] (r)--(2.25,-0.8);
+%% the redex below p: N (N x) y z
+\node[nd] (s) at (-2.7,-1.6) {};
+\pic at (-2.7,-2.4) {sub=x};
+\pic at (-1.7,-1.6) {sub=y};
+\pic at (-0.7,-1.6) {sub=z};
+\draw (p)--(s) (s)--(-2.7,-2.4) (p)--(-1.7,-1.6) (p)--(-0.7,-1.6);
+\draw[dashed,rounded corners=6pt] (-3.3,-0.5) rectangle (-0.15,-3.45);
+\node[font=\footnotesize,anchor=east] at (-3.4,-2.0) {$r$};
+\node[font=\footnotesize,anchor=west,align=left,text width=5.2cm] at (3.1,-2.0) {%
+  $C ::= [\,\cdot\,]\;\mid\; C\,a\;\mid\;\N\,C\,y\,z$\\[3pt]
+  Here $C=\N\,[\,\cdot\,]\,y'\,z'\,a$ and the head redex is $r=\N(\N x)yz$. The hole is reached by
+  dropping trailing branches ($a$) and entering the first of three branches.};
+\end{scope}
+%% (b) what each rule erases
+\begin{scope}[yshift=-3.3cm]
+\node[font=\small,anchor=west] at (-3.3,0.55) {(b) what the step at $r$ erases, and what Lemma~\ref{lem:perp} needs strongly normalizing};
+\begin{scope}[yshift=-0.35cm]
+  \node[nd] (r) at (0,0) {};
+  \node[nd] (l) at (-1,-0.55) {};
+  \pic at (0,-0.55) {sub=y};
+  \pic at (1,-0.55) {subg=z};
+  \draw (r)--(l) (r)--(0,-0.55) (r)--(1,-0.55);
+  \node at (2.4,-0.6) {$\longrightarrow$};
+  \pic at (3.7,-0.2) {sub=y};
+  \node[font=\footnotesize,anchor=west,align=left] at (5.0,-0.6) {$(K)$ erases $z$\\ needs: $C[y]$ and $z$};
+\end{scope}
+\begin{scope}[yshift=-1.6cm]
+  \node[nd] (r) at (0,0) {};
+  \node[nd] (s) at (-1,-0.55) {};
+  \pic at (-1,-1.1) {sub=x};
+  \pic at (0,-0.55) {sub=y};
+  \pic at (1,-0.55) {sub=z};
+  \draw (r)--(s) (s)--(-1,-1.1) (r)--(0,-0.55) (r)--(1,-0.55);
+  \node at (2.4,-0.8) {$\longrightarrow$};
+  \node at (3.95,-0.8) {\small $y\,z\,(x\,z)$};
+  \node[font=\footnotesize,anchor=west,align=left] at (5.0,-0.8) {$(S)$ erases nothing\\ needs: $C[y\,z\,(x\,z)]$};
+\end{scope}
+\begin{scope}[yshift=-3.3cm]
+  \node[nd] (r) at (0,0) {};
+  \node[nd] (f) at (-1.3,-0.55) {};
+  \pic at (-1.75,-1.1) {sub=w};
+  \pic at (-0.85,-1.1) {sub=x};
+  \pic at (0.1,-0.55) {subg=y};
+  \pic at (1.1,-0.55) {sub=z};
+  \draw (r)--(f) (f)--(-1.75,-1.1) (f)--(-0.85,-1.1) (r)--(0.1,-0.55) (r)--(1.1,-0.55);
+  \node at (2.4,-0.8) {$\longrightarrow$};
+  \node at (3.7,-0.8) {\small $z\,w\,x$};
+  \node[font=\footnotesize,anchor=west,align=left] at (5.0,-0.8) {$(F)$ erases $y$\\ needs: $C[z\,w\,x]$ and $y$};
+\end{scope}
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,26 @@
+%% Figure fig:census: the census through size 11.  Bar heights are 0.9*log10(count)+0.25 units.
+\begin{tikzpicture}[x=0.9cm,y=0.5cm]
+\draw (0.4,0)--(12.1,0);
+\draw (0.4,0)--(0.4,4.5);
+\foreach \lab/\h in {1/0.25,10/1.15,100/2.05,1000/2.95,10000/3.85} {
+  \draw (0.4,\h)--(0.3,\h) node[left,font=\footnotesize] {\lab};
+  \draw[black!15] (0.4,\h)--(12.1,\h);
+}
+\foreach \n/\c/\h in {1/1/0.25,2/1/0.25,3/2/0.52,4/5/0.88,5/14/1.28,6/42/1.71,7/132/2.16,8/429/2.62,9/1430/3.09,10/4862/3.57} {
+  \draw[fill=black!55] (\n-0.33,0) rectangle (\n+0.33,\h);
+  \node[above,font=\footnotesize] at (\n,\h) {\c};
+  \node[below,font=\footnotesize] at (\n,0) {\n};
+}
+%% size 11: 16792 strongly normalizing, 4 without a normal form
+\draw[fill=black!55] (11-0.33,0) rectangle (11+0.33,4.05);
+\node[above,font=\footnotesize] at (11,4.05) {16792};
+\draw[pattern=north east lines] (11.45,0) rectangle (11.85,0.79);
+\node[above,font=\footnotesize] at (11.65,0.79) {4};
+\node[below,font=\footnotesize] at (11.3,0) {11};
+\node[font=\footnotesize] at (6,-1.45) {number of nodes};
+\node[font=\footnotesize,rotate=90] at (-1.15,2.2) {trees (logarithmic scale)};
+%% legend, on a white ground so that no gridline runs through it
+\fill[white] (0.75,3.3) rectangle (4.6,4.7);
+\draw[fill=black!55] (0.9,4.15) rectangle (1.25,4.5); \node[right,font=\footnotesize] at (1.3,4.32) {strongly normalizing};
+\draw[pattern=north east lines] (0.9,3.5) rectangle (1.25,3.85); \node[right,font=\footnotesize] at (1.3,3.67) {no normal form};
+\end{tikzpicture}

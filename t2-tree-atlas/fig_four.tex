@@ -1,0 +1,37 @@
+%% Figure fig:four: the four 11-node trees without a normal form, as natural trees.
+\begin{tikzpicture}[x=0.62cm,y=0.33cm,line cap=round]
+%% T_a = N 1 (N 1 0) 3
+\begin{scope}[xshift=0cm]
+\node[nd] (r) at (0,0) {};
+\pic at (-1.2,-1) {chn=2};
+\node[nd] (b1) at (0,-1) {}; \pic at (-0.4,-2) {chn=2}; \node[nd] (b4) at (0.4,-2) {};
+\pic at (1.2,-1) {chn=4};
+\draw (r)--(-1.2,-1) (r)--(b1) (b1)--(-0.4,-2) (b1)--(b4) (r)--(1.2,-1);
+\node at (0,-6.3) {\small $T_a=\N\,\ch{1}\,(\N\,\ch{1}\,\ch{0})\,\ch{3}$};
+\node at (0,-7.6) {\small $T_a\red\ch{4}\,\ch{4}\,\ch{4}$};
+\end{scope}
+%% T_b = N 1 0 3 2
+\begin{scope}[xshift=3.35cm]
+\node[nd] (r) at (0,0) {};
+\pic at (-1.35,-1) {chn=2}; \pic at (-0.45,-1) {chn=1}; \pic at (0.45,-1) {chn=4}; \pic at (1.35,-1) {chn=3};
+\draw (r)--(-1.35,-1) (r)--(-0.45,-1) (r)--(0.45,-1) (r)--(1.35,-1);
+\node at (0,-6.3) {\small $T_b=\N\,\ch{1}\,\ch{0}\,\ch{3}\,\ch{2}$};
+\node at (0,-7.6) {\small $T_b\to\ch{4}\,\ch{4}\,\ch{2}$};
+\end{scope}
+%% T_c = N 1 2 4
+\begin{scope}[xshift=6.5cm]
+\node[nd] (r) at (0,0) {};
+\pic at (-1.1,-1) {chn=2}; \pic at (0,-1) {chn=3}; \pic at (1.1,-1) {chn=5};
+\draw (r)--(-1.1,-1) (r)--(0,-1) (r)--(1.1,-1);
+\node at (0,-6.3) {\small $T_c=\N\,\ch{1}\,\ch{2}\,\ch{4}$};
+\node at (0,-7.6) {\small $T_c=\ch{2}\,\ch{2}\,\ch{4}$};
+\end{scope}
+%% T_d = N 1 0 1 4
+\begin{scope}[xshift=9.6cm]
+\node[nd] (r) at (0,0) {};
+\pic at (-1.35,-1) {chn=2}; \pic at (-0.45,-1) {chn=1}; \pic at (0.45,-1) {chn=2}; \pic at (1.35,-1) {chn=5};
+\draw (r)--(-1.35,-1) (r)--(-0.45,-1) (r)--(0.45,-1) (r)--(1.35,-1);
+\node at (0,-6.3) {\small $T_d=\N\,\ch{1}\,\ch{0}\,\ch{1}\,\ch{4}$};
+\node at (0,-7.6) {\small $T_d\to T_c$};
+\end{scope}
+\end{tikzpicture}

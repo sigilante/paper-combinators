@@ -1,0 +1,21 @@
+%% Figure fig:thresholds: the full calculus and the three two-rule subsystems, with the least sizes proved.
+%% A vertex is a rule; an edge is the subsystem that keeps the rules at its ends; the centre is the full calculus.
+\begin{tikzpicture}[x=1cm,y=1cm,
+  rl/.style={circle,draw,minimum size=0.74cm,inner sep=0pt,font=\small},
+  tx/.style={font=\footnotesize,align=left,inner sep=3pt}]
+\node[rl] (K) at (0,3.1) {$K$};
+\node[rl] (S) at (-2.7,0) {$S$};
+\node[rl] (F) at (2.7,0) {$F$};
+\draw[thick] (K)--(S) (K)--(F) (S)--(F);
+\node[font=\footnotesize,align=center] at (0,1.0) {\textbf{all three rules}\\ $\le 10$ nodes: s.n.\\ $11$ nodes: four trees\\ with no n.f.};
+\node[tx,anchor=east,text width=3.5cm] at (-1.6,1.9) {%
+  \textbf{fork-free} (\texttt{StepLS})\\
+  $\le 11$ nodes: s.n.\\
+  $12$ nodes: $\N\,\ch{1}\,(\N\,\ch{1}\,\ch{0})\,\ch{4}$ is not s.n.};
+\node[tx,anchor=west,text width=3.2cm] at (1.6,1.9) {%
+  \textbf{stem-free} (\texttt{StepLF})\\
+  every tree is s.n.~\citep{t1}};
+\node[tx,anchor=north,text width=9cm,align=center] at (0,-0.45) {%
+  \textbf{kernel-free} (\texttt{StepSF})\\
+  $\le 11$ nodes: s.n.;\quad $12$ nodes: $\N\,\ch{4}\,\ch{2}\,\ch{2}$ is not s.n.};
+\end{tikzpicture}

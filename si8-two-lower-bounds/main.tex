@@ -1,5 +1,5 @@
-%% SI8: two lower bounds.  (1) Head normal forms: exactly 35 elements for S, at least 100 for {S,I} (43 in the first version).
-%% UPDATED 2027-01-02: thm:si is now 136 (SI7InfIndex.si_hnf_index_ge_136), cor:38 for fewer than 136, Theorem 3' with 44
+%% SI8: two lower bounds.  (1) Head normal forms: exactly 35 elements for S, at least 136 for {S,I} (43, then 100, in earlier versions).
+%% UPDATED 2027-01-01: thm:si is now 136 (SI7InfIndex.si_hnf_index_ge_136), cor:38 for fewer than 136, Theorem 3' with 44
 %%   (pureS_under_SI_hnf_index_ge_44), new Proposition 3'' (treeSI_*, si_conj_*): Ski/SI7InfIndex.lean (kiri; lean-ski #260).
 %% UPDATED 2026-12-31: thm:si is now 100 (SI5HnfIndex.si_hnf_index_ge_100), cor:38 for fewer than 100, new
 %%   Theorem 3' (pureS_under_SI_hnf_index_ge_43, dance_not_congr_under_SI): Ski/SI5HnfIndex.lean (kiri;
@@ -12,7 +12,10 @@
 %%   Ski/ChurchFloor.lean (SI3): the marks, P, wt, run.
 %% Paper-to-Lean map (binders read):
 %%   thm:s ........... HnfIndexS.s_hnf_index_eq_35 (s_hnf_index_ge_35, alg35)
-%%   thm:si .......... SI5HnfIndex.si_hnf_index_ge_100 (was SI4HnfIndex.si_hnf_index_ge_43); cor:38: no_99_state_hnf_algebra_SI, no_38_state_hnf_algebra_SI
+%%   thm:si .......... SI7InfIndex.si_hnf_index_ge_136 (was SI5 ..._ge_100, SI4 ..._ge_43); cor:38: no_135_state_hnf_algebra_SI, no_38_state_hnf_algebra_SI
+%%   Thm 3' .......... SI7InfIndex.pureS_under_SI_hnf_index_ge_44, SI5HnfIndex.dance_not_congr_under_SI
+%%   Prop 3'' ........ (1) SI7InfIndex.treeSI_spec, treeSI_generates_all_pureS; (2) treeSI_app_treeSI_div, treeSI_app_M_div;
+%%                     (3) si_conj_iff_of_I, si_conj_div_left; (4) treeSI_doubles_pureS_clique
 %%   thm:many ........ ChurchFloor.floor_many
 %%   thm:strict ...... ChurchFloor.floor_many_strict, floor_two_sharp, floor_two_attained
 %%   cor:two ......... floor_two_sharp; no_proj1_terms, no_proj2_terms, no_max_terms, no_min_terms,
@@ -218,39 +221,38 @@ one. No two of the $136$ terms are equivalent. The same terms bound every set of
 that contains $S$ and $I$ and gives them these rules, a term over $\{S,I\}$ then having a head normal form in the same sense: an algebra that decides head normal forms over the larger set decides them over
 $\{S,I\}$.
 
-The module that holds the $136$ terms also proves some facts about particular terms over
+The module that holds the $136$ terms also proves some further facts about terms over
 $\{S,I\}$. For a term $t$ over $\{S\}$ let $\tau(t)$ be the term over $\{S,I\}$ with
 $\tau(S)=I$ and $\tau(a\,b)=S\,\tau(a)\,\tau(b)$, and let $t[x]$ be $t$ with every $S$ replaced
 by the term~$x$. Let $M=S\,I\,I$.
 
 \begin{propositionthreepp}
-Let $t$, $t'$ be terms over $\{S\}$, and let $A$, $B$, $x$, $z$ be terms.
+Let $t$, $t'$ be terms over $\{S\}$, and let $P$, $Q$, $x$, $z$ be terms over $\{S,I\}$.
 \begin{enumerate}
 \item $\tau(t)\,x\red t[x]$; in particular $\tau(t)\,S\red t$.
 \item If $t$ and $t'$ are applications, then $\tau(t)\,\tau(t')$ has no head normal form, and
   neither has $\tau(t)\,M$.
-\item If $A\,z\red I$, then $S\,A\,B\,z$ has a head normal form exactly when $B\,z$ has one. If
-  $A\,z$ has no head normal form, neither has $S\,A\,B\,z$.
+\item If $P\,z\red I$, then $S\,P\,Q\,z$ has a head normal form exactly when $Q\,z$ has one. If
+  $P\,z$ has no head normal form, neither has $S\,P\,Q\,z$.
 \item Let $L$ be a list of terms over $\{S\}$, each an application $u$ such that $u\,M$ has a
   head normal form, and suppose that for every two of them some context $[\,]\,a_1\cdots a_k$
   with the $a_i$ over $\{S,I\}$ gives a head normal form to exactly one. Then an algebra that
   decides head normal forms over $\{S,I\}$ has at least twice as many elements as $L$ has
   entries.
 \end{enumerate}
-\textup{(\lean{SI7InfIndex.treeSI\_spec}, \lean{treeSI\_generates\_all\_pureS},
-\lean{treeSI\_app\_treeSI\_div}, \lean{treeSI\_app\_M\_div}, \lean{si\_conj\_iff\_of\_I},
-\lean{si\_conj\_div\_left}, \lean{treeSI\_doubles\_pureS\_clique}.)}
+\textup{((1) \lean{SI7InfIndex.treeSI\_spec}, \lean{treeSI\_generates\_all\_pureS}; (2)
+\lean{treeSI\_app\_treeSI\_div}, \lean{treeSI\_app\_M\_div}; (3) \lean{si\_conj\_iff\_of\_I},
+\lean{si\_conj\_div\_left}; (4) \lean{treeSI\_doubles\_pureS\_clique}. The proofs are in Lean only.)}
 \end{propositionthreepp}
 
 By part~(1) every term over $\{S\}$ is reached from a term over $\{S,I\}$ with one argument.
 Part~(2) is an instance of a rule of the class used by the second procedure: $\tau(t)$ for an
 application $t$ lies in a class of terms any two of which, applied to each other, have no head
-normal form (\lean{SI5HnfIndex.SI6}, class~$2$, and its constructor \lean{div\_s1\_s1}). So the
-terms $\tau(t)$ cannot be told apart by applying them to one another. In part~(4) the values
+normal form (\lean{SI5HnfIndex.SI6}, class~$2$, and its constructor \lean{div\_s1\_s1}). So for applications $t$, $u$ and $t'$, neither the context $[\,]\,\tau(t')$ nor the context $\tau(t')\,[\,]$ separates $\tau(t)$ from $\tau(u)$: no term that results has a head normal form. In part~(4) the values
 counted are those of the terms $u$ of $L$ and of the terms $\tau(u)$: the context $[\,]\,M$
 separates every $u$ from every $\tau(u')$, and $[\,]\,S\,a_1\cdots a_k$ separates $\tau(u)$ from
 $\tau(u')$ when $[\,]\,a_1\cdots a_k$ separates $u$ from $u'$. Lean applies part~(4) to no list,
-and the bound $136$ does not use it.
+and the bound $136$ does not use it. Like Theorem~\ref{thm:si}, part~(4) holds vacuously if no algebra decides head normal forms over $\{S,I\}$.
 
 \section{Several numerals over \texorpdfstring{$\{S,B,W,I\}$}{\{S,B,W,I\}}}\label{sec:floor}
 
@@ -432,17 +434,16 @@ $136$, Theorem~3$'$ with $44$ terms and Proposition~3$''$ were added later still
 \lean{Ski/SI7InfIndex.lean} ($26$ theorems and $10$ definitions, all in the gate), by the Google
 Gemini 4 Neon author. It reuses the second procedure and its soundness theorems unchanged.
 Theorem~3$'$ is in Lean as before, with $44$ for $43$. In Proposition~3$''$, $\tau$ is
-\lean{treeSI} and $t[x]$ is \lean{substS}; parts~(1), (2) and~(4) assume that the terms are over
-$\{S\}$, and part~(3) is stated for all terms of Lean's type, which also has $K$. ``Has a head
+\lean{treeSI} and $t[x]$ is \lean{substS}; parts~(1), (2) and~(4) assume that $t$, $t'$ and the terms of $L$ are over $\{S\}$, and part~(4) that the $a_i$ are over $\{S,I\}$. The term $x$ of part~(1) and the terms of part~(3) are arbitrary terms of Lean's type, which has $S$, $K$ and $I$; the paper states the case over $\{S,I\}$. ``Has a head
 normal form'' is \lean{HasWhnf} throughout. The Claude Fable author built the package with this
 module and printed the axioms of fourteen of its theorems, among them every one cited here; none
 uses an axiom other than those two. Evaluated from the Lean lists, not proved: that the $34$
 contexts have the form $[\,]\,a_1\cdots a_k$ and that twelve are over $\{S\}$; that no term
 after the first $44$ is over $\{S\}$; that $84$ of the terms are on the list of $100$; and that
 of the $136\cdot34$ terms the procedure answers yes on $2456$, no on $1572$ and gives no answer
-on $596$. We read the statements of this module, not its proofs. The two lists are the other
+on $596$. The Claude Fable author read the statements of this module, not its proofs. A reviewing session read its proofs, re-evaluated these counts, and confirmed in the proof which values part~(4) counts; the theorem itself concludes only that the algebra has at least twice as many elements as $L$ has entries. The two lists are the other
 author's; this paper does not say how they were found. The remarks after Proposition~3$''$ on
-the class and on which values part~(4) counts were read from Lean's definitions and theorem
+the class were read from Lean's definitions and theorem
 statements (\lean{treeSI\_compound\_si6\_2}, \lean{treeSI\_disjoint\_of\_whnf\_M},
 \lean{treeSI\_preserves\_right\_sep}).
 \item \emph{Not in Lean.} The description of the contexts and the display of the eight terms,

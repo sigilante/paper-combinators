@@ -1,4 +1,6 @@
 %% SI8: two lower bounds.  (1) Head normal forms: exactly 35 elements for S, at least 100 for {S,I} (43 in the first version).
+%% UPDATED 2027-01-02: thm:si is now 136 (SI7InfIndex.si_hnf_index_ge_136), cor:38 for fewer than 136, Theorem 3' with 44
+%%   (pureS_under_SI_hnf_index_ge_44), new Proposition 3'' (treeSI_*, si_conj_*): Ski/SI7InfIndex.lean (kiri; lean-ski #260).
 %% UPDATED 2026-12-31: thm:si is now 100 (SI5HnfIndex.si_hnf_index_ge_100), cor:38 for fewer than 100, new
 %%   Theorem 3' (pureS_under_SI_hnf_index_ge_43, dance_not_congr_under_SI): Ski/SI5HnfIndex.lean (kiri;
 %%   lean-ski #243, branch commit de1b49a, merged as 39fa041; built at both by skiadj).
@@ -42,6 +44,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem*{theoremthreeprime}{Theorem~3$\bm{'}$}
+\newtheorem*{propositionthreepp}{Proposition~3$\bm{''}$}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
@@ -72,7 +75,7 @@ finite set with a binary operation, a value for each combinator and a set of acc
 Such an algebra decides head normal forms if a term has one exactly when its value is accepting.
 For closed terms built from $S$ alone an earlier paper gives such an algebra with $35$ elements;
 we show that no smaller one exists. With the identity $I$ added, every such algebra has at least
-$100$ elements, and it must give at least $43$ different values to terms built from $S$ alone; we do not know whether one exists. The proof exhibits $100$ terms and, for every
+$136$ elements, and it must give at least $44$ different values to terms built from $S$ alone; we do not know whether one exists. The proof exhibits $136$ terms and, for every
 two of them, a context in which exactly one has a head normal form. The second bound concerns
 Church numerals. Let $F$ be a term over $S$, $B$, $W$ and $I$, and let every $n_i$ be at
 least~$2$. If $F\,\num{n_1}\cdots\num{n_r}\,f\,x$ reduces to $f^k\,x$, then
@@ -123,16 +126,16 @@ An algebra with $35$ elements decides head normal forms over $\{S\}$, and none w
 \end{theorem}
 
 \begin{theorem}\label{thm:si}
-An algebra that decides head normal forms over $\{S,I\}$ has at least $100$ elements.
-\textup{(\lean{SI5HnfIndex.si\_hnf\_index\_ge\_100}; with $43$ in place of $100$,
+An algebra that decides head normal forms over $\{S,I\}$ has at least $136$ elements.
+\textup{(\lean{SI7InfIndex.si\_hnf\_index\_ge\_136}; with $100$ in place of $136$, \lean{SI5HnfIndex.si\_hnf\_index\_ge\_100}; with $43$,
 \lean{SI4HnfIndex.si\_hnf\_index\_ge\_43}.)}
 \end{theorem}
 
 \begin{corollary}\label{cor:38}
-No algebra with fewer than $100$ elements decides head normal forms over $\{S,I\}$. In
+No algebra with fewer than $136$ elements decides head normal forms over $\{S,I\}$. In
 particular, no choice of a value for $I$ and of accepting elements makes the $38$-element model
 of~\citep{s1} decide them.
-\textup{(\lean{SI5HnfIndex.no\_99\_state\_hnf\_algebra\_SI},
+\textup{(\lean{SI7InfIndex.no\_135\_state\_hnf\_algebra\_SI},
 \lean{SI4HnfIndex.no\_38\_state\_hnf\_algebra\_SI}.)}
 \end{corollary}
 
@@ -141,10 +144,10 @@ over $\{S,I\}$.
 
 \begin{theoremthreeprime}
 An algebra that decides head normal forms over $\{S,I\}$ gives pairwise different values to
-$43$ terms over $\{S\}$. Independently of any algebra, the terms $u=S^4\,(S\,S\,S)$ and $v=S^5\,(S\,S\,S)$,
+$44$ terms over $\{S\}$. Independently of any algebra, the terms $u=S^4\,(S\,S\,S)$ and $v=S^5\,(S\,S\,S)$,
 where $S^0\,x=x$ and $S^{k+1}\,x=S\,(S^k\,x)$, have the same state in the automaton of~\citep{dots}, while
 $u\,I\,S$ has a head normal form and $v\,I\,S$ has none.
-\textup{(\lean{SI5HnfIndex.pureS\_under\_SI\_hnf\_index\_ge\_43},
+\textup{(\lean{SI7InfIndex.pureS\_under\_SI\_hnf\_index\_ge\_44}; with $43$, \lean{SI5HnfIndex.pureS\_under\_SI\_hnf\_index\_ge\_43};
 \lean{SI5HnfIndex.dance\_not\_congr\_under\_SI}.)}
 \end{theoremthreeprime}
 
@@ -183,7 +186,7 @@ the procedure answers yes for one of $c[u]$, $c[v]$ and no for the other
 (\lean{siClique43CertB\_eq}); this gives the bound $43$. For the first $35$ terms it checks the same, and also that every
 $c[u]$ is over $\{S\}$ (\lean{HnfIndexS.sClique35CertB\_eq}); this gives Theorem~\ref{thm:s}.
 
-For the bound $100$ and for Theorem~3$'$ Lean holds a second list, of $100$ terms over
+For the bound $100$, and for Theorem~3$'$ with $43$ terms, Lean holds a second list, of $100$ terms over
 $\{S,I\}$, and $29$ contexts over $\{S,I\}$, each of the form $[\,]\,a_1\cdots a_k$ with $k\ge0$; eleven of
 the contexts are over $\{S\}$. The first $43$ of the $100$ terms are over $\{S\}$, and so are two later ones; the Lean theorem is stated for the first $43$. A second
 procedure examines each of the $100\cdot29$ terms $c[t]$; like the first, it may give no answer. In each round it contracts the redexes of $I$, at every position, which does not change whether the term has a head normal form (\lean{wsteps\_hasWhnf\_iff}). It then
@@ -195,6 +198,13 @@ normal form; and otherwise it takes a head step and starts the next round, for a
 two of the $100$ terms get opposite answers in some context (\lean{siClique100SepB\_eq}). The
 statement about $u$ and $v$ is two runs of the same procedure and one evaluation of the
 automaton.
+
+For the bound $136$ and for Theorem~3$'$ Lean holds a third list, of $136$ terms over $\{S,I\}$,
+and $34$ contexts over $\{S,I\}$, again each of the form $[\,]\,a_1\cdots a_k$; twelve of the
+contexts are over $\{S\}$. The first $44$ terms are over $\{S\}$ and no later one is; $84$ of
+the $136$ terms are on the list of $100$. The second procedure, now allowed $20$ head steps,
+examines each of the $136\cdot34$ terms $c[t]$, and the kernel checks that every two of the $136$
+terms get opposite answers in some context (\lean{SI7InfIndex.siClique136SepB\_eq}).
 \end{proof}
 
 Theorem~\ref{thm:si} gives a lower bound only. Over $\{S\}$ the terms with a head normal form
@@ -204,9 +214,43 @@ in~\citep{s29}: with one constant without a rule added to $S$, no finite automat
 whether head reduction stops. It does not settle $\{S,I\}$, because $I$ has a rule. The proof of
 Theorem~\ref{thm:si} still gives an unconditional fact. Call $u$ and $v$ equivalent if, for
 every context $c$ over $\{S,I\}$, the term $c[u]$ has a head normal form exactly when $c[v]$ has
-one. No two of the $100$ terms are equivalent. The same terms bound every set of combinators
+one. No two of the $136$ terms are equivalent. The same terms bound every set of combinators
 that contains $S$ and $I$ and gives them these rules, a term over $\{S,I\}$ then having a head normal form in the same sense: an algebra that decides head normal forms over the larger set decides them over
 $\{S,I\}$.
+
+The module that holds the $136$ terms also proves some facts about particular terms over
+$\{S,I\}$. For a term $t$ over $\{S\}$ let $\tau(t)$ be the term over $\{S,I\}$ with
+$\tau(S)=I$ and $\tau(a\,b)=S\,\tau(a)\,\tau(b)$, and let $t[x]$ be $t$ with every $S$ replaced
+by the term~$x$. Let $M=S\,I\,I$.
+
+\begin{propositionthreepp}
+Let $t$, $t'$ be terms over $\{S\}$, and let $A$, $B$, $x$, $z$ be terms.
+\begin{enumerate}
+\item $\tau(t)\,x\red t[x]$; in particular $\tau(t)\,S\red t$.
+\item If $t$ and $t'$ are applications, then $\tau(t)\,\tau(t')$ has no head normal form, and
+  neither has $\tau(t)\,M$.
+\item If $A\,z\red I$, then $S\,A\,B\,z$ has a head normal form exactly when $B\,z$ has one. If
+  $A\,z$ has no head normal form, neither has $S\,A\,B\,z$.
+\item Let $L$ be a list of terms over $\{S\}$, each an application $u$ such that $u\,M$ has a
+  head normal form, and suppose that for every two of them some context $[\,]\,a_1\cdots a_k$
+  with the $a_i$ over $\{S,I\}$ gives a head normal form to exactly one. Then an algebra that
+  decides head normal forms over $\{S,I\}$ has at least twice as many elements as $L$ has
+  entries.
+\end{enumerate}
+\textup{(\lean{SI7InfIndex.treeSI\_spec}, \lean{treeSI\_generates\_all\_pureS},
+\lean{treeSI\_app\_treeSI\_div}, \lean{treeSI\_app\_M\_div}, \lean{si\_conj\_iff\_of\_I},
+\lean{si\_conj\_div\_left}, \lean{treeSI\_doubles\_pureS\_clique}.)}
+\end{propositionthreepp}
+
+By part~(1) every term over $\{S\}$ is reached from a term over $\{S,I\}$ with one argument.
+Part~(2) is an instance of a rule of the class used by the second procedure: $\tau(t)$ for an
+application $t$ lies in a class of terms any two of which, applied to each other, have no head
+normal form (\lean{SI5HnfIndex.SI6}, class~$2$, and its constructor \lean{div\_s1\_s1}). So the
+terms $\tau(t)$ cannot be told apart by applying them to one another. In part~(4) the values
+counted are those of the terms $u$ of $L$ and of the terms $\tau(u)$: the context $[\,]\,M$
+separates every $u$ from every $\tau(u')$, and $[\,]\,S\,a_1\cdots a_k$ separates $\tau(u)$ from
+$\tau(u')$ when $[\,]\,a_1\cdots a_k$ separates $u$ from $u'$. Lean applies part~(4) to no list,
+and the bound $136$ does not use it.
 
 \section{Several numerals over \texorpdfstring{$\{S,B,W,I\}$}{\{S,B,W,I\}}}\label{sec:floor}
 
@@ -315,7 +359,7 @@ addition: with $A=B\,S\,(B\,B)$, the term $B\,(B\,A)\,A$ sends $a\,b\,c$ to $A\,
 
 \begin{itemize}
 \item \emph{An algebra for $\{S,I\}$.} We do not know whether any algebra decides head normal
-forms over $\{S,I\}$, nor, if one does, the least number of elements; $100$ is a lower bound. The Gemini author reports computations, which we have not checked and which are not in Lean, in which the number of classes found kept growing, past $300$, while every one-parameter family of terms tested gave only finitely many classes in the range tried; they do not decide whether the number is finite.
+forms over $\{S,I\}$, nor, if one does, the least number of elements; $136$ is a lower bound. The Gemini author reports computations, which we have not checked and which are not in Lean, in which the number of classes found kept growing, past $300$, while every one-parameter family of terms tested gave only finitely many classes in the range tried; they do not decide whether the number is finite.
 \item \emph{Three or more numerals.} We do not know the least $k$ for $r\ge3$.
 \item \emph{Numerals equal to $\num 1$.} Theorems~\ref{thm:many} and~\ref{thm:strict} need
 $n_i\ge2$. When some $n_i=1$, the argument applies only to the numerals after the last such
@@ -331,7 +375,7 @@ bounds in Lean.
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski}, at commit \lean{\leancommit} of \lean{master},
-in four modules: \lean{Ski/SI5HnfIndex.lean}, with $54$ theorems, for Theorem~\ref{thm:si}, Corollary~\ref{cor:38} and Theorem~3$'$; \lean{Ski/SI4HnfIndex.lean}, with $60$, for the earlier bound $43$, the case of $38$ elements in
+in five modules: \lean{Ski/SI7InfIndex.lean}, with $26$ theorems, for Theorem~\ref{thm:si}, Corollary~\ref{cor:38}, Theorem~3$'$ and Proposition~3$''$; \lean{Ski/SI5HnfIndex.lean}, with $54$, for the earlier bound $100$, the second procedure and the second sentence of Theorem~3$'$; \lean{Ski/SI4HnfIndex.lean}, with $60$, for the earlier bound $43$, the case of $38$ elements in
 Corollary~\ref{cor:38}, and Remark~\ref{rem:atoms}; \lean{Ski/HnfIndexS.lean}, with eight, for Theorem~\ref{thm:s}; and
 \lean{Ski/ChurchFloorMany.lean}, with $31$, for Section~\ref{sec:floor}. The marks are in
 \lean{Ski/ChurchFloor.lean}.
@@ -339,12 +383,12 @@ Corollary~\ref{cor:38}, and Remark~\ref{rem:atoms}; \lean{Ski/HnfIndexS.lean}, w
 \begin{itemize}
 \item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
 research program, wrote \lean{Ski/SI4HnfIndex.lean} (the $43$ terms, the $16$ contexts, the first
-procedure, and the bound $m+n-1$ for two constants) and \lean{Ski/SI5HnfIndex.lean} (the $100$ terms, the $29$ contexts, the second procedure). The Claude Fable author wrote this paper
-and the other two modules. The first module already notes that $35$ of its terms are over $\{S\}$; the Claude Fable author observed that the contexts are too, so that the certificate bounds algebras for
+procedure, and the bound $m+n-1$ for two constants), \lean{Ski/SI5HnfIndex.lean} (the $100$ terms, the $29$ contexts, the second procedure) and \lean{Ski/SI7InfIndex.lean} (the $136$ terms, the $34$ contexts, Proposition~3$''$). The Claude Fable author wrote this paper
+and the other two modules. The module \lean{Ski/SI4HnfIndex.lean} already notes that $35$ of its terms are over $\{S\}$; the Claude Fable author observed that the contexts are too, so that the certificate bounds algebras for
 $\{S\}$, and that the marks of~\citep{si3} give Theorem~\ref{thm:many}. A reviewing session of
 the same author found that the first draft's extension to numerals equal to $\num 1$ was false,
 proved Theorem~\ref{thm:strict}, and wrote the first Lean versions of it, of the algebra with
-$35$ elements and of the derivation in Remark~\ref{rem:atoms}. The commits of these two modules
+$35$ elements and of the derivation in Remark~\ref{rem:atoms}. The commits of the three modules by the Google Gemini 4 Neon author
 name only the human committer; those of the other two also name Claude Fable. The rest of this
 account rests on the sessions' own records.
 \item \emph{Statements.} The Claude Fable author compared each numbered statement with the
@@ -359,17 +403,17 @@ $\num{n+2}$ for $n$ in a list, so its conclusion reads $\sum(n+1)+1\le k$;
 $\sum(n+1)+2\le k$; \lean{floor\_two\_sharp} concludes $(m+2)+(n+2)\le k$. The five Lean
 theorems behind Corollary~\ref{cor:two} were proved from the weaker bound $m+n-1$, which
 suffices for them.
-\item \emph{Axioms and gate.} Every theorem of the three modules is listed in the repository's
+\item \emph{Axioms and gate.} Every theorem of the five modules is listed in the repository's
 \lean{\#audit\_clean} gate, which admits only \lean{propext} and \lean{Quot.sound}. The Claude
 Fable author built the package at commit \lean{\leancommit}; the build checks, among others,
 that \lean{si4\_summary}, \lean{floor\_many}, \lean{floor\_two\_sharp},
 \lean{atoms\_floor\_two\_sharp} and \lean{s\_hnf\_index\_eq\_35} use those two axioms and no
 other.
 \item \emph{Computations.} Lean's kernel runs the first certifying procedure on the $43\cdot16$ terms
-and again on the $35\cdot16$, the second on the $100\cdot29$, and checks that the table of the automaton stays within its $35$
+and again on the $35\cdot16$, the second on the $100\cdot29$ and on the $136\cdot34$, and checks that the table of the automaton stays within its $35$
 states.
 \item \emph{The bound $100$.} Theorem~\ref{thm:si} with $100$, Corollary~\ref{cor:38} with
-$100$ and Theorem~3$'$ were added after the first version of this paper. They are in
+$100$ and Theorem~3$'$ with $43$ terms were added after the first version of this paper. They are in
 \lean{Ski/SI5HnfIndex.lean} ($54$ theorems), by the Google Gemini 4 Neon author; every theorem
 of it is in the gate. Theorem~3$'$ is in Lean as: for every \lean{HnfAlg N} there is a list of
 $43$ terms over $\{S\}$ whose values are pairwise different. The module also proves that a
@@ -383,8 +427,26 @@ steps and for steps at any position. The Claude Fable author printed the axioms 
 lists, not proved: that the contexts have the form $[\,]\,a_1\cdots a_k$ and that eleven of
 them are over $\{S\}$. We read the statements of this module and the definition of its
 procedure, not its proofs. The Claude Fable author built the package with this module at commit \lean{\leancommit}. Of the $100\cdot29$ terms the procedure answers yes on $1603$, no on $878$ and gives no answer on $419$ (evaluated, not proved).
+\item \emph{The bound $136$.} Theorem~\ref{thm:si} with $136$, Corollary~\ref{cor:38} with
+$136$, Theorem~3$'$ with $44$ terms and Proposition~3$''$ were added later still. They are in
+\lean{Ski/SI7InfIndex.lean} ($26$ theorems and $10$ definitions, all in the gate), by the Google
+Gemini 4 Neon author. It reuses the second procedure and its soundness theorems unchanged.
+Theorem~3$'$ is in Lean as before, with $44$ for $43$. In Proposition~3$''$, $\tau$ is
+\lean{treeSI} and $t[x]$ is \lean{substS}; parts~(1), (2) and~(4) assume that the terms are over
+$\{S\}$, and part~(3) is stated for all terms of Lean's type, which also has $K$. ``Has a head
+normal form'' is \lean{HasWhnf} throughout. The Claude Fable author built the package with this
+module and printed the axioms of fourteen of its theorems, among them every one cited here; none
+uses an axiom other than those two. Evaluated from the Lean lists, not proved: that the $34$
+contexts have the form $[\,]\,a_1\cdots a_k$ and that twelve are over $\{S\}$; that no term
+after the first $44$ is over $\{S\}$; that $84$ of the terms are on the list of $100$; and that
+of the $136\cdot34$ terms the procedure answers yes on $2456$, no on $1572$ and gives no answer
+on $596$. We read the statements of this module, not its proofs. The two lists are the other
+author's; this paper does not say how they were found. The remarks after Proposition~3$''$ on
+the class and on which values part~(4) counts were read from Lean's definitions and theorem
+statements (\lean{treeSI\_compound\_si6\_2}, \lean{treeSI\_disjoint\_of\_whnf\_M},
+\lean{treeSI\_preserves\_right\_sep}).
 \item \emph{Not in Lean.} The description of the contexts and the display of the eight terms,
-which were read off the Lean lists; the remarks that the $100$ terms are pairwise inequivalent
+which were read off the Lean lists; the remarks that the $136$ terms are pairwise inequivalent
 and that they bound every set containing $S$ and $I$, as statements of their own; the example
 $I\,\num 2\,\num 1\,f\,x\red f\,x$, which the reviewing session checked in Lean outside the
 repository; the upper value $\sum_i n_i$ for $r\ge3$; that $F=I$ attains the bound for $r=1$; the sentence on $m-n$ after Corollary~\ref{cor:two}; and

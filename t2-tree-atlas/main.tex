@@ -92,7 +92,7 @@ Four Eleven-Node Trees without Normal Forms, and Thresholds with One Rule Remove
 \begin{abstract}
 Barry Jay's tree calculus has one operator $\N$ and three rules: kernel, stem and fork. The
 first paper of this series showed that the least size of a tree without a normal form is
-eleven. We report Lean~4 proofs that answer three of the five questions it left open. Every
+eleven. We report Lean~4 proofs that go further. Every
 tree with at most ten nodes is strongly normalizing. Four trees with eleven nodes have no
 normal form and every other is strongly normalizing; the four form three conversion classes,
 and each is strongly normalizing once any one rule is removed. Without the kernel rule, or
@@ -118,9 +118,9 @@ branches by the shape of its first branch: the kernel rule when it is a leaf, th
 when it is a stem, the fork rule when it is a fork \citep[pp.~27--28]{jaybook}. The first paper
 of this series~\citep{t1} proved in Lean~4 that every tree with at most ten nodes has a normal
 form and that one tree with eleven nodes has none, and it studied the calculus with one rule
-removed. It left five questions open. This paper answers three: whether every ten-node tree is
-strongly normalizing, which eleven-node trees have normal forms, and whether the calculus
-without the kernel rule has infinite reductions. Figure~\ref{fig:thresholds} and
+removed. It cites this paper for three answers: every ten-node tree is
+strongly normalizing; four eleven-node trees have no normal form and every other is strongly
+normalizing; and the calculus without the kernel rule has infinite reductions. Figure~\ref{fig:thresholds} and
 Theorem~\ref{thm:table} collect the least sizes now proved.
 
 \begin{figure}[t]
@@ -375,8 +375,7 @@ Every tree with at most $10$ nodes is strongly normalizing. Hence the least size
 that is not strongly normalizing is $11$, the least size of a tree without a normal form.
 \end{theorem}
 
-These are \lean{tree\_le\_10\_SN} and \lean{tree\_divergence\_threshold\_11\_SN}; the first
-answers the first open question of~\citep{t1}. For sizes up to~9 it is the theorem
+These are \lean{tree\_le\_10\_SN} and \lean{tree\_divergence\_threshold\_11\_SN}. For sizes up to~9 it is the theorem
 of~\citep{t1}. For size~10 the Lean kernel evaluates \lean{snPerp} on every pair $(f,a)$ from
 the lists \lean{enumTrees}~$i$ and \lean{enumTrees}~$(10-i)$, in nine evaluations; every tree
 $f\,a$ of size 10 is such a pair, because each list is proved complete
@@ -420,7 +419,7 @@ In Lean, Theorem~\ref{thm:eleven} is two equivalences for a tree $t$ of size 11:
 strongly normalizing if and only if it is none of the four
 (\lean{tree\_sz11\_exact\_SN\_dichotomy}), and $t$ has a normal form if and only if it is none
 of the four (\lean{tree\_sz11\_exact\_WN\_dichotomy}). Corollary~\ref{cor:wnsn} is
-\lean{tree\_le\_11\_wn\_iff\_sn}. The theorem answers the second open question of~\citep{t1}.
+\lean{tree\_le\_11\_wn\_iff\_sn}.
 
 \textbf{Exactly four.} The theorems name four trees and do not say that they differ. They do
 (a Lean proof outside the modules, by \texttt{decide}, with no axiom). So exactly four trees
@@ -646,8 +645,7 @@ the modules).
 
 \subsection{The kernel-free calculus}\label{sec:sf}
 
-The fifth open question of~\citep{t1} asked whether some tree has an infinite reduction
-without the kernel rule. One does.
+Some tree has an infinite reduction without the kernel rule.
 
 \begin{lemma}\label{lem:embed}
 If $s$ reduces to $c\,s$ in at least one kernel-free step, for some tree $c$, then $s$ is not
@@ -864,8 +862,8 @@ it is one of the four; beyond that, below 24 we know nothing.
 full calculus. It is not strongly normalizing there (a Lean proof outside the modules), so if
 it has one, 14 is not least in Proposition~\ref{prop:w14}. A proof of
 Remark~\ref{rem:lsfull} that does not assume Theorem~38.
-\item \emph{Lengths.} The greatest length of a reduction at each size. This is the third open
-question of~\citep{t1}; its fourth, on separating trees in the fork-free calculus, is also open.
+\item \emph{Lengths.} The greatest length of a reduction at each size. This is the first open
+question of~\citep{t1}; its second, on separating trees in the fork-free calculus, is also open.
 \end{enumerate}
 
 \section{Verification}\label{sec:verif}

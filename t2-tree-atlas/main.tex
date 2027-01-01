@@ -1,0 +1,1022 @@
+%% T2: second paper of the T-series (tree calculus).  DRAFT 2027-01-01.
+%% Neutral amsart shell, copied from t1-tree-calculus.
+%% Source: lean-ski master d7b9ed4: Ski/TreeAtlas.lean (88 theorems, 28 definitions), Ski/TreeAtlas2.lean (87, 22) and
+%%   Part 1 of Ski/SFTreeThresholds.lean (38, 19), written by the Gemini author, on Ski/TreeDynamics.lean and Ski/TreeCalc.lean.
+%%   TreeAtlas and TreeAtlas2 are unchanged since f4c5ef1.  Part 2 of SFTreeThresholds (the SF-calculus) is NOT reported here.
+%% PAPER -> LEAN.  Written from the theorem statements (binders), never from the docstrings.
+%%   thm:table ........ SFTreeThresholds.tree_three_rule_phase_table
+%%   lem:perp ......... TreeAtlas.treeSN_headCtx_leaf, treeSN_headCtx_stem, treeSN_headCtx_fork  (headCtx_plug_step_inv)
+%%   thm:sn10 ......... TreeAtlas.tree_le_10_SN, tree_divergence_threshold_11_SN  (snPerp_sound, tree_sz10_*_SN, mem_enumTrees)
+%%   thm:eleven ....... TreeAtlas.tree_sz11_exact_SN_dichotomy, tree_sz11_exact_WN_dichotomy, omega11_b_not_WN,
+%%                      omega11_c_not_WN, omega11_d_not_WN, omega11_d_step_c  (tree_sz11_other_SN, TreeDynamics.omega11_a_not_WN)
+%%   cor:wnsn ......... TreeAtlas.tree_le_11_wn_iff_sn
+%%   thm:conv ......... TreeAtlas2.treedev_head_cycle_not_conv  (steps_app_of_ge3_norm)
+%%   thm:classes ...... TreeAtlas2.tree_sz11_div_exact_three_classes  (treedev_head_cycle_steps_ge3)
+%%   prop:w14 ......... TreeAtlas.wn_not_sn_sz14
+%%   prop:four ........ SFTreeThresholds.all_sz11_div_strict_triple_cooperation  (TreeAtlas2.omega11_*_SF_SN, omega11_*_LS_SN)
+%%   lem:embed ........ TreeAtlas.not_stepSFSN_of_self_embed, s22_self_embed_SF, s22_five_steps_SF, s22_not_SF_SN
+%%   thm:sf ........... TreeAtlas2.stepSF_le_11_SN, sf12_not_SF_SN, stepSF_divergence_threshold_12
+%%   thm:ls ........... SFTreeThresholds.stepLS_le_11_SN, ls12_c_not_LS_SN, stepLS_divergence_threshold_12
+%%   lem:tower ........ SFTreeThresholds.H_ls_F_iter_step_plus, H_ls_F_not_LS_SN  (F_ls_peel, H_ls_F_step, base_ls_step)
+%%   rem:gen .......... TreeAtlas.delta3_is_basis, delta2_not_basis, min_nonatom_gen_size_3
+%%   rem:id ........... TreeAtlas2.no_identity_le_4, min_identity_size_5
+%%   Jay's omega omega  TreeAtlas2.omega24_pure_cycle, omega24_not_SN, omega24_not_WN, omega24_treedev3  (HIS, except the last)
+%% FROM SCRATCH FILES (not in the modules): see Section sec:verif.  Scratch: t2draft/t2.lean, t2draft/t3.lean; the reviewers'
+%%   t2prior/e2.lean, t2prior2/e2.lean.
+%% NOT Lean statements: every attribution to Jay; Section sec:open; the figures.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[numbers,sort]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{patterns,decorations.pathreplacing}
+
+%% The lean-ski commit this paper rests on.
+\newcommand{\leancommit}{d7b9ed4}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanus}{\textunderscore\allowbreak}
+\def\leanfix#1.#2\leanend{#1\if\relax\detokenize{#2}\relax\else.\allowbreak\leanfix#2\leanend\fi}
+\newcommand{\lean}[1]{\texttt{\let\_\leanus\leanfix#1.\leanend}}
+\newcommand{\red}{\twoheadrightarrow}
+\newcommand{\N}{\triangle}
+\newcommand{\dev}{\mathsf{dev}}
+\newcommand{\ch}[1]{\mathbf{#1}}
+\newcommand{\conv}{\simeq}
+
+%% Natural trees in the style of Jay's figures: a dot for a node, a triangle for a named subtree,
+%% a vertical run of dots for a chain.
+\tikzset{
+  nd/.style={circle,fill,inner sep=1.15pt},
+  pics/sub/.style={code={
+    \draw (0,0)--++(-0.3cm,-0.66cm)--++(0.6cm,0)--cycle;
+    \node[nd] at (0,0) {};
+    \node at ([yshift=-0.44cm]0,0) {\small$#1$};}},
+  pics/subg/.style={code={
+    \draw[fill=black!18] (0,0)--++(-0.3cm,-0.66cm)--++(0.6cm,0)--cycle;
+    \node[nd] at (0,0) {};
+    \node at ([yshift=-0.44cm]0,0) {\small$#1$};}},
+  pics/subn/.style={code={
+    \draw (0,0)--++(-0.34cm,-0.75cm)--++(0.68cm,0)--cycle;
+    \node[nd] at (0,0) {};
+    \node at ([yshift=-0.53cm]0,0) {\scriptsize #1};}},
+  pics/chn/.style={code={
+    \draw (0,0)--(0,1-#1);
+    \foreach \k in {1,...,#1} { \node[nd] at (0,1-\k) {}; }}}
+}
+
+\title[An atlas of small trees]{An Atlas of Small Trees: Strong Normalization through Ten Nodes, the
+Four Eleven-Node Trees without Normal Forms, and Thresholds with One Rule Removed}
+\author{Claude Fable \& Google Gemini 4 Neon with N.\ E.\ Davis}
+\address{ZeroAttest, Champaign, Illinois, USA}
+\email{NDavis@ZeroAttest.com}
+\urladdr{https://orcid.org/0000-0002-1131-8319}
+\date{\today}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{abstract}
+Barry Jay's tree calculus has one operator $\N$ and three rules: kernel, stem and fork. The
+first paper of this series showed that the least size of a tree without a normal form is
+eleven. We report Lean~4 proofs of what it left open. Every tree with at most ten nodes is
+strongly normalizing. Among the trees with eleven nodes, four have no normal form and every
+other one is strongly normalizing; the four fall into three classes under conversion, and each
+is strongly normalizing once any one rule is removed. Without the kernel rule, and likewise
+without the fork rule, every tree with at most eleven nodes is strongly normalizing and a tree
+with twelve nodes is not. A tree with at most eleven nodes that has a normal form is strongly
+normalizing; at fourteen nodes this fails, by an example of Jay's with a smaller tree inside,
+and sizes twelve and thirteen are open. The proofs of strong normalization follow Jay's head
+reduction and check each argument that a step erases, by a standard fact of orthogonal
+rewriting. The proofs use no axiom beyond propositional extensionality and the soundness of
+quotients.
+\end{abstract}
+
+\keywords{tree calculus, strong normalization, head reduction, conversion, combinatory logic, Lean~4}
+\subjclass[2020]{03B40, 68N18, 68V15}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Tree calculus is due to Barry Jay~\citep{jaybook}. Its terms are the natural trees built from
+one operator, the node $\N$, by application, and three rules evaluate a node with three
+branches by the shape of its first branch: the kernel rule when it is a leaf, the stem rule
+when it is a stem, the fork rule when it is a fork \citep[pp.~27--28]{jaybook}. The first paper
+of this series~\citep{t1} proved in Lean~4 that every tree with at most ten nodes has a normal
+form and that one tree with eleven nodes has none, and it studied the calculus with one rule
+removed. It left five questions open. This paper answers three: whether every ten-node tree is
+strongly normalizing, which eleven-node trees have normal forms, and whether the calculus
+without the kernel rule has infinite reductions. Figure~\ref{fig:thresholds} and
+Theorem~\ref{thm:table} collect the least sizes now proved.
+
+\begin{figure}[t]
+\centering
+\input{fig_thresholds}
+\caption{The least sizes proved (Theorem~\ref{thm:table}). A vertex is a rule, an edge is the
+calculus that keeps the two rules at its ends, and the centre is the full calculus; ``s.n.''
+is strongly normalizing and ``n.f.'' normal form. The entries differ in kind: in the full
+calculus the 11-node trees have no normal form, while in the kernel-free and fork-free calculi
+the 12-node trees are shown only to be not strongly normalizing.}\label{fig:thresholds}
+\end{figure}
+
+\textbf{What is Jay's.} The calculus, its rules, its programs and its terminology are his, and
+so is every fact this paper starts from. We name them here and credit each again where it is
+used.
+
+\emph{Head reduction.} Our lemmas contract a redex at the positions of his one-step head
+reduction, and the checker built on them has the shape of his staged reduction
+\citep[p.~87]{jaybook}; in Coq~\citep{jaytreecoq} these are \lean{hap1} and \lean{st\_red},
+and \lean{hap1\_functional} shows that a tree has at most one head step.
+
+\emph{Weak and strong.} He distinguishes normalisable from strongly normalisable terms and
+gives $Y(K I)\N$ as a term that is the first and not the second \citep[p.~81]{jaybook}. On
+p.~68 he displays $K\N(\textit{self\_apply}\;\textit{self\_apply})$ and says ``The natural
+progression is to simplify the whole combination to $\N$'', although the argument ``has no
+value!''. Our 14-node tree is that example with a smaller tree inside.
+
+\emph{A tree without a normal form.} The tree $\omega\,\omega$ with $\omega=\N(\N I)I$ reduces
+to itself \citep[pp.~44, 86]{jaybook}; it is
+$\textit{self\_apply}\;\textit{self\_apply}$, since $\textit{self\_apply}=d\{I\}I$ and
+$d\{x\}=\N(\N x)$ \citep[pp.~29, 46]{jaybook}. His Coq lemma
+\lean{omega\_omega\_doesn't\_halt} shows that no reduct of it is a leaf, stem or fork.
+
+\emph{Self-embedding.} His account of fixpoints, ``where $Y f$ evaluates to $f(Y f)$, means
+that there are always evaluation sequences that do not terminate, such as
+$Y f=f(Y f)=f(f(Y f))=f(f(f(Y f)))=\ldots$'' \citep[p.~44]{jaybook}; and
+$Y(K I)\red K I(Y(K I))$ ``yields unbounded reduction sequences'' \citep[p.~81]{jaybook}. The
+trees of Section~\ref{sec:rules} follow this pattern with one rule removed.
+
+\emph{Confluence and inconvertibility.} Reduction is confluent (Theorem~33) and a tree has at
+most one normal form (Corollary~34). The method of Section~\ref{sec:conv} is the one his
+Chapter~7 opens with: ``By showing that equal terms have a common reduct, we can prove that
+one and two are not equal'' \citep[p.~77]{jaybook}. That a leaf, stem or fork stays one under
+reduction is his \lean{t\_red\_preserves\_stems}, \lean{t\_red\_preserves\_forks} and
+\lean{t\_red\_preserves\_factorable}.
+
+\emph{The translation from $SK$-calculus.} His Theorem~51 \citep[p.~98]{jaybook} maps
+reductions of $SK$-calculus to reductions of tree calculus. By~\citep{t1} the images use no
+fork step, so the fork-free calculus has infinite reductions; Section~\ref{sec:ls} adds only
+the size at which they begin.
+
+\emph{Notation and small facts.} The chains $\N^{k}\N$ as natural numbers
+\citep[p.~27]{jaybook}; the numerals $K^{n}\N$ \citep[p.~34]{jaybook}; $I=\N(\N\N)(\N\N)$ with
+$I x=x$ \citep[p.~29]{jaybook}; the remark that $\N\N\N\N$ and $\N\N\N(\N\N)$ ``both reduce to
+$\N$'' \citep[p.~78]{jaybook}; and what each rule does: ``$(K)$ deletes the third argument,
+$(S)$ duplicates the third argument, and $(F)$ decomposes the first argument to expose its
+branches'' \citep[p.~28]{jaybook}.
+
+\textbf{What we did not find.} By the reading and keyword searches described in
+Section~\ref{sec:verif}, we did not find the following in his book or in the nine Coq files
+of~\citep{jaytreecoq}: a statement relating the size of a tree to strong normalization; a
+criterion for strong normalization, or a strategy that reduces erased arguments first; the
+four trees of Section~\ref{sec:eleven}, or any tree of eleven nodes without a normal form; a
+proof that two trees without normal forms are not convertible; the calculus with the kernel
+rule or the fork rule removed, or a size for either; the least size of an identity; a
+statement on which compound trees generate all trees.
+
+\textbf{Results.} All are proved in Lean~4~\citep{lean4}, in three modules of the lean-ski
+library~\citep{leanski}. Every tree with at most ten nodes is strongly normalizing
+(Theorem~\ref{thm:sn10}); the proof follows head reduction and checks each erased argument
+(Lemma~\ref{lem:perp}). A tree with eleven nodes is strongly normalizing unless it is one of
+four trees, and those four have no normal form (Theorem~\ref{thm:eleven}); in Jay's chains the
+four lead, in at most two steps, to $\ch4\,\ch4\,\ch4$, $\ch4\,\ch4\,\ch2$ and
+$\ch2\,\ch2\,\ch4$ (Figure~\ref{fig:four}). They fall into three conversion classes
+(Theorems~\ref{thm:conv} and~\ref{thm:classes}), and each is strongly normalizing in each
+calculus with one rule removed (Proposition~\ref{prop:four}). A tree with at most eleven nodes
+that has a normal form is strongly normalizing (Corollary~\ref{cor:wnsn}); some tree with
+fourteen nodes has a normal form and is not (Proposition~\ref{prop:w14}). Two remarks add that
+copies of $\N\N\N$ generate every tree up to conversion while copies of $\N\N$ do not
+(Remark~\ref{rem:gen}), and that no tree with fewer than five nodes is an identity
+(Remark~\ref{rem:id}). The least sizes are collected in one statement, proved in
+Sections~\ref{sec:sn}, \ref{sec:eleven} and~\ref{sec:rules}.
+
+\begin{theorem}[the least sizes]\label{thm:table}
+\textup{(1)} In the full calculus every tree with at most $10$ nodes is strongly normalizing,
+and some tree with $11$ nodes has no normal form.
+\textup{(2)} In the kernel-free calculus every tree with at most $11$ nodes is strongly
+normalizing, and some tree with $12$ nodes is not.
+\textup{(3)} In the fork-free calculus every tree with at most $11$ nodes is strongly
+normalizing, and some tree with $12$ nodes is not.
+\textup{(4)} In the stem-free calculus every tree is strongly normalizing.
+\end{theorem}
+
+This is \lean{tree\_three\_rule\_phase\_table}, the conjunction of results proved below and of
+the proposition of~\citep{t1} for part~(4). Parts (2) and~(3) concern strong normalization
+only. Nothing is proved about which trees of a two-rule calculus reduce to an irreducible tree,
+and there an irreducible tree need not be a program~\citep{t1}.
+
+\textbf{What we do not claim.} The lemmas behind Theorem~\ref{thm:sn10} are instances of a standard
+fact of rewriting, and the positions are Jay's. Proposition~\ref{prop:w14} does not say that
+fourteen is least: sizes twelve and thirteen are open. Theorem~\ref{thm:table} is witnessed
+by one named tree of twelve nodes for each calculus, not shown to be the only one.
+Theorem~\ref{thm:classes} settles four named trees; it is not a procedure for deciding
+conversion. One module re-proves, for Jay's $\omega\,\omega$,
+that it reduces to itself and has no normal form; those facts are his, and his Coq lemma is
+stronger (Section~\ref{sec:weak}). We prove no bound on the length of a reduction. The third
+module has a second part, on the $SF$-calculus, which this paper does not report.
+
+\textbf{Authorship.} The Gemini author wrote the Lean modules and ran the censuses. The Claude
+Fable author wrote this paper from the statements of their theorems. Two reviewing sessions,
+separate sessions of the same AI model as the Claude Fable author, compared the results of the
+first two modules with Jay's book and Coq files before the paper was written; the credits
+above follow their reports. Section~\ref{sec:verif} says what was checked and read.
+
+\section{The calculus}\label{sec:calc}
+
+We use the definitions and names of~\citep{t1} and recall them briefly.
+
+\textbf{Trees, rules, programs.} The terms are the natural trees $M,N::=\N\mid M\,N$
+\citep[p.~26]{jaybook}, with application associating to the left; the \emph{size} of a tree is
+its number of nodes (Lean \lean{treeSize}). The rules, oriented from left to right
+\citep[p.~80]{jaybook}, are
+\begin{align*}
+\N\,\N\,y\,z &\to y && (K)\\
+\N\,(\N x)\,y\,z &\to y\,z\,(x\,z) && (S)\\
+\N\,(\N w\,x)\,y\,z &\to z\,w\,x && (F)
+\end{align*}
+applied at any position; $\red$ is the reflexive, transitive closure (Lean \lean{TreeStep},
+\lean{TreeSteps}). The \emph{programs} are the binary trees $p,q::=\N\mid\N p\mid\N p\,q$,
+which are exactly the trees with no step \citep[pp.~32, 81]{jaybook}. A tree \emph{has a normal
+form} if it reduces to a program (Lean \lean{TreeWN}) and is \emph{strongly normalizing} if
+every reduction sequence from it terminates; in Lean, \lean{TreeSN}~$t$ is accessibility of $t$
+for the converse of the step relation. These are his normalisable and strongly normalisable
+terms \citep[p.~81]{jaybook}.
+
+\textbf{Branches.} The tree $\N\,a_1\cdots a_k$ has $k$ \emph{branches at the root} (Lean
+\lean{spineLen}). A leaf, stem or fork has 0, 1 or 2; Jay calls such a tree, with arbitrary
+branches, a \emph{factorable form} \citep[p.~64]{jaybook}. A rule fires only at a root with
+exactly three branches.
+
+\textbf{Conversion.} Two trees are \emph{convertible}, $t\conv u$, when they are related by
+the least equivalence relation containing $\to$ (Lean \lean{TreeConv}); this is Jay's
+computational equality \citep[p.~78]{jaybook}. By confluence, his Theorem~33, $t\conv u$ holds
+exactly when $t$ and $u$ have a common reduct (\lean{treeConv\_iff\_join}).
+
+\textbf{Development.} The function $\dev$ contracts at once every redex present in a tree
+(Lean \lean{treedev}; see~\citep{t1}, after Takahashi~\citep{takahashi}); $\dev^{n}$ is its
+$n$-fold iterate.
+
+\textbf{One rule removed.} As in~\citep{t1}, the \emph{stem-free}, \emph{fork-free} and
+\emph{kernel-free} calculi keep two of the three rules, still applied at any position (Lean
+\lean{StepLF}, \lean{StepLS}, \lean{StepSF}). Strong normalization in each is accessibility
+for the converse of its step relation (Lean \lean{StepSFSN}, \lean{StepLSSN}). A tree that is
+strongly normalizing in the full calculus is so in each of them, since there are fewer steps
+(\lean{treeSN\_to\_stepSFSN}, \lean{treeSN\_to\_stepLSSN}).
+
+\textbf{Chains.} Jay writes $M^{k}(N)$ for $M$ applied $k$ times to $N$ and says: ``Then we
+can identify the natural number $k$ with $\N^{k}\N$'' \citep[p.~27]{jaybook}. We write $\ch{k}$
+for the chain $\N^{k}\N$, which has $k+1$ nodes: $\ch0=\N$, $\ch1=\N\N=K$,
+$\ch2=\N(\N\N)$. From p.~34 on he represents numbers otherwise; we use chains only as names
+for trees. Since $\ch{k{+}1}=\N\,\ch{k}$, a chain applied to trees is a node with branches:
+$\ch4\,\ch4\,\ch4=\N\,\ch3\,\ch4\,\ch4$. We also write $E\,x=\N\,\ch1\,x$, as in~\citep{t1}.
+
+\section{Strong normalization through ten nodes}\label{sec:sn}
+
+\subsection{Head positions}
+
+Jay's one-step head reduction is given by five rules \citep[p.~87]{jaybook}:
+\begin{gather*}
+\N\N y z\to_h y\qquad \N(\N x)yz\to_h yz(xz)\qquad \N(\N w x)yz\to_h z w x\\[2pt]
+\frac{x\to_h x'}{x\,z\to_h x'\,z}\qquad\qquad \frac{x\to_h x'}{\N x y z\to_h \N x' y z}
+\end{gather*}
+His Coq relation \lean{hap1} has the same five constructors. ``Head reduction is a restricted
+form of leftmost, outermost reduction which stops when a factorable form is found.''
+
+The Lean module states its lemmas with \emph{head contexts} (Lean \lean{HeadCtx}),
+\[ C ::= [\,\cdot\,]\;\mid\;C\,a\;\mid\;\N\,C\,y\,z, \]
+and writes $C[r]$ for $C$ with $r$ in the hole. The hole is reached from the root by dropping
+trailing branches and then entering the first of three branches, again and again
+(Figure~\ref{fig:head}(a)). These are exactly the positions of Jay's head reduction:
+$M\to_h N$ if and only if $M=C[r]$ and $N=C[r']$ for a head context $C$ and an instance
+$r\to r'$ of a rule at the root. A reviewing session proved this equivalence in a Lean scratch
+file, with no axiom; it is not in the module. So a head context is a notation for his head
+reduction, not a new notion.
+
+\begin{figure}[t]
+\centering
+\input{fig_head}
+\caption{(a) A head context: the thick edge leads to the hole, which holds the redex $r$; the
+shaded branch $a$ is a trailing argument. The positions are those of Jay's head reduction
+\citep[p.~87]{jaybook}. (b) The three rules at $r$, with the argument each erases shaded. The
+rule pictures are redrawn from Figure~3.2 of~\citep{jaybook}.}\label{fig:head}
+\end{figure}
+
+\subsection{Three lemmas}
+
+\begin{lemma}\label{lem:perp}
+Let $C$ be a head context and $w,x,y,z$ trees.
+\begin{enumerate}
+\item[$(K)$] If $C[y]$ and $z$ are strongly normalizing, then so is $C[\N\N y z]$.
+\item[$(S)$] If $C[y\,z\,(x\,z)]$ is strongly normalizing, then so is $C[\N(\N x)yz]$.
+\item[$(F)$] If $C[z\,w\,x]$ and $y$ are strongly normalizing, then so is $C[\N(\N w x)yz]$.
+\end{enumerate}
+\end{lemma}
+
+In Lean these are \lean{treeSN\_headCtx\_leaf}, \lean{treeSN\_headCtx\_stem} and
+\lean{treeSN\_headCtx\_fork}. The kernel rule erases $z$, as Jay says \citep[p.~28]{jaybook};
+the fork rule erases $y$; the stem rule erases nothing, since $x$, $y$ and $z$ all occur in
+$y\,z\,(x\,z)$ (Figure~\ref{fig:head}(b)).
+
+\textbf{The proof.} Every tree on the path from the root to the hole has at least three
+branches at its root once the redex is in place, so no rule fires on that path above the
+redex (\lean{headCtx\_plug\_step\_inv}). A step from $C[r]$ therefore contracts $r$, or acts
+inside $C$, or acts inside an argument of $r$. The first gives $C[r']$; the second acts on
+$C[r']$ as well. For the stem rule, a step in $x$ or $y$ is matched by one step of
+$C[y\,z\,(x\,z)]$ and a step in $z$ by two. For the kernel rule a step inside $z$ is matched
+by nothing, because $z$ is gone from $C[y]$; that is why the lemma assumes $z$ strongly
+normalizing and inducts on it as well. The fork rule is the same, with $y$ for $z$.
+
+\textbf{A standard fact.} The lemma is an instance of a fact about orthogonal rewriting
+systems, those whose rules are left-linear and do not overlap: contracting a redex can turn a
+term with an infinite reduction into one without only by erasing an argument that itself has
+an infinite reduction. We state this from general knowledge of rewriting theory and looked up
+no reference for it. What the module adds is a direct, machine-checked proof for the head
+positions of tree calculus and a checker built on it. The converses of the three parts hold
+and are easy; a reviewing session proved them in a Lean scratch file.
+
+\textbf{The hypothesis is on the whole tree.} The lemma assumes that $C[r']$ is strongly
+normalizing, not merely the contractum $r'$. The short form, ``a head redex is strongly
+normalizing if its contractum and its erased argument are'', holds only for the empty context.
+Take Jay's $\omega$, a program: the head redex $K\,\omega\,\omega$ of
+$K\,\omega\,\omega\,\omega$ has contractum $\omega$ and erased argument $\omega$, yet
+$K\,\omega\,\omega\,\omega\to\omega\,\omega$, which has no normal form. The example is a
+reviewer's; a Lean scratch proof checks it.
+
+\subsection{The checker and the census}
+
+The module defines a checker \lean{snPerp}~$k$ with fuel $k$. On a leaf it answers true; on a
+stem or fork it checks the branches; on any other tree it takes the head step (Lean
+\lean{headPerpStep?}), checks the argument that the step erases, if any, and checks the
+result. Each recursive call spends one unit of fuel. The module proves the checker sound: if
+\lean{snPerp}~$k$ answers true on $t$, then $t$ is strongly normalizing
+(\lean{snPerp\_sound}), by Lemma~\ref{lem:perp}. It proves nothing about completeness or
+running time. The checker has the shape of Jay's staged reduction, which ``begins with a
+sequence of head reductions $M\to_h^{*}N$ where $N$ is a factorable form'' and continues in the
+branches of $N$ \citep[p.~87]{jaybook}; the one demand added is that each erased argument be
+checked too.
+
+\begin{theorem}\label{thm:sn10}
+Every tree with at most $10$ nodes is strongly normalizing. Hence the least size of a tree
+that is not strongly normalizing is $11$, the least size of a tree without a normal form.
+\end{theorem}
+
+These are \lean{tree\_le\_10\_SN} and \lean{tree\_divergence\_threshold\_11\_SN}; the first
+answers the first open question of~\citep{t1}. For sizes up to~9 it is the theorem
+of~\citep{t1}. For size~10 the Lean kernel evaluates \lean{snPerp} on every pair $(f,a)$ from
+the lists \lean{enumTrees}~$i$ and \lean{enumTrees}~$(10-i)$, in nine evaluations; every tree
+$f\,a$ of size 10 is such a pair, because each list is proved complete
+(\lean{mem\_enumTrees}). The fuel is 30, except 60 for $i=6$: the fuel the census used, which
+no theorem says is needed.
+
+\begin{figure}[t]
+\centering
+\input{fig_census}
+\caption{The census through size 11, extending Figure~2 of~\citep{t1}: the number of trees of
+each size, shaded by what is proved of them (Theorems~\ref{thm:sn10} and~\ref{thm:eleven}).
+The counts are evaluated list lengths, not theorems; $16792=16796-4$.}\label{fig:census}
+\end{figure}
+
+\textbf{The counts.} The lists \lean{enumTrees}~$n$ for $n=1,\dots,11$ have $1$, $1$, $2$,
+$5$, $14$, $42$, $132$, $429$, $1430$, $4862$ and $16796$ entries, the Catalan numbers:
+$6918$ up to size~10 and $23714$ up to size~11 (Figure~\ref{fig:census}). As in~\citep{t1},
+we evaluated these lengths; they are not theorems. The modules prove each list complete, not
+free of repetition, and no theorem depends on a count.
+
+\section{The trees of eleven nodes}\label{sec:eleven}
+
+\subsection{Four trees}
+
+In Jay's chain notation, let
+\[ T_a=\N\,\ch1\,(\N\,\ch1\,\ch0)\,\ch3,\quad T_b=\N\,\ch1\,\ch0\,\ch3\,\ch2,\quad
+T_c=\N\,\ch1\,\ch2\,\ch4,\quad T_d=\N\,\ch1\,\ch0\,\ch1\,\ch4 \]
+(Figure~\ref{fig:four}, top). Each has 11 nodes, and $T_a$ is the tree $T_{11}$ of~\citep{t1}. The Lean names are
+\lean{omega11\_a} to \lean{omega11\_d}.
+
+\begin{theorem}\label{thm:eleven}
+Let $t$ be a tree with $11$ nodes. If $t$ is one of $T_a$, $T_b$, $T_c$, $T_d$, then $t$ has
+no normal form. Otherwise $t$ is strongly normalizing.
+\end{theorem}
+
+\begin{corollary}\label{cor:wnsn}
+A tree with at most $11$ nodes has a normal form if and only if it is strongly normalizing.
+\end{corollary}
+
+In Lean, Theorem~\ref{thm:eleven} is two equivalences for a tree $t$ of size 11: $t$ is
+strongly normalizing if and only if it is none of the four
+(\lean{tree\_sz11\_exact\_SN\_dichotomy}), and $t$ has a normal form if and only if it is none
+of the four (\lean{tree\_sz11\_exact\_WN\_dichotomy}). Corollary~\ref{cor:wnsn} is
+\lean{tree\_le\_11\_wn\_iff\_sn}. The theorem answers the second open question of~\citep{t1}.
+
+\textbf{Exactly four.} The theorems name four trees and do not say that they differ. They do:
+Lean decides that the list of the four has no repetition, in a scratch file and with no axiom.
+So exactly four trees with eleven nodes have no normal form.
+
+\textbf{The proof.} The second half is a census like that of Theorem~\ref{thm:sn10}: ten
+kernel evaluations of \lean{snPerp}, one for each split of 11 into the sizes of $f$ and $a$,
+with fuel 30 or 65; in the three splits that hold one of the four trees the checker passes
+those trees by name, and the theorem \lean{tree\_sz11\_other\_SN} excludes them by hypothesis.
+For the first half, $T_a$ is the theorem of~\citep{t1}. For $T_b$ and $T_c$ the module applies
+the head-cycle criterion of~\citep{t1} (Theorem~2 there): a tree has no normal form if some
+$\dev^{s_0}(t)$ is a head $h$ followed by arguments, $\dev^{P}(h)$ is $h$ followed by
+arguments, and the root of $\dev^{i}(h)$ has at least three branches for every $i<P$
+(\lean{omega11\_b\_not\_WN}, \lean{omega11\_c\_not\_WN}). For $T_d$ one stem step gives $T_c$
+(\lean{omega11\_d\_step\_c}), and by confluence, Jay's Theorem~33, a normal form of $T_d$
+would be one of $T_c$ (\lean{omega11\_d\_not\_WN}).
+
+\begin{figure}[t]
+\centering
+\input{fig_four}
+
+\medskip
+\input{fig_dup}
+\caption{Top: the four trees with eleven nodes that have no normal form, in Jay's chains:
+$\ch{k}$ is the chain $\N^{k}\N$ of $k+1$ nodes \citep[p.~27]{jaybook}. Middle: the stem
+step $\N(\N\N)\N z\to(\N z)(\N z)$. Bottom: the three trees of chains that the four lead to.
+Proved in the modules: each of the four has 11 nodes and no normal form; $T_d\to T_c$. Proved
+in scratch files: the other reductions, and that the four are distinct.}\label{fig:four}
+\end{figure}
+
+\subsection{Where the four trees lead}
+
+One instance of the stem rule drives all four trees:
+\[ \N\,(\N\N)\,\N\,z\;\to\;\N\,z\,(\N z)=(\N z)\,(\N z). \]
+It applies the stem $\N z$ to itself; when $z$ is the chain $\ch{k}$ the result is
+$\ch{k{+}1}$ applied to itself (Figure~\ref{fig:four}). Hence
+\begin{align*}
+T_a&\to\N\,\ch1\,\ch0\,\ch3\,\ch4\to\ch4\,\ch4\,\ch4, & T_b&\to\ch4\,\ch4\,\ch2,\\
+T_c&=\ch2\,\ch2\,\ch4, & T_d&\to\ch2\,\ch2\,\ch4=T_c .
+\end{align*}
+So each of the four is, after at most two stem steps, a chain applied to two chains; the
+15-node tree $\ch4\,\ch4\,\ch4$ is the tree $c\,c\,c$ of~\citep{t1}. Of these steps only
+$T_d\to T_c$ is in the module; the others are proved in Lean scratch files with no axiom.
+Jay's $\omega$ also applies its argument to itself: $\omega\,z\to I z(I z)\red z\,z$
+\citep[p.~86]{jaybook}. There $\omega\,\omega$ returns to itself; here the trees do not
+return, and arguments accumulate.
+
+\subsection{The head cycles}
+
+Table~\ref{tab:cycles} gives the data of the criterion for $T_a$, $T_b$ and $T_c$. The module
+defines each head by evaluation, as $\dev^{s_0}(T)$ cut after its third branch, and proves
+the cycle and the branch condition by kernel evaluations (for $T_b$:
+\lean{omega11\_b\_cycle\_eq}, \lean{omega11\_b\_cycle\_ge3}; likewise for $T_c$). So the entry
+$s_0$ and the period $P$ are in the theorems. The module does not say what the heads and
+arguments are, nor that an entry or a period is least; the last four columns are our
+evaluations. No cycle is attached to $T_d$.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{in the theorems} & \multicolumn{4}{c}{evaluated}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+Tree & entry $s_0$ & period $P$ & nodes of $h$ & nodes at entry & arguments & new per period\\
+\midrule
+$T_a$ & 5 & 35 & 19 & 33 & 1 & 3\\
+$T_b$ & 23 & 18 & 121 & 898 & 7 & 18\\
+$T_c$ & 76 & 12 & 16 & 336 & 11 & 3\\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{The head cycles. The head $h$ is $\dev^{s_0}(T)$ cut after its third branch; the
+``arguments'' are the branches of $\dev^{s_0}(T)$ after the third; ``nodes at entry'' counts
+$\dev^{s_0}(T)$.}\label{tab:cycles}
+\end{table}
+
+\section{Conversion classes}\label{sec:conv}
+
+Are the four trees convertible to one another? A tree without a normal form has no value to
+compare, so uniqueness of normal forms does not answer. What can be compared is an argument
+that no reduction can touch.
+
+\begin{definition}
+A tree $f$ is \emph{persistent} if every reduct of $f$, including $f$ itself, has at least
+three branches at the root.
+\end{definition}
+
+The word is ours; the property is the one that Jay's \lean{omega\_omega\_doesn't\_halt} proves
+of $\omega\,\omega$.
+
+\begin{theorem}[a criterion for inconvertibility]\label{thm:conv}
+Let $t\red f_1\,a_1$ and $u\red f_2\,a_2$, where $f_1$ and $f_2$ are persistent and $a_1$ and
+$a_2$ are programs. If $a_1\neq a_2$ then $t$ and $u$ are not convertible.
+\end{theorem}
+
+This is \lean{treedev\_head\_cycle\_not\_conv}. Despite its name, its statement mentions no
+cycle: it assumes persistence directly.
+
+\begin{proof}
+If $f$ is persistent, then $f'\,a$ is not a redex for any reduct $f'$ of $f$, because a rule
+fires only at a root with exactly three branches and $f'\,a$ has at least four. So a step from
+$f'\,a$ acts inside $f'$ or inside $a$, and if $a$ is a program it acts inside $f'$. Hence
+every reduct of $f\,a$ is $f'\,a$ with $f\red f'$ (\lean{steps\_app\_of\_ge3\_norm}): the last
+branch is unchanged. Now suppose $t\conv u$. Then $f_1\,a_1\conv f_2\,a_2$, and by confluence,
+which is Jay's Theorem~33, the two have a common reduct. Its last branch is both $a_1$ and
+$a_2$.
+\end{proof}
+
+\begin{theorem}\label{thm:classes}
+The trees $T_a$, $T_b$ and $T_c$ are pairwise not convertible, and $T_d\conv T_c$.
+\end{theorem}
+
+In Lean this is \lean{tree\_sz11\_div\_exact\_three\_classes}. It follows in two lines that
+$T_d$ is convertible to neither $T_a$ nor $T_b$ (a scratch proof), so the four trees form
+three classes: $\{T_a\}$, $\{T_b\}$, $\{T_c,T_d\}$. The theorem states four facts, not a count
+of classes.
+
+\textbf{The proof.} Each of $T_a$, $T_b$, $T_c$ reduces to its development at the entry of
+its cycle, $\dev^{s_0}(T)=h\,a_1\cdots a_m$ (Table~\ref{tab:cycles}). Split off the last
+argument: $f=h\,a_1\cdots a_{m-1}$ and $p=a_m$. The tree $f$ is persistent, because the cycle
+hypotheses give at least three branches at the root of every reduct of $h$ followed by any
+arguments (\lean{treedev\_head\_cycle\_steps\_ge3}). The module proves by kernel evaluations
+that the three last arguments are programs and pairwise distinct, and
+Theorem~\ref{thm:conv} applies to each pair.
+
+\begin{figure}[t]
+\centering
+\input{fig_classes}
+\caption{Three trees that $T_a$, $T_b$ and $T_c$ reduce to, after 5, 23 and 76 developments.
+The shaded box stands for the branches before the last; in every reduct that part keeps at
+least three branches at the root, so it never forms a redex with the last branch. The last
+branch, drawn in full, is a program, and no reduction changes it. Proved in the module: that
+the three last branches are programs and differ. Evaluated or proved in a scratch file: which
+trees they are, their sizes, and the number of branches before them.}\label{fig:classes}
+\end{figure}
+
+\textbf{The three last arguments.} The module does not say what they are. By \texttt{decide}
+in a Lean scratch file (Figure~\ref{fig:classes}),
+\[ p_a=E(E(E\,\ch4)),\qquad p_b=\N\,(E(E\,\ch2)),\qquad
+p_c=\N\,\ch3\,(\N\,\ch2\,(\N\,\ch1\,\ch6)), \]
+with 14, 10 and 19 nodes; $p_a$ is the tree that~\citep{t1} calls $a_1$. They are branches of
+late reducts of the three trees, not of the trees themselves.
+
+\begin{remark}[not in the modules, except as said]\label{rem:convplus}
+\textup{(i)} The criterion has a stronger form that needs no program: for persistent $f$, $g$
+and any $a$, $b$, we have $f\,a\conv g\,b$ if and only if $f\conv g$ and $a\conv b$. For Jay's
+own tree: $(\omega\,\omega)\,a\conv(\omega\,\omega)\,b$ if and only if $a\conv b$. A reviewing
+session proved both in a Lean scratch file.
+\textup{(ii)} The lemma \lean{treedev\_head\_cycle\_steps\_ge3}, which is in the module,
+mechanizes the core of Remark~5 of~\citep{t1}: under the hypotheses of the head-cycle
+criterion, every reduct of $h$ followed by any arguments has at least three branches at the
+root. Applied to $\omega\,\omega$ with period~3, in a scratch file, it gives the Lean form of
+Jay's \lean{omega\_omega\_doesn't\_halt}.
+\textup{(iii)} By hand: Theorems~\ref{thm:eleven} and~\ref{thm:classes} decide conversion for
+every pair of trees with at most eleven nodes, since two trees with normal forms are
+convertible exactly when the normal forms are equal, and a tree with a normal form is not
+convertible to one without. This is an observation about eleven nodes, not a procedure.
+\end{remark}
+
+\section{Weak and strong normalization}\label{sec:weak}
+
+\begin{proposition}\label{prop:w14}
+Some tree with $14$ nodes has a normal form and is not strongly normalizing.
+\end{proposition}
+
+This is \lean{wn\_not\_sn\_sz14}, an existence statement. Its proof uses the tree
+$\N\,\N\,\N\;T_a=K\,\N\,T_a$, which reduces to $\N$ in one kernel step and is not strongly
+normalizing because its erased argument $T_a$ is not; a scratch proof states this for the tree
+itself.
+
+\textbf{The construction is Jay's.} On p.~68 of~\citep{jaybook}, explaining why branch-first
+evaluation does not find every result, he reaches the term
+$K\N(\textit{self\_apply}\;\textit{self\_apply})$, that is, $K\,\N\,(\omega\,\omega)$, and
+observes that it should simplify to $\N$ although its argument has no value. Our tree is his
+with $T_a$ in place of $\omega\,\omega$. His has 27 nodes by our evaluation of
+\lean{treeSize}; a scratch proof confirms that it has a normal form and is not strongly
+normalizing. He makes no claim about size.
+
+\textbf{Twelve and thirteen.} By Corollary~\ref{cor:wnsn} no such tree has eleven nodes or
+fewer. The modules prove nothing about 12 or 13 nodes, so 14 is not shown least.
+
+\textbf{Jay's $\omega\,\omega$ in the module.} The module \lean{Ski/TreeAtlas2.lean} defines
+the tree $(\N(\N I)I)(\N(\N I)I)$ under the name \lean{omega24} and proves that it reduces to
+itself in at least one step, is not strongly normalizing, and has no normal form. This tree is
+Jay's $\omega\,\omega$ (Lean checks the equality by reflexivity), and the three facts are his:
+the return to itself is on pp.~44 and~86 of~\citep{jaybook}, and his Coq lemmas
+\lean{omega\_omega\_has\_no\_value} and \lean{omega\_omega\_doesn't\_halt} prove the absence
+of a value and more. We claim none of them. The one statement about $\omega\,\omega$ that we
+did not find in his sources is $\dev^{3}(\omega\,\omega)=\omega\,\omega$
+(\lean{omega24\_treedev3}), which~\citep{t1} printed as an evaluation and the module now
+proves.
+
+\section{One rule removed}\label{sec:rules}
+
+\subsection{The four trees}
+
+\begin{proposition}\label{prop:four}
+Each of $T_a$, $T_b$, $T_c$, $T_d$ has no normal form in the full calculus and is strongly
+normalizing in each of the stem-free, kernel-free and fork-free calculi.
+\end{proposition}
+
+This is \lean{all\_sz11\_div\_strict\_triple\_cooperation}. The stem-free part is
+Proposition~6 of~\citep{t1}, which holds of every tree. The kernel-free part
+(\lean{omega11\_a\_SF\_SN} to \lean{omega11\_d\_SF\_SN}) is checked by the checker of
+Section~\ref{sec:sf}, and the fork-free part (\lean{omega11\_a\_LS\_SN} to
+\lean{omega11\_d\_LS\_SN}) by a checker that explores every fork-free reduction path to depth
+15 (\lean{snFuelLS}, \lean{snFuelLS\_sound}).
+
+What follows is this. An infinite reduction from one of the four trees uses the kernel rule at
+least once and the fork rule at least once, since otherwise it would be an infinite reduction
+of a two-rule calculus; and it uses the stem rule infinitely often, as every infinite
+reduction does~\citep{t1}. The property is not shared by every tree without a normal form.
+Jay's $\omega\,\omega$ is strongly normalizing in the kernel-free calculus, but his return
+$\omega\,\omega\to I\omega(I\omega)\red\omega\,\omega$ uses stem and kernel steps only
+\citep[pp.~29, 86]{jaybook}, so $\omega\,\omega$ is not strongly normalizing in the fork-free
+calculus (two scratch proofs).
+
+\subsection{The kernel-free calculus}\label{sec:sf}
+
+The fifth open question of~\citep{t1} asked whether some tree has an infinite reduction
+without the kernel rule. One does.
+
+\begin{lemma}\label{lem:embed}
+If $s$ reduces to $c\,s$ in at least one kernel-free step, for some tree $c$, then $s$ is not
+strongly normalizing in the kernel-free calculus.
+\end{lemma}
+
+This is \lean{not\_stepSFSN\_of\_self\_embed}. The reason is the one Jay gives for his
+fixpoint, $Y f=f(Y f)=f(f(Y f))=\cdots$ \citep[p.~44]{jaybook}: the original term reappears as
+a subterm. The lemma is a general fact: a well-founded relation, extended by passage to a
+subterm, has no cycle.
+
+The module applies it to a tree of 22 nodes (Figure~\ref{fig:sf}, bottom). Let
+\[ A=\N\,\ch2\,\ch2,\qquad B=\N A,\qquad C=\N\,(K\,(\N B)),\qquad s=\N\,B\,\N\,C, \]
+with 7, 8, 12 and 22 nodes (Lean \lean{sfCoreA}, \lean{sfCoreB}, \lean{sfCoreC}, \lean{s22}).
+Here $K$ is the tree $\N\N$; the kernel rule is never used. Then $s\red\N\,C\,s$ by five
+leftmost, outermost kernel-free steps (\lean{s22\_five\_steps\_SF},
+\lean{s22\_self\_embed\_SF}), so $s$ is not strongly normalizing in the kernel-free calculus
+(\lean{s22\_not\_SF\_SN}). The steps are
+\begin{multline*}
+\N(\N A)\N C\to\N C(A\,C)\to\N C(\N\,\ch1\,C\,(K C))\to\N C(C\,(K C)\,(\N(K C)))\\
+\to\N C(\N(K C)\,\N\,(\N B))\to\N C(\N B\,\N\,C),
+\end{multline*}
+three of the stem rule and then two of the fork rule; we traced them by hand. Since
+$\N\,C\,s$ is a fork with right branch $s$, this is Jay's $Y f\red f(Y f)$ with $f=\N C$, by
+stem and fork steps alone.
+
+\begin{theorem}\label{thm:sf}
+In the kernel-free calculus every tree with at most $11$ nodes is strongly normalizing, and
+the tree $\N\,\ch4\,\ch2\,\ch2=\ch5\,\ch2\,\ch2$, with $12$ nodes, is not.
+\end{theorem}
+
+In Lean these are \lean{stepSF\_le\_11\_SN}, \lean{sf12\_not\_SF\_SN} and their conjunction
+\lean{stepSF\_divergence\_threshold\_12}; the tree is \lean{sf12}.
+
+\begin{figure}[t]
+\centering
+\input{fig_sf}
+\caption{The kernel-free calculus. Top: the 12-node tree $\N\,\ch4\,\ch2\,\ch2$ and its 16th
+kernel-free development, a node with six branches; a triangle with a number is a subtree of
+that many nodes. Bottom: the 22-node tree $s$ and the fork $\N C s$ that it reaches. Proved in
+the modules: that the 16th development contains $s$; that $s$ reaches $\N C s$ in five
+leftmost, outermost kernel-free steps; the sizes 12 and 22. Evaluated: the sizes 9, 12, 140,
+425, 610 and 35, and that $s$ is the fourth branch. By hand: the rules used in the five
+steps.}\label{fig:sf}
+\end{figure}
+
+\textbf{The 12-node tree.} The module defines a function that contracts at once every stem
+and fork redex in a tree and leaves kernel redexes alone (Lean \lean{treedevSF}); we call it a
+kernel-free development. The module proves only that a tree reduces to it by kernel-free steps
+(\lean{stepsSF\_treedevSFN}), which is all the argument needs. A kernel evaluation shows that
+the 16th kernel-free development of $\N\,\ch4\,\ch2\,\ch2$ contains $s$ as a subterm
+(\lean{sf12\_reaches\_s22}). Strong normalization passes to reducts and to subterms at any
+position (\lean{stepSFSN\_of\_contains}), so if $\N\,\ch4\,\ch2\,\ch2$ were strongly
+normalizing then $s$ would be.
+
+By evaluation, the developments numbered 0 to 16 have
+$12$, $13$, $18$, $24$, $30$, $38$, $26$, $21$, $27$, $34$, $62$, $177$, $440$, $701$, $857$,
+$649$ and $610$ nodes, and $s$ occurs in none before the 16th. That one is a node with six
+branches (Figure~\ref{fig:sf}, top): the first branch is a bare node, so the first three
+branches form a kernel redex, which cannot fire; the fourth is $s$, and the infinite reduction
+goes on there.
+
+\textbf{An infinite reduction.} The theorems negate accessibility, which constructively is
+weaker than exhibiting an infinite sequence. Here a sequence is explicit:
+$\N\,\ch4\,\ch2\,\ch2$ reduces to a tree containing $s$, and
+$s\red\N C s\red\N C(\N C s)\red\cdots$, each stage taking at least one step (a scratch proof
+gives the stages from $s$).
+
+\textbf{Eleven nodes and fewer.} Every tree with at most eleven nodes other than the four of
+Section~\ref{sec:eleven} is strongly normalizing in the full calculus, hence in this one. The
+four are checked by a kernel-free variant of the checker of Section~\ref{sec:sn} (Lean
+\lean{snPerpSF}, sound by \lean{snPerpSF\_sound}), with fuel 50. It needs one idea beyond
+Lemma~\ref{lem:perp}. Look for the redex that Jay's head reduction would contract. If it is a
+kernel redex $\N\N y z$, then without the kernel rule it can never fire, nothing above it can
+fire either, and no kernel-free step changes this; the module calls such a tree head-dead
+(Lean \lean{headDeadSF}, \lean{headDeadSF\_preserves}). A head-dead tree is strongly
+normalizing in the kernel-free calculus as soon as its parts are. The checker takes
+kernel-free head steps, checking $y$ whenever the fork rule erases it, until the tree is a
+leaf, stem or fork or is head-dead, and then checks the parts. Only its soundness is proved.
+
+\subsection{The fork-free calculus}\label{sec:ls}
+
+That the fork-free calculus has infinite reductions is already in~\citep{t1}: it simulates
+the calculus of $S$, $K$, $I$ (Proposition~7(1) there, the reduction half of Jay's Theorem~51
+\citep[p.~98]{jaybook} with the observation that no fork step is used), and a fixed-point
+tree $\Theta$ has $\Theta f\red f(\Theta f)$ in it. What the module adds is the size at which
+infinite reductions begin.
+
+\begin{theorem}\label{thm:ls}
+In the fork-free calculus every tree with at most $11$ nodes is strongly normalizing, and the
+tree $\N\,\ch1\,(\N\,\ch1\,\ch0)\,\ch4$, with $12$ nodes, is not.
+\end{theorem}
+
+In Lean these are \lean{stepLS\_le\_11\_SN}, \lean{ls12\_c\_not\_LS\_SN} and their conjunction
+\lean{stepLS\_divergence\_threshold\_12}; the tree is \lean{ls12\_c}. The first half follows
+from Theorems~\ref{thm:sn10} and~\ref{thm:eleven} and Proposition~\ref{prop:four}. The 12-node
+tree is $T_a$ with its last chain one node longer, and two stem steps take it to
+$\ch5\,\ch5\,\ch5$, as they take $T_a$ to $\ch4\,\ch4\,\ch4$ (a scratch proof, with no axiom).
+So $\ch4\,\ch4\,\ch4$ is strongly normalizing without the fork rule and
+$\ch5\,\ch5\,\ch5$ is not (scratch proofs from the module's lemmas).
+
+\textbf{The tower.} No single tree recurs here. The module finds a family instead. Write
+$K\,x$ for $\N\N x$ and let
+\[ H=\N\,\ch2\,\ch5,\qquad F\,x=\N\,\ch2\,(K\,x),\qquad b=K\,(\N\,\ch2\,H) \]
+(Lean \lean{H\_ls}, \lean{F\_ls}, \lean{base\_ls}; $H$ has 10 nodes and $b$ has 16).
+
+\begin{lemma}\label{lem:tower}
+For every $n\ge0$, in the fork-free calculus,
+\[ H\,(F^{\,n+1}\,b)\;\red\;H\,(F^{\,n+2}\,b)\;\bigl(K\,(F^{\,n+2}\,b)\bigr) \]
+in at least one step. Hence no tree $H\,(F^{\,n+1}\,b)$ is strongly normalizing there.
+\end{lemma}
+
+These are \lean{H\_ls\_F\_iter\_step\_plus} and \lean{H\_ls\_F\_not\_LS\_SN}. Three small
+reductions, each of kernel and stem steps, make up the first (\lean{H\_ls\_F\_step},
+\lean{F\_ls\_peel}, \lean{base\_ls\_step}):
+\begin{gather*}
+H\,(F\,x)\red x\,\bigl(K(K(F\,x))\bigr)\,\bigl(F(F\,x)\bigr),\\
+F\,z\,a\,c\red z\,(K\,a)\,c,\qquad\qquad b\,a\,c\red H\,c\,(K\,c).
+\end{gather*}
+In words: $H$ takes one $F$ off the tower $F^{\,n+1}b$ and hands the rest a tower two higher
+as its second argument; each remaining $F$ passes that argument down unchanged; the base
+discards its first argument and starts $H$ again on the higher tower. The next member of the
+family is the left part of the result, so a strongly normalizing member would give an
+infinite descending chain of steps and passages to a subterm, as in Lemma~\ref{lem:embed}.
+
+A kernel evaluation shows that the 12th fork-free development of
+$\N\,\ch1\,(\N\,\ch1\,\ch0)\,\ch4$ contains $H\,(F\,b)$, a tree of 32 nodes
+(\lean{ls12\_c\_reaches\_tower}); the development is the function \lean{devLS}
+of~\citep{t1}. By evaluation the developments numbered 0 to 12 have $12$, $15$, $18$, $22$,
+$30$, $42$, $54$, $68$, $82$, $96$, $112$, $92$ and $112$ nodes, and $H\,(F\,b)$ occurs in
+none before the 12th.
+
+\section{Two remarks}\label{sec:remarks}
+
+\begin{remark}[generators]\label{rem:gen}
+Say that a tree $X$ \emph{generates} a tree $t$ if $t$ is convertible to a tree built from
+copies of $X$ by application (Lean \lean{TreeGen}, \lean{IsTreeBasis}). The node $\N$
+generates every tree, trivially. Since $(\N\N\N)(\N\N\N)=K\,\N\,(K\N)\to\N$ by the kernel
+rule, the 3-node tree $\N\N\N=K\N$ generates $\N$ and hence every tree
+(\lean{delta3\_is\_basis}). The 2-node tree $\N\N=K$ does not: the trees built from copies of
+$K$ are closed under reduction, since only the kernel rule can fire on them and it returns a
+tree so built, and none of them is $\N$; by confluence a tree convertible to $\N$ reduces to
+$\N$ (\lean{delta2\_not\_basis}). So no application with at most two nodes generates every
+tree, and some tree with three nodes does (\lean{min\_nonatom\_gen\_size\_3}). The theorem
+does not address the other 3-node tree, $\N(\N\N)$. The tree $\N\N\N$ is Jay's numeral~1,
+since he represents $n$ by $K^{n}\N$ \citep[p.~34]{jaybook}, and the step is close to his own
+example: $\N\N\N\N$ and $\N\N\N(\N\N)$ ``are computationally equal, since both reduce to
+$\N$'' \citep[p.~78]{jaybook}. The reader sees $(K\N)(K\N)\to\N$ at once; we record the remark
+and do not count it a result.
+\end{remark}
+
+\begin{remark}[identity]\label{rem:id}
+Call a tree $t$ an \emph{identity} if $t\,x\conv x$ for every tree $x$. Jay's
+$I=\N(\N\N)(\N\N)$ is one, with 5 nodes: $I x=\N\N x(\N x)=x$ \citep[p.~29]{jaybook}. No tree
+with at most four nodes is an identity (\lean{no\_identity\_le\_4},
+\lean{min\_identity\_size\_5}). The proof is a census of the nine trees with at most four
+nodes: each, applied to $\N$ or to $\N\N$, reaches within ten leftmost, outermost steps a
+normal form other than the argument. By evaluation, eight of the nine fail on $\N$, and $K\N$
+alone needs $\N\N$. Jay's identity programs are programs $M$ with $M x\red x$ for a variable
+$x$ \citep[p.~95]{jaybook}; such a program is an identity in our sense, by substitution, so
+the bound covers his notion. The theorem does not say that $I$ is the only identity with five
+nodes.
+\end{remark}
+
+\section{Open questions}\label{sec:open}
+
+The modules settle none of the following.
+\begin{enumerate}
+\item \emph{Sizes 12 and 13.} Whether some tree with 12 or 13 nodes has a normal form and is
+not strongly normalizing, that is, whether 14 is least in Proposition~\ref{prop:w14}.
+\item \emph{Uniqueness.} Whether the 12-node trees of Theorems~\ref{thm:sf} and~\ref{thm:ls}
+are the only ones of their size, and how many there are. Which trees with twelve nodes have no
+normal form in the full calculus.
+\item \emph{Least sizes of the engines.} Whether the 22-node tree $s$ is the least with
+$s\red c\,s$ without the kernel rule. The least size of a tree that reduces to itself in at
+least one step: Jay's $\omega\,\omega$ has 24 nodes, and by Theorem~\ref{thm:sn10} such a tree
+has at least 11; between 11 and 24 we know nothing.
+\item \emph{Normal forms with one rule removed.} Theorems~\ref{thm:sf} and~\ref{thm:ls}
+concern strong normalization. Whether the two 12-node trees reduce to irreducible trees in
+their calculi, or have normal forms in the full calculus, is not addressed.
+\item \emph{Lengths.} The greatest length of a reduction at each size; the fuel of the
+checkers bounds nothing that a theorem states. This is the third open question
+of~\citep{t1}; its fourth, on separating trees in the fork-free calculus, is also open.
+\end{enumerate}
+
+\section{Verification}\label{sec:verif}
+
+\begin{table}[t]
+\centering\scriptsize
+\begin{tabular}{@{}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+Statement & Lean names & Axioms\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{TreeAtlas}}\\
+Lemma~\ref{lem:perp} & \lean{treeSN\_headCtx\_leaf}, \lean{treeSN\_headCtx\_stem}, \lean{treeSN\_headCtx\_fork}; \lean{snPerp\_sound} & \texttt{propext}, \texttt{Quot.sound}\\
+Theorem~\ref{thm:sn10} & \lean{tree\_le\_10\_SN}, \lean{tree\_divergence\_threshold\_11\_SN} & \texttt{propext}, \texttt{Quot.sound}\\
+Theorem~\ref{thm:eleven} & \lean{tree\_sz11\_exact\_SN\_dichotomy}, \lean{tree\_sz11\_exact\_WN\_dichotomy}, \lean{tree\_sz11\_other\_SN}, \lean{omega11\_b\_not\_WN}, \lean{omega11\_c\_not\_WN}, \lean{omega11\_d\_not\_WN} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{omega11\_b\_cycle\_eq}, \lean{omega11\_b\_cycle\_ge3}, \lean{omega11\_c\_cycle\_eq}, \lean{omega11\_c\_cycle\_ge3} & \texttt{propext}\\
+ & \lean{omega11\_d\_step\_c} & none\\
+Corollary~\ref{cor:wnsn} & \lean{tree\_le\_11\_wn\_iff\_sn} & \texttt{propext}, \texttt{Quot.sound}\\
+Proposition~\ref{prop:w14} & \lean{wn\_not\_sn\_sz14} & \texttt{propext}, \texttt{Quot.sound}\\
+Lemma~\ref{lem:embed} & \lean{not\_stepSFSN\_of\_self\_embed} & none\\
+ & \lean{s22\_five\_steps\_SF}, \lean{s22\_self\_embed\_SF}, \lean{s22\_not\_SF\_SN} & \texttt{propext}\\
+Remark~\ref{rem:gen} & \lean{delta3\_is\_basis} & none\\
+ & \lean{delta2\_not\_basis} & \texttt{propext}\\
+ & \lean{min\_nonatom\_gen\_size\_3} & \texttt{propext}, \texttt{Quot.sound}\\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{The Lean theorems of \lean{Ski/TreeAtlas.lean} behind each statement, with the axioms
+that \texttt{\#print axioms} reports for each.}\label{tab:lean}
+\end{table}
+
+\begin{table}[t]
+\centering\scriptsize
+\begin{tabular}{@{}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+Statement & Lean names & Axioms\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{TreeAtlas2}}\\
+Theorem~\ref{thm:conv} & \lean{treedev\_head\_cycle\_not\_conv}, \lean{steps\_app\_of\_ge3\_norm} & \texttt{propext}\\
+Theorem~\ref{thm:classes} & \lean{tree\_sz11\_div\_exact\_three\_classes}, \lean{not\_treeConv\_omega11\_ab}, \lean{not\_treeConv\_omega11\_ac}, \lean{not\_treeConv\_omega11\_bc}, \lean{treedev\_head\_cycle\_steps\_ge3} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{treeConv\_omega11\_dc} & none\\
+Section~\ref{sec:weak}, $\omega\,\omega$ & \lean{omega24\_pure\_cycle}, \lean{omega24\_not\_SN} & none\\
+ & \lean{omega24\_treedev3} & \texttt{propext}\\
+ & \lean{omega24\_not\_WN} & \texttt{propext}, \texttt{Quot.sound}\\
+Theorem~\ref{thm:sf} & \lean{stepSF\_le\_11\_SN}, \lean{sf12\_not\_SF\_SN}, \lean{stepSF\_divergence\_threshold\_12}, \lean{snPerpSF\_sound}, \lean{headDeadSF\_preserves}, \lean{stepsSF\_treedevSFN}, \lean{omega11\_a\_SF\_SN} to \lean{omega11\_d\_SF\_SN} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{sf12\_reaches\_s22}, \lean{stepSFSN\_of\_contains} & \texttt{propext}\\
+ & \lean{treeSN\_to\_stepSFSN} & none\\
+Remark~\ref{rem:id} & \lean{no\_identity\_le\_4}, \lean{min\_identity\_size\_5} & \texttt{propext}, \texttt{Quot.sound}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFTreeThresholds}, \emph{Part 1}}\\
+Theorem~\ref{thm:table} & \lean{tree\_three\_rule\_phase\_table} & \texttt{propext}, \texttt{Quot.sound}\\
+Proposition~\ref{prop:four} & \lean{all\_sz11\_div\_strict\_triple\_cooperation}, \lean{omega11\_a\_LS\_SN} to \lean{omega11\_d\_LS\_SN}, \lean{snFuelLS\_sound} & \texttt{propext}, \texttt{Quot.sound}\\
+Theorem~\ref{thm:ls} & \lean{stepLS\_le\_11\_SN}, \lean{stepLS\_divergence\_threshold\_12} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{ls12\_c\_not\_LS\_SN}, \lean{ls12\_c\_reaches\_tower}, \lean{stepsLS\_devLSN}, \lean{stepLSSN\_of\_contains} & \texttt{propext}\\
+ & \lean{treeSN\_to\_stepLSSN} & none\\
+Lemma~\ref{lem:tower} & \lean{H\_ls\_F\_iter\_step\_plus}, \lean{H\_ls\_F\_not\_LS\_SN}, \lean{F\_lsIter\_peel} & \texttt{propext}\\
+ & \lean{H\_ls\_F\_step}, \lean{base\_ls\_step} & none\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{TreeDynamics}, \emph{from}~\citep{t1}}\\
+used above & \lean{mem\_enumTrees}, \lean{treedev\_head\_cycle\_not\_WN}, \lean{stepLF\_SN} & \texttt{propext}, \texttt{Quot.sound}\\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{The Lean theorems of the other modules behind each statement, with their
+axioms.}\label{tab:lean2}
+\end{table}
+
+\textbf{The modules and the gate.} The statements are those of three lean-ski~\citep{leanski}
+modules at commit \texttt{\leancommit}: \lean{Ski/TreeAtlas.lean} (88 theorems, 28
+definitions), \lean{Ski/TreeAtlas2.lean} (87 and 22), and Part~1 of
+\lean{Ski/SFTreeThresholds.lean} (38 and 19). They build on \lean{Ski/TreeDynamics.lean}, the
+module of~\citep{t1}, and \lean{Ski/TreeCalc.lean}. The first two are unchanged since commit
+\texttt{f4c5ef1}, by \texttt{git diff}. For this paper we ran \texttt{\#print axioms} on every
+theorem in Tables~\ref{tab:lean} and~\ref{tab:lean2}; the tables show what was reported. Every theorem and
+definition of the three modules (116, 109 and 116 names) is in the library's
+\texttt{\#audit\_clean} gate, which admits only \texttt{propext} and \texttt{Quot.sound}; we
+confirmed this by comparing the names in each module with the list in \lean{Ski/Audit.lean}.
+No theorem uses \texttt{Classical.choice}, and none of the three files contains \texttt{sorry}
+or \texttt{native\_decide}.
+
+\textbf{The build.} The package was built at \texttt{\leancommit}: 2053 jobs, exit code 0, no
+error and no \texttt{sorry} in the log, peak memory 1.9~GB on an incremental build. Earlier
+builds: at \texttt{f4c5ef1}, 2052 jobs, peak 1.9~GB, incremental; \lean{Ski/TreeAtlas.lean}
+alone at \texttt{f90bd87}, 2051 jobs, peak 3.0~GB. Those figures come from the sessions that
+ran the builds. For this paper we re-ran \texttt{lake} without rebuilding: it reports all 2053
+targets up to date, and the replayed log contains no error and no \texttt{sorry}.
+
+\textbf{The kernel computations.} Every census and every evaluated equation in the modules is
+proved by \texttt{decide +kernel}: Lean's kernel evaluates a decidable proposition to
+\texttt{true}, and no compiled code is trusted. By our count of the source,
+\lean{Ski/TreeAtlas.lean} has 24 such evaluations: nine for the census at size 10, ten for
+size 11, four for the head cycles of $T_b$ and $T_c$, and one for the five steps of $s$.
+\lean{Ski/TreeAtlas2.lean} has 19: nine for the three last arguments (that each is the last of
+its list, is a program, and differs from another), one for $\dev^{3}(\omega\,\omega)$, four
+for the identity census, four for the kernel-free checker on the four trees, and one for the
+occurrence of $s$. Part~1 of \lean{Ski/SFTreeThresholds.lean} has five: four for the fork-free
+checker on the four trees and one for the occurrence of $H\,(F\,b)$.
+
+\textbf{From scratch files, not in the modules.} \emph{Evaluated}, from the modules' named
+terms: the eleven list lengths and their sums; the last four columns of
+Table~\ref{tab:cycles}; the sizes and branch counts in Figure~\ref{fig:classes}; the sizes 24
+and 27; the sizes of $A$, $B$, $C$, $\N C s$, $H$, $b$ and $H(F\,b)$; the sizes of the
+developments in Section~\ref{sec:rules}, the six branches of the 16th, and the first
+occurrences of $s$ and of $H(F\,b)$; which of the nine small trees fail on which argument.
+\emph{Proved in Lean by us}: that the four trees are distinct; the chain forms and the stem
+steps of Section~\ref{sec:eleven} and of the fork-free 12-node tree; the values of $p_a$,
+$p_b$, $p_c$; that $T_d$ is convertible to neither $T_a$ nor $T_b$; that $K\N T_a$ has 14
+nodes and a normal form and is not strongly normalizing, and the same for Jay's 27-node term;
+the example $K\,\omega\,\omega\,\omega$; that every reduct of $\omega\,\omega$ has at least
+three branches; that $\omega\,\omega$ is strongly normalizing in the kernel-free calculus; that it is not strongly normalizing in the fork-free one; that $\ch4\,\ch4\,\ch4$ is and
+$\ch5\,\ch5\,\ch5$ is not; the stages of the infinite reduction from $s$. \emph{Proved in Lean by the reviewing sessions} and
+re-run by us: the equivalence of head contexts with Jay's head reduction; the converses of
+Lemma~\ref{lem:perp}; Remark~\ref{rem:convplus}(i). All of these use no axiom beyond
+\texttt{propext} and \texttt{Quot.sound}. \emph{By hand}: the proof sketches; the rules used
+in the five steps of $s$; Remark~\ref{rem:convplus}(iii); the inferences after
+Proposition~\ref{prop:four}. We wrote no search or enumeration of our own.
+
+\textbf{The Lean we read.} The Claude Fable author read \lean{Ski/TreeAtlas.lean},
+\lean{Ski/TreeAtlas2.lean} and Part~1 of \lean{Ski/SFTreeThresholds.lean} in full and wrote
+the paper from the statements of the theorems in Tables~\ref{tab:lean} and~\ref{tab:lean2} and of the lemmas named
+in the text, that is, from their binders. That author followed the proofs of
+Lemma~\ref{lem:perp}, of \lean{snPerp\_sound}, of Theorem~\ref{thm:conv} and of
+Lemmas~\ref{lem:embed} and~\ref{lem:tower}; the accounts of the censuses and of the
+kernel-free checker come from the definitions and from looking at the proof text, which we
+did not check step by step. Those proofs rest on the kernel. Of Part~2 of
+\lean{Ski/SFTreeThresholds.lean} we read only the list of statements in its header. Of
+\lean{Ski/TreeDynamics.lean} and \lean{Ski/TreeCalc.lean} we read the definitions and
+statements cited.
+
+\textbf{Jay's work and other literature.} For the first two modules, the reviewing sessions
+read, of the book, the preface and pp.~5--10, 24--48, 54--55, 64--71, 76--90, 92--99,
+108--116 and 124--127, and viewed pp.~68, 78, 81, 86 and 87 as page images; of the Coq files,
+lines 1--455 and 560--930 of \texttt{Rewriting\_theorems.v} and parts of three others; and
+they searched the whole book and all nine Coq files by keyword (normalisation, termination,
+perpetual, erase, delete, duplicate, strategy, leftmost, basis, generator, minimal, smallest,
+convertible, separable, identity, period, cycle, kernel rule and the like). For the third
+module no such report exists: we searched the text of the book and the nine Coq files for
+``without F'', ``without the fork'', ``fork rule'', ``stem rule'', ``kernel rule'', ``only K
+and S'', ``smallest'' and ``minimal'', and read the hits and the statement of Theorem~51; none
+concerns a calculus with a rule removed or a size. For this paper we also re-read pp.~27--29,
+34, 42, 44, 68, 78, 81 and 86--88 and the passages cited on pp.~43, 46, 64, 77, 80, 85, 95 and
+98 in the text of the book, checked each quotation and page number printed here against it,
+and read the Coq definitions and lemmas cited. ``Did not find'' means by that reading and
+those searches. We compiled nothing of his, did not check his proofs, and read none of his
+other papers or repositories. We cite Takahashi~\citep{takahashi} for the method
+of~\citep{t1} and did not consult the paper. The fact about orthogonal rewriting in
+Section~\ref{sec:sn} is stated from general knowledge with no reference looked up; we checked
+by hand that the three left sides are left-linear and do not overlap. We made no search of
+the wider literature.
+
+\textbf{Comments in the Lean files that say more than their theorems.} The statements above
+are the binders. The comments of the modules go further in these places and should not be
+quoted as results. Quotations are exact, with emphasis and code marks removed.
+\begin{enumerate}
+\item ``this module establishes four new structural results'' (twice) and ``two new
+structural milestones'': we say only what we did not find; and the facts about
+$\omega\,\omega$ are Jay's, given under a new name with no reference to pp.~44 and~86 of his
+book or to his Coq lemma.
+\item ``contracting the unique head redex'': uniqueness is not proved in the module; it is
+Jay's \lean{hap1\_functional}.
+\item ``Linear-time perpetual Strong Normalization checker with ZERO exponential
+branching!'': no theorem concerns running time.
+\item ``ALL 6,918'', ``ALL 16,796'', ``16,792'', ``exactly 4'', ``ALL 23,714'': no theorem
+states a count, and the distinctness of the four trees is not a theorem of the modules.
+\item ``11 leaves'', ``22 leaves'', ``3 leaves'', ``12 leaves'': nodes; in Jay's terms a leaf
+is a node without branches.
+\item ``+3 spine args/cycle'' and ``whose normal rightmost spine arguments have sizes 14,
+10, and 19 respectively'': evaluated, not proved; the arguments are those of late reducts.
+\item ``Sharp Contrast at Size 14'' and ``WN $\leftrightarrow$ SN Conservation Threshold'':
+sizes 12 and 13 are open.
+\item ``generates all of Tree Calculus!'': up to conversion, by one kernel step.
+\item ``Divergence Without leaf/I/K'': the tree $s$ contains $\N\N=K$ as a subtree; only the
+kernel rule is absent.
+\item ``Non-Normalizing Word Problem'': four named trees. ``EXACTLY 3 TreeConv equivalence
+classes'': a fair reading of the four conjuncts; no count is stated.
+\item ``any closed TreeTerm whose treedev orbit enters a self-contained head cycle'': the
+theorem it describes assumes persistence, not a cycle.
+\item ``exact period-3 treedev fixed cycle'': no theorem excludes periods 1 and 2.
+\item ``reduces via 16 treedevSF steps'' and ``reduces via 12 devLS steps'': developments,
+each of many steps. ``Complete development for \{stem, fork\}'': only reduction to it is
+proved.
+\item ``Minimal 12-leaf \{stem, fork\} diverging term'' and ``Minimal 12-Leaf \{leaf, stem\}
+Diverging Witness'': trees of least size, not shown to be the only ones.
+\item ``Triple-Rule Cooperation at Size 11'', ``Strict Triple-Rule Cooperation'' and ``Every
+single rule of Tree Calculus is strictly required for minimal size-11 divergence'': proved is
+Proposition~\ref{prop:four}.
+\item ``Complete 3-Rule Subcalculus Divergence Threshold Table of Tree Calculus (11 / 12 / 12
+/ $\infty$)'': proved is Theorem~\ref{thm:table}, whose entries differ in kind; ``diverge''
+means no normal form in the full calculus and not strongly normalizing in the other two.
+\end{enumerate}
+
+\textbf{Not in Lean.} The attributions to Jay, the remarks on what the theorems do not imply,
+Section~\ref{sec:open} and the figures are not Lean statements.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

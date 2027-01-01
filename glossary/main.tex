@@ -4864,8 +4864,10 @@ without $I$ or $T$. No source is known for the term; the extent of the check is 
 The T-series concerns the tree calculus of Barry Jay~\citep{jaybook}; its papers are cited as T1
 and T2. The calculus, its rules, its programs and its terminology are his. An entry for a term of
 his says so and cites his book by page, as the papers do; his Coq development
-is~\citep{jaytreecoq}. An entry for a term that T1 or T2 introduces says that the term is this
-series'. The Lean names are those the papers give, from \texttt{lean-ski} at commit
+is~\citep{jaytreecoq}. Where a term is not his, the entry says so or names the paper that uses it.
+Words that also occur in Parts~I--III have here only the meaning given here. The statuses of
+statements, such as ``a Lean proof outside the modules'', are explained in \see{g:t-status}. The
+Lean names are those the papers give, from \texttt{lean-ski} at commit
 \texttt{51e4154}; a theorem is qualified by its namespace where the papers' tables give one.
 Throughout, $\triangle$ is the node, $K=\triangle\triangle$, and $\red$ is the reflexive,
 transitive closure of the step relation of the calculus in question.
@@ -4879,6 +4881,21 @@ evaluating the root'' \citep[p.~64]{jaybook}. The checker of T2 makes the same d
 arguments but takes head steps first. T2 reports that it did not find, in his book or Coq files, a
 statement that connects branch-first evaluation with strong normalization. \see{g:t-erased},
 \see{g:t-head-context}
+\end{entry}
+
+\begin{entry}{g:t-census}{census; the checkers \texttt{wnFuel}, \texttt{snFuel}, \texttt{snPerp}}{2027-01-01}
+\src{T1, \S3, Thm.~1 and Fig.~2, and \S7; T2, \S3.3, Thm.~3, Fig.~3 and the proof of Thm.~4}
+\lean{\texttt{enumTrees}, \texttt{TreeDynamics.mem\_enumTrees}, \texttt{loStep?}, \texttt{wnFuel}, \texttt{snFuel}, \texttt{allSteps}, \texttt{TreeDynamics.tree\_le\_10\_WN}, \texttt{TreeDynamics.tree\_le\_9\_SN}, \texttt{snPerp}, \texttt{TreeAtlas.snPerp\_sound}, \texttt{TreeAtlas.tree\_le\_10\_SN}, \texttt{TreeAtlas.tree\_sz11\_other\_SN}}
+A proof that lists the trees of each size and has the Lean kernel evaluate a checker on every one.
+The function \texttt{enumTrees}~$n$ lists the trees of size $n$, and the list is proved complete.
+In T1, \texttt{wnFuel}~$k$ runs leftmost, outermost steps, at most $k$ of them, and answers true
+only if it reaches a program; \texttt{snFuel}~$k$ answers true only if every reduction path stops
+within $k$ steps. They give a normal form through size $10$ and strong normalization through
+size $9$. In T2, \texttt{snPerp}~$k$ takes head steps and also checks each erased argument; it gives
+strong normalization at size $10$ and, at size $11$, for every tree but the four, which the theorem
+excludes by hypothesis. The fuel $k$ is what the census used, not a maximum: no theorem says that
+it is needed. Of \texttt{snPerp} only soundness is proved. A run that exhausts its fuel decides
+nothing. \see{g:t-erased}, \see{g:t-lo}, \see{g:t-eleven}, \see{g:t-node}
 \end{entry}
 
 \begin{entry}{g:t-chain}{chain $\mathbf{k}=\triangle^{k}\triangle$}{2027-01-01}
@@ -4901,7 +4918,7 @@ triangle: if $t\to_s u$ then $u\to_s\mathsf{dev}\,t$, where $\to_s$ is Jay's sim
 reduction (Theorems~32 and~33 of~\citep{jaybook}). The module \texttt{Ski/TreeCalc.lean} proves
 confluence by this route; confluence of tree calculus is Jay's result. T2 also uses a kernel-free
 development, which contracts every stem and fork redex and leaves kernel redexes alone, and a
-fork-free development; of the kernel-free one the module proves only that a tree reduces to it by
+fork-free development (\texttt{devLS}, from the module of T1); of the kernel-free one the module proves only that a tree reduces to it by
 kernel-free steps. \see{g:t-head-cycle}, \see{g:t-subsystems}
 \end{entry}
 
@@ -4927,7 +4944,7 @@ $T_a=\triangle\,\mathbf 1\,(\triangle\,\mathbf 1\,\mathbf 0)\,\mathbf 3$,
 $T_b=\triangle\,\mathbf 1\,\mathbf 0\,\mathbf 3\,\mathbf 2$,
 $T_c=\triangle\,\mathbf 1\,\mathbf 2\,\mathbf 4$ and
 $T_d=\triangle\,\mathbf 1\,\mathbf 0\,\mathbf 1\,\mathbf 4$, written with chains; the names are
-this series'. $T_a$ is the tree $T_{11}=\triangle(\triangle\triangle)(\triangle(\triangle\triangle)\triangle)(\triangle(\triangle(\triangle\triangle)))$
+those of T2. $T_a$ is the tree $T_{11}=\triangle(\triangle\triangle)(\triangle(\triangle\triangle)\triangle)(\triangle(\triangle(\triangle\triangle)))$
 of T1. A tree with eleven nodes has no normal form if it is one of the four and is strongly
 normalizing otherwise; that the four differ is a Lean proof outside the modules. By stem steps
 $T_a\red\mathbf 4\,\mathbf 4\,\mathbf 4$ (two steps), $T_b\to\mathbf 4\,\mathbf 4\,\mathbf 2$ and
@@ -4943,14 +4960,16 @@ That some tree has no normal form is Jay's result. \see{g:t-chain}, \see{g:t-hea
 \begin{entry}{g:t-erased}{erased argument; head-position lemma}{2027-01-01}
 \src{T2, \S3.2, Lemma~2 and Fig.~2(b); \S3.3}
 \lean{\texttt{TreeAtlas.treeSN\_headCtx\_leaf}, \texttt{TreeAtlas.treeSN\_headCtx\_stem}, \texttt{TreeAtlas.treeSN\_headCtx\_fork}, \texttt{TreeAtlas.headCtx\_plug\_step\_inv}, \texttt{snPerp}, \texttt{TreeAtlas.snPerp\_sound}}
-The argument of a redex that does not occur in its contractum: $z$ for the kernel rule, $y$ for
-the fork rule, none for the stem rule. That $(K)$ ``deletes the third argument'' is Jay's remark
-\citep[p.~28]{jaybook}; the names ``erased argument'' and ``head-position lemma'' are this series'. Lemma (T2, Lemma~2). For a head context $C$: if $C[y]$ and $z$ are strongly
+An argument of a redex whose variable is missing from the right side of the rule: $z$ for the
+kernel rule, $y$ for the fork rule, none for the stem rule. That $(K)$ ``deletes the third
+argument'' is Jay's remark \citep[p.~28]{jaybook}; neither ``erased argument'' nor ``head-position
+lemma'' is a term of his book. Lemma (T2, Lemma~2). For a head context $C$: if $C[y]$ and $z$ are strongly
 normalizing, so is $C[\triangle\triangle y z]$; if $C[y\,z\,(x\,z)]$ is, so is
 $C[\triangle(\triangle x)yz]$; if $C[z\,w\,x]$ and $y$ are, so is $C[\triangle(\triangle w x)yz]$.
 The hypothesis is on the whole tree $C[r']$, not on the contractum $r'$: for Jay's program $\omega$,
 the tree $K\,\omega\,\omega\,\omega$ has head redex $K\,\omega\,\omega$ with contractum and erased
-argument $\omega$, yet it reduces to $\omega\,\omega$ (a Lean proof outside the modules). T2 calls
+argument $\omega$, yet it reduces to $\omega\,\omega$, which has no normal form (a Lean proof
+outside the modules). T2 calls
 the lemma an instance of a standard fact about orthogonal rewriting, stated from general knowledge
 without a reference. The checker \texttt{snPerp} built on it is proved sound; the module proves
 nothing of its completeness. \see{g:t-head-context}, \see{g:t-branch-first}, \see{g:t-omega}
@@ -4960,7 +4979,7 @@ nothing of its completeness. \see{g:t-head-context}, \see{g:t-branch-first}, \se
 \src{T2, Remark~18}
 \lean{\texttt{TreeGen}, \texttt{IsTreeBasis}, \texttt{TreeAtlas.delta3\_is\_basis}, \texttt{TreeAtlas.delta2\_not\_basis}, \texttt{TreeAtlas.min\_nonatom\_gen\_size\_3}}
 A tree $X$ generates a tree $t$ if $t$ is convertible to a tree built from copies of $X$ by
-application; the definition is T2's. The 3-node tree $\triangle\triangle\triangle=K\triangle$
+application; the definition is that of T2. The 3-node tree $\triangle\triangle\triangle=K\triangle$
 generates every tree, and the 2-node tree $\triangle\triangle$ does not; the Lean theorem does not
 address the other 3-node tree, $\triangle(\triangle\triangle)$. The tree
 $\triangle\triangle\triangle$ is Jay's numeral~1 \citep[p.~34]{jaybook}, and the step used is close
@@ -4975,7 +4994,7 @@ Head reduction is Jay's: a one-step relation $\to_h$ given by five rules, ``a re
 leftmost, outermost reduction which stops when a factorable form is found''
 \citep[p.~87]{jaybook}; in Coq it is \texttt{hap1}, and \texttt{hap1\_functional} shows that a tree
 has at most one head step. A head context is $C::=[\,\cdot\,]\mid C\,a\mid\triangle\,C\,y\,z$; the
-term is this series'. $M\to_h N$ if and only if $M=C[r]$ and $N=C[r']$ for a head context $C$ and
+term is not in his book. $M\to_h N$ if and only if $M=C[r]$ and $N=C[r']$ for a head context $C$ and
 an instance $r\to r'$ of a rule at the root (a Lean proof outside the modules), so a head context
 is only a notation for his head reduction. In his terms each first branch entered on the way to
 the hole is \emph{next} in the whole tree or, after several such steps, \emph{active} in it
@@ -4988,8 +5007,9 @@ reduces to one. \see{g:t-erased}, \see{g:t-forms}
 \lean{\texttt{TreeDynamics.treedev\_head\_cycle\_not\_WN}, \texttt{TreeAtlas2.treedev\_head\_cycle\_steps\_ge3}}
 Theorem (T1, Thm.~2). If $\mathsf{dev}^{s_0}(t)=h\,\vec a$, $\mathsf{dev}^{P}(h)=h\,\vec e$ with
 $P\ge1$, and the root of $\mathsf{dev}^{i}(h)$ has at least three branches for every $i<P$, then
-$t$ has no normal form. The head $h$ recurs every $P$ developments while arguments accumulate
-after it; this recurrence is the head cycle, and both terms are this series'. Under the same
+$t$ has no normal form. The head $h$ recurs every $P$ developments, each time with $\vec e$ placed
+before the earlier arguments; this recurrence is the head cycle. For $T_a$, $T_b$, $T_c$ arguments
+accumulate; for $\omega\,\omega$ none do. Neither term is in Jay's book. Under the same
 hypotheses every reduct of $h$ followed by any arguments has at least three branches at the root.
 The theorems have entry $s_0$ and period $P$ equal to $5$ and $35$ for $T_a$, $23$ and $18$ for
 $T_b$, $76$ and $12$ for $T_c$; they do not say that an entry or a period is least, and no cycle is
@@ -4997,14 +5017,29 @@ attached to $T_d$. Jay's $\omega\,\omega$ satisfies the criterion with $s_0=0$, 
 empty (a Lean proof outside the module). \see{g:t-dev}, \see{g:t-eleven}, \see{g:t-persistent}
 \end{entry}
 
+\begin{entry}{g:t-head-dead}{head-dead tree}{2027-01-01}
+\src{T2, \S7.2 and Thm.~13}
+\lean{\texttt{headDeadSF}, \texttt{TreeAtlas2.headDeadSF\_preserves}, \texttt{snPerpSF}, \texttt{TreeAtlas2.snPerpSF\_sound}}
+In the kernel-free calculus, a tree in which the redex that Jay's head reduction would contract
+is a kernel redex $\triangle\triangle y z$; the name is that of the module
+\texttt{Ski/TreeAtlas2.lean}. Without the kernel rule that redex can never fire, nothing above it
+can fire either, and no kernel-free step changes this. A kernel redex $\triangle\triangle y z$ is
+strongly normalizing in the kernel-free calculus as soon as $y$ and $z$ are, and a tree $f\,a$ or
+$\triangle f y z$ with $f$ head-dead as soon as $f$ and the arguments shown are. The checker
+\texttt{snPerpSF} takes kernel-free head steps, checking $y$ whenever the fork rule erases it,
+until the tree is a leaf, stem or fork or is head-dead, and then checks those subtrees; only its
+soundness is proved. T2 uses it for the four eleven-node trees. \see{g:t-head-context},
+\see{g:t-erased}, \see{g:t-subsystems}, \see{g:t-census}
+\end{entry}
+
 \begin{entry}{g:t-identity}{identity (tree)}{2027-01-01}
 \src{T2, Remark~19}
 \lean{\texttt{TreeAtlas2.no\_identity\_le\_4}, \texttt{TreeAtlas2.min\_identity\_size\_5}}
 A tree $t$ with $t\,x\simeq x$ for every tree $x$; this definition by conversion is T2's. Jay's
 $I=\triangle(\triangle\triangle)(\triangle\triangle)$, with $I\,x=x$ \citep[p.~29]{jaybook}, is one
-and has $5$ nodes. No tree with at most four nodes is an identity. Jay's identity programs
-\citep[p.~95]{jaybook} (Coq \texttt{identity\_programT}) are programs $M$ with $M\,x\red x$ for a
-variable $x$; such a program is an identity in T2's sense, so the bound covers his notion. The Lean
+and has $5$ nodes. No tree with at most four nodes is an identity. Jay's identity programs,
+defined for $SK$-calculus \citep[p.~95]{jaybook} and for trees in Coq
+(\texttt{identity\_programT}), are programs $M$ with $M\,x\red x$ for a variable $x$; such a program is an identity in T2's sense, so the bound covers his notion. The Lean
 theorem does not say that $I$ is the only identity with five nodes. \see{g:t-conv}
 \end{entry}
 
@@ -5035,7 +5070,7 @@ one under reduction, by his Coq lemmas \texttt{t\_red\_preserves\_stems},
 \begin{entry}{g:t-least}{least sizes}{2027-01-01}
 \src{T1, Cor.~4 and Prop.~6; T2, Thm.~1, Fig.~1, Thm.~3, Cor.~5, Prop.~10, Thm.~13 and Thm.~15}
 \lean{\texttt{SFTreeThresholds.tree\_three\_rule\_phase\_table}, \texttt{TreeDynamics.tree\_divergence\_threshold\_11}, \texttt{TreeAtlas.tree\_divergence\_threshold\_11\_SN}, \texttt{TreeAtlas2.stepSF\_divergence\_threshold\_12}, \texttt{SFTreeThresholds.stepLS\_divergence\_threshold\_12}, \texttt{TreeAtlas.tree\_le\_11\_wn\_iff\_sn}, \texttt{TreeAtlas.wn\_not\_sn\_sz14}}
-Theorem (T2, Thm.~1). For each calculus, the greatest size through which every tree is strongly
+Theorem (T2, Thm.~1; the 12-node trees are those of Thms.~13 and~15). For each calculus, the greatest size through which every tree is strongly
 normalizing, and the size of a tree proved not to be:
 \par\smallskip
 {\centering\begin{tabular}{@{}lll@{}}
@@ -5053,13 +5088,25 @@ taken as a hypothesis (T2, Remarks~14 and~17). A tree with at most $11$ nodes ha
 and only if it is strongly normalizing. Some tree with $14$ nodes has a normal form and is not
 strongly normalizing, an existence statement proved with $K\,\triangle\,T_a$, which is Jay's
 $K\,\triangle\,(\omega\,\omega)$ \citep[p.~68]{jaybook} with $T_a$ in place of $\omega\,\omega$;
-sizes $12$ and $13$ are open, so $14$ is not shown least. The question of least sizes is this
-series'; Jay makes no claim about size. \see{g:t-eleven}, \see{g:t-subsystems},
-\see{g:t-self-embed}, \see{g:t-tower}
+sizes $12$ and $13$ are open, so $14$ is not shown least. T1 and T2 did not find, in Jay's book or
+Coq files, the question of least sizes or a statement that relates size to normalization.
+\see{g:t-eleven}, \see{g:t-subsystems}, \see{g:t-self-embed}, \see{g:t-tower}
+\end{entry}
+
+\begin{entry}{g:t-lo}{leftmost, outermost reduction}{2027-01-01}
+\src{T1, \S1 and \S3; T2, \S1, \S7.2 and Remark~19}
+\lean{\texttt{loStep?}, \texttt{TreeDynamics.loStep?\_sound}, \texttt{TreeDynamics.loStep?\_none\_norm}}
+Jay's term \citep[p.~87]{jaybook}. His Corollary~37: a tree with a normal form reaches it by
+leftmost, outermost reduction. He describes head reduction as a restricted form of it. In T1 the
+function \texttt{loStep?} performs one leftmost, outermost step: the root redex if there is one,
+otherwise a step in the left part, otherwise in the right. The module proves that what it returns
+is a step and that where it returns nothing the tree is a program; it need not prove that the
+strategy is right, since a run that stops at a program itself proves that the tree has a normal
+form. \see{g:t-census}, \see{g:t-head-context}, \see{g:t-calculus}
 \end{entry}
 
 \begin{entry}{g:t-node}{node, branch, root, size; natural tree}{2027-01-01}
-\src{T1, \S1, \S2 and \S3; T2, \S2}
+\src{T1, \S1, \S2 and \S3; T2, \S2, \S3.3 and Fig.~3}
 \lean{\texttt{TreeTerm}, \texttt{treeSize}, \texttt{spineLen}, \texttt{enumTrees}, \texttt{TreeDynamics.mem\_enumTrees}}
 The terms $M,N::=\triangle\mid M\,N$ are Jay's natural trees \citep[p.~26]{jaybook}, and the
 reading is his: each $\triangle$ is a node, and applying $M$ to $N$ grafts $N$ as a new branch at the root
@@ -5077,12 +5124,13 @@ lengths are evaluated in Lean, not theorems. \see{g:t-forms}, \see{g:t-calculus}
 Jay's tree without a normal form \citep[pp.~44, 86]{jaybook}: $\omega=\triangle(\triangle I)I$ with
 $I=\triangle(\triangle\triangle)(\triangle\triangle)$, and
 $\omega\,\omega\to I\,\omega\,(I\,\omega)\red\omega\,\omega$. On p.~44 he writes it
-$(D\,I\,I)(D\,I\,I)$, and it is his $\textit{self\_apply}\;\textit{self\_apply}$. His Coq lemmas
+$(D\,I\,I)(D\,I\,I)$, where the letter $\omega$ names another tree, and it is his $\textit{self\_apply}\;\textit{self\_apply}$. His Coq lemmas
 \texttt{omega\_omega\_has\_no\_value} and \texttt{omega\_omega\_doesn't\_halt} prove that it has no
 value and that no reduct of it is a leaf, stem or fork. It has $24$ nodes and $\omega$ has $12$, by
 the papers' count, evaluated in Lean; Jay makes no claim about its size. The Lean theorems named
-here restate his facts and the papers claim none of them; the one statement that T2 did not find
-in his sources is $\mathsf{dev}^{3}(\omega\,\omega)=\omega\,\omega$. By Lean proofs outside the
+here, except \texttt{omega24\_treedev3}, restate his facts and the papers claim none of these; T2
+did not find in his sources the statement of that one,
+$\mathsf{dev}^{3}(\omega\,\omega)=\omega\,\omega$. By Lean proofs outside the
 modules, $\omega\,\omega$ is strongly normalizing in the kernel-free calculus and not in the
 fork-free calculus. \see{g:t-head-cycle}, \see{g:t-persistent}, \see{g:t-eleven}
 \end{entry}
@@ -5110,7 +5158,8 @@ step relation. These are his normalisable, or valuable, and strongly normalisabl
 \citep[p.~81]{jaybook}. With one rule removed a tree with no step need not be a program, since an
 instance of the left side of the removed rule stays: $\triangle\triangle\triangle\triangle$ has no
 step in the kernel-free calculus (a Lean proof outside the module). For those calculi the papers
-therefore speak of programs and of irreducible trees separately. \see{g:t-forms},
+therefore speak of programs and of irreducible trees separately. ``Irreducible'' and ``normal
+form'' are his terms \citep[pp.~80--81]{jaybook}. \see{g:t-forms},
 \see{g:t-subsystems}, \see{g:t-least}
 \end{entry}
 
@@ -5119,8 +5168,8 @@ therefore speak of programs and of irreducible trees separately. \see{g:t-forms}
 \lean{\texttt{TreeAtlas.not\_stepSFSN\_of\_self\_embed}, \texttt{s22}, \texttt{TreeAtlas.s22\_five\_steps\_SF}, \texttt{TreeAtlas.s22\_self\_embed\_SF}, \texttt{TreeAtlas.s22\_not\_SF\_SN}, \texttt{sf12}, \texttt{TreeAtlas2.sf12\_reaches\_s22}}
 Lemma (T2, Lemma~12). If $s$ reduces to $c\,s$ in at least one kernel-free step, for some tree $c$,
 then $s$ is not strongly normalizing in the kernel-free calculus. The pattern is Jay's account of
-his fixpoint, $Y f=f(Y f)=f(f(Y f))=\cdots$ \citep[p.~44]{jaybook}; the word self-embedding is this
-series'. With $A=\triangle\,\mathbf 2\,\mathbf 2$, $B=\triangle A$ and $C=\triangle(K(\triangle B))$,
+his fixpoint, $Y f=f(Y f)=f(f(Y f))=\cdots$ \citep[p.~44]{jaybook}; the word self-embedding is not in his
+book. With $A=\triangle\,\mathbf 2\,\mathbf 2$, $B=\triangle A$ and $C=\triangle(K(\triangle B))$,
 the tree $s=\triangle\,B\,\triangle\,C$ has $22$ nodes and $s\red\triangle\,C\,s$ by five leftmost,
 outermost kernel-free steps. The 16th kernel-free development of the 12-node tree
 $\triangle\,\mathbf 4\,\mathbf 2\,\mathbf 2$ contains $s$, so that tree is not strongly normalizing
@@ -5130,14 +5179,16 @@ there. Whether $22$ is the least size of such an $s$ is open. \see{g:t-least},
 
 \begin{entry}{g:t-status}{status labels (T-series)}{2027-01-01}
 \src{T1, \S7; T2, \S10}
-The four statuses that T1 and T2 give their statements; the labels are this series'. (i) A
+The four statuses that T1 and T2 give their statements. (i) A
 \emph{theorem of the module} (in T2, of the modules) is a theorem of \texttt{lean-ski}, given with
 its Lean name. (ii) A \emph{Lean proof outside the module} is in one of the short Lean files kept
 in the paper's directory \texttt{lean/}, which import the modules and are not part of
 \texttt{lean-ski}. (iii) \emph{Evaluated in Lean} is the value of a named term, such as a count or
 a size. (iv) \emph{By hand} covers the rest, among them every attribution to Jay. All theorems and
 definitions of the modules are in the library's \texttt{\#audit\_clean} gate, which admits only
-\texttt{propext} and \texttt{Quot.sound}. These labels are separate from the status tags of Part~II.
+\texttt{propext} and \texttt{Quot.sound}. The modules are \texttt{Ski/TreeDynamics.lean} for T1,
+and \texttt{Ski/TreeAtlas.lean}, \texttt{Ski/TreeAtlas2.lean} and Part~1 of
+\texttt{Ski/SFTreeThresholds.lean} for T2. These labels are separate from the status tags of Part~II.
 \end{entry}
 
 \begin{entry}{g:t-subsystems}{stem-free, fork-free, kernel-free calculus}{2027-01-01}
@@ -5149,7 +5200,8 @@ the three names are this series'. In the Lean names the two letters are the rule
 unrelated to the $SF$-calculus. Stem-free: every step lowers the number of nodes, so every tree is
 strongly normalizing. Fork-free: reduction is confluent and the images of $S$, $K$, $I$ reduce as
 in the full calculus, but no tree sends the image of $S\,K\,S$ to true and that of $S\,K\,K$ to
-false. Kernel-free: no application reduces to $\triangle$. All three are confluent; the module
+false; true is $K$ and false is $K\,I$ \citep[p.~32]{jaybook}, and the image of a term over $S$,
+$K$, $I$ replaces each by Jay's tree for it. Kernel-free: no application reduces to $\triangle$. All three are confluent; the module
 proves this for the fork-free calculus, and the other two are Lean proofs outside the module. That
 only the stem rule duplicates is Jay's observation \citep[pp.~28, 114]{jaybook}. \see{g:t-rules},
 \see{g:t-program}, \see{g:t-least}
@@ -5159,14 +5211,14 @@ only the stem rule duplicates is Jay's observation \citep[pp.~28, 114]{jaybook}.
 \src{T2, \S7.3, Thm.~15 and Lemma~16}
 \lean{\texttt{H\_ls}, \texttt{F\_ls}, \texttt{base\_ls}, \texttt{SFTreeThresholds.H\_ls\_F\_iter\_step\_plus}, \texttt{SFTreeThresholds.H\_ls\_F\_not\_LS\_SN}, \texttt{ls12\_c}, \texttt{SFTreeThresholds.ls12\_c\_reaches\_tower}}
 The family of trees $H\,(F^{\,n+1}\,b)$ with $H=\triangle\,\mathbf 2\,\mathbf 5$,
-$F\,x=\triangle\,\mathbf 2\,(K\,x)$ and $b=K\,(\triangle\,\mathbf 2\,H)$; the name is this series'.
+$F\,x=\triangle\,\mathbf 2\,(K\,x)$ and $b=K\,(\triangle\,\mathbf 2\,H)$; the name is not in Jay's book.
 Lemma (T2, Lemma~16). In the fork-free calculus
 $H\,(F^{\,n+1}\,b)\red H\,(F^{\,n+2}\,b)\,\bigl(K\,(F^{\,n+2}\,b)\bigr)$ in at least one step, for
 every $n\ge0$; hence no member of the family is strongly normalizing there. The 12th fork-free
 development of the 12-node tree $\triangle\,\mathbf 1\,(\triangle\,\mathbf 1\,\mathbf 0)\,\mathbf 4$
 contains $H\,(F\,b)$, a tree of $32$ nodes. That the fork-free calculus has infinite reductions is
-already in Jay's book, by his $\omega\,\omega$ \citep[pp.~29, 86]{jaybook} and his Theorem~51
-\citep[p.~98]{jaybook}; T2 adds the size at which they begin. \see{g:t-least},
+already in Jay's book, by his $\omega\,\omega$ \citep[pp.~29, 86]{jaybook} and by his Theorem~51
+\citep[p.~98]{jaybook} with T1, Prop.~7(1); T2 adds the size at which they begin. \see{g:t-least},
 \see{g:t-subsystems}, \see{g:t-omega}
 \end{entry}
 
@@ -5178,8 +5230,9 @@ rules, kernel, stem and fork \citep[pp.~27--28]{jaybook}. T1 and T2 concern the 
 of his 2021 book. He proves that reduction is confluent (Theorem~33), that a tree has at most one
 normal form (Corollary~34), and that a tree with a normal form reaches it by leftmost, outermost
 reduction (Corollary~37). In the book triage, the test of whether an argument is a leaf, a stem or
-a fork, is a definable program \citep[Section~5.7, p.~60]{jaybook}; a later variant takes triage
-rules as primitive, and the papers claim nothing about it. \see{g:t-rules}, \see{g:t-node},
+a fork, is a definable program \citep[Section~5.7, p.~60]{jaybook}; T1 mentions a later
+variant with triage rules as primitive, which it knows only from a web summary, and claims nothing
+about it. \see{g:t-rules}, \see{g:t-node},
 \see{g:t-program}
 \end{entry}
 

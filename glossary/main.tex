@@ -4587,13 +4587,13 @@ a term with $y$ at the head. Not the invariant of SI4 (\see{g:si-lastz}). \see{g
 
 \begin{entry}{g:si-hnf-algebra}{algebra deciding head normal forms; its least size}{2026-12-30}
 \src{SI8, \S2}
-\lean{\texttt{HnfIndexS.s\_hnf\_index\_eq\_35}, \texttt{SI5HnfIndex.si\_hnf\_index\_ge\_100}}
+\lean{\texttt{HnfIndexS.s\_hnf\_index\_eq\_35}, \texttt{SI7InfIndex.si\_hnf\_index\_ge\_136}, \texttt{SI7InfIndex.pureS\_under\_SI\_hnf\_index\_ge\_44}}
 A finite set with a binary operation, a value for each combinator and a set of accepting
 elements, such that a term over the given combinators has a head normal form exactly when its
 value is accepting; a deterministic bottom-up tree automaton is one. For $S$ alone the least size
 is $35$, the automaton of Barendregt, Endrullis, Klop and Waldmann (S1 for the upper bound; SI8,
 Thm.~2, for the lower). Over $\{S,I\}$, and over every set containing $S$ and $I$, such an algebra
-has at least $100$ elements (SI8, Thm.~3), and gives at least $43$ different values to terms over $S$ alone (SI8, Thm.~3$'$); whether one exists is open. Over every set of the seven non-erasing combinators that contains $S$, $B$ and $I$ none exists (SI9, Thm.~11; \texttt{LamIFpBohm.no\_finite\_hnf\_algebra\_of\_SBI}). The lower bounds come from
+has at least $136$ elements (SI8, Thm.~3), and gives at least $44$ different values to terms over $S$ alone (SI8, Thm.~3$'$); whether one exists is open. Over every set of the seven non-erasing combinators that contains $S$, $B$ and $I$ none exists (SI9, Thm.~11; \texttt{LamIFpBohm.no\_finite\_hnf\_algebra\_of\_SBI}). The lower bounds come from
 terms that are pairwise separated by contexts. \see{g:si-floor-many}
 \end{entry}
 

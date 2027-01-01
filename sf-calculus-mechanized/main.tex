@@ -1,6 +1,6 @@
 %% The SF-calculus, mechanized.  STANDALONE paper (not in the S- or SI-series), by the user's decision 2026-12-31.
 %% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell.
-%% Source: lean-ski: Ski/SFReify.lean (kiri, #256), Ski/SFConfluence.lean (kiri, #258) and Ski/SFBasis.lean (kiri, #261).
+%% Source: lean-ski master 217b0cb: Ski/SFReify.lean (kiri, #256), Ski/SFConfluence.lean (kiri, #258), Ski/SFBasis.lean (kiri, #261).  Built by skiadj at 217b0cb (2045 jobs).
 %% PAPER -> LEAN (binders read by skiadj; proofs NOT read):
 %%   thm:sfnorm ....... SFReify.sfNorm_iff_normal
 %%   prop:sfdef ....... SFReify.K_sf_steps, I_sf_steps, B_sf_steps, C_sf_steps, W_sf_steps, Theta_sf_steps
@@ -10,7 +10,7 @@
 %%   Theorem 1' ....... SFConfluence.sfsteps_confluent, sfconv_iff_join, sfconv_normal_eq, sfconv_to_normal
 %%   Proposition 5' ... SFConfluence.not_sfconv_true_false, not_sfconv_SKS_SKK, eqSF_eq_true_iff, eqSF_eq_false_iff,
 %%                      quoteSF_conv_inj, diagQuoteSF_spec, evalSF_diagQuoteSF_spec (selfQuoteSF_spec, evalFP_sf_spec in the text)
-%%   Proposition 2' ... (1) SFBasis.single_combinator_SF_complete_steps, single_combinator_SF_complete; (2) eS3_gen, eS3_steps_S, eF3_gen, eF3_steps_F;
+%%   Proposition 2' ... (1) SFBasis.single_combinator_SF_complete_steps, single_combinator_SF_complete; (2) X3_complete, eS3_gen, eS3_steps_S, eF3_gen, eF3_steps_F;
 %%                      (3) pureS_sf_not_complete, pureF_sf_not_complete, FS_not_complete; (4) sf_unique_min_single_basis
 %%   Proposition 3' ... (1) SFBasis.isCompoundSF_atom, isCompoundSF_comp; (2) leftSF_spec, rightSF_spec; (3) sizeSF_spec, sizeSF_sep_SKS_SKK
 %%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
@@ -33,7 +33,7 @@
 \definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{8fd9343}
+\newcommand{\leancommit}{217b0cb}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -218,21 +218,21 @@ of~$t$, so that $\lvert S\,K\,S\rvert=4$ and $\lvert S\,K\,K\rvert=5$, since $K=
 \begin{propositiongen}
 \begin{enumerate}
 \item $S\,F$ is a generator: every term is a reduct of a term built from copies of $S\,F$.
-\item Some term built from copies of $F\,(F\,S)$ reduces to $S$, and another to $F$.
+\item $F\,(F\,S)$ is a generator: every term is a reduct of a term built from copies of $F\,(F\,S)$.
 \item No term built from copies of $S$ alone generates $F$; none built from copies of $F$ alone
   generates $S$; and $F\,S$ does not generate $S$.
 \item A term with at most two leaves is a generator if and only if it is $S\,F$.
 \end{enumerate}
 \textup{((1) \lean{SFBasis.single\_combinator\_SF\_complete\_steps},
-\lean{single\_combinator\_SF\_complete}; (2) \lean{eS3\_gen}, \lean{eS3\_steps\_S}, \lean{eF3\_gen}, \lean{eF3\_steps\_F}; (3)
+\lean{single\_combinator\_SF\_complete}; (2) \lean{X3\_complete}, \lean{eS3\_gen}, \lean{eS3\_steps\_S}, \lean{eF3\_gen}, \lean{eF3\_steps\_F}; (3)
 \lean{pureS\_sf\_not\_complete}, \lean{pureF\_sf\_not\_complete}, \lean{FS\_not\_complete}; (4)
 \lean{sf\_unique\_min\_single\_basis}. The proofs are in Lean only.)}
 \end{propositiongen}
 
 In part~(1) the terms of Lean that reduce to $F$ and to $S$ have $16$ and $66$ leaves, that is,
 $8$ and $33$ copies of $S\,F$; in part~(2) they are $X\,X\,(X\,X)$ and $X\,X\,X\,X\,X$ for
-$X=F\,(F\,S)$. It follows from part~(2), as in part~(1), that $F\,(F\,S)$ is a generator; Lean
-does not state that. Part~(3) covers more than the terms of part~(4): its first two clauses are about every term in which only $S$, or only $F$, occurs. Part~(4) is about terms with at most two leaves. Of the terms with three leaves we know only that $F\,(F\,S)$ is a generator and that, by part~(3), those in $S$ alone or in $F$ alone are not.
+$X=F\,(F\,S)$. Part~(2) follows from those two terms as part~(1) does from its own.
+Part~(3) covers more than the terms of part~(4): its first two clauses are about every term in which only $S$, or only $F$, occurs. Part~(4) is about terms with at most two leaves. Of the terms with three leaves we know only that $F\,(F\,S)$ is a generator and that, by part~(3), those in $S$ alone or in $F$ alone are not.
 
 \begin{propositionparts}
 There are terms $\mathit{isComp}$, $\mathit{car}$, $\mathit{cdr}$ and $\mathit{size}$ such that
@@ -290,7 +290,7 @@ Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
 \section{Verification}\label{sec:verif}
 
 The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
-\lean{master}, in three modules: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions), \lean{Ski/SFConfluence.lean} ($41$ and $7$) and \lean{Ski/SFBasis.lean} ($49$ and $19$), counting inductive types as definitions. The first
+\lean{master}, in three modules: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions), \lean{Ski/SFConfluence.lean} ($41$ and $7$) and \lean{Ski/SFBasis.lean} ($50$ and $19$), counting inductive types as definitions. The first
 module imports nothing else from the repository. Table~\ref{tab:map} maps the statements to them.
 
 \begin{table}[t]
@@ -309,7 +309,7 @@ Thm.~\ref{thm:eq} & \lean{eqSF\_spec} & exact, for an explicit term\\
 Quotation & \lean{astSF}, \lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}, \lean{astSF\_inj} & exact\\
 Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} & exact, for explicit terms\\
 Prop.~5$'$ & \lean{not\_sfconv\_true\_false}, \lean{not\_sfconv\_SKS\_SKK}, \lean{eqSF\_eq\_true\_iff}, \lean{eqSF\_eq\_false\_iff}, \lean{quoteSF\_conv\_inj}, \lean{diagQuoteSF\_spec}, \lean{evalSF\_diagQuoteSF\_spec} & exact, for explicit terms\\
-Prop.~2$'$ & \lean{single\_combinator\_SF\_complete\_steps}, \lean{single\_combinator\_SF\_complete}, \lean{eS3\_gen}, \lean{eS3\_steps\_S}, \lean{eF3\_gen}, \lean{eF3\_steps\_F}, \lean{pureS\_sf\_not\_complete}, \lean{pureF\_sf\_not\_complete}, \lean{FS\_not\_complete}, \lean{sf\_unique\_min\_single\_basis} & exact\\
+Prop.~2$'$ & \lean{single\_combinator\_SF\_complete\_steps}, \lean{single\_combinator\_SF\_complete}, \lean{X3\_complete}, \lean{eS3\_gen}, \lean{eS3\_steps\_S}, \lean{eF3\_gen}, \lean{eF3\_steps\_F}, \lean{pureS\_sf\_not\_complete}, \lean{pureF\_sf\_not\_complete}, \lean{FS\_not\_complete}, \lean{sf\_unique\_min\_single\_basis} & exact\\
 Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\_spec}, \lean{rightSF\_spec}, \lean{sizeSF\_spec}, \lean{sizeSF\_sep\_SKS\_SKK} & exact, for explicit terms\\
 \bottomrule
 \end{tabular}
@@ -329,9 +329,9 @@ Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\
   $\mathsf f$''. (iii) The normal terms of Theorem~\ref{thm:sfnorm} are Lean's inductive
   predicate \lean{SFNorm}, and a compound is Lean's \lean{SFCompound}. (iv) The quotation $\q M$
   is Lean's \lean{astSF}, defined on all terms.
-\item \emph{A comment that says more than the theorems.} Some Lean comments in the first module describe
-  Theorem~\ref{thm:sfquote} as breaking the theorems that no term computes a quotation. That is
-  not a Lean statement, and we do not assert it: see the paragraph on Theorem~\ref{thm:sfquote} in
+\item \emph{A comment that says more than the theorems.} At the first version's commit the Lean comments of the first module described
+  Theorem~\ref{thm:sfquote} as breaking the theorems that no term computes a quotation. That was
+  not a Lean statement, and the comments no longer say it at this commit: see the paragraph on Theorem~\ref{thm:sfquote} in
   Section~\ref{sec:intro}.
 \item \emph{Proofs.} The author who wrote this paper read no proof in any of the three modules. Reviewing sessions read the proofs in \lean{Ski/SFConfluence.lean} and \lean{Ski/SFBasis.lean} and compared the statements of all three modules with the paper.
 \item \emph{Axioms and gate.} Every theorem and definition of the first module is listed in the
@@ -352,7 +352,7 @@ Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\
   none. The Lean comments call $\Theta\,\mathit{quote}$ a self-quoting fixed point; the theorem
   about it is the unfolding printed after Proposition~5$'$, and we claim no more.
 \item \emph{The third module.} Propositions~2$'$ and~3$'$ are in \lean{Ski/SFBasis.lean}
-  ($49$ theorems and $19$ definitions, all in the gate), by the Google Gemini 4 Neon author,
+  ($50$ theorems and $19$ definitions, all in the gate), by the Google Gemini 4 Neon author,
   added after the second version of this paper; it imports the second module. ``Built by
   application from copies of $X$'' is Lean's inductive predicate \lean{SFGen X}, and
   ``generates'' is stated with \lean{SFConv}; part~(1) of Proposition~2$'$ is also stated with
@@ -360,7 +360,7 @@ Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\
   \lean{PureF\_sf}. The number of leaves is \lean{sfSize}, and $f^n\,x$ is \lean{iterApp}. The
   terms are \lean{isCompoundSF}, \lean{leftSF}, \lean{rightSF} and \lean{sizeSF}, which has $200$
   leaves and which we do not print. The Claude Fable author read the statements of this module,
-  not its proofs, built the package with it, and printed the axioms of seventeen of its
+  not its proofs, built the package with it, and printed the axioms of twenty of its
   theorems, among them every one cited here: \lean{sf\_unique\_min\_single\_basis} uses
   \lean{propext} and \lean{Quot.sound}; the three theorems of Proposition~2$'$(3),
   \lean{sizeSF\_spec} and \lean{sizeSF\_sep\_SKS\_SKK} use \lean{propext} only; the others use no

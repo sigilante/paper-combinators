@@ -9,7 +9,7 @@
 %%   prop:sks ......... SFReify.SKS_sf_ext, I_sf_steps, discSKS_sep
 %%   thm:eq ........... SFReify.eqSF_spec
 %%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
-%%   thm:sfquote ...... SFReify.quoteSF_spec, evalSF_spec, evalSF_quoteSF_roundtrip
+%%   thm:sfquote ...... SFReify.quoteSF_spec, evalSF_spec, evalSF_quoteSF_roundtrip; remark after it: sf_no_quote_all (root namespace, Ski/QuoteTwo.lean)
 %%   Proposition 5' ... SFConfluence.not_sfconv_true_false, not_sfconv_SKS_SKK, eqSF_eq_true_iff, eqSF_eq_false_iff,
 %%                      quoteSF_conv_inj, diagQuoteSF_spec, evalSF_diagQuoteSF_spec (selfQuoteSF_spec, evalFP_sf_spec in the text)
 %%   Proposition 2' ... (1) SFBasis.single_combinator_SF_complete_steps, single_combinator_SF_complete; (2) X3_complete, eS3_gen, eS3_steps_S, eF3_gen, eF3_steps_F;
@@ -78,19 +78,19 @@ Structural Equality, Quotation and an Unquoter}
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-The $SF$-calculus of Jay and Given-Wilson has two combinators: $S$, and a combinator $F$ that
+The $SF$-calculus of Jay and Given-Wilson adds to $S$ a combinator $F$ that
 tests whether its first argument is an atom or a compound and returns a compound's parts.
 We report Lean~4 proofs. The calculus, its confluence and normal terms, $K$ and $I$, the
-separation of $S\,K\,S$ from $S\,K\,K$, the compound test and projections, the equality of
-normal terms and, up to conversion, a quoting term and an unquoter are theirs; Jay's Coq
+separation of $S\,K\,S$ from $S\,K\,K$, the compound test and projections and the equality of
+normal terms are theirs, and their Theorem~4.4 gives, up to conversion, a quoting term and an unquoter; Jay's Coq
 developments prove confluence, the normal terms and that equality. The Lean development covers
-these, with an explicit quoting term and unquoter, and the one-term generator $S\,F$, which we
+these, with explicit quoting and unquoting terms, and the one-term generator $S\,F$, which we
 did not find there; it proves that no term over $S$, $K$, $I$ factorizes (the second half of
-their Theorem~3.2, there for $S$ and $K$). Every term with at most seven leaves is strongly
+their Theorem~3.2, there for $S$ and $K$). Every term with up to seven leaves is strongly
 normalizing, except two known terms in $S$ alone without normal forms; an eight-leaf term
 containing $F$ has no normal form although strongly normalizing under the $S$ rule alone,
-and no smaller term has both properties. By our reading, those sources state nothing of this
-kind beyond their $\Omega$ and $F\,\Omega\,F\,F$. The only axioms are propositional
+and no smaller term has both properties. By our reading, those sources state nothing like this
+beyond their $\Omega$ and $F\,\Omega\,F\,F$. The only axioms are propositional
 extensionality and quotient soundness.
 \end{abstract}
 
@@ -118,15 +118,15 @@ $SF$-calculus ``can G\"odelise its own closed normal forms'' (p.~135). Its Theor
 that the normal model of computability for the $SF$-calculus is equivalent to the recursive
 model; the proof describes the recoding of $SF$-combinators, through G\"odel numbers and Church
 numerals, by a pattern-matching function represented by an $SF$-combinator, and says that the
-recodings are computably invertible, and Figure~A.3 is captioned ``Recoding is $SF$-definable''
+recodings are computably invertible, and Figure~A.3 is captioned ``Recoding is $SF$-definable but not $\lambda$-definable''
 (p.~148). In Chapter~11 Jay says that the $SF$-calculus is program-complete, ``since the
 translation from programs to natural trees can be defined by pattern-matching'', where
 program-completeness asks for ``an invertible function from programs to binary natural trees''
-(p.~125). So a quotation of closed normal forms, and its inverse, are stated there, for other
-encodings. The appendix also says that the approach supports ``typed self-interpreters'',
+(p.~125). So a quotation of closed normal forms is stated there to be definable in the calculus and to have a computable inverse, for other encodings; that a term computes the inverse is not said in those words.
+The appendix also says that the approach supports ``typed self-interpreters'',
 citing Jay and Palsberg~\citep{jaypalsberg}, and that in the $\lambda SF$-calculus of~\citep{jaylsf}
 ``G\"odelisation of arbitrary closed normal forms, including $\lambda$-abstractions, is
-definable within the calculus'' (p.~148). We have read neither paper; either may have explicit
+definable within the calculus'' (p.~148). By the account in~\citep{davis-si}, Jay and Palsberg build a typed self-interpreter in a combinatory calculus with a factorisation operator, and distinguish self-recognisers, which recover a term from its representation, from self-enactors, which execute it. A self-recogniser is an unquoter in the sense used here. Jay also has a paper on self-quotation in a typed, intensional $\lambda$-calculus~\citep{jay2017}, which~\citep{davis-si} cites with~\citep{jaylsf}. We did not consult these three papers for this one, and they may have explicit
 terms of this kind. What Theorem~\ref{thm:sfquote} adds is explicit terms for the encoding
 $\q{\cdot}$, with reductions proved in Lean; we make no claim that such terms are absent from the
 literature.
@@ -134,7 +134,7 @@ literature.
 \textbf{An earlier mechanization.} Jay has a Coq development of the $SF$-calculus~\citep{jaysfcoq},
 dated 2015 in its file headers and published as a repository in 2017. We read the statements of
 the theorems named below and the definitions they use, and of its proofs only that of
-confluence; we compiled nothing. Section~\ref{sec:verif} says which files.
+confluence, apart from those in \texttt{SF\_Eval.v}; we compiled nothing. Section~\ref{sec:verif} says which files.
 Its terms have variables as well as $S$ and $F$; its compounds and its three rules are those of
 Section~\ref{sec:sf}. Apart from confluence and the normal terms, its statements are for the
 closure of a parallel reduction, which it proves has the same reductions as the one-step
@@ -219,7 +219,7 @@ variables, send a step to a reduction, and send a program to a term that reduces
 repository has a quotation and a term that quotes every program (\texttt{meta\_quote},
 \texttt{quote\_red}), an evaluator that acts on quotations (\texttt{rb\_eval\_iff\_rb}) and
 self-evaluators that act on programs (\texttt{branch\_first\_eval\_iff\_bf},
-\texttt{root\_first\_eval\_iff\_rf}). We found no such term there for the $SF$-calculus, and no
+\texttt{root\_first\_eval\_iff\_rf}). We found no such term for the $SF$-calculus in its Coq files, and no
 one-term generator of it. In
 \texttt{Incompleteness\_of\_Combinatory\_Logic.v}, for the calculus of $S$ and $K$ with
 variables, it proves that no term separates any two closed normal terms that both act as the
@@ -230,15 +230,15 @@ common reduct and the normalizability of programs (\texttt{no\_translation\_tree
 The first of these covers every pair of closed normal identities, but only results that select
 the first or the second of two variables, as $K$ and $K\,I$ do; Theorem~\ref{thm:noski}(1)
 below is about $S\,K\,S$ against $S\,K\,K$ and against $I$, for any two results with different
-$\beta$-normal forms. The second and the third this paper does not state. So
+$\beta$-normal forms. A comment in that file says ``Combinatory logic cannot distinguish SKS and SKK'', and the book names ``the separator of SKK and SKS'' among the functions not definable in combinatory logic (p.~99). The second and the third this paper does not state. So
 Theorem~\ref{thm:noski}(1) comes after a mechanized result of his of the same kind, in a
 calculus without the constant $I$. The book states that $F$ is not definable from $S$ and $K$
 (pp.~115, 148), with the remark that $S\,K\,K$ and $S\,K\,(K\,I)$, which combinators cannot
 distinguish, ``are easily separated by \emph{right}'' (p.~115); its Appendix~A says of
 $S\,K\,K$ and $S\,K\,S$ that no $SK$-combinator distinguishes them, by the translation to the
 $\lambda$-calculus (p.~143), and the proof of its Theorem~49 uses the same pair (p.~97). So
-parts~(1) to~(3) of Theorem~\ref{thm:noski} are stated in the book or close to statements
-there. In the Coq files we found no statement of parts~(2) to~(4), and in neither the book nor
+parts~(1) and~(3) of Theorem~\ref{thm:noski} are stated in the book for $S$ and $K$, and part~(2) is close to its remark on \emph{right}.
+In the Coq files we found no statement of parts~(2) to~(4), and in neither the book nor
 the files a statement of part~(4).
 
 \textbf{Small terms.} Section~\ref{sec:small} asks which small terms have a normal form, with
@@ -720,7 +720,7 @@ states the lemma for trees (its Lemma~2). In~\citep{jaysfcoq}
 the function \texttt{status} of \texttt{SF\_Normal.v} follows the same path through a term:
 into the function part and, at $F\,M\,y\,z$, into $M$. The evaluator \texttt{eval0} of
 \texttt{SF\_Eval.v}, proved there to be a reduction (\texttt{eval0\_from\_SF}), works at these
-positions: in the function part and in the first argument of $F$. Jay and Given-Wilson define
+positions: in the function part and in the first argument of $F$, also when $F$ has fewer than three arguments; one pass may contract several redexes. Jay and Given-Wilson define
 head normal forms for the $SF$-calculus (Section~5, p.~10) and compute factorization ``by
 leftmost reduction of its first argument to a partially applied operator'' (proof of Lemma~3.1,
 p.~7). We found no head-reduction relation for $SF$-terms defined in these sources, and no
@@ -879,7 +879,7 @@ not used here. The first module imports nothing else from the repository; the fo
 imports \lean{Ski/QuoteTwo.lean} and \lean{Ski/Conv.lean}, and its proofs use the confluence
 theorems for $S$, $K$, $I$ and for the $\lambda$-calculus proved elsewhere in the repository;
 the proofs of Section~\ref{sec:small} use \lean{Ski/HnfS.lean}, which holds the table
-of~\citep{s1}.
+of~\citep{s1}. One theorem, \lean{sf\_no\_quote\_all}, is cited from \lean{Ski/QuoteTwo.lean}; it is in the gate too.
 
 Every theorem and definition of the seven files ($109$, $48$, $69$, $25$, $116$, $82$ and $40$
 names, the last three counting all parts) is in the library's \texttt{\#audit\_clean} gate,
@@ -979,11 +979,11 @@ terms printed from Lean and checked against that printout.
 authors' university repository, which may differ from the journal's; page numbers are those of
 that copy. The attributions to its Theorems~2.3, 3.2, 4.2, 4.3 and~4.4, its Lemmas~3.1, 4.1
 and~8.1 and its Sections~5 and~6 are from that reading, and each quotation and page number
-printed here is checked against that text, on pp.~2, 7, 10, 12, 13 and~16. The rules and
+printed here is checked against that text, on pp.~2, 7, 8, 10, 12, 13 and~16. The rules and
 factorable forms of its Section~4 were compared with \lean{SFStep}, \lean{SFAtom} and
 \lean{SFCompound}: they agree. We also searched the text by keyword: basis, single, size,
 normalis-, terminat-, strongly, diverg-, infinite, loop, smallest, minimal, duplicat-, head,
-leftmost. Its statements about normalization are in Section~3 (pp.~7--8), Section~5,
+leftmost. Its statements about normalization are mainly in Section~3 (pp.~7--8), Section~5,
 Section~6 (pp.~12--13) and the proof of Lemma~8.1, where a calculus with $S$ as its only
 operator and the added rule $S\to S$ has no normal forms.
 
@@ -996,14 +996,14 @@ statements in \texttt{SF\_Terms.v}, \texttt{SF\_reduction.v}, \texttt{SF\_Normal
 \texttt{Star.v}, \texttt{Extensions.v}, \texttt{SF\_arithmetic.v} and \texttt{Substituting.v},
 with the definitions they use; and the names of the theorems in its other files. This is of
 the repository's seventeen Coq files as it stood at its last change of 2017-03-31; two of them
-import modules that the repository does not contain. The only proofs read are those leading to
+import modules that the repository does not contain. The only proofs read, apart from those in \texttt{SF\_Eval.v}, are those leading to
 \texttt{diamond\_sf\_seqred}. That its term \texttt{size} counts leaves is our reading of its
 definition, not a lemma there: by that definition it gives $K$ at an atom, and we did not work
 out its value on larger terms or compare it with his numerals. Of~\citep{jaytreecoq} we read
 all statements and definitions of its files on the $SF$-calculus and on $S$ and $K$, and the
 names of the statements in the other seven; its repository is not the older one named
 \texttt{Tree-calculus} below. Of the book~\citep{jaybook} we read Chapter~10 (pp.~113--121)
-and pp.~68, 81, 87, 97, 125, 129, 131, 135, 143 and 147--148, and located every occurrence of
+and pp.~68, 81, 87, 96, 97, 99, 125, 129, 131, 135, 143 and 147--148, and located every occurrence of
 ``SF-calculus'' in its text; each quotation and page number printed here is checked against
 that text.
 
@@ -1028,8 +1028,7 @@ account that holds~\citep{jaysfcoq} lists repositories named \texttt{lambdaSF},
 \texttt{Tree-calculus} and \texttt{typed-lambdaFactor}; we read only their file names, among
 which are \texttt{Self\_Interpretation.v} and \texttt{Unstar.v}. Two web searches for a
 one-term generator of the $SF$-calculus, of which we read only the result summaries, found
-none. We have not read the papers of Jay and Palsberg~\citep{jaypalsberg} and of Jay on the
-$\lambda SF$-calculus~\citep{jaylsf}; both are cited from the bibliography of the book.
+none. We did not consult for this paper the papers of Jay and Palsberg~\citep{jaypalsberg} and of Jay~\citep{jaylsf,jay2017}; they are cited as the book and~\citep{davis-si} describe them.
 
 \textbf{Facts stated without a reference.} Four: that a term in $S$ alone with a normal form is
 strongly normalizing, because the $S$ rule erases nothing; the fact about orthogonal rewriting

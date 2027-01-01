@@ -1,4 +1,4 @@
-%% Fig. 4: the census.  Bar heights are 0.9*log10(count)+0.25 cm.
+%% Figure fig:census: the census.  Bar heights are 0.9*log10(count)+0.25 units.
 \begin{tikzpicture}[x=0.92cm,y=0.7cm]
 \draw (0.4,0)--(11.7,0);
 \draw (0.4,0)--(0.4,4.5);
@@ -19,7 +19,8 @@
 \node[below,font=\footnotesize] at (11,0) {11};
 \node[font=\footnotesize] at (6,-0.75) {number of nodes};
 \node[font=\footnotesize,rotate=90] at (-1.15,2.2) {trees (logarithmic scale)};
-%% legend
+%% legend, on a white ground so that no gridline runs through it
+\fill[white] (0.75,3.22) rectangle (6.55,4.62);
 \draw[fill=black!55] (0.9,4.25) rectangle (1.25,4.5); \node[right,font=\footnotesize] at (1.3,4.375) {all strongly normalizing};
 \draw[fill=black!20] (0.9,3.8) rectangle (1.25,4.05); \node[right,font=\footnotesize] at (1.3,3.925) {all have a normal form};
 \draw[pattern=north east lines] (0.9,3.35) rectangle (1.25,3.6); \node[right,font=\footnotesize] at (1.3,3.475) {at least one has no normal form};

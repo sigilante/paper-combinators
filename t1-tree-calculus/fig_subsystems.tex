@@ -1,4 +1,4 @@
-%% Fig. 5: the three two-rule subsystems.  A vertex is a rule; an edge is the subsystem that keeps its two ends.
+%% Figure fig:sub: the three two-rule subsystems.  A vertex is a rule; an edge is the subsystem that keeps its two ends.
 \begin{tikzpicture}[x=1cm,y=1cm,
   rl/.style={circle,draw,minimum size=0.78cm,inner sep=0pt,font=\small},
   tx/.style={font=\footnotesize,align=left,inner sep=3pt}]
@@ -7,17 +7,18 @@
 \node[rl] (F) at (1.35,0) {$F$};
 \draw[thick] (K)--(S) (K)--(F) (S)--(F);
 \node[tx,anchor=east,text width=4.55cm] at (-1.05,1.45) {%
-  \textbf{$(K,S)$-calculus} (\texttt{StepLS})\\
+  \textbf{fork-free calculus} (\texttt{StepLS})\\
   proved: confluent; the images of $S$, $K$, $I$ and $\Theta$ reduce as before;
   no tree sends the image of $S\,K\,S$ to true and that of $S\,K\,K$ to false\\
   open: other pairs of trees};
-\node[tx,anchor=west,text width=4.3cm] at (1.05,1.45) {%
-  \textbf{$(K,F)$-calculus} (\texttt{StepLF})\\
+\node[tx,anchor=west,text width=4.4cm] at (1.1,1.75) {%
+  \textbf{stem-free calculus} (\texttt{StepLF})\\
   proved: every step removes nodes; every tree is strongly normalizing\\
-  open: confluence};
-\node[tx,anchor=north,text width=9.2cm,align=center] at (0,-0.5) {%
-  \textbf{$(S,F)$-calculus} (\texttt{StepSF})\\
+  confluence: standard;\\ not in the module};
+\node[tx,anchor=north,text width=9.6cm,align=center] at (0,-0.5) {%
+  \textbf{kernel-free calculus} (\texttt{StepSF})\\
   proved: an application never reduces to $\triangle$; so no tree $I$ has $I\,\triangle\red\triangle$,
   and no tree $K$ has $K\,\triangle\,y\red\triangle$ for all $y$\\
-  open: confluence; whether some tree has no normal form};
+  confluence: standard; not in the module\\
+  infinite reductions: not in the module};
 \end{tikzpicture}

@@ -1,4 +1,4 @@
-%% Fig. 2: the 11-node tree N(NN)(N(NN)N)(N(N(NN))) and the 15-node tree a a a, a = N(N(N(NN))).
+%% Figure fig:tree: the 11-node tree N(NN)(N(NN)N)(N(N(NN))) and the 15-node tree c c c, c = N(N(N(NN))).
 \begin{tikzpicture}[x=0.95cm,y=0.5cm,line cap=round]
 %% left: root with three branches
 \node[nd] (r) at (0,0) {};
@@ -12,13 +12,13 @@
 \node at (0,-6.0) {\small $T_{11}$, 11 nodes};
 \node at (3.3,-2) {$\twoheadrightarrow$};
 \node at (3.3,-2.8) {\small two steps of $(S)$};
-%% right: a a a = N z a a, z a chain of 4, a a chain of 5
+%% right: c c c = N z c c, z a chain of 4, c a chain of 5
 \begin{scope}[xshift=6.3cm]
 \node[nd] (r) at (0,0) {};
 \foreach \x/\len/\nm in {-1.2/4/z,0/5/p,1.2/5/q} {
   \foreach \k in {1,...,\len} { \node[nd] (\nm\k) at (\x,-\k) {}; }
 }
 \draw (r)--(z1)--(z2)--(z3)--(z4) (r)--(p1)--(p2)--(p3)--(p4)--(p5) (r)--(q1)--(q2)--(q3)--(q4)--(q5);
-\node at (0,-6.0) {\small $a\,a\,a$, 15 nodes};
+\node at (0,-6.0) {\small $c\,c\,c$, 15 nodes};
 \end{scope}
 \end{tikzpicture}

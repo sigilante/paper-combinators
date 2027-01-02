@@ -233,8 +233,8 @@ likewise for root, root-and-branch and root-first evaluation (Theorems~42--44)
 that a tree with a normal form reaches it by leftmost, outermost reduction (Corollary~37)
 \citep[pp.~85, 87]{jaybook}.
 \item \emph{A tree with no normal form}: $\omega\,\omega$ with $\omega=\N(\N I)I$
-\citep[p.~86]{jaybook}. Our programs use it where they must have no normal form: in successor
-and primitive recursion at the empty list, and on finding a fork where a numeral is expected.
+\citep[p.~86]{jaybook}. Our programs use it in three places: in successor and in
+primitive recursion at the empty list, and on finding a fork where a numeral is expected.
 \end{itemize}
 
 \textbf{What is Jay and Vergara's.} Theorem~77 and its proof; the notions of simulation,
@@ -590,8 +590,8 @@ Part~\textup{(2)} of Theorem~\ref{thm:main} holds.
 \end{corollary}
 
 This is \lean{sim\_numbers}, which names the program: \lean{curProg}~$(k{+}1)$~$f$. A tree
-$c_{k+1}$ takes $k+1$ arguments one at a time and hands them to $\widehat f$ as a list
-(\lean{curT\_steps}). To have a program, the module wraps $c_{k+1}\,\widehat f$ in Jay's
+$\mathit{cur}_{k+1}$ takes $k+1$ arguments one at a time and hands them to $\widehat f$ as a list
+(\lean{curT\_steps}). To have a program, the module wraps $\mathit{cur}_{k+1}\,\widehat f$ in Jay's
 bracket abstraction: for any tree $t$, the abstraction $[z](t\,z)$ is a program that
 reduces to $t\,z$ when applied to $z$ (\lean{prog\_norm}, \lean{prog\_steps}). The Lean
 definition is his \citep[p.~41]{jaybook} clause by clause, $[z]\N=K\,\N$ and

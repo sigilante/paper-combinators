@@ -4898,7 +4898,7 @@ Jay's bracket abstraction \citep[p.~41]{jaybook}. T3 uses it to have a program w
 one: for any tree $t$, the abstraction $[z](t\,z)$ is a program that reduces to $t\,z$ when applied
 to $z$. The Lean definition is his clause by clause, $[z]\triangle=K\,\triangle$ and
 $[z](u\,v)=d\{[z]v\}([z]u)$ with his $d\{x\}=\triangle(\triangle x)$, so that
-$[z](t\,z)=d\{I\}([z]t)$ (a Lean proof outside the modules, by unfolding). The fact is his remark
+$[z](t\,z)=d\{I\}([z]t)$ (a Lean proof outside the modules, by unfolding). That such an abstraction is always a program is his remark
 that $W M N$ ``is not the same as $[z]M N z$ since the latter is always a program, even if $M$ is
 not'' \citep[p.~45]{jaybook}. Applying the abstraction consumes one argument, which is why T3,
 Cor.~6 needs at least one. The programs of T3, Cor.~6 and Thm.~8 are such abstractions.
@@ -4931,8 +4931,8 @@ it is needed. Of \texttt{snPerp} only soundness is proved. A run that exhausts i
 nothing. \see{g:t-erased}, \see{g:t-lo}, \see{g:t-eleven}, \see{g:t-node}
 \end{entry}
 
-\begin{entry}{g:t-chain}{chain $\mathbf{k}=\triangle^{k}\triangle$}{2027-01-01}
-\src{T2, \S2; T1, \S4.2}
+\begin{entry}{g:t-chain}{chain $\mathbf{k}=\triangle^{k}\triangle$}{2027-01-02}
+\src{T2, \S2; T1, \S4.2; T3, \S1 and \S2}
 A tree of $k+1$ nodes in which each node but the last has one branch: $\mathbf 0=\triangle$,
 $\mathbf 1=\triangle\triangle=K$, $\mathbf 2=\triangle(\triangle\triangle)$, and
 $\mathbf{k{+}1}=\triangle\,\mathbf k$. The chains are Jay's: he writes $M^{k}(N)$ for $M$ applied
@@ -5038,12 +5038,12 @@ nothing of its completeness. \see{g:t-head-context}, \see{g:t-branch-first}, \se
 \begin{entry}{g:t-evaluator}{evaluator on numbers $\mathit{ev}$; development on numbers}{2027-01-02}
 \src{T3, \S5.1, \S5.2, Prop.~10, Thm.~11 and Fig.~6}
 \lean{\texttt{evalTreeMu}, \texttt{TreeReductionMuRec.evalTreeMu\_iff\_exists}, \texttt{TreeReductionMuRec.evalTreeMu\_iff}, \texttt{TreeProgramsNumbers.evalTreeMu\_defined\_iff}, \texttt{TreeReductionMuRec.isNormMu\_spec}, \texttt{TreeReductionMuRec.treedevMu\_spec}, \texttt{TreeReductionMuRec.treedevIterMu\_spec}, \texttt{TreeProgramsNumbers.mus\_eval}}
-The $\mu$-recursive term $\mathit{ev}$ that searches for the least $N$ with
-$\mathit{isp}(\delta^{*}(N,n))=0$ and returns $\delta^{*}(N,n)$ for it; it contains one
+The $\mu$-recursive term $\mathit{ev}$ that searches for the least $m$ with
+$\mathit{isp}(\delta^{*}(m,n))=0$ and returns $\delta^{*}(m,n)$ for that $m$; it contains one
 $\mathsf{mu}$. Here $\mathit{isp}$, $\delta$ and $\delta^{*}$ are terms without $\mathsf{mu}$ such
-that, for every tree $t$, every number $N$ and every list $xs$: $\mathit{isp}(\#t,xs)$ is $0$ if
+that, for every tree $t$, every number $m$ and every list $xs$: $\mathit{isp}(\#t,xs)$ is $0$ if
 $t$ is a program and $1$ if it is not, $\delta(\#t,xs)=\#\mathsf{dev}\,t$, and
-$\delta^{*}(N,\#t,xs)=\#\mathsf{dev}^{N}t$ (T3, Prop.~10). T3 says ``without $\mathsf{mu}$'' and
+$\delta^{*}(m,\#t,xs)=\#\mathsf{dev}^{m}t$ (T3, Prop.~10). T3 says ``without $\mathsf{mu}$'' and
 not ``primitive recursive'', since the modules have no definition of the primitive recursive
 functions. Theorem (T3, Thm.~11). For every tree $t$: for every number $v$, $\mathit{ev}(\#t)=v$ if
 and only if $t$ reduces to a program $M$ with $\#M=v$; for every program $M$,
@@ -5051,7 +5051,7 @@ $\mathit{ev}(\#t)=\#M$ if and only if $t\simeq M$; and $\mathit{ev}$ has a value
 only if $t$ has a normal form. The search counts developments, not steps. Jay has the counterpart
 inside the calculus, his program \textit{rb} with his Theorem~43 \citep[p.~90]{jaybook}; T3 did
 not find in his sources a function on numbers that evaluates trees, or a complete development.
-With the Scott--Curry theorem of T2 (\texttt{tree\_wn\_murec\_undecidable}), the set of numbers of
+With the Scott--Curry theorem of T2 (\texttt{TreeRepresentability.tree\_wn\_murec\_undecidable}), the set of numbers of
 trees with a normal form is the domain of a $\mu$-recursive term, and no $\mu$-recursive term
 decides it; T3 says that no algorithm decides it only under the Church--Turing thesis.
 \see{g:t-dev}, \see{g:t-numbering}, \see{g:t-trees-numbers}, \see{g:t-murec}
@@ -5074,7 +5074,7 @@ calculus too'' \citep[p.~48]{jaybook}, and ``all of the $\mu$-recursive
 functions can be represented by extensional programs in tree calculus''
 \citep[p.~97]{jaybook}; in Coq, \texttt{rf\_to\_tree} and
 \texttt{rf\_to\_tree\_preserves\_eval}~\citep{jaytreecoq}. For one function without values he has
-both halves (Exercise~6 of his Chapter~4, \citep[p.~51]{jaybook}; Coq \texttt{mu\_succ\_program});
+both facts, that its tree is a program and that it fails to halt on every input (Exercise~6 of his Chapter~4, \citep[p.~51]{jaybook}; Coq \texttt{mu\_succ\_program});
 T3 did not find in his book or Coq files a general statement of what a tree that represents a
 $\mu$-recursive function does where the function has no value. Here ``$\mu$-recursive'' is the
 library's definition. \see{g:t-strict}, \see{g:t-force}, \see{g:t-murec}, \see{g:t-numeral},
@@ -5102,12 +5102,11 @@ itself. \see{g:t-evaluator}, \see{g:t-trees-numbers}, \see{g:t-strict}, \see{g:t
 \begin{entry}{g:t-fixpoint}{fixed-point tree $Y'\{s\}$}{2027-01-02}
 \src{T3, \S1 and \S3.2}
 \lean{\texttt{Y2\_norm}, \texttt{TreeTheorem77.Y2\_norm\_norm}, \texttt{TreeTheorem77.Y2\_norm\_steps}}
-The tree with which the module of T3 has recursion in a program: $Y'\{s\}$ is a program whenever
+The tree with which the compiler's module has recursion in a program: $Y'\{s\}$ is a program whenever
 $s$ is, and $Y'\{s\}\,z\red s\,(Y'\{s\})\,z$. This is the law of Jay's $Z$,
 ``$Z\{f\}x=f\,Z\{f\}\,x$'', and not that of his $Y_2$, which is $Y_2fx=fx(Y_2f)$
-\citep[pp.~46--47]{jaybook}; the Lean name, \texttt{Y2\_norm}, refers to $Y_2$, and the law is that
-of $Z$. The tree is built from his $\mathit{wait}\{x,y\}=d\{I\}(d\{K y\}(K x))$
-\citep[p.~45]{jaybook}: it is $\mathit{wait}\{u,u\}$ with $u=d\{m\}(K s)$ for a fixed program $m$
+\citep[pp.~46--47]{jaybook}. The tree is built from his $\mathit{wait}\{x,y\}=d\{I\}(d\{K y\}(K x))$
+\citep[p.~45]{jaybook}: it is $\mathit{wait}\{u,u\}$ with $u=d\{q\}(K s)$ for a fixed program $q$
 (a Lean proof outside the modules, by unfolding), where his $Z\{f\}$ is
 $\mathit{wait}\{\mathit{self\_apply},\dots\}$. In T3's words, the device is his, in a variant.
 Forcing, primitive recursion and minimization use it. \see{g:t-force}, \see{g:t-strict},
@@ -5119,11 +5118,11 @@ Forcing, primitive recursion and minimization use it. \see{g:t-force}, \see{g:t-
 \lean{\texttt{forceChain}, \texttt{TreeTheorem77.forceChain\_norm}, \texttt{TreeTheorem77.forceChain\_spec}, \texttt{TreeTheorem77.forceChain\_conv\_norm\_inv}, \texttt{TreeTheorem77.forceChain\_treedevN\_inv}}
 The program with which the strict compiler makes a tree wait for a value; T3 writes it
 $\mathsf{force}$. Lemma (T3, Lemma~5). $\mathsf{force}$ is a program; for every number $n$ and tree
-$k$, $\mathsf{force}\,\underline{n}\,k\red k\,\underline{n}$; conversely, for all trees $x$ and $k$
-and every program $M$, if $\mathsf{force}\,x\,k\simeq M$, then $x\simeq\underline{n}$ and
-$k\,\underline{n}\simeq M$ for some number $n$. It inspects its first argument one node at a time:
-on a leaf it gives $k\,\triangle$, on a stem $\triangle\,m$ it calls itself on $m$ with the
-continuation $z\mapsto k\,(\triangle\,z)$, and on a fork it runs a test that reduces to
+$c$, $\mathsf{force}\,\underline{n}\,c\red c\,\underline{n}$; conversely, for all trees $x$ and $c$
+and every program $M$, if $\mathsf{force}\,x\,c\simeq M$, then $x\simeq\underline{n}$ and
+$c\,\underline{n}\simeq M$ for some number $n$. It inspects its first argument one node at a time:
+on a leaf it gives $c\,\triangle$, on a stem $\triangle\,y$ it calls itself on $y$ with the
+continuation $z\mapsto c\,(\triangle\,z)$, and on a fork it runs a test that reduces to
 $\omega\,\omega$; the first two cases are read by hand. T3 compares it with Jay's \textit{eager},
 which ``will force the evaluation of branches before the root'' \citep[p.~66]{jaybook}: in his
 terms $\mathsf{force}$ is an \textit{eager} that goes all the way down a chain, where his
@@ -5215,8 +5214,8 @@ are programs $a$ and $b$ such that for every program $p$: $a\,p\red\underline{\#
 $b\,\underline{\#p}\red p$ and $b\,(a\,p)\red p$. T3 reads ``invertible'' as follows: the function
 $p\mapsto\#p$ on programs is computed by a program, and a program is a left inverse of it on the
 numerals of numbers of programs. On the other numerals $b\,\underline{n}$ still reduces to the tree
-numbered $n$, which is not a program and may have no normal form; if it has one, the round trip
-does not return $n$: $b\,\underline{4}\red\triangle\triangle\triangle\triangle\to\triangle$, whose
+numbered $n$, which is not a program and may have no normal form; if that tree has a normal form, the round trip
+does not return $n$. For example, $b\,\underline{4}\red\triangle\triangle\triangle\triangle\to\triangle$, whose
 number is $0$ (Lean proofs outside the modules). The programs have $112{,}640$ and $130{,}900$
 nodes (evaluated in Lean). T3 did not find in his book or Coq files a tree that computes such a
 function, or a proof about one; he prints the numeral of one program, in another encoding
@@ -5380,12 +5379,12 @@ lengths are evaluated in Lean, not theorems. \see{g:t-forms}, \see{g:t-calculus}
 
 \begin{entry}{g:t-numbering}{numbering $\#$; number of a tree}{2027-01-02}
 \src{T3, \S1, \S2, Prop.~2 and Fig.~2}
-\lean{\texttt{encTree}, \texttt{decTree}, \texttt{TreeTheorem77.encTree\_decTree}, \texttt{TreeTheorem77.decTree\_encTree}, \texttt{encTree\_inj}, \texttt{TreeReductionMuRec.encTree\_four\_not\_program}, \texttt{TreeReductionMuRec.encTree\_scottT\_eq}}
+\lean{\texttt{encTree}, \texttt{decTree}, \texttt{TreeTheorem77.encTree\_decTree}, \texttt{TreeTheorem77.decTree\_encTree}, \texttt{TreeRepresentability.encTree\_inj}, \texttt{TreeReductionMuRec.encTree\_four\_not\_program}, \texttt{TreeReductionMuRec.encTree\_scottT\_eq}}
 The function $\#$ from trees to numbers with $\#\triangle=0$ and
 $\#(M\,N)=2^{\#M}\,(2\,\#N+1)$. Its inverse \texttt{decTree} has $0\mapsto\triangle$ and
-$2^{a}(2b+1)\mapsto$ the tree of $a$ applied to the tree of $b$; the two maps are inverse to each
-other (T3, Prop.~2). So $\#$ is a bijection from all trees to the numbers, and it is not a
-bijection from the programs: $4$ is the number of $\triangle\triangle\triangle\triangle$, which is
+$2^{a}(2b+1)\mapsto$ the tree numbered $a$ applied to the tree numbered $b$; the two maps are inverse to each
+other (T3, Prop.~2). So $\#$ is a bijection from all trees to the numbers, but not from the
+programs to the numbers: $4$ is the number of $\triangle\triangle\triangle\triangle$, which is
 not a program, and the numbers of programs are a proper subset, decided by a $\mu$-recursive term
 without minimization. For every $n$, $\#\underline{n}=2^{n}-1$. T3 did not find this numbering in
 Jay's sources; he shows another encoding, of programs, in Polish notation with ternary numerals
@@ -5406,10 +5405,10 @@ and $p\,\underline{x_0}\cdots\underline{x_k}$ has a normal form if and only if $
 $(x_0,\dots,x_k)$. The statement takes one or more arguments, and the program depends only on $f$
 and their number: it is the bracket abstraction of a tree that takes the arguments one at a time
 and hands them to the strict compiler's tree as a list. Jay and Vergara's functions take their
-arguments one at a time. With no arguments the second half cannot hold (T3, Prop.~7(1)): for some
+arguments one at a time. With no arguments the statement about normal forms cannot hold (T3, Prop.~7(1)): for some
 $\mu$-recursive $f$ there is no program $p$ such that $p$ has a normal form if and only if $f$ has
 a value at the empty list, since a program is its own normal form and $\mathsf{succ}$ has no value
-there. The first half can (Prop.~7(2)): if $f$ has a value at the empty list or has none, then some
+there. The statement about values can (Prop.~7(2)): if $f$ has a value at the empty list or has none, then some
 program $p$ has, for every $v$, $p\red\underline{v}$ if and only if $f$ has the value $v$ at the
 empty list. That hypothesis is an instance of the excluded middle, which the proofs do not assume;
 without it the conclusion is not refutable (\texttt{arity0\_nn}). \see{g:t-exact},
@@ -5425,7 +5424,7 @@ numbers on p.~27 and from
 p.~34 on represents $n$ by $K^{n}\triangle$; an exercise of his asks the reader to ``Rebuild the
 arithmetic of this chapter where the number $n$ is represented by $\triangle^{n}\triangle$ instead
 of $K^{n}\triangle$'' \citep[p.~37]{jaybook}. Every numeral is a program, and distinct numbers
-have distinct numerals. The Lean name is \texttt{scottT}; these are not Scott numerals. A list
+have distinct numerals. The Lean name is \texttt{scottT}. These numerals are Jay's chains, not the Scott numerals of the $\lambda$-calculus literature. A list
 $[t_1,\dots,t_k]$ of trees is the tree with $[\,]=\triangle$ and
 $[h,t_2,\dots]=\triangle\,h\,[t_2,\dots]$, which is his representation \citep[p.~48]{jaybook}. The
 empty list and the numeral $\underline{0}$ are the same tree; no statement of T3 mixes lists with
@@ -5504,12 +5503,12 @@ numbering is of all trees, not only of programs. \see{g:t-jv-equivalence}, \see{
 
 \begin{entry}{g:t-quotation}{quotation $\ulcorner t\urcorner$; quotations and numerals}{2027-01-02}
 \src{T3, \S1, \S2, \S4, Thm.~8 and Fig.~5}
-\lean{\texttt{astTree}, \texttt{astTree\_norm}, \texttt{quoteTree\_spec}, \texttt{evalTree\_spec}, \texttt{TreeReductionMuRec.quot\_num}, \texttt{astToNatP}, \texttt{natToAstP}, \texttt{astToNatT}, \texttt{natToAstT}, \texttt{astToNatT\_spec}, \texttt{TreeTheorem77.natToAstT\_spec}, \texttt{TreeTheorem77.natToAstT\_astToNatT}, \texttt{TreeTheorem77.astToNatT\_natToAstT}}
+\lean{\texttt{astTree}, \texttt{TreeIntensional.astTree\_norm}, \texttt{TreeIntensional.quoteTree\_spec}, \texttt{TreeIntensional.evalTree\_spec}, \texttt{TreeReductionMuRec.quot\_num}, \texttt{astToNatP}, \texttt{natToAstP}, \texttt{astToNatT}, \texttt{natToAstT}, \texttt{TreeRepresentability.astToNatT\_spec}, \texttt{TreeTheorem77.natToAstT\_spec}, \texttt{TreeTheorem77.natToAstT\_astToNatT}, \texttt{TreeTheorem77.astToNatT\_natToAstT}}
 The quotation of a tree is $\ulcorner\triangle\urcorner=\triangle\triangle$ and
 $\ulcorner M\,N\urcorner=\triangle\,\ulcorner M\urcorner\,\ulcorner N\urcorner$; it is a program
 for every tree $M$. This is \texttt{lean-ski}'s quotation; Jay's quotation has $\triangle$ for the
-quotation of $\triangle$ \citep[p.~68]{jaybook}. A tree takes each program to its quotation (his
-\textit{quote} does this for his quotation), and a tree takes the quotation of any tree $M$ back to
+quotation of $\triangle$ \citep[p.~68]{jaybook}. One tree takes each program to its quotation (his
+\textit{quote} does this for his quotation), and another takes the quotation of any tree $M$ back to
 $M$. Theorem (T3, Thm.~8). There are programs $a'$ and $b'$ such that
 $a'\,\ulcorner t\urcorner\red\underline{\#t}$ for every tree $t$, and
 $b'\,\underline{n}\red\ulcorner t_n\urcorner$ for every number $n$, where $t_n$ is the tree
@@ -5562,7 +5561,7 @@ left inverses. \see{g:t-model}, \see{g:t-jv-equivalence}, \see{g:t-programs-numb
 \end{entry}
 
 \begin{entry}{g:t-status}{status labels (T-series)}{2027-01-02}
-\src{T1, \S7; T2, \S10; T3, \S8}
+\src{T1, \S7; T2, \S10; T3, \S2 and \S8}
 The four statuses that T1, T2 and T3 give their statements. (i) A
 \emph{theorem of the module} (in T2 and T3, of the modules) is a theorem of \texttt{lean-ski}, given with
 its Lean name. (ii) A \emph{Lean proof outside the module} is in one of the short Lean files kept
@@ -5596,17 +5595,17 @@ only the stem rule duplicates is Jay's observation \citep[pp.~28, 114]{jaybook}.
 
 \begin{entry}{g:t-strict}{strict compiler $\widehat f$}{2027-01-02}
 \src{T3, \S1, \S3.1, \S3.3 and Fig.~4}
-\lean{\texttt{compileMuStrict}, \texttt{TreeTheorem77.compileMuStrict\_norm}, \texttt{TreeTheorem77.compileMuStrict\_sound}, \texttt{TreeTheorem77.compileMuStrict\_complete}, \texttt{compileMu}, \texttt{compileMu\_sound}}
+\lean{\texttt{compileMuStrict}, \texttt{TreeTheorem77.compileMuStrict\_norm}, \texttt{TreeTheorem77.compileMuStrict\_sound}, \texttt{TreeTheorem77.compileMuStrict\_complete}, \texttt{compileMu}, \texttt{TreeRepresentability.compileMu\_sound}}
 The compiler from $\mu$-recursive terms to trees of the file \texttt{Ski/TreeTheorem77.lean}; T3
 writes $\widehat f$ for the tree compiled from $f$. Every $\widehat f$ is a program, and a value is
-never used before $\mathsf{force}$ has reduced it to a numeral; on the empty list the trees for
+never used before $\mathsf{force}$ has reduced it to a numeral; at the empty list the trees for
 successor and primitive recursion reduce to $\omega\,\omega$. The compiler of T2
 (\texttt{compileMu}) computes every value: if $f(xs)=v$ then its tree reduces to $\underline{v}$.
 The converse fails for it. Let $g$ be the minimization of $j\mapsto j+1$, Jay's example of a search
 that never ends \citep[p.~51]{jaybook}, and $f=\mathsf{comp}\,\mathsf{zero}\,[g]$: then $f$ has no
 value at any list, the tree that the compiler of T2 gives for $f$ reduces to $\underline{0}$ on
 every list of numerals, and $\widehat f$ has no normal form on any list of numerals (Lean proofs
-outside the modules). The trees of the earlier compiler also need not be programs (evaluated in
+outside the modules). The trees of the compiler of T2 also need not be programs (evaluated in
 Lean, for this $f$). \see{g:t-exact}, \see{g:t-force}, \see{g:t-fixpoint}, \see{g:t-murec},
 \see{g:t-omega}
 \end{entry}
@@ -5666,7 +5665,7 @@ $u(e,x_1,\dots,x_k)=v$ if and only if $f(x_1,\dots,x_k)=v$. In the proof $e=\#\w
 number of the program compiled from $f$, and $u$ reads its first argument as the number of a tree,
 applies that tree to the list of the numerals of the other arguments, evaluates with $\mathit{ev}$
 and decodes a numeral; the theorem asserts only that $e$ exists. The existence of such a $u$ is
-Kleene's enumeration theorem~\citep{kleene52}. T3 states no normal form theorem: $u$ contains two
+Kleene's enumeration theorem~\citep{kleene52}. T3 states no Kleene normal form theorem: $u$ contains two
 $\mathsf{mu}$ (evaluated in Lean, for $k=2$), which are not reduced to one. \see{g:t-evaluator},
 \see{g:t-strict}, \see{g:t-extraction}, \see{g:t-murec}
 \end{entry}

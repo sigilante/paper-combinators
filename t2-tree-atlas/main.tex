@@ -727,16 +727,15 @@ of another. Then no such function has the value $1$ at $\#t$ for every tree $t$ 
 the value $0$ at $\#t$ for every tree $t$ without it (\lean{tree\_scott\_curry\_murec}); so
 for having a normal form (\lean{tree\_wn\_murec\_undecidable}) and, for each tree $u$, for
 being convertible to $u$ (\lean{tree\_conv\_murec\_undecidable}). Under the Church--Turing
-thesis, no algorithm decides $P$ from $\#t$. The third paper of this series~\citep{t3} shows
-that the set of numbers of trees with a normal form is the domain of a $\mu$-recursive
-function. The proof reduces this to the quotation variant
+thesis, no algorithm decides $P$ from $\#t$. The proof reduces this to the quotation variant
 for such $P$ (\lean{tree\_no\_internal\_decider\_on\_codes}) by two trees: one takes the
 quotation of each tree $t$ to the numeral of $\#t$ (\lean{astToNatT\_spec}); the other,
 compiled from the function, takes the list of the numerals of the arguments to the numeral of
 the value, where there is one (\lean{compileMu\_sound}). It can also reach a numeral where
-there is none, and it need not be a program (Lean proofs outside the modules). The third paper~\citep{t3} has
-a compiler whose trees are programs and have a normal form exactly where the function has a
-value.
+there is none, and it need not be a program (Lean proofs outside the modules). The third paper of this series~\citep{t3}
+has a compiler whose trees are programs and, applied to the list of the numerals of the
+arguments, have a normal form exactly where the function has a value; it also shows that the
+set of numbers of trees with a normal form is the domain of a $\mu$-recursive function.
 
 Much of this is Jay's. The $\mu$-recursive functions ``are all definable in tree calculus
 too'' \citep[p.~48]{jaybook}; later he writes that ``all of the $\mu$-recursive functions can be

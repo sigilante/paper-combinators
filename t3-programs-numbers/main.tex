@@ -39,6 +39,7 @@
 \usepackage{bm}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{needspace}
 \usepackage{tikz}
 \usetikzlibrary{patterns,decorations.pathreplacing,shapes.geometric}
 
@@ -104,7 +105,7 @@ numerals, reduces to the numeral of the value where there is one and has no norm
 elsewhere. With all trees numbered, every partial function of trees computed by a tree is
 $\mu$-recursive on their numbers; one $\mu$-recursive function, with a single minimization,
 takes the number of a tree to that of its normal form. Two programs convert between a
-program and the numeral of its number. Their definitions are written out for these two models,
+program and the numeral of its number. Jay and Vergara's definitions are written out for these two models,
 and the parts of the equivalence are derived, with numbers taken to programs at one or more
 arguments. Here ``$\mu$-recursive'' means an inductive definition of the library. We did not
 find the equivalence stated for trees in Jay's book or Coq files. The axioms are propositional
@@ -249,7 +250,9 @@ development is Takahashi's~\citep{takahashi}. The Scott--Curry theorem is cited
 in~\citep{t2} from~\citep{barendregt}. These attributions are from general knowledge
 (Section~\ref{sec:verif}).
 
-\textbf{Jay's position on numbers.} Jay argues against resting computation on numbers. Of the
+\textbf{Jay's position on numbers.} Jay argues against resting computation on numbers. In the
+preface he writes that with natural trees ``extra machinery such as G\"odel numbers or
+quotation is no longer necessary'' \citep[p.~iii]{jaybook}. Of the
 chains that we use as numerals, taken as the only values, he writes: ``The difficulty with this
 is that chains have no obvious internal structure, so that elaborate encoding and decoding is
 required to represent program structure. These operations are themselves computations which
@@ -271,8 +274,8 @@ is the setting of his second option, and Theorem~\ref{thm:main} says what that o
 to for trees. Two features of the result bear on his concerns. First, the work he says is
 hidden is written out: decoding a number, developing a tree and searching for its normal form
 are given as $\mu$-recursive terms, and their cost is visible (Section~\ref{sec:open}). Second,
-the passage between a program and its number is not meta-theory: two programs of his calculus
-do it (part~(5)), and that is the step that Jay and Vergara show to fail for the $SK$-calculus
+the passage between a program and its number is done inside the calculus, as he says it can be
+\citep[p.~125]{jaybook}: two programs do it (part~(5)), and that is the step that Jay and Vergara show to fail for the $SK$-calculus
 and the $\lambda$-calculus. Nothing here bears on his third option, program-completeness, which
 tree calculus has by definition \citep[p.~125]{jaybook}.
 
@@ -286,7 +289,7 @@ $\mu$-recursive function does where the function has no value (for one function 
 Exercise~6 and \lean{mu\_succ\_program}, quoted above); a tree that forces its argument to a
 numeral; a complete development, or its iteration; a function on numbers that evaluates trees
 (his \textit{rb} is its counterpart inside the calculus; Section~\ref{sec:trees}), or a
-universal function; a statement, for trees, that the functions of programs computed by programs
+universal function on numbers; a statement, for trees, that the functions of programs computed by programs
 are recursive on their numbers (for the $SK$-calculus Appendix~A says that ``G\"odelisation
 provides a simulation of the normal $SK$-model into the recursive model''
 \citep[p.~142]{jaybook}, and for the $\lambda$-calculus that ``It is easy to prove that the
@@ -388,7 +391,9 @@ successor and primitive recursion have no value at the empty list. And recursion
 first argument. That each partial recursive function of $k$ arguments in the usual sense is the
 restriction of some term to lists of length $k$, and conversely, is a comparison made by hand;
 no theorem relates \lean{MuRec} to another formal definition. Jay's \lean{recfun} has the same
-six constructors, with a two-index projection. A term has at most one value at a list
+six constructors, with a two-index projection; in his evaluation minimization starts at its
+first argument, where ours starts at $0$, and the step of primitive recursion takes the earlier
+value before the counter. A term has at most one value at a list
 (\lean{muEval\_det}), so ``the value of $f$ at $xs$'' makes sense, and ``$f$ has a value at
 $xs$'' means that some $v$ has $f(xs)=v$.
 
@@ -427,9 +432,10 @@ successor are $\N$ and $K$. He says that the trees can be programs \citep[p.~97]
 lemmas \lean{Y2\_program} and \lean{proj\_program} give this for fixpoints of programs and for
 projections, and \lean{mu\_succ\_program} for one minimization; \lean{rf\_combination} says that
 every \lean{rf\_to\_tree}~$f$ is a combination. We did not find a lemma that every
-\lean{rf\_to\_tree}~$f$ is a program. For one function without values he states both that its tree is a program
-and that it fails to halt on every input, in Exercise~6 on p.~51, quoted in
-Section~\ref{sec:intro}. We did not find a general statement.
+\lean{rf\_to\_tree}~$f$ is a program. For one function without values he has both halves (Exercise~6,
+Section~\ref{sec:intro}), and of fixpoints he remarks: ``Some searches never find a solution:
+some approximations never converge: they go on forever'' \citep[p.~44]{jaybook}. We did not
+find a general statement about the trees that represent $\mu$-recursive functions.
 
 \subsection{Forcing a numeral}
 
@@ -535,7 +541,7 @@ program $M$ in place of a numeral, and part~(2) follows from parts~(3) and~(4).
 (Lean \lean{compileMu}) computes every value: if $f(xs)=v$ then its tree reduces to $\nm{v}$
 (\lean{compileMu\_sound}). That is all that theorem needs. The converse fails. Let $g$ be the
 minimization of $j\mapsto j+1$, which is Jay's example of a search that never ends
-\citep[p.~51]{jaybook}, and let
+(\citep[p.~51]{jaybook}; Coq \lean{mu\_succ\_program}), and let
 $f=\mathsf{comp}\,\mathsf{zero}\,[g]$. Then $f$ has no value at any list; the tree that the
 compiler of~\citep{t2} gives for $f$ reduces to $\nm{0}$ on every list of numerals, because the
 kernel rule erases the search; and $\widehat f$ is a program with no normal form on any list of
@@ -636,7 +642,7 @@ $n$, which is not a program and may have no normal form, as for the number of
 $\omega\,\omega$; and if it has one, the round trip does not return $n$: $4$ is not the number
 of a program, and $b\,\nm{4}\red\N\N\N\N\to\N$, whose number is $0$ (Lean proofs outside the
 modules). We did not find in his book or Coq files a tree that computes such a function, or a
-proof about one; p.~7 shows the encoding of one program as a number.
+proof about one.
 
 \section{Trees into numbers}\label{sec:trees}
 
@@ -795,8 +801,7 @@ Theorem~\ref{thm:strict}(1),~(3), and Theorem~\ref{thm:decompile} for programs, 
 (\lean{tree\_murec\_model\_equiv}). That statement concerns functions on numbers only: a
 partial function on numbers is given by a $\mu$-recursive term at arity $k$ if and only if some
 program computes it on lists of $k$ numerals. Jay states the like of tree calculus when he
-calls it Turing-complete, that is, computing ``the same class of numerical functions as the Turing
-machines'' \citep[p.~124]{jaybook}; and Jay and Vergara say the same of the
+calls it Turing-complete (Section~\ref{sec:intro}); and Jay and Vergara say the same of the
 $\lambda$-calculus: ``if the domain consists of natural numbers then the $\lambda$-model and
 the recursive model are indeed equivalent'' \citep[p.~142]{jaybook}. We take
 Theorem~\ref{thm:main}, not this statement, as the analogue of Theorem~77.
@@ -824,6 +829,7 @@ is a leaf and a longer list is a fork. For Theorem~\ref{thm:simtrees} take $p=\N
 arguments $\N$: the normal forms at $d$ and $d+1$ arguments differ, and $\#\N=0$, so
 \lean{app0} excludes one term for all $k$ (a Lean proof outside the modules).
 
+\needspace{6\baselineskip}
 \subsection{A universal function}
 
 \begin{theorem}\label{thm:universal}
@@ -987,7 +993,8 @@ recursive function model'' \citep[p.~149]{jaybook}. Tree calculus is Turing-comp
 \citep[p.~124]{jaybook} and supports an invertible function from programs to numbers
 \citep[p.~125]{jaybook}. And he ties the two calculi together: ``$SF$-calculus is
 program-complete'', that is, it supports ``the same class of functions of binary trees as tree
-calculus'' \citep[p.~125]{jaybook}, and between them ``there are meaningful translations in
+calculus'' and ``an invertible function from programs to binary natural trees''
+\citep[p.~125]{jaybook}, and between them ``there are meaningful translations in
 both directions'' \citep[p.~7]{jaybook}. We did not find the equivalence stated for trees.
 
 \section{What is not proved}\label{sec:open}
@@ -1059,10 +1066,10 @@ cited is in the library's \texttt{\#audit\_clean} gate, which admits only \textt
 \texttt{Quot.sound}. No theorem cited uses \texttt{Classical.choice}, and the code of the four
 files uses neither \texttt{sorry} nor \texttt{native\_decide}.
 
-{\sloppy The two targets were built at commit \texttt{\leancommit}: \texttt{Ski.TreeReductionMuRec}, 56
+{\sloppy The two targets were built from the sources of commit \texttt{\leancommit}: \texttt{Ski.TreeReductionMuRec}, 56
 jobs, and \texttt{Ski.TreeProgramsNumbers}, 57 jobs, each with exit code 0, no error and no
 \texttt{sorry} in the log. The library's continuous integration built the whole library, with
-the gate, at the same commit.\par}
+the gate, at that commit.\par}
 
 \textbf{The kernel computations.} The four modules use \texttt{decide +kernel} nine times; in
 it Lean's kernel evaluates a decidable proposition and no compiled code is trusted. Eight are
@@ -1107,8 +1114,8 @@ in Section~\ref{sec:open}; the sentence on the Church--Turing thesis; and every 
 Jay's Coq statements, which we read and did not compile. No search or enumeration is used.
 
 \textbf{Jay's work and other literature.} ``Did not find'' means the following. Of the book we
-read in full pp.~7, 8, 27, 41, 45--48, 51, 66--69, 89, 90, 124, 125, 131, 141--143, 148
-and~149, and in part the preface and pp.~6, 9, 26, 28, 29, 32, 34, 37, 64, 70, 81, 85--88, 97,
+read in full pp.~iii, 7, 8, 27, 41, 43--48, 51, 66--69, 89, 90, 124, 125, 131, 141--143, 148
+and~149, and in part pp.~6, 9, 26, 28, 29, 32, 34, 37, 64, 70, 81, 85--88, 97,
 134, 135 and~162, with the bibliography entries cited; the rest we searched by keyword only.
 Of the nine Coq files we read, in \texttt{Extensional\_Programs.v}, the definitions
 \texttt{recfun}, \texttt{zero\_t}, \texttt{succ\_t} and \texttt{rf\_to\_tree}, the relation
@@ -1120,12 +1127,12 @@ Of the nine Coq files we read, in \texttt{Extensional\_Programs.v}, the definiti
 \texttt{Intensional\_Programs.v}, which concern his numerals $K^{n}\N$. We searched the whole
 text of the book and all nine Coq files by keyword: invertible, G\"odel, numbering, simulation,
 normal model, recursive model, enumerat, universal, decod, minrec, recfun, strict, undefined,
-halt, represented, Polish, ternary, Turing-complete, program-complete, partial recursive,
+halt, search, eager, represented, Polish, ternary, Turing-complete, program-complete, partial recursive,
 recursive function, normal form theorem, recursion theorem, Kleene, ``equivalent to the'',
 complete development, Gross, Takahashi, arity, primitive recursive and evaluator. Each
-quotation and page number printed here is checked against the text of the book, on pp.~7--9,
-26--29, 32, 34, 37, 41, 45--48, 51, 66, 68, 81, 85--87, 89, 90, 97, 124, 125, 131, 135,
-141--143, 148 and~149; pp.~89, 90, 141--143 and~148 were also read on the pages of the PDF. We
+quotation and page number printed here is checked against the text of the book, on pp.~iii, 7--9,
+26--29, 32, 34, 37, 41, 44--48, 51, 66, 68, 81, 85--87, 89, 90, 97, 124, 125, 131, 135,
+141--143, 148 and~149; pp.~iii, 89, 90, 141--143 and~148 were also read on the pages of the PDF. We
 compiled nothing of his, did not check his proofs, and read none of his other papers or
 repositories. We consulted none of the other works cited: Kleene~\citep{kleene36,kleene52},
 Boker and Dershowitz~\citep{bokerdershowitz}, Takahashi~\citep{takahashi} and

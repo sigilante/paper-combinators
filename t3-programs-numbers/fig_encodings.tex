@@ -1,0 +1,35 @@
+%% Figure fig:encodings: a tree, its quotation and the numeral of its number, with the programs that convert.
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,
+  bx/.style={draw,rounded corners=3pt,minimum height=0.72cm,inner xsep=6pt,font=\small},
+  lb/.style={font=\footnotesize,inner sep=2pt},
+  ar/.style={->,>=stealth,shorten >=2pt,shorten <=2pt}]
+\node[bx] (t) at (0,0) {tree $t$};
+\node[bx] (q) at (4.6,0) {quotation $\q{t}$};
+\node[bx] (n) at (9.6,0) {numeral $\nm{\#t}$};
+\draw[ar,dashed] (t) to[bend left=14] node[lb,above] {\lean{quoteTree}} (q);
+\draw[ar] (q) to[bend left=14] node[lb,below] {\lean{evalTree}} (t);
+\draw[ar] (q) to[bend left=14] node[lb,above] {\lean{astToNatP}} (n);
+\draw[ar] (n) to[bend left=14] node[lb,below] {\lean{natToAstP}} (q);
+\draw[ar,dashed] (t.north) to[out=32,in=148] node[lb,above] {\lean{progToNatP}} (n.north);
+\draw[ar] (n.south) to[out=-148,in=-32] node[lb,below] {\lean{natToProgP}} (t.south);
+%% the example t = N N N
+\begin{scope}[yshift=-2.45cm,x=0.62cm,y=0.42cm]
+\begin{scope}[xshift=0cm]
+\node[nd] (r) at (0,0) {}; \node[nd] (a) at (-0.6,-1) {}; \node[nd] (b) at (0.6,-1) {};
+\draw (r)--(a) (r)--(b);
+\node[font=\small] at (0,-4.6) {$t=\N\N\N$};
+\end{scope}
+\begin{scope}[xshift=4.6cm]
+\node[nd] (r) at (0,0) {};
+\node[nd] (l) at (-0.9,-1) {}; \node[nd] (s) at (0.9,-1) {}; \node[nd] (s1) at (0.9,-2) {};
+\node[nd] (l1) at (-1.5,-2) {}; \node[nd] (l2) at (-0.3,-2) {};
+\node[nd] (l11) at (-1.5,-3) {}; \node[nd] (l21) at (-0.3,-3) {};
+\draw (r)--(l) (r)--(s) (s)--(s1) (l)--(l1) (l)--(l2) (l1)--(l11) (l2)--(l21);
+\node[font=\small] at (0,-4.6) {$\q{t}=\N\,(\N(\N\N)(\N\N))\,(\N\N)$};
+\end{scope}
+\begin{scope}[xshift=9.6cm]
+\pic at (0,0) {chn=3};
+\node[font=\small] at (0,-4.6) {$\nm{\#t}=\nm{2}=\N(\N\N)$};
+\end{scope}
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,44 @@
+%% Figure fig:numbering: the trees numbered 0 to 4, and the number of I = N(NN)(NN) computed along its applications.
+\begin{tikzpicture}[x=0.62cm,y=0.42cm,line cap=round]
+%% the first five trees
+\begin{scope}
+\node[nd] at (0,0) {}; \node[font=\small] at (0,-3.4) {$0$};
+\node[font=\footnotesize] at (0,-4.6) {$\N$};
+\begin{scope}[xshift=1.3cm]
+\pic at (0,0) {chn=2}; \node[font=\small] at (0,-3.4) {$1$};
+\node[font=\footnotesize] at (0,-4.6) {$\N\N$};
+\end{scope}
+\begin{scope}[xshift=2.8cm]
+\node[nd] (r) at (0,0) {}; \node[nd] (a) at (-0.5,-1) {}; \node[nd] (b) at (0.5,-1) {};
+\draw (r)--(a) (r)--(b); \node[font=\small] at (0,-3.4) {$2$};
+\node[font=\footnotesize] at (0,-4.6) {$\N\N\N$};
+\end{scope}
+\begin{scope}[xshift=4.3cm]
+\pic at (0,0) {chn=3}; \node[font=\small] at (0,-3.4) {$3$};
+\node[font=\footnotesize] at (0,-4.6) {$\N(\N\N)$};
+\end{scope}
+\begin{scope}[xshift=6.0cm]
+\node[nd] (r) at (0,0) {}; \node[nd] (a) at (-0.8,-1) {}; \node[nd] (b) at (0,-1) {}; \node[nd] (c) at (0.8,-1) {};
+\draw (r)--(a) (r)--(b) (r)--(c); \node[font=\small] at (0,-3.4) {$4$};
+\node[font=\footnotesize] at (0,-4.6) {$\N\N\N\N$};
+\end{scope}
+\end{scope}
+%% the number of I along its applications
+\begin{scope}[xshift=8.0cm,yshift=0.1cm,
+  ap/.style={circle,draw,inner sep=1pt,minimum size=0.5cm,font=\scriptsize},
+  lf/.style={font=\scriptsize,inner sep=1.5pt}]
+\node[ap] (r) at (2.0,0.2) {$24$};
+\node[ap] (a) at (0.9,-1.5) {$3$};
+\node[ap] (b) at (3.1,-1.5) {$1$};
+\node[lf] (a1) at (0.2,-3.2) {$0$};
+\node[ap] (a2) at (1.6,-3.2) {$1$};
+\node[lf] (a21) at (1.1,-4.9) {$0$}; \node[lf] (a22) at (2.1,-4.9) {$0$};
+\node[lf] (b1) at (2.7,-3.2) {$0$}; \node[lf] (b2) at (3.6,-3.2) {$0$};
+\draw (r)--(a) (r)--(b) (a)--(a1) (a)--(a2) (a2)--(a21) (a2)--(a22) (b)--(b1) (b)--(b2);
+\begin{scope}[xshift=3.2cm,yshift=-0.1cm]
+\node[nd] (q) at (0,0) {}; \pic at (-0.45,-1) {chn=2}; \pic at (0.45,-1) {chn=2};
+\draw (q)--(-0.45,-1) (q)--(0.45,-1);
+\node[font=\footnotesize] at (0,-3.4) {$I$};
+\end{scope}
+\end{scope}
+\end{tikzpicture}

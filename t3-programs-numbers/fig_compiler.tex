@@ -1,0 +1,36 @@
+%% Figure fig:compiler: the clauses of the strict compiler that wait for a value. A diamond is a force gate.
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,
+  bx/.style={draw,minimum height=0.6cm,inner xsep=5pt,font=\footnotesize},
+  gate/.style={draw,diamond,aspect=1.5,inner sep=1pt,fill=black!18,font=\scriptsize},
+  tx/.style={font=\footnotesize,inner sep=2pt},
+  ar/.style={->,>=stealth,shorten >=1pt,shorten <=1pt}]
+%% composition
+\node[tx,anchor=west] at (-0.3,0.75) {\textbf{composition} $f\circ(g_1,g_2)$ at $xs$};
+\node[bx] (g1) at (0.7,0) {$g_1$ at $xs$};
+\node[gate] (f1) at (2.5,0) {force};
+\node[bx] (g2) at (4.4,0) {$g_2$ at $xs$};
+\node[gate] (f2) at (6.2,0) {force};
+\node[bx] (f) at (8.4,0) {$f$ at $[v_1,v_2]$};
+\draw[ar] (g1)--(f1); \draw[ar] (f1)--node[tx,above]{$v_1$}(g2); \draw[ar] (g2)--(f2);
+\draw[ar] (f2)--node[tx,above]{$v_2$}(f);
+\draw[ar] (f)--(10.3,0) node[tx,right] {result};
+%% primitive recursion
+\begin{scope}[yshift=-1.6cm]
+\node[tx,anchor=west] at (-0.3,0.75) {\textbf{primitive recursion} from $b$ and $s$, at $[n{+}1,xs]$ (at $[0,xs]$: $b$ at $xs$)};
+\node[bx] (rc) at (1.45,0) {the same tree at $[n,xs]$};
+\node[gate] (f1) at (4.3,0) {force};
+\node[bx] (s) at (6.9,0) {$s$ at $[n,r,xs]$};
+\draw[ar] (rc)--(f1); \draw[ar] (f1)--node[tx,above]{$r$}(s);
+\draw[ar] (s)--(9.1,0) node[tx,right] {result};
+\end{scope}
+%% minimization
+\begin{scope}[yshift=-3.2cm]
+\node[tx,anchor=west] at (-0.3,0.75) {\textbf{minimization} of $f$ at $xs$, starting with $j=0$};
+\node[bx] (fj) at (0.95,0) {$f$ at $[j,xs]$};
+\node[gate] (f1) at (3.1,0) {force};
+\node[bx] (z) at (5.1,0) {$w=0$\,?};
+\draw[ar] (fj)--(f1); \draw[ar] (f1)--node[tx,above]{$w$}(z);
+\draw[ar] (z)--node[tx,above]{yes}(7.0,0) node[tx,right] {result $j$};
+\draw[ar] (z.south)--(5.1,-0.75)--node[tx,below]{no: $j:=j+1$}(0.95,-0.75)--(fj.south);
+\end{scope}
+\end{tikzpicture}

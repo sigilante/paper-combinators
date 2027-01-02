@@ -226,8 +226,8 @@ $\omega\,\omega$ that we did not find in his sources is
 $\dev^{3}(\omega\,\omega)=\omega\,\omega$ (\lean{omega24\_treedev3}). From $\omega\,\omega$ he
 proves that no tree decides whether a tree has a normal form (Theorem~35,
 \citep[p.~86]{jaybook}); Section~\ref{sec:weak} says what lean-ski has of that theorem. He
-names a second term that returns to itself: ``$Y_2\{I\}$ is a program but $Y_2\{I\}x$ is not
-as it reduces to itself'' \citep[p.~47]{jaybook}.
+has a second example, by equations: for a fixpoint combinator $Y$ and a variable $x$,
+``$Y I x=I(Y I)x=Y I x$'', ``which does not have a value'' \citep[pp.~43--44]{jaybook}.
 
 \emph{Self-embedding.} His account of fixpoints reads: ``where $Y f$ evaluates to $f(Y f)$, means
 that there are always evaluation sequences that do not terminate, such as
@@ -520,7 +520,8 @@ not repeat.
 None of the four reduces to itself in one or more steps, and so no tree with at most eleven
 nodes does, the others being strongly normalizing (a Lean proof outside the modules). The
 reason: each of the four has exactly one step, and it leads to the development of the tree; so
-if the tree returned to itself, each of its iterated developments would reduce to it. But at
+if the tree $t$ returned to itself, $\dev(t)$ would reduce to $t$ and, since $a\red b$ implies
+$\dev(a)\red\dev(b)$, so would every iterated development $\dev^{n}(t)$. But at
 the entry of the head cycle the development is a persistent head followed by arguments
 (for $T_d$, that of $T_c$), and every reduct of it has more branches at the root than the tree
 has.
@@ -780,7 +781,8 @@ stem and fork steps alone.
 The tree $A\,C$ inside the second term of this display has 19 nodes, and the last four steps
 take it to $s$. So $A\,C$ reduces to $s$ in four kernel-free steps and to $\N\,C\,(A\,C)$ in
 five, and it is not strongly normalizing in the kernel-free calculus (a Lean proof outside
-the modules, with no axiom). Hence $s$ is not the least tree $t$ that reduces in one or more
+the modules; the two step counts are kernel evaluations and use \texttt{propext}, the rest
+no axiom). Hence $s$ is not the least tree $t$ that reduces in one or more
 kernel-free steps to some $c\,t$: the least size of such a tree is at most 19, and it is at
 least 12 by Lemma~\ref{lem:embed} and Theorem~\ref{thm:sf}.
 
@@ -1050,7 +1052,7 @@ Remark~\ref{rem:lsfull} gives one whose branches are all programs.
 reduces in one or more kernel-free steps to $c\,t$ for some tree $c$: between 12 and 19, since
 $A\,C$ has 19 nodes (Section~\ref{sec:sf}). The least size of a tree that reduces to itself in
 one or more steps: Jay's $\omega\,\omega$ does and has 24 nodes, and no tree with at most 11
-nodes does (Section~\ref{sec:eleven}); we know nothing about sizes 12 to 23.
+nodes does (Section~\ref{sec:eleven}); sizes 12 to 23 are open.
 \item \emph{The two 12-node trees.} Whether $\N\,\ch4\,\ch2\,\ch2$ has a normal form in the
 full calculus. It is not strongly normalizing there (a Lean proof outside the modules), so if
 it has one, 14 is not least in Proposition~\ref{prop:w14}.

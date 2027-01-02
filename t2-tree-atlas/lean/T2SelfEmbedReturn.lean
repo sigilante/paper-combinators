@@ -42,6 +42,11 @@ theorem AC_to_s : StepsSFPlus (sfCoreA ▲ sfCoreC) s22 :=
 theorem AC_embed : StepsSFPlus (sfCoreA ▲ sfCoreC) (Δ ▲ sfCoreC ▲ (sfCoreA ▲ sfCoreC)) :=
   four (Δ ▲ sfCoreB) (.single (.stem sfCoreA Δ sfCoreC))
 
+/-- the same two reductions as leftmost, outermost kernel-free runs: four steps to s, five to Δ C (A C) -/
+theorem AC_four_steps : loStepSFN 4 (sfCoreA ▲ sfCoreC) = some s22 := by decide +kernel
+theorem AC_five_steps : loStepSFN 5 (sfCoreA ▲ sfCoreC) = some (Δ ▲ sfCoreC ▲ (sfCoreA ▲ sfCoreC)) := by
+  decide +kernel
+
 theorem AC_not_SF_SN : ¬ StepSFSN (sfCoreA ▲ sfCoreC) := not_stepSFSN_of_self_embed AC_embed
 
 /-! ## No tree with at most eleven nodes reduces to itself in one or more steps -/
@@ -99,8 +104,8 @@ theorem plus_steps {a b : TreeTerm} (h : TreeStepsPlus a b) : TreeSteps a b := b
   | single s => exact .single s
   | step s _ ih => exact .step s ih
 
-/-- a tree whose only step leads to its development does not return to itself if, at the entry
-of a head cycle, its development carries more arguments than the tree has branches -/
+/-- a tree whose only step leads to its development does not return to itself if, at the entry of a
+head cycle, the head's three branches and its arguments together outnumber the branches of the tree -/
 theorem no_return {t h : TreeTerm} {s P : Nat} {ia ex : List TreeTerm} (hP : P > 0)
     (hi : treedevN s t = appList h ia) (hc : treedevN P h = appList h ex)
     (hg : ∀ i, i < P → spineLen (treedevN i h) ≥ 3) (hlen : spineLen t < 3 + ia.length)
@@ -166,6 +171,8 @@ open T2SelfEmbedReturn
 #print axioms AC_size
 #print axioms AC_to_s
 #print axioms AC_embed
+#print axioms AC_four_steps
+#print axioms AC_five_steps
 #print axioms AC_not_SF_SN
 #print axioms no_return_le_11
 -- evaluated: branches at the root of the four trees

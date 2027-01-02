@@ -1,6 +1,6 @@
 /-
 T2, Lean proofs and evaluations outside the modules: Remark 17 from Jay's Theorem 38 as a hypothesis; the four stems.
-Run with `lake env lean T2Theorem38.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+Run with `lake env lean T2Theorem38.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.SFTreeThresholds
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2 SFTreeThresholds

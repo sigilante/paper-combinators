@@ -1,7 +1,7 @@
 /-
 T1, status (ii): under the hypotheses of the head-cycle criterion every reduct of t has at least
 three branches at the root; in particular every reduct of T11 = omega11_a.
-Run with `lake env lean StrongerConclusion.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+Run with `lake env lean StrongerConclusion.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.TreeDynamics
 open TreeCalc TreeIntensional TreeDynamics

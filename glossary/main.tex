@@ -4867,8 +4867,8 @@ his says so and cites his book by page, as the papers do; his Coq development
 is~\citep{jaytreecoq}. Where a term is not his, the entry says so or names the paper that uses it.
 Words that also occur in Parts~I--III have here only the meaning given here. The statuses of
 statements, such as ``a Lean proof outside the modules'', are explained in \see{g:t-status}. The
-Lean names are those the papers give, from \texttt{lean-ski} at commit
-\texttt{51e4154}; a theorem is qualified by its namespace where the papers' tables give one.
+Lean names are those the papers give, from \texttt{lean-ski} at the commit each paper
+cites; a theorem is qualified by its namespace where the papers' tables give one.
 Throughout, $\triangle$ is the node, $K=\triangle\triangle$, and $\red$ is the reflexive,
 transitive closure of the step relation of the calculus in question.
 
@@ -4977,11 +4977,15 @@ nothing of its completeness. \see{g:t-head-context}, \see{g:t-branch-first}, \se
 
 \begin{entry}{g:t-generates}{generates (a tree)}{2027-01-01}
 \src{T2, Remark~18}
-\lean{\texttt{TreeGen}, \texttt{IsTreeBasis}, \texttt{TreeAtlas.delta3\_is\_basis}, \texttt{TreeAtlas.delta2\_not\_basis}, \texttt{TreeAtlas.min\_nonatom\_gen\_size\_3}}
+\lean{\texttt{TreeGen}, \texttt{IsTreeBasis}, \texttt{TreeAtlas.delta3\_is\_basis}, \texttt{TreeAtlas.delta2\_not\_basis}, \texttt{TreeAtlas.min\_nonatom\_gen\_size\_3}, \texttt{SFExactPhase.tree\_sz3\_all\_basis}, \texttt{SFExactPhase.delta3\_r\_expr\_eval}}
 A tree $X$ generates a tree $t$ if $t$ is convertible to a tree built from copies of $X$ by
 application; the definition is that of T2. The 3-node tree $\triangle\triangle\triangle=K\triangle$
-generates every tree, and the 2-node tree $\triangle\triangle$ does not; the Lean theorem does not
-address the other 3-node tree, $\triangle(\triangle\triangle)$. The tree
+generates every tree, and the 2-node tree $\triangle\triangle$ does not. The other 3-node tree,
+the chain $\mathbf 2=\triangle(\triangle\triangle)$, generates every tree as well, so both trees
+with three nodes do: the combination
+$\mathbf 2\,\mathbf 2\,\mathbf 2\,(\mathbf 2\,(\mathbf 2\,(\mathbf 2\,\mathbf 2\,\mathbf 2)))$ of
+eight copies, with $24$ nodes, reduces to $\triangle$, by a kernel evaluation; evaluated in Lean,
+$56$ leftmost, outermost steps reach $\triangle$ and $55$ do not. The tree
 $\triangle\triangle\triangle$ is Jay's numeral~1 \citep[p.~34]{jaybook}, and the step used is close
 to his example on p.~78. T2 records this as a remark and does not count it a result.
 \see{g:t-conv}
@@ -5034,13 +5038,14 @@ soundness is proved. T2 uses it for the four eleven-node trees. \see{g:t-head-co
 
 \begin{entry}{g:t-identity}{identity (tree)}{2027-01-01}
 \src{T2, Remark~19}
-\lean{\texttt{TreeAtlas2.no\_identity\_le\_4}, \texttt{TreeAtlas2.min\_identity\_size\_5}}
+\lean{\texttt{TreeAtlas2.no\_identity\_le\_4}, \texttt{TreeAtlas2.min\_identity\_size\_5}, \texttt{SFExactPhase.tree\_sz5\_identity\_unique}}
 A tree $t$ with $t\,x\simeq x$ for every tree $x$; this definition by conversion is T2's. Jay's
 $I=\triangle(\triangle\triangle)(\triangle\triangle)$, with $I\,x=x$ \citep[p.~29]{jaybook}, is one
 and has $5$ nodes. No tree with at most four nodes is an identity. Jay's identity programs,
 defined for $SK$-calculus \citep[p.~95]{jaybook} and for trees in Coq
-(\texttt{identity\_programT}), are programs $M$ with $M\,x\red x$ for a variable $x$; such a program is an identity in T2's sense, so the bound covers his notion. The Lean
-theorem does not say that $I$ is the only identity with five nodes. \see{g:t-conv}
+(\texttt{identity\_programT}), are programs $M$ with $M\,x\red x$ for a variable $x$; such a program is an identity in T2's sense, so the bound covers his notion. And $I$
+is the only identity with five nodes: a tree with five nodes is an identity if and only if it is
+$I$. \see{g:t-conv}, \see{g:t-least}
 \end{entry}
 
 \begin{entry}{g:t-rules}{kernel, stem and fork rules}{2027-01-01}
@@ -5068,8 +5073,8 @@ one under reduction, by his Coq lemmas \texttt{t\_red\_preserves\_stems},
 \end{entry}
 
 \begin{entry}{g:t-least}{least sizes}{2027-01-01}
-\src{T1, Cor.~4 and Prop.~6; T2, Thm.~1, Fig.~1, Thm.~3, Cor.~5, Prop.~10, Thm.~13 and Thm.~15}
-\lean{\texttt{SFTreeThresholds.tree\_three\_rule\_phase\_table}, \texttt{TreeDynamics.tree\_divergence\_threshold\_11}, \texttt{TreeAtlas.tree\_divergence\_threshold\_11\_SN}, \texttt{TreeAtlas2.stepSF\_divergence\_threshold\_12}, \texttt{SFTreeThresholds.stepLS\_divergence\_threshold\_12}, \texttt{TreeAtlas.tree\_le\_11\_wn\_iff\_sn}, \texttt{TreeAtlas.wn\_not\_sn\_sz14}}
+\src{T1, Cor.~4 and Prop.~6; T2, Thm.~1, Fig.~1, Thm.~3, Cor.~5, Prop.~10, Thm.~13, Thm.~15 and the unnumbered remark of \S8}
+\lean{\texttt{SFTreeThresholds.tree\_three\_rule\_phase\_table}, \texttt{TreeDynamics.tree\_divergence\_threshold\_11}, \texttt{TreeAtlas.tree\_divergence\_threshold\_11\_SN}, \texttt{TreeAtlas2.stepSF\_divergence\_threshold\_12}, \texttt{SFTreeThresholds.stepLS\_divergence\_threshold\_12}, \texttt{TreeAtlas.tree\_le\_11\_wn\_iff\_sn}, \texttt{TreeAtlas.wn\_not\_sn\_sz14}, \texttt{TreeAtlas2.min\_identity\_size\_5}, \texttt{SFExactPhase.tree\_sz5\_identity\_unique}, \texttt{TreeMinSizes.min\_KI\_size\_7\_unique}, \texttt{TreeMinSizes.min\_W\_size\_7\_unique}, \texttt{TreeMinSizes.no\_S\_le\_9}, \texttt{TreeMinSizes.no\_B\_le\_9}, \texttt{TreeMinSizes.no\_C\_le\_9}, \texttt{TreeMinSizes.no\_M\_le\_9}}
 Theorem (T2, Thm.~1; the 12-node trees are those of Thms.~13 and~15). For each calculus, the greatest size through which every tree is strongly
 normalizing, and the size of a tree proved not to be:
 \par\smallskip
@@ -5090,6 +5095,36 @@ strongly normalizing, an existence statement proved with $K\,\triangle\,T_a$, wh
 $K\,\triangle\,(\omega\,\omega)$ \citep[p.~68]{jaybook} with $T_a$ in place of $\omega\,\omega$;
 sizes $12$ and $13$ are open, so $14$ is not shown least. T1 and T2 did not find, in Jay's book or
 Coq files, the question of least sizes or a statement that relates size to normalization.
+\par\smallskip\noindent
+Least sizes of trees with a given law (T2, the unnumbered remark of \S8). A tree has a law if the
+law holds for all trees as arguments, up to conversion. For each of three laws no tree with fewer
+nodes has the law, and Jay's tree is the only tree of its size that has it:
+\par\smallskip
+{\centering\begin{tabular}{@{}lll@{}}
+law & Jay's tree & nodes\\[2pt]
+$t\,x\simeq x$ & $I=\triangle(\triangle\triangle)(\triangle\triangle)$ & $5$\\
+$t\,x\,y\simeq y$ & $K\,I$ & $7$\\
+$t\,x\,y\simeq x\,y\,y$ & $d\{I\}=\triangle(\triangle I)$ & $7$
+\end{tabular}\par}
+\smallskip\noindent
+The trees and their laws are Jay's: $K$ and $I$ \citep[p.~29]{jaybook}; $K\,I$, his \emph{false},
+which ``returns its second argument'' \citep[pp.~32, 40]{jaybook}, and its size, ``$K I$ whose size
+is seven'' \citep[p.~42]{jaybook}; $d\{x\}=\triangle(\triangle x)$ with
+$\triangle(\triangle x)yz=yz(xz)$ \citep[p.~29]{jaybook}, which at $x=I$ gives
+$d\{I\}\,y\,z=y\,z\,z$. T2 did not find in his book or Coq files that these trees are least or
+the only ones of their size. The three statements also hold with each law required only of
+programs (a Lean proof outside the modules). Lower bounds only: no tree with at most nine nodes
+has any of the laws $t\,x\,y\,z\simeq x\,z\,(y\,z)$, $t\,x\,y\,z\simeq x\,(y\,z)$,
+$t\,x\,y\,z\simeq x\,z\,y$, $t\,x\simeq x\,x$. The smallest trees known to T2 with these laws have
+$22$, $28$, $28$ and $12$ nodes (Lean proofs outside the modules): Jay's $S$, his (3.1)
+\citep[p.~30]{jaybook}; his star abstraction \citep[p.~43]{jaybook} of $g\,(f\,x)$ over $x$, $f$
+and $g$; the abstraction over $f$ of his $\textit{swap}\{f\}$ \citep[p.~47]{jaybook}, which is
+his \texttt{swap\_comb} in Coq; and his $\omega=d\{I\}I$ \citep[pp.~46, 86]{jaybook}. The two
+star abstractions are expanded by hand. The least sizes, at least ten for each law, are open.
+The first three laws are among his examples of combinators (4.2), where $B\,f\,x\,y=f\,y\,x$ and
+$C\,g\,f\,x=g\,(f\,x)$ \citep[p.~40]{jaybook}; the fourth is that of his $\textit{self\_apply}$,
+the star abstraction of $w\,w$ \citep[p.~46]{jaybook}; the Lean names use $B$ and $C$ the other way round, and their $W$ is not
+his $W$ \citep[p.~45]{jaybook}.
 \see{g:t-eleven}, \see{g:t-subsystems}, \see{g:t-self-embed}, \see{g:t-tower}
 \end{entry}
 

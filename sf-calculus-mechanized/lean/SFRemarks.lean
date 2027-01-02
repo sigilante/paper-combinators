@@ -1,7 +1,7 @@
 /-
 The SF-calculus, mechanized: Lean proofs outside the modules (status (ii)) and evaluations
 (status (iii)) for the remarks of the section "The calculus and its normal terms".
-Run with `lake env lean SFRemarks.lean` from a built lean-ski at 55ff814.  Not part of lean-ski.
+Run with `lake env lean SFRemarks.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.SFNonEmbed
 open Term Lam Conv SFReify SFConfluence SFBasis SFNonEmbed

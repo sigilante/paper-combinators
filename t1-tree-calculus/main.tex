@@ -1,5 +1,5 @@
 %% T1: first paper of the T-series (tree calculus).
-%% Source: lean-ski 51e4154, Ski/TreeDynamics.lean (113 theorems, 33 definitions).
+%% Source: lean-ski 840b9ab, Ski/TreeDynamics.lean (113 theorems, 33 definitions).
 %% PAPER -> LEAN
 %%   thm:census ....... TreeDynamics.tree_le_10_WN, tree_le_9_SN  (mem_enumTrees, wnFuel_sound, snFuel_sound, loStep?_sound, loStep?_none_norm, allSteps_complete)
 %%   thm:criterion .... TreeDynamics.treedev_head_cycle_not_WN  (treeNorm_spineLen_le_two, treedevN_complete_norm, treedev_appList_of_spineLen_ge3, treedevN_appList_of_ge3)
@@ -24,7 +24,7 @@
 \usetikzlibrary{patterns,decorations.pathreplacing}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{51e4154}
+\newcommand{\leancommit}{840b9ab}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -594,9 +594,8 @@ definitions, and builds on \lean{Ski/TreeCalc.lean} and \lean{Ski/TreeIntensiona
 146 theorems and definitions are in the library's \texttt{\#audit\_clean} gate, which admits
 only \texttt{propext} and \texttt{Quot.sound}. No theorem uses \texttt{Classical.choice}, and
 the code of the module uses neither \texttt{sorry} nor \texttt{native\_decide}. The package builds at
-that commit: 2054 jobs, exit code 0, no error and no \texttt{sorry} in the log. The statements
-are taken from the theorem statements of the module, not from the comments of the file, which say more than the theorems state; this paper
-does not rely on them. The
+that commit: 2058 jobs, exit code 0, no error and no \texttt{sorry} in the log. The statements
+are taken from the theorem statements of the module, not from the comments of the file. The
 account of the proof of Theorem~\ref{thm:criterion} follows that proof step by step; the
 accounts of the census and of Propositions~\ref{prop:kf}, \ref{prop:ks}(2), \ref{prop:ks}(3)
 and~\ref{prop:sf} rest on the definitions and the statements, and their proofs rest on the

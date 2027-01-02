@@ -1,7 +1,7 @@
 /-
 T1, status (ii): confluence of the stem-free (StepLF) and kernel-free (StepSF) calculi, by complete
 development, and a tree with no kernel-free step that is not a program.
-Run with `lake env lean SubsystemConfluence.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+Run with `lake env lean SubsystemConfluence.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.TreeDynamics
 set_option autoImplicit false

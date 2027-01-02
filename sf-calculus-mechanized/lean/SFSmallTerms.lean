@@ -1,7 +1,7 @@
 /-
 The SF-calculus, mechanized: Lean proofs outside the modules (status (ii)) and evaluations
 (status (iii)) for the section "Small terms without a normal form".
-Run with `lake env lean SFSmallTerms.lean` from a built lean-ski at 55ff814.  Not part of lean-ski.
+Run with `lake env lean SFSmallTerms.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.SFExactPhase
 import Ski.SmallestDivergent

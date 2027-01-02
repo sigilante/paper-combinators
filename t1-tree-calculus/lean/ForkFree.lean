@@ -1,7 +1,7 @@
 /-
 T1, status (ii): the fork-free calculus (StepLS).  Separator forms of no_disc_SKS_SKK_in_LS, and
 Jay's isLeaf (Tree_Calculus.v: query, isLeaf) on the leaf and on stems.
-Run with `lake env lean ForkFree.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+Run with `lake env lean ForkFree.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.TreeDynamics
 open TreeCalc TreeIntensional TreeDynamics

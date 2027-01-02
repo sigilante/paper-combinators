@@ -2,11 +2,11 @@
 T3, Lean proofs outside the modules, and the evaluations.
   Section 3: the term zero-after-a-search has no value; its strict tree has no normal form and its tree in the
              compiler of T2 reduces to the numeral 0; compileMuStrict_iff with reduction in place of conversion;
-             the fixed-point tree and wait unfolded; the tree reached where there is no value is omega24 of T2;
+             the fixed-point tree and wait unfolded; the tree omega omega of the modules is omega24 of T2;
              the bracket abstraction unfolded.
-  Section 4: the decoder program on the numeral of every number; the number 4.
-  Section 5: the test for programs has a value at every number (not cited in the paper).
-  Evaluations (#eval): the numbers, sizes, program tests and counts of mu quoted in the paper.
+  Section 4: the decoder program on the numeral of every number; the number 4; the number of omega omega.
+  Section 5: the test for programs has a value at every number; no one term serves Theorem 12 at every arity.
+  Evaluations (#eval): the sizes, program tests and counts of mu quoted in the paper.
 Run with `lake env lean T3Main.lean` from a built lean-ski at the commit cited in the paper.  Not part of lean-ski.
 -/
 import Ski.TreeProgramsNumbers
@@ -93,13 +93,50 @@ theorem wait2_unfold (f g : TreeTerm) :
 theorem Y2_unfold (step : TreeTerm) :
     Y2_norm step = wait2 (Δ ▲ (Δ ▲ mkWait2Self) ▲ (K_t ▲ step)) (Δ ▲ (Δ ▲ mkWait2Self) ▲ (K_t ▲ step)) := rfl
 
-/-- the tree that never stops, inside the strict compiler, is Jay's self_apply applied to itself -/
+/-- the tree omega omega of the modules is Jay's self_apply applied to itself -/
 theorem omegaSelf_unfold : omegaSelf = Δ ▲ (Δ ▲ I_t) ▲ I_t ∧ I_t = Δ ▲ (Δ ▲ Δ) ▲ (Δ ▲ Δ) := ⟨rfl, rfl⟩
 
 /-- and that tree is the omega24 of the second paper -/
 theorem omegaSelf_is_omega24 : omegaSelf ▲ omegaSelf = TreeAtlas2.omega24 := rfl
 
+/-- the decoder has no normal form at the numeral of the number of omega omega -/
+theorem dec_undef : ¬ TreeWN (natToProgP ▲ scottT (encTree (omegaSelf ▲ omegaSelf))) := fun h =>
+  omegaSelf_not_WN ((TreeComputability.treeWN_conv_invariant (treeConv_of_steps
+    ((prog_steps evalNatT _).trans (evalNatT_spec _)))).mp h)
+
 /-! ### Section 5 -/
+
+/-- the normal form of the leaf applied to n leaves; it has period 3 in n -/
+def nf : Nat → TreeTerm
+  | 0 => Δ | 1 => Δ ▲ Δ | 2 => Δ ▲ Δ ▲ Δ | n+3 => nf n
+
+theorem nf_norm : ∀ n, TreeNorm (nf n)
+  | 0 => .leaf | 1 => .stem .leaf | 2 => .fork .leaf .leaf | n+3 => nf_norm n
+
+theorem nf_ne : ∀ n, nf n ≠ nf (n+1)
+  | 0 => by intro h; cases h
+  | 1 => by intro h; cases h
+  | 2 => by intro h; cases h
+  | n+3 => nf_ne n
+
+theorem nf_steps : ∀ n, TreeSteps (apps Δ (List.replicate n Δ)) (nf n)
+  | 0 => .refl _ | 1 => .refl _ | 2 => .refl _
+  | n+3 => (apps_steps (.single (.leaf Δ Δ)) (List.replicate n Δ)).trans (nf_steps n)
+
+/-- no single term does for the leaf, at lists of trees of every length, what sim_trees does at one length -/
+theorem curried_arity_needed : ¬ ∃ f : MuRec, ∀ (ts : List TreeTerm) w,
+    (MuEval f (ts.map encTree) w ↔ ∃ M, TreeSteps (apps Δ ts) M ∧ TreeNorm M ∧ encTree M = w) := by
+  rintro ⟨f, hf⟩
+  obtain ⟨d, hd⟩ := app0 f
+  have h1 := (hf (List.replicate d Δ) _).mpr ⟨_, nf_steps d, nf_norm d, rfl⟩
+  have h2 := (hf (List.replicate (d+1) Δ) _).mpr ⟨_, nf_steps (d+1), nf_norm (d+1), rfl⟩
+  rw [List.map_replicate] at h1 h2
+  have e : encTree Δ = 0 := rfl
+  rw [e] at h1 h2
+  have h3 := (hd _ _ (Nat.le_of_eq List.length_replicate.symm)).mp h1
+  rw [List.replicate_succ'] at h2
+  exact nf_ne d (encTree_inj (muEval_det h3 h2))
+
 
 /-- the numbers of programs: isNormMu has the value 0 or 1 at every number -/
 theorem isNorm_total (n : Nat) : MuEval isNormMu [n] 0 ∨ MuEval isNormMu [n] 1 := by
@@ -139,6 +176,8 @@ open T3Main
 #print axioms decoder_all
 #print axioms decoder_all_tree
 #print axioms omegaSelf_is_omega24
+#print axioms dec_undef
+#print axioms curried_arity_needed
 #print axioms isNorm_total
 #print axioms numeral_numbers
 #print axioms small_numbers

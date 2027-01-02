@@ -1,6 +1,6 @@
 /-
 T2, Lean proofs and evaluations outside the modules: head contexts and Jay's head reduction; converses of Lemma 2.
-Run with `lake env lean T2HeadReduction.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
+Run with `lake env lean T2HeadReduction.lean` from a built lean-ski at 4a2b9a9.  Not part of lean-ski.
 -/
 import Ski.TreeAtlas
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas

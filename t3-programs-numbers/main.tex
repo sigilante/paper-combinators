@@ -97,7 +97,7 @@
 \begin{document}
 \begin{abstract}
 Barry Jay writes that the $\mu$-recursive functions can be represented by programs of his tree
-calculus, which supports an invertible function from programs to numbers. With
+calculus, and that it supports an invertible function from programs to numbers. With
 Jose Vergara he proves, for the $SF$-calculus, that the normal model of computability is
 equivalent to the recursive model. We prove an analogue for tree calculus in Lean~4. Each
 $\mu$-recursive function of one or more arguments is given by a program that, applied to
@@ -105,10 +105,10 @@ numerals, reduces to the numeral of the value where there is one and has no norm
 elsewhere. With all trees numbered, every partial function of trees computed by a tree is
 $\mu$-recursive on their numbers; one $\mu$-recursive function, with a single minimization,
 takes the number of a tree to that of its normal form. Two programs convert between a
-program and the numeral of its number. Jay and Vergara's definitions are written out for these two models,
-and the parts of the equivalence are derived, with numbers taken to programs at one or more
-arguments. Here ``$\mu$-recursive'' means an inductive definition of the library. We did not
-find the equivalence stated for trees in Jay's book or Coq files. The axioms are propositional
+program and the numeral of its number. We write out Jay and Vergara's definitions for the two
+models and derive the parts of the equivalence, with numbers taken to programs at one or more
+arguments. Here ``$\mu$-recursive'' means lean-ski's inductive definition. We did not find the
+equivalence stated for trees in Jay's book or Coq files. The axioms are propositional
 extensionality and quotient soundness.
 \end{abstract}
 
@@ -126,16 +126,16 @@ which small trees have normal forms. This paper is about numerical functions: wh
 on numbers the programs compute, and which functions of programs can be computed on numbers.
 One paragraph of~\citep{t2} already concerns numerical functions; it uses a compiler that
 computes every value of a $\mu$-recursive function and may also give a value where the function
-has none. Here the correspondence is exact, and it goes both ways.
+has none. In the present paper the correspondence is exact, and it goes both ways.
 
 Three notations are needed to state the result; Section~\ref{sec:defs} gives them in full. The
 \emph{numeral} of $n$ is Jay's chain $\nm{n}=\N^{n}\N$ \citep[p.~27]{jaybook}. Every tree $t$
 has a \emph{number} $\#t$, with $\#\N=0$ and $\#(M\,N)=2^{\#M}(2\,\#N+1)$; this numbers all
-trees, not only programs. ``$\mu$-recursive function'' means a term $f$ of the inductive type
-\lean{MuRec} of the lean-ski library~\citep{leanski}, and $f(x_1,\dots,x_k)=v$ means that its
-evaluation relation \lean{MuEval} holds of $f$, the list and~$v$ (Definition~\ref{def:murec}).
-We write $t\red u$ for reduction and say that $t$ \emph{has a normal form} if it reduces to a
-program.
+trees, not only programs. Throughout, ``$\mu$-recursive function'' means a term $f$ of the
+inductive type \lean{MuRec} of the lean-ski library~\citep{leanski}, and $f(x_1,\dots,x_k)=v$
+means that its evaluation relation \lean{MuEval} holds of $f$, the list and~$v$
+(Definition~\ref{def:murec}). We write $t\red u$ for reduction and say that $t$ \emph{has a
+normal form} if it reduces to a program.
 
 \begin{theorem}[programs and numbers]\label{thm:main}
 \textup{(1)} Every numeral is a program, $n\mapsto\nm{n}$ is injective, and $t\mapsto\#t$ is
@@ -158,9 +158,9 @@ $s(\#\nm{n})=n$.
 $a\,p\red\nm{\#p}$ and $b\,\nm{\#p}\red p$.
 \end{theorem}
 
-In Lean this is \lean{programs\_numbers\_equivalence}. Part~(2) takes one or more arguments, and
-the program depends only on $f$ and the number of arguments. Part~(3) allows no arguments, and
-$p$ and the $t_i$ are arbitrary trees. By part~(3), $f$ has no value at
+In Lean the theorem is \lean{programs\_numbers\_equivalence}. Part~(2) takes one or more
+arguments, and the program depends only on $f$ and the number of arguments. Part~(3) allows no
+arguments, and $p$ and the $t_i$ are arbitrary trees. By part~(3), $f$ has no value at
 $(\#t_1,\dots,\#t_k)$ exactly when $p\,t_1\cdots t_k$ has no normal form. In parts~(4)
 and~(5), $s$ and $b$ are specified only at the values of $r$ and of $a$.
 Sections~\ref{sec:num}--\ref{sec:trees} prove the parts, and Figure~\ref{fig:equiv} draws them.
@@ -168,79 +168,90 @@ Sections~\ref{sec:num}--\ref{sec:trees} prove the parts, and Figure~\ref{fig:equ
 \begin{figure}[t]
 \centering
 \input{fig_equiv}
-\caption{Theorem~\ref{thm:main}. (a),~(b): parts~(2) and~(3), for $k\ge 0$; in~(a) the lower
-arrow is $p\,\nm{x_0}\cdots\nm{x_k}\red\nm{v}$, and in~(b) the upper arrow is
+\caption{Theorem~\ref{thm:main}. (a): part~(2), from numbers to programs; (b): part~(3), from
+trees to numbers; both for $k\ge 0$. In~(a) the lower arrow is
+$p\,\nm{x_0}\cdots\nm{x_k}\red\nm{v}$, and in~(b) the upper arrow is
 $p\,t_1\cdots t_k\red M$ with $M$ a program. In each square the horizontal arrows are defined
 at the same arguments. (c): the encodings and the recodings of parts~(1),~(4) and~(5), each
 recoding with a left inverse; the layout follows Figure~A.3 of~\citep{jaybook} (p.~148), which
 Jay and Vergara draw for the $SF$-calculus and the $\lambda$-calculus.}\label{fig:equiv}
 \end{figure}
 
-\textbf{What it is an analogue of.} Appendix~A of Jay's book is by Barry Jay and Jose Vergara
-\citep[p.~131]{jaybook}; Jay writes that it ``references $SF$-calculus rather than tree
-calculus but is otherwise up to date'' \citep[p.~8]{jaybook}. Its last theorem reads:
-``\textbf{Theorem~77} The normal model of computability for $SF$-calculus is equivalent to the
-recursive model'' \citep[p.~148]{jaybook}. Equivalence of two models asks for an injective
-encoding each way that is a simulation, and for the two \emph{recodings}, obtained by encoding
-twice, to be computable, each in its own model, with computable inverses;
+\textbf{What Theorem~\ref{thm:main} is an analogue of.} Appendix~A of Jay's book is by Barry
+Jay and Jose Vergara \citep[p.~131]{jaybook}; Jay writes that it ``references $SF$-calculus
+rather than tree calculus but is otherwise up to date'' \citep[p.~8]{jaybook}. Its last theorem
+reads: ``\textbf{Theorem~77} The normal model of computability for $SF$-calculus is equivalent
+to the recursive model'' \citep[p.~148]{jaybook}. An equivalence of two models asks for an
+injective encoding each way that is a simulation. Encoding twice then gives two
+\emph{recodings}, and each must be computable in its own model, with a computable inverse;
 Section~\ref{sec:equiv} quotes the definitions. Theorem~\ref{thm:main} has these parts for tree
 calculus: (1)~the encodings, (2)~and~(3) the simulations, (4)~and~(5) the recodings with
 inverses on their values. Section~\ref{sec:equiv} also gives the definitions in Lean, states
-the equivalence derived from Theorem~\ref{thm:main}, for functions of one or more arguments
-where numbers are taken to programs (Theorem~\ref{thm:jv}), and lists where our statement
+the equivalence derived from Theorem~\ref{thm:main}, with numbers taken to programs for
+functions of one or more arguments (Theorem~\ref{thm:jv}), and lists where our statement
 differs from theirs. We prove nothing about the $SF$-calculus, and so nothing about Theorem~77
-itself. The account of Appendix~A in~\citep{sfmech} agrees with this one.
+itself. The account of Appendix~A in~\citep{sfmech} agrees with ours.
 
 \textbf{What is Jay's.} The calculus, its programs and its terminology are his, and so are the
-following, which we credit again where they are used. \emph{Numerals and lists}: the chains
-$\N^{n}\N$ as natural numbers, and lists \citep[pp.~27, 48]{jaybook}. \emph{The $\mu$-recursive
-functions as programs}: ``they are all definable in tree calculus too'', with the details ``in
-the formal development in Coq'' \citep[p.~48]{jaybook}, and later ``all of the $\mu$-recursive
-functions can be represented by extensional programs in tree calculus''
-\citep[p.~97]{jaybook}; in Coq \lean{rf\_to\_tree} turns the terms of \lean{recfun} into trees,
-and \lean{rf\_to\_tree\_preserves\_eval} says that a step of his evaluation \lean{pr\_eval}
-becomes an equation of trees~\citep{jaytreecoq}. \emph{A function without values}: Exercise~6
-of his Chapter~4 asks the reader to ``show that the fixpoint of the successor function is a
-program (i.e. has a normal form) even though it fails to halt on every input''
-\citep[p.~51]{jaybook}; his Coq lemma \lean{mu\_succ\_program} says that the tree of the
-minimization of the successor is a program, with the comment that it ``looks for the minimum
-solution to succ x === 0 but none such exists''. \emph{Numerical functions}: a calculus is
-Turing-complete when it computes ``the same class of numerical functions as the Turing
-machines'', and ``We have seen that tree calculus is Turing-complete''
-\citep[p.~124]{jaybook}. \emph{An invertible numbering of programs}: of ``an invertible function
-that converts programs to natural numbers'' he says ``Tree calculus supports such a function''
-\citep[p.~125]{jaybook}, and he prints the numeral of one program, the encoding of his branch-first evaluator ``in
-Polish notation using ternary numerals'' \citep[p.~7]{jaybook}; part~(5) is two programs for such a
-function (Theorem~\ref{thm:p125}). \emph{Recursive functions as programs}: fixpoint functions
-in normal form, ``that must wait for their argument before evaluation'' \citep[p.~9]{jaybook},
-with bracket abstraction \citep[p.~41]{jaybook}, \textit{wait} \citep[p.~45]{jaybook} and the
-fixpoint trees $Z$ and $Y_2$ \citep[pp.~46--47]{jaybook}; our programs are built with the first
-two and with a tree that has the law of his~$Z$. \emph{Forcing}: his \textit{eager} ``will
-force the evaluation of branches before the root'' \citep[p.~66]{jaybook}. \emph{Quotation and
-evaluators}: his quotation and \textit{quote} \citep[p.~68]{jaybook}, and self-evaluators with
-two-way theorems: ``the computation $\mathit{bf}\,M\,N$ reduces to $P$ if and only if
-$M,N\Rightarrow P$'' (Corollary~41), and likewise for root, root-and-branch and root-first
-evaluation (Theorems~42--44) \citep[pp.~89--90]{jaybook}. \emph{Rewriting}: confluence
-(Theorem~33), uniqueness of normal forms (Corollary~34), and that a tree with a normal form
-reaches it by leftmost, outermost reduction (Corollary~37) \citep[pp.~85, 87]{jaybook}.
-\emph{A tree with no normal form}: $\omega\,\omega$ with $\omega=\N(\N I)I$
-\citep[p.~86]{jaybook}, which our programs use to have no normal form at the empty list, for
-successor and primitive recursion, and when a numeral is expected and a fork is found.
+following, which we credit again where they are used.
+\begin{itemize}
+\item \emph{Numerals and lists}: the chains $\N^{n}\N$ as natural numbers, and lists
+\citep[pp.~27, 48]{jaybook}.
+\item \emph{The $\mu$-recursive functions as programs}: ``they are all definable in tree
+calculus too'', with the details ``in the formal development in Coq'' \citep[p.~48]{jaybook},
+and later ``all of the $\mu$-recursive functions can be represented by extensional programs in
+tree calculus'' \citep[p.~97]{jaybook}; in Coq \lean{rf\_to\_tree} turns the terms of
+\lean{recfun} into trees, and \lean{rf\_to\_tree\_preserves\_eval} says that a step of his
+evaluation \lean{pr\_eval} becomes an equation of trees~\citep{jaytreecoq}.
+\item \emph{A function without values}: Exercise~6 of his Chapter~4 asks the reader to ``show
+that the fixpoint of the successor function is a program (i.e. has a normal form) even though
+it fails to halt on every input'' \citep[p.~51]{jaybook}; his Coq lemma
+\lean{mu\_succ\_program} says that the tree of the minimization of the successor is a program,
+with the comment that it ``looks for the minimum solution to succ x === 0 but none such
+exists''.
+\item \emph{Numerical functions}: a calculus is Turing-complete when it computes ``the same
+class of numerical functions as the Turing machines'', and ``We have seen that tree calculus is
+Turing-complete'' \citep[p.~124]{jaybook}.
+\item \emph{An invertible numbering of programs}: of ``an invertible function that converts
+programs to natural numbers'' he says ``Tree calculus supports such a function''
+\citep[p.~125]{jaybook}, and he prints the numeral of one program, the encoding of his
+branch-first evaluator ``in Polish notation using ternary numerals'' \citep[p.~7]{jaybook};
+part~(5) is two programs for such a function (Theorem~\ref{thm:p125}).
+\item \emph{Recursive functions as programs}: fixpoint functions in normal form, ``that must
+wait for their argument before evaluation'' \citep[p.~9]{jaybook}, with bracket abstraction
+\citep[p.~41]{jaybook}, \textit{wait} \citep[p.~45]{jaybook} and the fixpoint trees $Z$ and
+$Y_2$ \citep[pp.~46--47]{jaybook}; our programs are built with the first two and with a tree
+that has the law of his~$Z$.
+\item \emph{Forcing}: his \textit{eager} ``will force the evaluation of branches before the
+root'' \citep[p.~66]{jaybook}.
+\item \emph{Quotation and evaluators}: his quotation and \textit{quote}
+\citep[p.~68]{jaybook}, and self-evaluators with two-way theorems: ``the computation
+$\mathit{bf}\,M\,N$ reduces to $P$ if and only if $M,N\Rightarrow P$'' (Corollary~41), and
+likewise for root, root-and-branch and root-first evaluation (Theorems~42--44)
+\citep[pp.~89--90]{jaybook}.
+\item \emph{Rewriting}: confluence (Theorem~33), uniqueness of normal forms (Corollary~34), and
+that a tree with a normal form reaches it by leftmost, outermost reduction (Corollary~37)
+\citep[pp.~85, 87]{jaybook}.
+\item \emph{A tree with no normal form}: $\omega\,\omega$ with $\omega=\N(\N I)I$
+\citep[p.~86]{jaybook}. Our programs use it in three places: in successor and in
+primitive recursion at the empty list, and on finding a fork where a numeral is expected.
+\end{itemize}
 
 \textbf{What is Jay and Vergara's.} Theorem~77 and its proof; the notions of simulation,
 recoding, ``at least as expressive'' and equivalence of models \citep[pp.~142--143]{jaybook};
 and the observation that the recoding of programs is the step that fails for the $SK$-calculus
 and the $\lambda$-calculus (Corollaries~71 and~72, Figure~A.3) \citep[pp.~143, 148]{jaybook}.
 They credit others in turn. Their definition of model ``was introduced by Boker and Dershowitz
-as a \emph{model of computation}''~\citep{bokerdershowitz} \citep[p.~141]{jaybook}, to whom they
-also owe the remark that a simulation in one direction with a comparison of functions in the
-other ``can lead to paradoxes'' \citep[p.~142]{jaybook}; ``Church and Kleene both use this
-notion of simulation to define recursive symbolic functions'' \citep[p.~142]{jaybook}; and
-``Longley would require that the recodings be invertible'' \citep[p.~143]{jaybook}.
+as a \emph{model of computation}''~\citep{bokerdershowitz} \citep[p.~141]{jaybook}. They also
+owe to Boker and Dershowitz the remark that a simulation in one direction with a comparison of
+functions in the other ``can lead to paradoxes'' \citep[p.~142]{jaybook}; ``Church and Kleene
+both use this notion of simulation to define recursive symbolic functions''
+\citep[p.~142]{jaybook}; and ``Longley would require that the recodings be invertible''
+\citep[p.~143]{jaybook}.
 
 \textbf{What is classical.} For the $\lambda$-calculus the representation of the recursive
-functions is Kleene's~\citep{kleene36}, and textbooks state it with no normal form where the
-function is undefined~\citep{barendregt}. The numbering $2^{a}(2b+1)$ of pairs,
+functions is Kleene's~\citep{kleene36}, and textbooks state it so that the term has no normal
+form where the function is undefined~\citep{barendregt}. The numbering $2^{a}(2b+1)$ of pairs,
 course-of-values recursion, and the computation of syntactic operations on numbers belong to
 the arithmetization of syntax that goes back to G\"odel and Kleene. A universal function for
 the partial recursive functions of each arity is Kleene's enumeration
@@ -270,34 +281,40 @@ computations'' \citep[p.~124]{jaybook}.
 
 We do not argue with this. The paper numbers trees because its first question is about
 numerical functions; its second, which functions of programs are computable on their numbers,
-is the setting of his second option, and Theorem~\ref{thm:main} says what that option amounts
-to for trees. Two features of the result bear on his concerns. First, the work he says is
-hidden is written out: decoding a number, developing a tree and searching for its normal form
-are given as $\mu$-recursive terms, and their cost is visible (Section~\ref{sec:open}). Second,
-the passage between a program and its number is done inside the calculus, as he says it can be
-\citep[p.~125]{jaybook}: two programs do it (part~(5)), and that is the step that Jay and Vergara show to fail for the $SK$-calculus
-and the $\lambda$-calculus. Nothing here bears on his third option, program-completeness, which
-tree calculus has by definition \citep[p.~125]{jaybook}.
+is the setting of his second option, and Theorem~\ref{thm:main} says what that option gives for
+trees. Two features of the result bear on his concerns. First, the computation that an encoding
+into numbers calls for is in view: decoding a number, developing a tree and searching for its
+normal form are given as $\mu$-recursive terms (Section~\ref{sec:open} discusses their cost).
+Second, as he says can be done \citep[p.~125]{jaybook}, two programs pass between a program and
+its number inside the calculus (part~(5)). That passage is the step that Jay and Vergara show
+to fail for the $SK$-calculus and the $\lambda$-calculus. Nothing here bears on his third
+option, program-completeness, which tree calculus has by definition \citep[p.~125]{jaybook}.
 
 \textbf{What we did not find.} By the reading and the keyword searches described in
 Section~\ref{sec:verif}, we did not find the following in his book or in the nine Coq files
-of~\citep{jaytreecoq}: a statement that the normal model of tree calculus is equivalent to the
-recursive model (Section~\ref{sec:diff} collects the nearest passages); a tree that computes
-the invertible function of p.~125, or a proof about one (p.~7 shows the encoding of one
-program as a number, as said above); a general statement of what a tree that represents a
-$\mu$-recursive function does where the function has no value (for one function he has it, in
-Exercise~6 and \lean{mu\_succ\_program}, quoted above); a tree that forces its argument to a
-numeral; a complete development, or its iteration; a function on numbers that evaluates trees
-(his \textit{rb} is its counterpart inside the calculus; Section~\ref{sec:trees}), or a
-universal function on numbers; a statement, for trees, that the functions of programs computed by programs
-are recursive on their numbers (for the $SK$-calculus Appendix~A says that ``G\"odelisation
-provides a simulation of the normal $SK$-model into the recursive model''
-\citep[p.~142]{jaybook}, and for the $\lambda$-calculus that ``It is easy to prove that the
-recursive model is at least as expressive as any $\lambda$-model'' \citep[p.~143]{jaybook}).
+of~\citep{jaytreecoq}.
+\begin{itemize}
+\item A statement that the normal model of tree calculus is equivalent to the recursive model
+(Section~\ref{sec:diff} collects the nearest passages).
+\item A tree that computes the invertible function of p.~125, or a proof about one (p.~7 shows
+the encoding of one program as a number, as said above).
+\item A general statement of what a tree that represents a $\mu$-recursive function does where
+the function has no value (for one function he has it, in Exercise~6 and
+\lean{mu\_succ\_program}, quoted above).
+\item A tree that forces its argument to a numeral.
+\item A complete development, or its iteration.
+\item A function on numbers that evaluates trees (his \textit{rb} is its counterpart inside
+the calculus; Section~\ref{sec:trees}), or a universal function on numbers.
+\item A statement, for trees, that the functions of programs computed by programs are recursive
+on their numbers (for the $SK$-calculus Appendix~A says that ``G\"odelisation provides a
+simulation of the normal $SK$-model into the recursive model'' \citep[p.~142]{jaybook}, and for
+the $\lambda$-calculus that ``It is easy to prove that the recursive model is at least as
+expressive as any $\lambda$-model'' \citep[p.~143]{jaybook}).
+\end{itemize}
 
-\textbf{What we do not claim.} That the $\mu$-recursive functions are representable by programs
-of tree calculus is Jay's, with a Coq development. The word ``$\mu$-recursive'' refers
-throughout to the library's own definition. Section~\ref{sec:open} lists what is not proved.
+\textbf{What we do not claim.} We do not claim as ours that the $\mu$-recursive functions are
+representable by programs of tree calculus: that is Jay's, with a Coq development.
+Section~\ref{sec:open} lists what is not proved.
 
 \section{Trees, numerals, numbers and recursive functions}\label{sec:defs}
 
@@ -315,7 +332,8 @@ $I=\N(\N\N)(\N\N)$ and $d\{x\}=\N(\N x)$, as he does \citep[p.~29]{jaybook}, and
 $p\,t_1\cdots t_k$ for $p$ applied to $k$ trees one at a time (Lean \lean{apps}).
 
 \textbf{Numerals and lists.} The numeral of $n$ is the chain $\nm{n}=\N^{n}\N$: $\nm{0}=\N$
-and $\nm{n{+}1}=\N\,\nm{n}$ (Lean \lean{scottT}; these are not Scott numerals). Jay introduces chains as numbers on p.~27 and from p.~34 on represents $n$ by
+and $\nm{n{+}1}=\N\,\nm{n}$ (Lean \lean{scottT}). These numerals are Jay's chains, not the Scott numerals of the
+$\lambda$-calculus literature. Jay introduces chains as numbers on p.~27 and from p.~34 on represents $n$ by
 $K^{n}\N$; an exercise asks the reader to ``Rebuild the arithmetic of this chapter where the
 number $n$ is represented by $\N^{n}\N$ instead of $K^{n}\N$'' \citep[p.~37]{jaybook}. Every
 numeral is a program, and distinct numbers have distinct numerals (\lean{scottT\_norm},
@@ -327,15 +345,15 @@ statement below mixes lists with bare numerals.
 \textbf{Quotation.} The quotation of a tree is $\q{\N}=\N\N$ and
 $\q{M\,N}=\N\,\q{M}\,\q{N}$ (Lean \lean{astTree}). It is a program for every tree $M$
 (\lean{astTree\_norm}). This is lean-ski's quotation; Jay's has $\N$ for the quotation of $\N$
-\citep[p.~68]{jaybook}. A tree takes each program to its quotation (\lean{quoteTree\_spec}; his
-\textit{quote} does this for his quotation), and a tree takes the quotation of any tree $M$
+\citep[p.~68]{jaybook}. One tree takes each program to its quotation (\lean{quoteTree\_spec}; his
+\textit{quote} does this for his quotation), and another takes the quotation of any tree $M$
 back to $M$ (\lean{evalTree\_spec}); both trees are used in~\citep{t2}.
 
 \textbf{The numbering.} Let
 \[ \#\N=0,\qquad \#(M\,N)=2^{\#M}\,(2\,\#N+1) \]
 (Lean \lean{encTree}). Every positive number is $2^{a}(2b+1)$ for exactly one pair $(a,b)$, so
-the inverse is the function with $0\mapsto\N$ and $2^{a}(2b+1)\mapsto$ the tree of $a$ applied to
-the tree of $b$ (Lean \lean{decTree}). Figure~\ref{fig:numbering} shows the first numbers.
+the inverse is the function with $0\mapsto\N$ and $2^{a}(2b+1)\mapsto$ the tree numbered $a$ applied to
+the tree numbered $b$ (Lean \lean{decTree}). Figure~\ref{fig:numbering} shows the first numbers.
 
 \begin{proposition}\label{prop:bij}
 The map $\#$ from trees to numbers and the map \lean{decTree} from numbers to trees are inverse
@@ -345,22 +363,23 @@ $n$, $\#\nm{n}=2^{n}-1$.
 
 In Lean: \lean{encTree\_decTree}, \lean{decTree\_encTree} (and \lean{encTree\_inj}~\citep{t2});
 \lean{encTree\_four\_not\_program}; \lean{encTree\_scottT\_eq}. So $\#$ is a bijection from
-\emph{all} trees to the numbers, and it is not a bijection from the programs: the numbers of
-programs are a proper subset, and Section~\ref{sec:trees} gives a $\mu$-recursive test for it
-with no minimization. We did not find this numbering in Jay's sources; he shows another
+\emph{all} trees to the numbers, but not from the programs to the numbers: the numbers of
+programs are a proper subset, and Section~\ref{sec:trees} gives a $\mu$-recursive test for that
+subset with no minimization. We did not find this numbering in Jay's sources; he shows another
 encoding, of programs, in Polish notation with ternary numerals \citep[p.~7]{jaybook}.
 
 \begin{figure}[t]
 \centering
 \input{fig_numbering}
 \caption{Left: the trees numbered $0$ to $4$; the fifth has a node with three branches and is
-not a program. Right: the number of Jay's $I=(\N\,(\N\N))\,(\N\N)$, with a circle for each
-application, $3=2^{0}(2\cdot 1+1)$ and $24=2^{3}(2\cdot 1+1)$, and $I$ as a natural tree. The
+not a program. Right: the number of Jay's $I=(\N\,(\N\N))\,(\N\N)$, computed with a circle for
+each application ($3=2^{0}(2\cdot 1+1)$ and $24=2^{3}(2\cdot 1+1)$), and $I$ drawn as a natural
+tree. The
 values are a Lean proof outside the modules; that $4$ is the number of $\N\N\N\N$ is a theorem
 of the modules.}\label{fig:numbering}
 \end{figure}
 
-\textbf{The $\mu$-recursive functions.} The library defines them itself, on lists of numbers.
+\textbf{The $\mu$-recursive functions.} The library has its own definition, on lists of numbers.
 
 \begin{definition}[\lean{MuRec}, \lean{MuEval}]\label{def:murec}
 The terms are
@@ -391,11 +410,16 @@ successor and primitive recursion have no value at the empty list. And recursion
 first argument. That each partial recursive function of $k$ arguments in the usual sense is the
 restriction of some term to lists of length $k$, and conversely, is a comparison made by hand;
 no theorem relates \lean{MuRec} to another formal definition. Jay's \lean{recfun} has the same
-six constructors, with a two-index projection; in his evaluation minimization starts at its
+six constructors, with a two-index projection; in his evaluation, minimization starts at its
 first argument, where ours starts at $0$, and the step of primitive recursion takes the earlier
 value before the counter. A term has at most one value at a list
 (\lean{muEval\_det}), so ``the value of $f$ at $xs$'' makes sense, and ``$f$ has a value at
 $xs$'' means that some $v$ has $f(xs)=v$.
+
+\textbf{Status labels.} Every statement in this paper has one of four labels: a theorem
+of the modules, given with its Lean name; a Lean proof outside the modules; evaluated in Lean;
+or by hand. Section~\ref{sec:verif} says where the Lean proofs outside the modules and the
+evaluations are.
 
 \section{Numbers into programs}\label{sec:num}
 
@@ -432,10 +456,12 @@ successor are $\N$ and $K$. He says that the trees can be programs \citep[p.~97]
 lemmas \lean{Y2\_program} and \lean{proj\_program} give this for fixpoints of programs and for
 projections, and \lean{mu\_succ\_program} for one minimization; \lean{rf\_combination} says that
 every \lean{rf\_to\_tree}~$f$ is a combination. We did not find a lemma that every
-\lean{rf\_to\_tree}~$f$ is a program. For one function without values he has both halves (Exercise~6,
+\lean{rf\_to\_tree}~$f$ is a program. For one function without values he has both facts, that its
+tree is a program and that it fails to halt on every input (Exercise~6,
 Section~\ref{sec:intro}), and of fixpoints he remarks: ``Some searches never find a solution:
 some approximations never converge: they go on forever'' \citep[p.~44]{jaybook}. We did not
-find a general statement about the trees that represent $\mu$-recursive functions.
+find a general statement of this kind about the trees that represent $\mu$-recursive
+functions.
 
 \subsection{Forcing a numeral}
 
@@ -445,20 +471,20 @@ simply erased. So the compiler must make a tree wait for a value, and it does so
 program (Lean \lean{forceChain}), written $\force$ here.
 
 \begin{lemma}[forcing]\label{lem:force}
-$\force$ is a program. For every number $n$ and tree $k$, $\force\,\nm{n}\,k\red k\,\nm{n}$.
-Conversely, for all trees $x$ and $k$ and every program $M$: if $\force\,x\,k\conv M$, then
-$x\conv\nm{n}$ and $k\,\nm{n}\conv M$ for some number $n$.
+$\force$ is a program. For every number $n$ and tree $c$, $\force\,\nm{n}\,c\red c\,\nm{n}$.
+Conversely, for all trees $x$ and $c$ and every program $M$: if $\force\,x\,c\conv M$, then
+$x\conv\nm{n}$ and $c\,\nm{n}\conv M$ for some number $n$.
 \end{lemma}
 
 In Lean: \lean{forceChain\_norm}, \lean{forceChain\_spec},
 \lean{forceChain\_conv\_norm\_inv}. The converse assumes nothing about $x$ and fixes no
-strategy: however $\force\,x\,k$ comes to a program, $x$ was convertible to a numeral and the
-continuation $k$ received it. Part~(2) of Theorem~\ref{thm:strict} rests on it and on the
-sharper form used for minimization.
+strategy: whatever conversion takes $\force\,x\,c$ to a program, $x$ is convertible to a numeral
+and the continuation $c$ receives it. Part~(2) of Theorem~\ref{thm:strict} rests on this
+converse and on the sharper form used for minimization.
 
 \textbf{How it works.} $\force$ inspects its first argument one node at a time
-(Figure~\ref{fig:force}). On a leaf it gives $k\,\N$. On a stem $\N\,m$ it calls itself on $m$
-with the continuation $z\mapsto k\,(\N\,z)$. On a fork it runs a test that reduces to
+(Figure~\ref{fig:force}). On a leaf it gives $c\,\N$. On a stem $\N\,y$ it calls itself on $y$
+with the continuation $z\mapsto c\,(\N\,z)$. On a fork it runs a test that reduces to
 $\omega\,\omega$ (\lean{tagChain\_fork}, \lean{divNorm\_steps}), Jay's tree that reduces to
 itself and has no normal form \citep[p.~86]{jaybook}; it is the tree \lean{omega24}
 of~\citep{t2} (a Lean proof outside the modules). The
@@ -470,27 +496,27 @@ hand. In Jay's terms $\force$ is an \textit{eager} that goes all the way down a 
 \begin{figure}[t]
 \centering
 \input{fig_force}
-\caption{Forcing: $\force\,\nm{3}\,k\red k\,\nm{3}$. Each of the first three steps removes a
-node from the numeral and adds one to the continuation, where $k_j\,z=k\,(\N^{j}z)$. The single steps are read by
+\caption{Forcing: $\force\,\nm{3}\,c\red c\,\nm{3}$. Each of the first three steps removes a
+node from the numeral and adds one to the continuation, where $c_j\,z=c\,(\N^{j}z)$. The single steps are read by
 hand.}\label{fig:force}
 \end{figure}
 
-\textbf{The fixed point.} $\force$, primitive recursion and minimization need recursion, and a
-program for it. The module uses a tree $Y'\{s\}$ with
+\textbf{The fixed point.} $\force$, primitive recursion and minimization need a fixed point
+that is a program. The compiler's module uses a tree $Y'\{s\}$ with
 \[ Y'\{s\}\ \text{a program whenever $s$ is},\qquad Y'\{s\}\,z\red s\,(Y'\{s\})\,z \]
 (\lean{Y2\_norm\_norm}, \lean{Y2\_norm\_steps}). This is the law of Jay's $Z$,
 ``$Z\{f\}x=f\,Z\{f\}\,x$'', and not that of his $Y_2$, which is $Y_2fx=fx(Y_2f)$
-\citep[pp.~46--47]{jaybook}; the Lean name, \lean{Y2\_norm}, refers to $Y_2$, and the law is
-that of $Z$. The tree is built from his
+\citep[pp.~46--47]{jaybook}. The tree is built from his
 $\mathit{wait}\{x,y\}=d\{I\}(d\{K y\}(K x))$ \citep[p.~45]{jaybook}: it is
-$\mathit{wait}\{u,u\}$ with $u=d\{m\}(K s)$ for a fixed program $m$ (a Lean proof outside the
+$\mathit{wait}\{u,u\}$ with $u=d\{q\}(K s)$ for a fixed program $q$ (a Lean proof outside the
 modules, by unfolding), where his $Z\{f\}$ is
 $\mathit{wait}\{\mathit{self\_apply},\dots\}$. So the device is his, in a variant.
 
 \subsection{The compiler}
 
-The clauses of the compiler, as they act on a list $xs$ of numerals, are these
-(Figure~\ref{fig:compiler}); $c$ stands for a continuation.
+In the compiler, a value is never used before $\force$ has reduced it to a numeral. The clauses
+of the compiler, as they act on a list $xs$ of numerals, are these (Figure~\ref{fig:compiler});
+$c$ stands for a continuation.
 \begin{center}\small
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.74\textwidth}@{}}
 \toprule
@@ -513,15 +539,15 @@ $c\,\nm{w{+}1}\red\ell\,(\N\,j)\,xs$\\
 \end{center}
 Apart from the row for $\mathsf{zero}$ and the first and last steps of composition, which are
 read from the definitions, the rows are theorems of the module about the component trees
-(named in Table~\ref{tab:lean}), with the continuations unfolded by hand. In words: a value is never
-used before $\force$ has reduced it to a numeral. Every component is a program, so
-$\widehat f$ is one; the proof of part~(1) of Theorem~\ref{thm:strict} is this induction and
-uses no axiom.
+(named in Table~\ref{tab:lean}), with the continuations unfolded by hand. Every component is a program, so
+$\widehat f$ is one; induction on $f$ with this fact proves part~(1) of
+Theorem~\ref{thm:strict}, and it uses no axiom.
 
 \begin{figure}[t]
 \centering
 \input{fig_compiler}
-\caption{The three clauses of the strict compiler that wait for a value. A diamond is
+\caption{The clauses for composition, primitive recursion and minimization, the three that wait
+for a value. A diamond is
 $\force$: the arrow leaving it carries a numeral, and nothing leaves it if its input is not
 convertible to one (Lemma~\ref{lem:force}).}\label{fig:compiler}
 \end{figure}
@@ -530,14 +556,17 @@ convertible to one (Lemma~\ref{lem:force}).}\label{fig:compiler}
 induction on the evaluation (\lean{compileMuStrict\_sound}). For the converse of part~(3), by
 induction on $f$, each $\force$ on the way to a numeral is inverted by
 Lemma~\ref{lem:force}, which returns the values that the clauses of
-Definition~\ref{def:murec} need; where the tree reaches $\omega\,\omega$ there is no program at
-all (\lean{compileMuStrict\_complete}). For minimization Lemma~\ref{lem:force} is not enough,
-since the search may go on; the proof uses a sharper form, in which the continuation reaches
-$M$ in strictly fewer complete developments (\lean{forceChain\_treedevN\_inv}), and a second
-induction on their number. Part~(4) is the same induction for an arbitrary
+Definition~\ref{def:murec} need; at the empty list the trees for successor and primitive
+recursion reduce to $\omega\,\omega$, and so are convertible to no program
+(\lean{compileMuStrict\_complete}). For minimization Lemma~\ref{lem:force} is not enough,
+since the search may go on. The proof uses a sharper form, stated with the complete development
+$\dev$ of Section~\ref{sec:trees}: if $\dev^{m}(\force\,x\,c)$ is the program $M$, then
+$x\conv\nm{n}$ for some $n$ and $\dev^{m'}(c'\,\nm{n})=M$ for some $m'<m$ and some reduct $c'$
+of $c$ (\lean{forceChain\_treedevN\_inv}); a second induction is on the number of
+developments. Part~(4) is the same induction for an arbitrary
 program $M$ in place of a numeral, and part~(2) follows from parts~(3) and~(4).
 
-\textbf{The compiler of~\citep{t2}.} The compiler used there for the Scott--Curry theorem
+\textbf{The compiler of~\citep{t2}.} The compiler that~\citep{t2} uses for the Scott--Curry theorem
 (Lean \lean{compileMu}) computes every value: if $f(xs)=v$ then its tree reduces to $\nm{v}$
 (\lean{compileMu\_sound}). That is all that theorem needs. The converse fails. Let $g$ be the
 minimization of $j\mapsto j+1$, which is Jay's example of a search that never ends
@@ -548,7 +577,7 @@ kernel rule erases the search; and $\widehat f$ is a program with no normal form
 numerals (Lean proofs outside the modules, the second as in~\citep{t2}). In the first tree
 the search stands in the third branch of a node $K\,\N\,(G\,xs)$, where $G$ is the tree compiled
 from the list $[g]$, and is erased; in the second it
-stands inside $\force$, whose continuation is never called. The trees of the earlier compiler also need not be programs: the one for this
+stands inside $\force$, whose continuation is never called. The trees of the compiler of~\citep{t2} also need not be programs: the one for this
 $f$ is not (evaluated in Lean).
 
 \subsection{Arguments one at a time}
@@ -561,13 +590,13 @@ Part~\textup{(2)} of Theorem~\ref{thm:main} holds.
 \end{corollary}
 
 This is \lean{sim\_numbers}, which names the program: \lean{curProg}~$(k{+}1)$~$f$. A tree
-$c_{k+1}$ takes $k+1$ arguments one at a time and hands them to $\widehat f$ as a list
-(\lean{curT\_steps}). To have a program, the module wraps $c_{k+1}\,\widehat f$ in Jay's
+$\mathit{cur}_{k+1}$ takes $k+1$ arguments one at a time and hands them to $\widehat f$ as a list
+(\lean{curT\_steps}). To have a program, the module wraps $\mathit{cur}_{k+1}\,\widehat f$ in Jay's
 bracket abstraction: for any tree $t$, the abstraction $[z](t\,z)$ is a program that
 reduces to $t\,z$ when applied to $z$ (\lean{prog\_norm}, \lean{prog\_steps}). The Lean
 definition is his \citep[p.~41]{jaybook} clause by clause, $[z]\N=K\,\N$ and
 $[z](u\,v)=d\{[z]v\}([z]u)$, so that $[z](t\,z)=d\{I\}([z]t)$ (a Lean proof outside the
-modules, by unfolding); and the fact is his remark that $W M N$ ``is not the same as $[z]M N z$ since the latter is
+modules, by unfolding); and that such an abstraction is always a program is his remark that $W M N$ ``is not the same as $[z]M N z$ since the latter is
 always a program, even if $M$ is not'' \citep[p.~45]{jaybook}. Applying the abstraction consumes one
 argument, which is why the corollary needs at least one.
 
@@ -580,8 +609,9 @@ value $v$ at the empty list.
 \end{proposition}
 
 In Lean: \lean{arity0} and \lean{arity0\_value}. Part~(1) is immediate: a program is its own
-normal form, and $\mathsf{succ}$ has no value at the empty list. So the second half of
-Corollary~\ref{cor:curried} cannot hold with no arguments. The first half can, by part~(2): the
+normal form, and $\mathsf{succ}$ has no value at the empty list. So the statement about normal forms in
+Corollary~\ref{cor:curried} cannot hold with no arguments. The statement about values can, by
+part~(2): the
 program is the numeral of the value if there is one, and otherwise the program $\N\N\N$, which
 is no numeral. The hypothesis of part~(2) is an instance of the excluded middle, which the
 proofs here do not assume; without it the conclusion is not refutable (\lean{arity0\_nn}).
@@ -592,7 +622,7 @@ proofs here do not assume; without it the conclusion is not refutable (\lean{ari
 \centering
 \input{fig_encodings}
 \caption{Three forms of a tree, and the trees that convert between them. Solid arrows work for
-every tree $t$, dashed arrows for programs $t$ only. The four trees whose names end in
+every tree $t$, dashed arrows for programs $t$ only. The four converting trees whose names end in
 \texttt{P} are programs (Theorems~\ref{thm:quot} and~\ref{thm:p125}); \lean{quoteTree}
 corresponds to Jay's \textit{quote}. Below: the three forms of $t=\N\N\N$, whose number is
 $2$ (a Lean proof outside the modules).}\label{fig:encodings}
@@ -639,8 +669,8 @@ is computed by a program, and a program is a left inverse of it on the numerals 
 programs. On those numerals the other round trip holds too, $a\,(b\,\nm{\#p})\red\nm{\#p}$ (by
 hand, from the theorem). On the other numerals $b\,\nm{n}$ still reduces to the tree numbered
 $n$, which is not a program and may have no normal form, as for the number of
-$\omega\,\omega$; and if it has one, the round trip does not return $n$: $4$ is not the number
-of a program, and $b\,\nm{4}\red\N\N\N\N\to\N$, whose number is $0$ (Lean proofs outside the
+$\omega\,\omega$; and if that tree has a normal form, the round trip does not return $n$. For
+example, $4$ is not the number of a program, and $b\,\nm{4}\red\N\N\N\N\to\N$, whose number is $0$ (Lean proofs outside the
 modules). We did not find in his book or Coq files a tree that computes such a function, or a
 proof about one.
 
@@ -655,11 +685,11 @@ in his sources.
 
 \begin{proposition}\label{prop:pieces}
 There are $\mu$-recursive terms $\mathit{isp}$, $\delta$ and $\delta^{*}$, none of which
-contains $\mathsf{mu}$, such that for every tree $t$, every number $N$ and every list $xs$:
+contains $\mathsf{mu}$, such that for every tree $t$, every number $m$ and every list $xs$:
 \begin{enumerate}
 \item $\mathit{isp}(\#t,xs)$ is $0$ if $t$ is a program and $1$ if it is not;
 \item $\delta(\#t,xs)=\#\dev\,t$;
-\item $\delta^{*}(N,\#t,xs)=\#\dev^{N}t$.
+\item $\delta^{*}(m,\#t,xs)=\#\dev^{m}t$.
 \end{enumerate}
 \end{proposition}
 
@@ -670,12 +700,12 @@ part~(1): $0$ means ``is a program'', whereas in the Scott--Curry theorem of~\ci
 value $1$ means yes. The Lean statement of part~(1) uses a Boolean test on trees that holds
 exactly of the programs (\lean{isNormB\_iff}); as an equivalence, $\mathit{isp}(\#t)=0$ if and
 only if $t$ is a program (\lean{isNormMu\_iff}). Since every number is the number of a tree, the first two terms have a value at every list
-$(n,xs)$ and the third at every list $(N,n,xs)$ (by hand, from
+$(n,xs)$ and the third at every list $(m,n,xs)$ (by hand, from
 Proposition~\ref{prop:bij}); in particular the set of numbers of programs is decided by a term
 without minimization. We say ``without $\mathsf{mu}$'' and not ``primitive
 recursive'': the modules have no definition of the primitive recursive functions.
 
-\textbf{How.} Both functions are defined by recursion on the tree, and the number of a subtree
+\textbf{How the terms work.} Both $\mathit{isp}$ and $\delta$ are defined by recursion on the tree, and the number of a subtree
 is smaller than the number of the tree. So each is a course-of-values recursion on the number:
 the value at $n$ is computed from the values at smaller numbers, which are kept in a table
 coded as one number by the same pairing $2^{a}(2b+1)$ (\lean{covMu\_spec}). To find the shape
@@ -684,8 +714,8 @@ does. The third term iterates the second by primitive recursion.
 
 \subsection{The evaluator}
 
-Let $\mathit{ev}$ be the term that searches for the least $N$ with
-$\mathit{isp}(\delta^{*}(N,n))=0$ and returns $\delta^{*}(N,n)$ for it (Lean \lean{evalTreeMu},
+Let $\mathit{ev}$ be the term that searches for the least $m$ with
+$\mathit{isp}(\delta^{*}(m,n))=0$ and returns $\delta^{*}(m,n)$ for that $m$ (Lean \lean{evalTreeMu},
 Figure~\ref{fig:evaluator}). It contains one $\mathsf{mu}$ (\lean{mus\_eval}).
 
 \begin{theorem}[an evaluator on numbers]\label{thm:eval}
@@ -706,25 +736,25 @@ numbers of trees with a normal form.
 \textbf{With the Scott--Curry theorem of~\citep{t2}.} That theorem is not proved again here: if
 a property of trees is closed under conversion, holds of some tree and fails of another, then
 no $\mu$-recursive term has the value $1$ at $\#t$ for every tree $t$ with the property and $0$
-at $\#t$ for every tree without it (\lean{tree\_scott\_curry\_murec}); so for having a normal
-form (\lean{tree\_wn\_murec\_undecidable}) and for being convertible to a given tree
-(\lean{tree\_conv\_murec\_undecidable}). Its proof uses the earlier compiler and needs only the
+at $\#t$ for every tree without it (\lean{tree\_scott\_curry\_murec}); the same holds for the property of
+having a normal form (\lean{tree\_wn\_murec\_undecidable}) and for that of being convertible to
+a given tree (\lean{tree\_conv\_murec\_undecidable}). Its proof uses the compiler of~\citep{t2} and needs only the
 values. Under the Church--Turing thesis, and only under it, this says that no algorithm decides
-such a property from the number of a tree; we say so once, here. Theorem~\ref{thm:eval} adds
+such a property from the number of a tree. Theorem~\ref{thm:eval} adds
 the other half for normal forms: the set of numbers of trees with a normal form is the domain
 of a $\mu$-recursive term, and no $\mu$-recursive term decides it. Jay's Theorem~35, that no
 tree decides whether a tree has a normal form \citep[p.~86]{jaybook}, is the statement inside
 the calculus; \citep{t2} says what lean-ski has of it.
 
-\textbf{Why it is correct.} If $t\red M$ and $M$ is a program, then $\dev^{N}t=M$ for some $N$
+\textbf{Why it is correct.} If $t\red M$ and $M$ is a program, then $\dev^{m}t=M$ for some $m$
 (\lean{treeSteps\_to\_treedevN}; in~\citep{t1} \lean{treedevN\_complete\_norm}): each step on
 the way to $M$ is overtaken by one more development, and a program is unchanged by development.
 This is the standard fact that iterated complete development is normalizing. Conversely
-$t\red\dev^{N}t$. So the search succeeds exactly when $t$ has a normal form, and then it finds
-it. The search counts developments, not steps, and the least $N$ need not be the length of a
+$t\red\dev^{m}t$ for every $m$. So the search succeeds exactly when $t$ has a normal form, and then it finds
+it. The search counts developments, not steps, and the least $m$ need not be the length of a
 reduction.
 
-Jay has the counterpart inside the calculus. His program \textit{rb}, applied to the quotation
+Jay has the counterpart of $\mathit{ev}$ inside the calculus. His program \textit{rb}, applied to the quotation
 of a combination $M$, reduces to a program $P$ exactly when root-and-branch evaluation of that
 quotation gives $P$ (Theorem~43, \citep[p.~90]{jaybook}; Coq \lean{rb\_eval\_iff\_rb}), and
 ``if a combination $M$ has a normal form $N$ then root-and-branch evaluation will find it''
@@ -738,7 +768,7 @@ in his sources a function on numbers that evaluates trees.
 \input{fig_evaluator}
 \caption{The evaluator $\mathit{ev}$ at the number of a tree $t$. Dotted lines join a tree to
 its number; only the lower row is computed, by terms without $\mathsf{mu}$. One minimization
-finds the least $m$ at which the test $\mathit{isp}$ gives $0$; there is none exactly when $t$
+finds the least $m$ at which the test $\mathit{isp}$ for programs gives $0$; there is none exactly when $t$
 has no normal form.}\label{fig:evaluator}
 \end{figure}
 
@@ -746,13 +776,13 @@ has no normal form.}\label{fig:evaluator}
 
 \begin{theorem}[trees into numbers]\label{thm:simtrees}
 \textup{(1)} Part~\textup{(3)} of Theorem~\ref{thm:main} holds.
-\textup{(2)} Any such $f$, for $p$ and $k$, has a value at $(\#t_1,\dots,\#t_k)$ if
+\textup{(2)} Any $f$ as in that part, for $p$ and $k$, has a value at $(\#t_1,\dots,\#t_k)$ if
 and only if $p\,t_1\cdots t_k$ has a normal form.
 \end{theorem}
 
 In Lean: \lean{sim\_trees} and \lean{sim\_trees\_defined\_iff}; the term is \lean{simTree}~$p$~$k$.
 It computes the number of $p\,t_1\cdots t_k$ from the constant $\#p$ and the arguments by
-the pairing, and then applies $\mathit{ev}$. Here $p$ and the $t_i$ are any trees; for programs it says that the partial function of
+the pairing, and then applies $\mathit{ev}$. Here $p$ and the $t_i$ are any trees; for programs the theorem says that the partial function of
 programs that a program computes is $\mu$-recursive on their numbers.
 
 When the arguments and the result are numerals, a second term gives the function on the
@@ -777,7 +807,8 @@ $D_{p,k}$ reads the first $k$ entries and takes missing ones as $0$ (\lean{decom
 
 \textbf{Two kinds of ``no value''.} Theorem~\ref{thm:decompile} leaves $D_{p,k}$ without a
 value in two cases that it does not tell apart: $p\,[\nm{x_1},\dots]$ has no normal form, or it
-has one that is not a numeral. Theorem~\ref{thm:simtrees} has no such case.
+has one that is not a numeral. In Theorem~\ref{thm:simtrees} a missing value means only that
+there is no normal form.
 
 \begin{proposition}\label{prop:back}
 \textup{(1)} For every $\mu$-recursive $f$, every $k$ and all $x_1,\dots,x_k$ and $v$:
@@ -793,11 +824,11 @@ In Lean: \lean{back\_fn}, \lean{back\_tree}, \lean{pBad\_facts}. So compiling an
 extracting returns the same function, and extracting and then compiling returns a program that
 agrees with $p$, on lists of $k$ numerals, wherever $p$ gives a numeral. It need not agree elsewhere: for
 $p=K\,(\N\N\N)$ the program $\widehat{D_{p,k}}$ has no normal form on any list of $k$ numerals,
-by part~(3) and Theorem~\ref{thm:strict}, where $p$ has one. Nothing is said about recovering
+by part~(3) and Theorem~\ref{thm:strict}, although $p$ has one. Nothing is said about recovering
 the tree $p$ itself.
 
-\textbf{The list forms together.} One theorem of the modules states
-Theorem~\ref{thm:strict}(1),~(3), and Theorem~\ref{thm:decompile} for programs, together
+\textbf{Both directions for list arguments.} A single theorem of the modules combines
+Theorem~\ref{thm:strict}(1),~(3) with Theorem~\ref{thm:decompile} for programs
 (\lean{tree\_murec\_model\_equiv}). That statement concerns functions on numbers only: a
 partial function on numbers is given by a $\mu$-recursive term at arity $k$ if and only if some
 program computes it on lists of $k$ numerals. Jay states the like of tree calculus when he
@@ -822,12 +853,12 @@ $\nm{v}$.
 
 In Lean: \lean{no\_length}; \lean{lenP\_conv} and \lean{arity\_needed}. For part~(1), each term
 $f$ has a number $d$ such that adding an entry $0$ at the end of a list of length at least $d$
-changes no value of $f$ (\lean{app0}, by induction on the term); a list of $d$ zeros and one of
-$d+1$ zeros would then have the same length. The reason is that a projection out of range
+changes no value of $f$ (\lean{app0}, by induction on the term); a term that gave the length would then have the same value at a list of $d$ zeros and at one
+of $d+1$ zeros. The reason is that a projection out of range
 gives $0$: a term cannot tell a missing entry from a zero. A tree can, because the empty list
 is a leaf and a longer list is a fork. For Theorem~\ref{thm:simtrees} take $p=\N$ and all
 arguments $\N$: the normal forms at $d$ and $d+1$ arguments differ, and $\#\N=0$, so
-\lean{app0} excludes one term for all $k$ (a Lean proof outside the modules).
+\lean{app0} rules out a single term for all $k$ (a Lean proof outside the modules).
 
 \needspace{6\baselineskip}
 \subsection{A universal function}
@@ -844,7 +875,7 @@ list of the numerals of the other arguments, evaluates with $\mathit{ev}$ and de
 (\lean{univ\_spec}). The theorem asserts only that $e$ exists. The existence of such a $u$ is
 Kleene's enumeration theorem; what is specific here is that the index of a function is the
 number of a program of tree calculus, and the universal function runs that program. We state no
-normal form theorem: $u$ contains two $\mathsf{mu}$ (evaluated in Lean, for $k=2$), in fixed
+Kleene normal form theorem: $u$ contains two $\mathsf{mu}$ (evaluated in Lean, for $k=2$), in fixed
 places, and we have not reduced them to one.
 
 \section{The equivalence}\label{sec:equiv}
@@ -916,7 +947,7 @@ $\mathcal F_1$, and some $R\in\mathcal F_1$ holds of $[\rho\,x]$ and $x$ for eve
 \end{enumerate}
 \end{definition}
 
-A relation stands for a partial function. The type does not ask that it have at most one value
+A relation stands for a partial function. The type \lean{JVModel} does not ask that it have at most one value
 at a list; the relations of $\mathcal R_n$ and of $\mathcal T_n$ do, at lists of length $n$
 (\lean{jv\_rec\_single\_valued}, \lean{jv\_norm\_single\_valued}), and they are not constrained
 at lists of other lengths. ``Representable by'' a program is read as in clause~(2): the program,
@@ -937,15 +968,16 @@ inverse.
 \end{enumerate}
 \end{theorem}
 
-This is \lean{jay\_vergara\_equivalence\_trees}, and its proof uses
-Theorem~\ref{thm:main} and nothing else about trees or terms, beyond uniqueness of values. In
+This is \lean{jay\_vergara\_equivalence\_trees}, and its proof uses, about trees and terms, only
+Theorem~\ref{thm:main} and uniqueness of values. In
 Jay and Vergara's words: numerals and numbering are simulations, each model is at least as
 expressive as the other, and the recodings have computable inverses; so, in the reading of
 Definition~\ref{def:jv} and for functions of one or more arguments, the normal model of tree
 calculus is equivalent to the recursive model. With no arguments, the simulation of numbers by
-programs is proved only under a hypothesis (Section~\ref{sec:diff}). Figure~\ref{fig:equiv}(c) is their Figure~A.3 for these two models. That
+programs is proved only under a hypothesis (Section~\ref{sec:diff}). That
 Definition~\ref{def:jv} renders their prose is a reading made by hand, and it differs from
-their text at the points that follow.
+their text at the points that follow. Figure~\ref{fig:equiv}(c) is their Figure~A.3 for these
+two models.
 
 \subsection{Where the statements differ from theirs}\label{sec:diff}
 
@@ -957,14 +989,14 @@ the numbering $\#$.
 $D$''. Part~(2) of Theorems~\ref{thm:main} and~\ref{thm:jv} is for $k+1$ arguments. The reason
 is Proposition~\ref{prop:arity0}(1): the two-way statement of Theorem~\ref{thm:main} fails with
 no arguments. Their simulation condition is one-way, and Proposition~\ref{prop:arity0}(1) does
-not refute it with no arguments. It holds there under the hypothesis that every
+not refute it with no arguments. The condition holds there under the hypothesis that every
 $\mu$-recursive term has a value at the empty list or has none (\lean{jv\_sim\_num\_zero}, from
 Proposition~\ref{prop:arity0}(2)); that hypothesis is an assumption of the theorem and is not
 proved in the modules.
 
-\emph{Equivalences where they ask one direction.} Their simulation asks only that $f_2$ agree
+\emph{Two-way statements where they ask one direction.} Their simulation asks only that $f_2$ agree
 with $f_1$ where $f_1$ is defined, and Theorem~\ref{thm:jv} asks the same. Parts~(2) and~(3)
-of Theorem~\ref{thm:main} are equivalences, and each says in addition where the simulating
+of Theorem~\ref{thm:main} are two-way statements, and each says in addition where the simulating
 function is defined.
 
 \emph{All trees.} Part~(3) of Theorem~\ref{thm:main} is about arbitrary trees $p$ and $t_i$.
@@ -984,7 +1016,7 @@ functions; ours has the terms of Definition~\ref{def:murec}. ``At least as expre
 ``weakly equivalent'' and ``equivalent'' are not Lean definitions; Theorem~\ref{thm:jv} states
 their components.
 
-\emph{The nearest statements in the book.} Jay comes close to the statement himself. The
+\emph{The nearest statements in the book.} Jay comes close to stating the equivalence himself. The
 appendix, whose Theorem~77 is for the $SF$-calculus, is ``otherwise up to date''
 \citep[p.~8]{jaybook}; its introduction says that ``The $SF$-calculus and Turing machines
 yield models of computability that are equivalent'' \citep[p.~135]{jaybook}, and its
@@ -1009,7 +1041,7 @@ checked nor used.
 efficient. Numerals are unary. The term of Theorem~\ref{thm:simtrees} contains the number
 $\#p$ as a constant, built from $\mathsf{zero}$ by $\#p$ successors, and the number of a tree
 can grow as an iterated exponential of its depth. The evaluator iterates complete development
-from the start for each candidate $N$ and recomputes a table of all smaller numbers at each
+from the start for each candidate $m$ and recomputes a table of all smaller numbers at each
 step. The two programs of Theorem~\ref{thm:p125} have more than $10^{5}$ nodes each.
 \item \emph{A numbering of programs only, and exact inverses.} The numbers of programs form a
 proper subset of the numbers. A bijection between programs and numbers computed both ways by
@@ -1056,7 +1088,7 @@ reports for each. The text gives the names at each statement. Also cited:
 \lean{TreeDynamics.treedevN\_complete\_norm}, which uses \texttt{propext}.}\label{tab:lean}
 \end{table}
 
-\textbf{The modules.} The statements are theorems of four lean-ski~\citep{leanski} modules at
+\textbf{The modules.} The theorems of the modules are in four lean-ski~\citep{leanski} modules at
 commit \texttt{\leancommit}, in Lean~4~\citep{lean4}: \lean{Ski/TreeRepresentability.lean}, of
 which~\citep{t2} cites six theorems, \lean{Ski/TreeTheorem77.lean},
 \lean{Ski/TreeReductionMuRec.lean} and \lean{Ski/TreeProgramsNumbers.lean}. They build on
@@ -1073,34 +1105,38 @@ the gate, at that commit.\par}
 
 \textbf{The kernel computations.} The four modules use \texttt{decide +kernel} nine times; in
 it Lean's kernel evaluates a decidable proposition and no compiled code is trusted. Eight are
-in \lean{Ski/TreeProgramsNumbers.lean}: the number of $\mathsf{mu}$ in six named terms
-(\lean{mus\_isNorm} to \lean{mus\_decChain}) and, twice, in the pairing term. One is in
+in \lean{Ski/TreeProgramsNumbers.lean}: six count the $\mathsf{mu}$ in six named terms
+(\lean{mus\_isNorm} to \lean{mus\_decChain}), and two count them in the pairing term. One is in
 \lean{Ski/TreeTheorem77.lean}: $\omega\,\omega$ and its first two developments have at least
-three branches at the root, which shows that every reduct of $\omega\,\omega$ has at least
-three branches at the root. That is used in the fork case of the converse of
+three branches at the root, which shows the same of every reduct of $\omega\,\omega$. That
+conclusion is used in the fork case of the converse of
 Lemma~\ref{lem:force}, and so in the converse half of Theorem~\ref{thm:strict}. That
-$\omega\,\omega$ has no normal form is proved without it. The theorem
+$\omega\,\omega$ has no normal form is proved without this computation. The theorem
 \lean{tree\_wn\_murec\_undecidable} also rests on three such facts of
 \lean{Ski/TreeDynamics.lean}, about the eleven-node tree of~\citep{t1}.
 
-\textbf{Outside the modules.} Every statement in this paper has one of four labels: a theorem
-of the modules, given with its Lean name; a Lean proof outside the modules; evaluated in Lean;
-or by hand. The Lean proofs outside the modules are in one file kept with the sources of this
-paper, \texttt{lean/T3Main.lean}. It imports the modules at the cited commit, and one module
-of~\citep{t2}, is not part of lean-ski, and uses no axiom beyond \texttt{propext} and
-\texttt{Quot.sound}. It proves: that $\mathsf{comp}\,\mathsf{zero}\,[g]$ has no value, that its
+\textbf{Outside the modules.} The four labels are those of Section~\ref{sec:defs}. The Lean
+proofs outside the modules are in one file kept with the sources of this
+paper, \texttt{lean/T3Main.lean}. The file imports the modules at the cited commit and one
+module of~\citep{t2}. It is not part of lean-ski, and it uses no axiom beyond \texttt{propext}
+and \texttt{Quot.sound}. It proves:
+\begin{itemize}
+\item that $\mathsf{comp}\,\mathsf{zero}\,[g]$ has no value, that its
 strict tree has no normal form and that its tree in the compiler of~\citep{t2} reduces to
-$\nm{0}$; part~(3) of Theorem~\ref{thm:strict} with reduction; that
-$b\,\nm{4}\red\N\N\N\N\to\N$, that $b\,\nm{n}$ reduces to the tree numbered $n$ for every $n$,
-and that $b$ has no normal form on the numeral of $\#(\omega\,\omega)$; the numbers in
-Figures~\ref{fig:numbering} and~\ref{fig:encodings}; the unfoldings of the bracket abstraction,
-of \textit{wait} and of the fixed-point tree; that the tree $\omega\,\omega$ of the modules is
-the \lean{omega24} of~\citep{t2}; and that no one term serves Theorem~\ref{thm:simtrees} for
-$p=\N$ at every number of arguments.
+$\nm{0}$;
+\item part~(3) of Theorem~\ref{thm:strict} with reduction;
+\item that $b\,\nm{4}\red\N\N\N\N\to\N$, that $b\,\nm{n}$ reduces to the tree numbered $n$ for
+every $n$, and that $b$ has no normal form on the numeral of $\#(\omega\,\omega)$;
+\item the numbers in Figures~\ref{fig:numbering} and~\ref{fig:encodings};
+\item the unfoldings of the bracket abstraction, of \textit{wait} and of the fixed-point tree;
+\item that the tree $\omega\,\omega$ of the modules is the \lean{omega24} of~\citep{t2};
+\item and that no one term serves Theorem~\ref{thm:simtrees} for $p=\N$ at every number of
+arguments.
+\end{itemize}
 
 Evaluated in Lean, in the same file, from the modules' named terms: the sizes $112{,}640$ and
-$130{,}900$; that the trees \lean{astToNatT} and \lean{natToAstT} and the earlier compiler's
-tree for $\mathsf{comp}\,\mathsf{zero}\,[g]$ are not programs (by the Boolean test of
+$130{,}900$; that the trees \lean{astToNatT} and \lean{natToAstT} and the tree that the compiler
+of~\citep{t2} gives for $\mathsf{comp}\,\mathsf{zero}\,[g]$ are not programs (by the Boolean test of
 Proposition~\ref{prop:pieces}); and the two $\mathsf{mu}$ of the universal term at $k=2$.
 
 By hand: the comparison of Definition~\ref{def:murec} with the usual definition of the partial
@@ -1117,7 +1153,7 @@ Jay's Coq statements, which we read and did not compile. No search or enumeratio
 read in full pp.~iii, 7, 8, 27, 41, 43--48, 51, 66--69, 89, 90, 124, 125, 131, 141--143, 148
 and~149, and in part pp.~6, 9, 26, 28, 29, 32, 34, 37, 64, 70, 81, 85--88, 97,
 134, 135 and~162, with the bibliography entries cited; the rest we searched by keyword only.
-Of the nine Coq files we read, in \texttt{Extensional\_Programs.v}, the definitions
+From the nine Coq files we read the following. In \texttt{Extensional\_Programs.v}: the definitions
 \texttt{recfun}, \texttt{zero\_t}, \texttt{succ\_t} and \texttt{rf\_to\_tree}, the relation
 \texttt{pr\_eval}, and the statements of \texttt{Y2\_program}, \texttt{rf\_combination},
 \texttt{proj\_program}, \texttt{minrec\_red}, \texttt{rf\_to\_tree\_preserves\_eval} and

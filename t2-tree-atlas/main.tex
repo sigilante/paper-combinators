@@ -1,5 +1,5 @@
 %% T2: second paper of the T-series (tree calculus).
-%% Source: lean-ski 4a2b9a9: Ski/TreeAtlas.lean (88 theorems, 28 definitions), Ski/TreeAtlas2.lean (87, 22) and
+%% Source: lean-ski c3bae4c: Ski/TreeAtlas.lean (88 theorems, 28 definitions), Ski/TreeAtlas2.lean (87, 22) and
 %%   Part 1 of Ski/SFTreeThresholds.lean (38, 19), on Ski/TreeDynamics.lean and Ski/TreeCalc.lean.
 %%   For Section sec:remarks also Part 2 of Ski/TreeMinSizes.lean (42, 10) and Parts 3-4 of Ski/SFExactPhase.lean (10, 3).
 %%   For Section sec:weak also five named theorems of Ski/TreeComputability.lean and Ski/IntensionalCodeDiagonal.lean.
@@ -34,7 +34,11 @@
 %%   remark on least sizes (unnumbered, Section sec:remarks)
 %%                      TreeAtlas2.min_identity_size_5, SFExactPhase.tree_sz5_identity_unique,
 %%                      TreeMinSizes.min_KI_size_7_unique, min_W_size_7_unique,
-%%                      TreeMinSizes.no_S_le_9, no_B_le_9, no_C_le_9, no_M_le_9
+%%                      TreeMinSizes2.min_M_size_12, no_M_le_11, M_12_steps, omega11_a_app_not_WN .. omega11_d_app_not_WN,
+%%                      TreeMinSizes2.no_S_le_10, no_B_le_10, no_C_le_10
+%%   Section sec:eleven, the 19-node tree A X that returns to itself
+%%                      TreeMinSizes2.omega19_cycle_steps, omega19_not_WN  (outside the modules: lean/T2SelfApply.lean)
+%%   Of Ski/TreeMinSizes2.lean only these twelve theorems of Parts 1-2 are cited; its Part 3 (the SF-calculus) is NOT reported.
 %%   Jay's omega omega  TreeAtlas2.omega24_pure_cycle, omega24_not_SN, omega24_not_WN, omega24_treedev3  (HIS, except the last)
 %% LEAN PROOFS OUTSIDE THE MODULES: the files in lean/ beside this file; see Section sec:verif.
 %% NOT Lean statements: every attribution to Jay; Section sec:open; the figures.
@@ -52,7 +56,7 @@
 \usetikzlibrary{patterns,decorations.pathreplacing}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{4a2b9a9}
+\newcommand{\leancommit}{c3bae4c}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -140,7 +144,7 @@ Figure~\ref{fig:thresholds} and Theorem~\ref{thm:table} collect the least sizes 
 
 \textbf{Results.} The numbered statements are theorems of three modules of the lean-ski
 library~\citep{leanski}, in Lean~4~\citep{lean4}, and the remarks of
-Section~\ref{sec:remarks} and two paragraphs of Section~\ref{sec:weak} cite five more; what lies outside the modules is marked
+Section~\ref{sec:remarks} and passages of Sections~\ref{sec:eleven} and~\ref{sec:weak} cite six more; what lies outside the modules is marked
 where it occurs (labels in Section~\ref{sec:verif}). Sections~\ref{sec:sn}
 and~\ref{sec:eleven} treat the full calculus through eleven nodes, Section~\ref{sec:conv}
 conversion among the four trees without a normal form, Section~\ref{sec:weak} the 14-node
@@ -275,7 +279,7 @@ Jay's $\omega\,\omega$; they are his, as said above. We prove no bound on the le
 of a reduction. The module \lean{Ski/SFTreeThresholds.lean} has a second part, on the
 $SF$-calculus, which this paper does not report; nor does it report the other parts of the
 two modules cited in Section~\ref{sec:remarks}, or more of the three cited in
-Section~\ref{sec:weak} than the theorems named there.
+Section~\ref{sec:weak}, or of \lean{Ski/TreeMinSizes2.lean}, than the theorems named.
 
 \section{The calculus}\label{sec:calc}
 
@@ -525,6 +529,22 @@ $\dev(a)\red\dev(b)$, so would every iterated development $\dev^{n}(t)$. But at
 the entry of the head cycle the development is a persistent head followed by arguments
 (for $T_d$, that of $T_c$), and every reduct of it has more branches at the root than the tree
 has.
+
+Jay's $\omega\,\omega$ returns to itself and has 24 nodes. A tree with 19 nodes does so too.
+Let $A=\N\,\ch2\,\ch2$, the tree $A$ of Section~\ref{sec:sf}, and $X=\N\,(K\,(K\,A))$. Then
+\begin{multline*}
+A\,X\to\N\,\ch1\,X\,(K X)\to X\,(K X)\,(\N(K X))\\
+\to\N(K X)\,\N\,(K A)\to K A\,\N\,X\to A\,X,
+\end{multline*}
+by two stem steps, two fork steps and a kernel step, through trees of 19, 29, 41, 25 and 22
+nodes. That $A\,X$ reduces to itself in one or more steps and that it has no normal form are
+theorems of the modules (\lean{omega19\_cycle\_steps}, \lean{omega19\_not\_WN}; the tree is
+\lean{omega19}). The rest is a Lean proof outside the modules, with no axiom: the five steps
+with their rules and sizes; that each of the five trees has exactly one step, so that they are
+all the reducts of $A\,X$; and that $A\,X$ is strongly normalizing without the kernel rule and
+also without the fork rule, whereas $\omega\,\omega$ is so only without the kernel rule
+(Section~\ref{sec:rules}). So the least size of a tree that reduces to itself in one or more
+steps is between 12 and 19.
 
 \subsection{The head cycles}
 
@@ -966,8 +986,8 @@ nodes is an identity if and only if it is $I$ (\lean{tree\_sz5\_identity\_unique
 census of that size with the same two arguments and ten steps.
 \end{remark}
 
-\begin{remark*}[least sizes for three laws, and lower bounds for four]
-Remark~\ref{rem:id} has two companions. In the table, a tree $t$ \emph{has} a law if the law
+\begin{remark*}[least sizes for four laws, and lower bounds for three]
+Remark~\ref{rem:id} has three companions. In the table, a tree $t$ \emph{has} a law if the law
 holds for all trees $x$ and $y$ up to conversion, as for an identity.
 \begin{center}\small
 \begin{tabular}{@{}llc>{\raggedright\arraybackslash}p{0.4\textwidth}@{}}
@@ -977,14 +997,15 @@ Law & Jay's tree & Nodes & Lean theorems\\
 $t\,x\conv x$ & $I=\N(\N\N)(\N\N)$ & 5 & \lean{min\_identity\_size\_5}, \lean{tree\_sz5\_identity\_unique}\\
 $t\,x\,y\conv y$ & $K\,I$ & 7 & \lean{min\_KI\_size\_7\_unique}\\
 $t\,x\,y\conv x\,y\,y$ & $d\{I\}=\N(\N I)$ & 7 & \lean{min\_W\_size\_7\_unique}\\
+$t\,x\conv x\,x$ & $\omega=d\{I\}\,I$ & 12 & \lean{min\_M\_size\_12}\\
 \bottomrule
 \end{tabular}
 \end{center}
-In each row no tree with fewer nodes has the law, and the tree shown is the only tree of its
-size that has it. Larger trees have the same laws (for instance $I\,t$ for each tree $t$
+In each row no tree with fewer nodes has the law. In the first three rows the tree shown is
+the only tree of its size that has it; for the fourth row this is not proved. Larger trees have the same laws (for instance $I\,t$ for each tree $t$
 shown, since $I\,t\conv t$); the uniqueness is at the least size only.
 
-The three trees and their laws are Jay's. He defines $K$ and $I$ on p.~29
+The four trees and their laws are Jay's. He defines $K$ and $I$ on p.~29
 of~\citep{jaybook}. The tree $K\,I$ is his \textit{false}, ``since $K I x y=I y=y$''
 \citep[p.~32]{jaybook}; ``$K I$ returns its second argument'' \citep[p.~40]{jaybook}; and the
 size is his too: ``$K I$ whose size is seven'' \citep[p.~42]{jaybook}. He defines
@@ -994,30 +1015,40 @@ $d\{I\}$ in several programs, among them $\textit{self\_apply}=d\{I\}I$
 \citep[pp.~45, 46]{jaybook}; the equation $d\{I\}\,y\,z=y\,z\,z$ itself we did not find in his
 book, but it is near: he gives the star abstraction of $K x x$ over $x$ as $d\{I\}K$
 \citep[p.~43]{jaybook}, and by his rules the star abstraction of $x\,y\,y$ over $y$ and then
-$x$ is $d\{I\}$ (by hand; the step is his Coq lemma \lean{star\_occurs\_twice}). What we did
-not find in his book or Coq files is that these three trees are the least
-with their laws, or the only ones of their size.
+$x$ is $d\{I\}$ (by hand; the step is his Coq lemma \lean{star\_occurs\_twice}). The fourth
+tree is his $\textit{self\_apply}=d\{I\}I$, the star abstraction of $w\,w$
+\citep[p.~46]{jaybook}, and his $\omega=\N(\N I)I$ \citep[p.~86]{jaybook}; he also writes it
+out in full, as $D\,I\,I$ \citep[p.~44]{jaybook}. What we did
+not find in his book or Coq files is that these four trees are the least
+with their laws, or that the first three are the only ones of their size.
 
 The proofs are censuses like that of Remark~\ref{rem:id}. For the second and third rows,
 each tree of at most seven nodes other than the one shown is applied to three pairs of
 programs taken from $\N$, $\N\N$ and $\N(\N\N)$, and for one of the pairs it reaches within
 fifteen leftmost, outermost steps a normal form other than that of the right side of the law.
-Since the censuses use programs only, all three rows hold with the law required only of
+For the fourth row (\lean{no\_M\_le\_11}), each tree of at most nine nodes is applied to $\N$
+and $\N\N$, and each tree of ten or eleven nodes, other than the four of
+Theorem~\ref{thm:eleven}, to $\N$, $\N\N$ and $\N(\N\N)$; for one of these $x$ it reaches,
+within 20 steps through nine nodes and within 30 or 65 at ten and eleven, a program other
+than $x\,x$. The four trees are set aside by name: if $T$ is one of them, $T\,z$ has no normal
+form for any tree $z$ (\lean{omega11\_a\_app\_not\_WN} to \lean{omega11\_d\_app\_not\_WN}),
+whereas $\N\,\N$ is a program. That $\omega\,x\red x\,x$ is \lean{M\_12\_steps}.
+Since the censuses use programs only, all four rows hold with the law required only of
 programs $x$ and $y$ (a Lean proof outside the modules). Jay defines a combinator by an
 equation with variables that holds of all combinators substituted for them
 \citep[p.~40]{jaybook}, so the rows cover combinators in his sense.
 
-\emph{Lower bounds.} No tree with at most nine nodes has, for all trees $x$, $y$, $z$ up to
-conversion, any of the four laws
+\emph{Lower bounds.} No tree with at most ten nodes has, for all trees $x$, $y$, $z$ up to
+conversion, any of the three laws
 \[ t\,x\,y\,z\conv x\,z\,(y\,z),\qquad t\,x\,y\,z\conv x\,(y\,z),\qquad
-t\,x\,y\,z\conv x\,z\,y,\qquad t\,x\conv x\,x \]
-(\lean{no\_S\_le\_9}, \lean{no\_B\_le\_9}, \lean{no\_C\_le\_9}, \lean{no\_M\_le\_9}; one
-census for each law, with two or three choices of arguments and twenty steps). These are
-lower bounds and nothing more. The smallest trees known to us with these laws have 22, 28, 28
-and 12 nodes, and all four are Jay's or come from his constructions. The first is his
+t\,x\,y\,z\conv x\,z\,y \]
+(\lean{no\_S\_le\_10}, \lean{no\_B\_le\_10}, \lean{no\_C\_le\_10}; for each law a census
+through nine nodes with three choices of arguments and twenty steps, and one at ten nodes
+with two choices and 30 or 65 steps). These are
+lower bounds and nothing more. The smallest trees known to us with these laws have 22, 28
+and 28 nodes, and all three are Jay's or come from his constructions. The first is his
 $S=d\{K D\}(d\{K\}(K D))$, his (3.1), built to satisfy
-$S x y z=x z(y z)$ \citep[pp.~29, 30]{jaybook}. The last is his $\omega=\N(\N I)I$, which is
-his $\textit{self\_apply}=d\{I\}I$ \citep[pp.~46, 86]{jaybook}. For the third law, he defines
+$S x y z=x z(y z)$ \citep[pp.~29, 30]{jaybook}. For the third law, he defines
 $\textit{swap}\{f\}=d\{K f\}M$ with $M=d\{d\{K\}(K\N)\}(K\N)$, ``so that
 $\textit{swap}\{f\}xy=fyx$'' \citep[p.~47]{jaybook}, and his Coq file abstracts $f$
 (\lean{swap\_comb}, with \lean{swap\_comb\_red}); by his rules for star abstraction
@@ -1025,14 +1056,14 @@ $\textit{swap}\{f\}xy=fyx$'' \citep[p.~47]{jaybook}, and his Coq file abstracts 
 applied to $g\,(f\,x)$, the $C$ of his (4.2), over $x$, $f$ and $g$ in turn gives
 $d\{K D\}\,(d\{d\{d\{K\}(K K)\}(K\N)\}(K\N))$, where his $D=\N(\N\N)(\N\N\N)$
 \citep[p.~29]{jaybook} arises as $d\{\N\}(K\N)$. The two expansions of star abstractions are
-by hand; we did not compile his Coq files. The sizes of the four trees and their laws for all
+by hand; we did not compile his Coq files. The sizes of the three trees and their laws for all
 trees are Lean proofs outside the modules, with no axiom. We did not find a size stated for
-any of the four in his book or Coq files. We made no search for smaller trees: for each law the least size is at least ten and at
-most the size given, and otherwise open.
+any of the three, or for $\omega$, in his book or Coq files. We made no search for smaller
+trees: for each law the least size is at least eleven and at most the size given, and
+otherwise open.
 
 Jay states these laws too. His examples of combinators (4.2) include $S x y z=x z(y z)$,
-$B f x y=f y x$ and $C g f x=g(f x)$ \citep[p.~40]{jaybook}; the fourth is the law of his
-\textit{self\_apply}, the star abstraction of $w\,w$ \citep[p.~46]{jaybook}. His exercises
+$B f x y=f y x$ and $C g f x=g(f x)$ \citep[p.~40]{jaybook}. His exercises
 ask for $B$ and $C$ as trees \citep[p.~99]{jaybook}. The Lean names use the letters $B$ and $C$ the other way
 round, and the $W$ in a Lean name is not his $W$, a program that waits for a third argument
 \citep[p.~45]{jaybook}; so we write each law out.
@@ -1051,17 +1082,18 @@ Remark~\ref{rem:lsfull} gives one whose branches are all programs.
 \item \emph{Least sizes for self-embedding and return.} The least size of a tree $t$ that
 reduces in one or more kernel-free steps to $c\,t$ for some tree $c$: between 12 and 19, since
 $A\,C$ has 19 nodes (Section~\ref{sec:sf}). The least size of a tree that reduces to itself in
-one or more steps: Jay's $\omega\,\omega$ does and has 24 nodes, and no tree with at most 11
-nodes does (Section~\ref{sec:eleven}); sizes 12 to 23 are open.
+one or more steps: between 12 and 19, since $A\,X$ has 19 nodes and no tree with at most 11
+nodes returns (Section~\ref{sec:eleven}); Jay's $\omega\,\omega$ has 24. Sizes 12 to 18 are
+open.
 \item \emph{The two 12-node trees.} Whether $\N\,\ch4\,\ch2\,\ch2$ has a normal form in the
 full calculus. It is not strongly normalizing there (a Lean proof outside the modules), so if
 it has one, 14 is not least in Proposition~\ref{prop:w14}.
 \item \emph{Theorem~38.} A proof of Remark~\ref{rem:lsfull} that does not assume Theorem~38.
 \item \emph{Lengths.} The greatest length of a reduction at each size. This is part of the first open
 question of~\citep{t1}; its second, on separating trees in the fork-free calculus, is also open.
-\item \emph{Least sizes for four laws.} The least size of a tree with each of the four laws of
-the lower bounds in Section~\ref{sec:remarks}: at least 10 for each, and at most 22, 28, 28
-and 12.
+\item \emph{Least sizes for three laws.} The least size of a tree with each of the three laws
+of the lower bounds in Section~\ref{sec:remarks}: at least 11 for each, and at most 22, 28
+and 28. Whether $\omega$ is the only tree with twelve nodes and $t\,x\conv x\,x$ for all $x$.
 \end{enumerate}
 
 \section{Verification}\label{sec:verif}
@@ -1129,7 +1161,13 @@ Remark~\ref{rem:id} & \lean{tree\_sz5\_identity\_unique} & \texttt{propext}, \te
 \midrule
 \multicolumn{3}{@{}l}{\emph{Namespace} \texttt{TreeMinSizes}, \emph{Part 2}}\\
 Least sizes & \lean{min\_KI\_size\_7\_unique}, \lean{min\_W\_size\_7\_unique} & \texttt{propext}, \texttt{Quot.sound}\\
-Lower bounds & \lean{no\_S\_le\_9}, \lean{no\_B\_le\_9}, \lean{no\_C\_le\_9}, \lean{no\_M\_le\_9} & \texttt{propext}, \texttt{Quot.sound}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{TreeMinSizes2}, \emph{Parts 1 and 2}}\\
+Least size 12 & \lean{min\_M\_size\_12}, \lean{no\_M\_le\_11}, \lean{omega11\_a\_app\_not\_WN} to \lean{omega11\_d\_app\_not\_WN} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{M\_12\_steps} & none\\
+Lower bounds & \lean{no\_S\_le\_10}, \lean{no\_B\_le\_10}, \lean{no\_C\_le\_10} & \texttt{propext}, \texttt{Quot.sound}\\
+Section~\ref{sec:eleven}, $A\,X$ & \lean{omega19\_cycle\_steps} & none\\
+ & \lean{omega19\_not\_WN} & \texttt{propext}, \texttt{Quot.sound}\\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Namespaces} \texttt{TreeComputability} \emph{and} \texttt{IntensionalCodeDiagonal}}\\
 Section~\ref{sec:weak}, Jay's Theorem~35 & \lean{TreeComputability.tree\_wn\_undecidable} & \texttt{propext}, \texttt{Quot.sound}\\
@@ -1142,8 +1180,8 @@ Numerical functions & \lean{tree\_scott\_curry\_murec}, \lean{tree\_wn\_murec\_u
 \bottomrule
 \end{tabular}
 \smallskip
-\caption{The Lean theorems of the further modules cited in Sections~\ref{sec:weak}
-and~\ref{sec:remarks},
+\caption{The Lean theorems of the further modules cited in Sections~\ref{sec:eleven},
+\ref{sec:weak} and~\ref{sec:remarks},
 with the axioms that \texttt{\#print axioms} reports for each.}\label{tab:lean2}
 \end{table}
 
@@ -1157,16 +1195,20 @@ definitions) and Parts~3 and~4 of \lean{Ski/SFExactPhase.lean} (10 and 3). Two p
 Section~\ref{sec:weak} cite eleven theorems by name, and nothing else, from three more
 modules: one theorem from \lean{Ski/TreeComputability.lean}, four from
 \lean{Ski/IntensionalCodeDiagonal.lean}, and six from the module
-\lean{Ski/TreeRepresentability.lean}.
+\lean{Ski/TreeRepresentability.lean}. The last remark of Section~\ref{sec:remarks} and one
+paragraph of Section~\ref{sec:eleven} cite twelve theorems by name, and nothing else, from
+Parts~1 and~2 of \lean{Ski/TreeMinSizes2.lean}; its Part~3, on the $SF$-calculus, is not
+reported.
 Tables~\ref{tab:lean} and~\ref{tab:lean2} give, for each
 theorem cited, the axioms that \texttt{\#print axioms} reports at that commit.
 
 Every theorem and definition of the three modules (116, 109 and 116 names, the last including
 Part~2), and of the parts cited of the other two, and each of the eleven theorems cited in
-Section~\ref{sec:weak}, is in the library's
+Section~\ref{sec:weak} and of the twelve cited from \lean{Ski/TreeMinSizes2.lean}, is in the
+library's
 \texttt{\#audit\_clean} gate, which admits only \texttt{propext} and \texttt{Quot.sound}. No
-theorem uses \texttt{Classical.choice}, and the code of the eight files uses neither
-\texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: 2059 jobs, exit
+theorem uses \texttt{Classical.choice}, and the code of the nine files uses neither
+\texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: 2060 jobs, exit
 code 0, no error and no \texttt{sorry} in the log. Statements here are taken from the theorem
 statements, not from the comments of the files. Part~2 of \lean{Ski/SFTreeThresholds.lean}, on
 the $SF$-calculus, is not reported and not used; nor are Part~1 of
@@ -1175,9 +1217,12 @@ the $SF$-calculus, is not reported and not used; nor are Part~1 of
 \textbf{The kernel computations.} The modules prove every census and every other evaluated
 equation by \texttt{decide +kernel}, except the sizes, which they prove by \texttt{rfl}:
 Lean's kernel evaluates a decidable proposition to \texttt{true}, and no compiled code is
-trusted. There are 68 such evaluations: 24 in \lean{Ski/TreeAtlas.lean}, 19 in
+trusted. There are 134 such evaluations: 24 in \lean{Ski/TreeAtlas.lean}, 19 in
 \lean{Ski/TreeAtlas2.lean}, 5 in Part~1 of \lean{Ski/SFTreeThresholds.lean}, 18 in Part~2 of
-\lean{Ski/TreeMinSizes.lean} and 2 in Parts~3 and~4 of \lean{Ski/SFExactPhase.lean}. The checkers
+\lean{Ski/TreeMinSizes.lean}, 2 in Parts~3 and~4 of \lean{Ski/SFExactPhase.lean}, and 66 in
+Parts~1 and~2 of \lean{Ski/TreeMinSizes2.lean}: 38 behind the least size twelve (nine for
+ten nodes, 26 for eleven, three for the four trees), 27 behind the three lower bounds at ten
+nodes, and one for the five trees of $A\,X$. The checkers
 run with fixed fuel; no theorem says that the fuel used is needed.
 
 \textbf{Outside the modules.} Every statement in this paper has one of four labels: a theorem
@@ -1193,7 +1238,8 @@ programs only, and the trees of 12, 22, 28 and 28 nodes), \texttt{T2JayQuotation
 quotation variant of Section~\ref{sec:weak} for Jay's quotation), \texttt{T2MuRecConverse}
 (the two statements on compiled trees in Section~\ref{sec:weak}), \texttt{T2SelfEmbedReturn}
 (the tree $A\,C$ of Section~\ref{sec:sf}, and that no tree with at most eleven nodes reduces
-to itself). They import the modules at the
+to itself), \texttt{T2SelfApply} (the fourth row of the remark of Section~\ref{sec:remarks} on
+programs only, and the tree $A\,X$ of Section~\ref{sec:eleven}). They import the modules at the
 cited commit and are not part of lean-ski. None uses an
 axiom beyond \texttt{propext} and \texttt{Quot.sound}, and Remark~\ref{rem:lsfull} has one
 hypothesis, Jay's Theorem~38. They cover every statement so marked in the text, and the chain

@@ -5075,7 +5075,7 @@ one under reduction, by his Coq lemmas \texttt{t\_red\_preserves\_stems},
 
 \begin{entry}{g:t-least}{least sizes}{2027-01-01}
 \src{T1, Cor.~4 and Prop.~6; T2, Thm.~1, Fig.~1, Thm.~3, Cor.~5, Prop.~10, Thm.~13, Thm.~15 and the unnumbered remark of \S8}
-\lean{\texttt{SFTreeThresholds.tree\_three\_rule\_phase\_table}, \texttt{TreeDynamics.tree\_divergence\_threshold\_11}, \texttt{TreeAtlas.tree\_divergence\_threshold\_11\_SN}, \texttt{TreeAtlas2.stepSF\_divergence\_threshold\_12}, \texttt{SFTreeThresholds.stepLS\_divergence\_threshold\_12}, \texttt{TreeAtlas.tree\_le\_11\_wn\_iff\_sn}, \texttt{TreeAtlas.wn\_not\_sn\_sz14}, \texttt{TreeAtlas2.min\_identity\_size\_5}, \texttt{SFExactPhase.tree\_sz5\_identity\_unique}, \texttt{TreeMinSizes.min\_KI\_size\_7\_unique}, \texttt{TreeMinSizes.min\_W\_size\_7\_unique}, \texttt{TreeMinSizes.no\_S\_le\_9}, \texttt{TreeMinSizes.no\_B\_le\_9}, \texttt{TreeMinSizes.no\_C\_le\_9}, \texttt{TreeMinSizes.no\_M\_le\_9}}
+\lean{\texttt{SFTreeThresholds.tree\_three\_rule\_phase\_table}, \texttt{TreeDynamics.tree\_divergence\_threshold\_11}, \texttt{TreeAtlas.tree\_divergence\_threshold\_11\_SN}, \texttt{TreeAtlas2.stepSF\_divergence\_threshold\_12}, \texttt{SFTreeThresholds.stepLS\_divergence\_threshold\_12}, \texttt{TreeAtlas.tree\_le\_11\_wn\_iff\_sn}, \texttt{TreeAtlas.wn\_not\_sn\_sz14}, \texttt{TreeAtlas2.min\_identity\_size\_5}, \texttt{SFExactPhase.tree\_sz5\_identity\_unique}, \texttt{TreeMinSizes.min\_KI\_size\_7\_unique}, \texttt{TreeMinSizes.min\_W\_size\_7\_unique}, \texttt{TreeMinSizes2.min\_M\_size\_12}, \texttt{TreeMinSizes2.no\_S\_le\_10}, \texttt{TreeMinSizes2.no\_B\_le\_10}, \texttt{TreeMinSizes2.no\_C\_le\_10}}
 Theorem (T2, Thm.~1; the 12-node trees are those of Thms.~13 and~15). For each calculus, the greatest size through which every tree is strongly
 normalizing, and the size of a tree proved not to be:
 \par\smallskip
@@ -5098,33 +5098,36 @@ sizes $12$ and $13$ are open, so $14$ is not shown least. T1 and T2 did not find
 Coq files, the question of least sizes or a statement that relates size to normalization.
 \par\smallskip\noindent
 Least sizes of trees with a given law (T2, the unnumbered remark of \S8). A tree has a law if the
-law holds for all trees as arguments, up to conversion. For each of three laws no tree with fewer
-nodes has the law, and Jay's tree is the only tree of its size that has it:
+law holds for all trees as arguments, up to conversion. For each of four laws no tree with fewer
+nodes has the law than Jay's tree; for the first three, his tree is the only tree of its size
+that has it, and for the fourth this is not proved:
 \par\smallskip
 {\centering\begin{tabular}{@{}lll@{}}
 law & Jay's tree & nodes\\[2pt]
 $t\,x\simeq x$ & $I=\triangle(\triangle\triangle)(\triangle\triangle)$ & $5$\\
 $t\,x\,y\simeq y$ & $K\,I$ & $7$\\
-$t\,x\,y\simeq x\,y\,y$ & $d\{I\}=\triangle(\triangle I)$ & $7$
+$t\,x\,y\simeq x\,y\,y$ & $d\{I\}=\triangle(\triangle I)$ & $7$\\
+$t\,x\simeq x\,x$ & $\omega=d\{I\}\,I$ & $12$
 \end{tabular}\par}
 \smallskip\noindent
 The trees and their laws are Jay's: $K$ and $I$ \citep[p.~29]{jaybook}; $K\,I$, his \emph{false},
 which ``returns its second argument'' \citep[pp.~32, 40]{jaybook}, and its size, ``$K I$ whose size
 is seven'' \citep[p.~42]{jaybook}; $d\{x\}=\triangle(\triangle x)$ with
 $\triangle(\triangle x)yz=yz(xz)$ \citep[p.~29]{jaybook}, which at $x=I$ gives
-$d\{I\}\,y\,z=y\,z\,z$. T2 did not find in his book or Coq files that these trees are least or
-the only ones of their size. The three statements also hold with each law required only of
-programs (a Lean proof outside the modules). Lower bounds only: no tree with at most nine nodes
-has any of the laws $t\,x\,y\,z\simeq x\,z\,(y\,z)$, $t\,x\,y\,z\simeq x\,(y\,z)$,
-$t\,x\,y\,z\simeq x\,z\,y$, $t\,x\simeq x\,x$. The smallest trees known to T2 with these laws have
-$22$, $28$, $28$ and $12$ nodes (Lean proofs outside the modules): Jay's $S$, his (3.1)
-\citep[p.~30]{jaybook}; his star abstraction \citep[p.~43]{jaybook} of $g\,(f\,x)$ over $x$, $f$
-and $g$; the abstraction over $f$ of his $\textit{swap}\{f\}$ \citep[p.~47]{jaybook}, which is
-his \texttt{swap\_comb} in Coq; and his $\omega=d\{I\}I$ \citep[pp.~46, 86]{jaybook}. The two
-star abstractions are expanded by hand. The least sizes, at least ten for each law, are open.
-The first three laws are among his examples of combinators (4.2), where $B\,f\,x\,y=f\,y\,x$ and
-$C\,g\,f\,x=g\,(f\,x)$ \citep[p.~40]{jaybook}; the fourth is that of his $\textit{self\_apply}$,
-the star abstraction of $w\,w$ \citep[p.~46]{jaybook}; the Lean names use $B$ and $C$ the other way round, and their $W$ is not
+$d\{I\}\,y\,z=y\,z\,z$; and $\omega$, his $\textit{self\_apply}=d\{I\}I$, the star abstraction
+of $w\,w$ \citep[pp.~44, 46, 86]{jaybook}. T2 did not find in his book or Coq files that these
+trees are least, or that the first three are the only ones of their size. The four statements
+also hold with each law required only of programs (a Lean proof outside the modules). Lower
+bounds only: no tree with at most ten nodes has any of the laws
+$t\,x\,y\,z\simeq x\,z\,(y\,z)$, $t\,x\,y\,z\simeq x\,(y\,z)$, $t\,x\,y\,z\simeq x\,z\,y$. The
+smallest trees known to T2 with these laws have $22$, $28$ and $28$ nodes (Lean proofs outside
+the modules): Jay's $S$, his (3.1) \citep[p.~30]{jaybook}; his star abstraction
+\citep[p.~43]{jaybook} of $g\,(f\,x)$ over $x$, $f$ and $g$; and the abstraction over $f$ of his
+$\textit{swap}\{f\}$ \citep[p.~47]{jaybook}, which is his \texttt{swap\_comb} in Coq. The two
+star abstractions are expanded by hand. The least sizes, at least eleven for each of the three
+laws, are open. The three laws are among his examples of combinators (4.2), where
+$B\,f\,x\,y=f\,y\,x$ and $C\,g\,f\,x=g\,(f\,x)$ \citep[p.~40]{jaybook}; the Lean names use $B$
+and $C$ the other way round, and their $W$ is not
 his $W$ \citep[p.~45]{jaybook}.
 \see{g:t-eleven}, \see{g:t-subsystems}, \see{g:t-self-embed}, \see{g:t-tower}
 \end{entry}
@@ -5164,8 +5167,13 @@ $(D\,I\,I)(D\,I\,I)$, where the letter $\omega$ names another tree, and it is hi
 \texttt{omega\_omega\_has\_no\_value} and \texttt{omega\_omega\_doesn't\_halt} prove that it has no
 value and that no reduct of it is a leaf, stem or fork. It has $24$ nodes and $\omega$ has $12$, by
 the papers' count, evaluated in Lean; Jay makes no claim about its size. No tree with at most
-$11$ nodes reduces to itself in one or more steps (a Lean proof outside the modules); sizes $12$
-to $23$ are open. Jay has a second example, by equations: $Y I x=I(Y I)x=Y I x$, for a
+$11$ nodes reduces to itself in one or more steps (a Lean proof outside the modules). A tree
+with $19$ nodes does: $A\,X$ with $A=\triangle\,\mathbf 2\,\mathbf 2$, the tree $A$ of the
+22-node tree $s$, and $X=\triangle\,(K\,(K\,A))$ returns to itself in five steps (two stem, two
+fork, one kernel) and has no normal form (\texttt{TreeMinSizes2.omega19\_cycle\_steps},
+\texttt{TreeMinSizes2.omega19\_not\_WN}; the count and the rules by a Lean proof outside the
+modules). So the least size of a tree that returns to itself is between $12$ and $19$; sizes
+$12$ to $18$ are open. Jay has a second example, by equations: $Y I x=I(Y I)x=Y I x$, for a
 fixpoint combinator $Y$ and a variable $x$ \citep[pp.~43--44]{jaybook}. The Lean theorems named
 here, except \texttt{omega24\_treedev3}, restate his facts and the papers claim none of these; T2
 did not find in his sources the statement of that one,

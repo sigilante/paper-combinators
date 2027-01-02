@@ -1,6 +1,6 @@
 /-
 T2, a Lean proof outside the modules: Section 6, "No tree decides which", for Jay's quotation (book p. 68: the node to the node, M N to the fork of the quotations). Given any tree Q that takes each program to its quotation, as his `quote` does (Coq `quote_red`), no tree decides from quotations whether a tree has a normal form.
-Run with `lake env lean T2JayQuotation.lean` from a built lean-ski at 4a2b9a9.  Not part of lean-ski.
+Run with `lake env lean T2JayQuotation.lean` from a built lean-ski at c3bae4c.  Not part of lean-ski.
 -/
 import Ski.IntensionalCodeDiagonal
 set_option autoImplicit false

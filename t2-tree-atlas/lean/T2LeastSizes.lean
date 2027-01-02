@@ -1,6 +1,6 @@
 /-
-T2, Lean proofs and evaluations outside the modules: the unnumbered remark on least sizes in Section 8 (Jay's trees, the laws on programs only, Jay's trees of 12, 22, 28 and 28 nodes), and the 24-node tree of Remark 18.
-Run with `lake env lean T2LeastSizes.lean` from a built lean-ski at 4a2b9a9.  Not part of lean-ski.
+T2, Lean proofs and evaluations outside the modules: the unnumbered remark on least sizes in Section 8 (Jay's trees, the first three laws on programs only, Jay's trees of 12, 22, 28 and 28 nodes), and the 24-node tree of Remark 18.
+Run with `lake env lean T2LeastSizes.lean` from a built lean-ski at c3bae4c.  Not part of lean-ski.
 -/
 import Ski.TreeMinSizes
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2 SFAtlas7 SFExactPhase TreeMinSizes

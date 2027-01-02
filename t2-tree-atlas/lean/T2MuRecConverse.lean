@@ -1,6 +1,6 @@
 /-
 T2, Lean proofs outside the modules: Section 6, the paragraph on numerical functions. The converse of `compileMu_sound` fails, and a compiled tree need not be a program.
-Run with `lake env lean T2MuRecConverse.lean` from a built lean-ski at 4a2b9a9.  Not part of lean-ski.
+Run with `lake env lean T2MuRecConverse.lean` from a built lean-ski at c3bae4c.  Not part of lean-ski.
 -/
 import Ski.TreeRepresentability
 set_option autoImplicit false

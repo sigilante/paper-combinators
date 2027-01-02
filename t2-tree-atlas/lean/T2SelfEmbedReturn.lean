@@ -1,6 +1,6 @@
 /-
 T2, Lean proofs outside the modules: Section 7.2 (the 19-node tree A C reduces to s, and so embeds itself, without the kernel rule) and Section 4.2 (no tree with at most eleven nodes reduces to itself in one or more steps).
-Run with `lake env lean T2SelfEmbedReturn.lean` from a built lean-ski at 4a2b9a9.  Not part of lean-ski.
+Run with `lake env lean T2SelfEmbedReturn.lean` from a built lean-ski at c3bae4c.  Not part of lean-ski.
 -/
 import Ski.SFTreeThresholds
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2

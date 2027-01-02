@@ -1,6 +1,6 @@
 /-
 T2, Lean proofs and evaluations outside the modules: Remark 9 and reducts of omega omega.
-Run with `lake env lean T2Conversion.lean` from a built lean-ski at 4a2b9a9.  Not part of lean-ski.
+Run with `lake env lean T2Conversion.lean` from a built lean-ski at c3bae4c.  Not part of lean-ski.
 -/
 import Ski.TreeAtlas2
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2

@@ -8,20 +8,22 @@ open TreeCalc TreeIntensional TreeDynamics TreeRepresentability
 
 namespace T2MuRecConverse
 
-/-- minimization of the successor has no value at any arguments -/
-theorem mu_succ_undef (xs : List Nat) : ¬ ∃ v, MuEval (.mu .succ) xs v := by
-  rintro ⟨v, h⟩; cases h with | mu _ h0 => cases h0
+/-- g = mu z. succ (proj 0 (z, xs)): the minimization of a function that is never 0 has no value -/
+def g : MuRec := .mu (.comp .succ [.proj 0])
 
-/-- the composition of zero with it has no value at [0] -/
-theorem comp_undef : ¬ ∃ v, MuEval (.comp .zero [.mu .succ]) [0] v := by
+theorem g_undef (xs : List Nat) : ¬ ∃ v, MuEval g xs v := by
+  rintro ⟨v, h⟩; cases h with | mu _ h0 => cases h0 with | comp _ hs => cases hs
+
+/-- so the composition of zero with g has no value at [0] -/
+theorem comp_undef : ¬ ∃ v, MuEval (.comp .zero [g]) [0] v := by
   rintro ⟨v, h⟩
   cases h with
-  | comp hgs _ => cases hgs with | cons hg _ => exact mu_succ_undef [0] ⟨_, hg⟩
+  | comp hgs _ => cases hgs with | cons hg _ => exact g_undef [0] ⟨_, hg⟩
 
-/-- yet its compiled tree, applied to the list of the numeral 0, reduces to the numeral 0 -/
-theorem comp_tree :
-    TreeSteps (compileMu (.comp .zero [.mu .succ]) ▲ listT ([0].map scottT)) (scottT 0) := by
-  have h : compileMu (.comp .zero [.mu .succ]) = B_t ▲ (K_t ▲ Δ) ▲ compileMuList [.mu .succ] := by
+/-- yet its compiled tree, applied to any list of numerals, reduces to the numeral 0 -/
+theorem comp_tree (xs : List Nat) :
+    TreeSteps (compileMu (.comp .zero [g]) ▲ listT (xs.map scottT)) (scottT 0) := by
+  have h : compileMu (.comp .zero [g]) = B_t ▲ (K_t ▲ Δ) ▲ compileMuList [g] := by
     simp [compileMu]
   rw [h]
   exact (B_t_steps _ _ _).trans (K_t_steps _ _)

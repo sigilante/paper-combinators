@@ -18,6 +18,7 @@
 %%   prop:w14 ......... TreeAtlas.wn_not_sn_sz14
 %%   prop:four ........ SFTreeThresholds.all_sz11_div_strict_triple_cooperation  (TreeAtlas2.omega11_*_SF_SN, omega11_*_LS_SN)
 %%   lem:embed ........ TreeAtlas.not_stepSFSN_of_self_embed, s22_self_embed_SF, s22_five_steps_SF, s22_not_SF_SN
+%%                      (outside the modules, lean/T2SelfEmbedReturn.lean: the 19-node tree A C; no return through eleven nodes)
 %%   thm:sf ........... TreeAtlas2.stepSF_le_11_SN, sf12_not_SF_SN, stepSF_divergence_threshold_12
 %%   thm:ls ........... SFTreeThresholds.stepLS_le_11_SN, ls12_c_not_LS_SN, stepLS_divergence_threshold_12
 %%   lem:tower ........ SFTreeThresholds.H_ls_F_iter_step_plus, H_ls_F_not_LS_SN  (F_ls_peel, H_ls_F_step, base_ls_step)
@@ -224,7 +225,9 @@ claim none of these: his Coq lemmas \lean{omega\_omega\_has\_no\_value} and
 $\omega\,\omega$ that we did not find in his sources is
 $\dev^{3}(\omega\,\omega)=\omega\,\omega$ (\lean{omega24\_treedev3}). From $\omega\,\omega$ he
 proves that no tree decides whether a tree has a normal form (Theorem~35,
-\citep[p.~86]{jaybook}); Section~\ref{sec:weak} says what lean-ski has of that theorem.
+\citep[p.~86]{jaybook}); Section~\ref{sec:weak} says what lean-ski has of that theorem. He
+has a second example, by equations: for a fixpoint combinator $Y$ and a variable $x$,
+``$Y I x=I(Y I)x=Y I x$'', ``which does not have a value'' \citep[pp.~43--44]{jaybook}.
 
 \emph{Self-embedding.} His account of fixpoints reads: ``where $Y f$ evaluates to $f(Y f)$, means
 that there are always evaluation sequences that do not terminate, such as
@@ -514,7 +517,14 @@ $T_c$
 the number of branches at the root grows with every period of the head cycle, by the evaluated
 number of new arguments (Table~\ref{tab:cycles}), so the developments at successive periods do
 not repeat.
-We have not proved that none of the four reduces to itself in one or more steps.
+None of the four reduces to itself in one or more steps, and so no tree with at most eleven
+nodes does, the others being strongly normalizing (a Lean proof outside the modules). The
+reason: each of the four has exactly one step, and it leads to the development of the tree; so
+if the tree $t$ returned to itself, $\dev(t)$ would reduce to $t$ and, since $a\red b$ implies
+$\dev(a)\red\dev(b)$, so would every iterated development $\dev^{n}(t)$. But at
+the entry of the head cycle the development is a persistent head followed by arguments
+(for $T_d$, that of $T_c$), and every reduct of it has more branches at the root than the tree
+has.
 
 \subsection{The head cycles}
 
@@ -767,6 +777,14 @@ three of the stem rule and then two of the fork rule (by hand). Since
 $\N\,C\,s$ is a fork with right branch $s$, this reduction is Jay's $Y f\red f(Y f)$ with
 $f=\N C$, by
 stem and fork steps alone.
+
+The tree $A\,C$ inside the second term of this display has 19 nodes, and the last four steps
+take it to $s$. So $A\,C$ reduces to $s$ in four kernel-free steps and to $\N\,C\,(A\,C)$ in
+five, and it is not strongly normalizing in the kernel-free calculus (a Lean proof outside
+the modules; the two step counts are kernel evaluations and use \texttt{propext}, the rest
+no axiom). Hence $s$ is not the least tree $t$ that reduces in one or more
+kernel-free steps to some $c\,t$: the least size of such a tree is at most 19, and it is at
+least 12 by Lemma~\ref{lem:embed} and Theorem~\ref{thm:sf}.
 
 \begin{theorem}\label{thm:sf}
 In the kernel-free calculus every tree with at most $11$ nodes is strongly normalizing, and
@@ -1030,11 +1048,11 @@ are the only ones of their size, and how many there are. Which trees with twelve
 normal form in the full calculus. The stems $\N T$ over the four trees of
 Theorem~\ref{thm:eleven} are four of them (a Lean proof outside the modules);
 Remark~\ref{rem:lsfull} gives one whose branches are all programs.
-\item \emph{Least sizes for self-embedding and return.} Whether the 22-node tree $s$ is the least with
-$s\red c\,s$ without the kernel rule. The least size of a tree that reduces to itself in at
-least one step: Jay's $\omega\,\omega$ has 24 nodes; such a tree is not strongly normalizing,
-so by Theorems~\ref{thm:sn10} and~\ref{thm:eleven} it has at least 11 nodes, and if it has 11
-it is one of the four; we know nothing more about sizes below 24.
+\item \emph{Least sizes for self-embedding and return.} The least size of a tree $t$ that
+reduces in one or more kernel-free steps to $c\,t$ for some tree $c$: between 12 and 19, since
+$A\,C$ has 19 nodes (Section~\ref{sec:sf}). The least size of a tree that reduces to itself in
+one or more steps: Jay's $\omega\,\omega$ does and has 24 nodes, and no tree with at most 11
+nodes does (Section~\ref{sec:eleven}); sizes 12 to 23 are open.
 \item \emph{The two 12-node trees.} Whether $\N\,\ch4\,\ch2\,\ch2$ has a normal form in the
 full calculus. It is not strongly normalizing there (a Lean proof outside the modules), so if
 it has one, 14 is not least in Proposition~\ref{prop:w14}.
@@ -1173,7 +1191,9 @@ Lemma~\ref{lem:perp}), \texttt{T2Conversion} (the remark after Theorem~\ref{thm:
 the stems), \texttt{T2LeastSizes} (the last remark of Section~\ref{sec:remarks}: the laws on
 programs only, and the trees of 12, 22, 28 and 28 nodes), \texttt{T2JayQuotation} (the
 quotation variant of Section~\ref{sec:weak} for Jay's quotation), \texttt{T2MuRecConverse}
-(the two statements on compiled trees in Section~\ref{sec:weak}). They import the modules at the
+(the two statements on compiled trees in Section~\ref{sec:weak}), \texttt{T2SelfEmbedReturn}
+(the tree $A\,C$ of Section~\ref{sec:sf}, and that no tree with at most eleven nodes reduces
+to itself). They import the modules at the
 cited commit and are not part of lean-ski. None uses an
 axiom beyond \texttt{propext} and \texttt{Quot.sound}, and Remark~\ref{rem:lsfull} has one
 hypothesis, Jay's Theorem~38. They cover every statement so marked in the text, and the chain

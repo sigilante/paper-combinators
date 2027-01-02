@@ -5117,10 +5117,13 @@ programs (a Lean proof outside the modules). Lower bounds only: no tree with at 
 has any of the laws $t\,x\,y\,z\simeq x\,z\,(y\,z)$, $t\,x\,y\,z\simeq x\,(y\,z)$,
 $t\,x\,y\,z\simeq x\,z\,y$, $t\,x\simeq x\,x$. The smallest trees known to T2 with these laws have
 $22$, $28$, $28$ and $12$ nodes (Lean proofs outside the modules): Jay's $S$, his (3.1)
-\citep[p.~30]{jaybook}, two trees built from his $K$, $D$ and $d\{x\}$, and his
-$\omega=d\{I\}I$ \citep[pp.~46, 86]{jaybook}; the least sizes above nine are open. The laws are
-among his examples of combinators (4.2), where $B\,f\,x\,y=f\,y\,x$ and $C\,g\,f\,x=g\,(f\,x)$
-\citep[p.~40]{jaybook}; the Lean names use $B$ and $C$ the other way round, and their $W$ is not
+\citep[p.~30]{jaybook}; his star abstraction \citep[p.~43]{jaybook} of $g\,(f\,x)$ over $x$, $f$
+and $g$; the abstraction over $f$ of his $\textit{swap}\{f\}$ \citep[p.~47]{jaybook}, which is
+his \texttt{swap\_comb} in Coq; and his $\omega=d\{I\}I$ \citep[pp.~46, 86]{jaybook}. The two
+star abstractions are expanded by hand. The least sizes, at least ten for each law, are open.
+The first three laws are among his examples of combinators (4.2), where $B\,f\,x\,y=f\,y\,x$ and
+$C\,g\,f\,x=g\,(f\,x)$ \citep[p.~40]{jaybook}; the fourth is that of his $\textit{self\_apply}$,
+the star abstraction of $w\,w$ \citep[p.~46]{jaybook}; the Lean names use $B$ and $C$ the other way round, and their $W$ is not
 his $W$ \citep[p.~45]{jaybook}.
 \see{g:t-eleven}, \see{g:t-subsystems}, \see{g:t-self-embed}, \see{g:t-tower}
 \end{entry}

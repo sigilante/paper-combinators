@@ -1,5 +1,5 @@
 /-
-T2, Lean proofs and evaluations outside the modules: the unnumbered remark on least sizes in Section 8 (Jay's trees, the laws on programs only, the trees of 12, 22, 28 and 28 nodes), and the 24-node tree of Remark 18.
+T2, Lean proofs and evaluations outside the modules: the unnumbered remark on least sizes in Section 8 (Jay's trees, the laws on programs only, Jay's trees of 12, 22, 28 and 28 nodes), and the 24-node tree of Remark 18.
 Run with `lake env lean T2LeastSizes.lean` from a built lean-ski at 4f1559d.  Not part of lean-ski.
 -/
 import Ski.TreeMinSizes
@@ -36,31 +36,39 @@ theorem dI_law (x y : TreeTerm) : TreeSteps (d I ▲ x ▲ y) (x ▲ y ▲ y) :=
 theorem omega_law (x : TreeTerm) : TreeSteps (omega ▲ x) (x ▲ x) := M_cycle_dup x
 theorem S_law (x y z : TreeTerm) : TreeSteps (S ▲ x ▲ y ▲ z) ((x ▲ z) ▲ (y ▲ z)) := S_t_steps x y z
 
-/-! Two trees of 28 nodes, for x y z ↦ x (y z) and x y z ↦ x z y. -/
+/-! Two trees of 28 nodes from Jay's constructions, for x y z ↦ x z y and x y z ↦ x (y z).
+`swapComb` is his `swap_comb` (Coq, Rewriting_partI.v), the star abstraction over f of his
+swap{f} = d{K f}M (p. 47); `compStar` is his star abstraction (p. 43) of g (f x) over x, f, g.
+Both expansions of the star abstraction are by hand; the laws below do not depend on them. -/
 
-def T : TreeTerm := d K ▲ (K ▲ D)                       -- the right branch of S
-def comp28 : TreeTerm := d (K ▲ D) ▲ (d (d K ▲ (K ▲ K)) ▲ (K ▲ D))
-def exch28 : TreeTerm := d (K ▲ T) ▲ T
+def M : TreeTerm := d (d K ▲ (K ▲ Δ)) ▲ (K ▲ Δ)
+def swap (f : TreeTerm) : TreeTerm := d (K ▲ f) ▲ M     -- swap{f}, p. 47
+def swapComb : TreeTerm := d (K ▲ M) ▲ M
+def compStar : TreeTerm := d (K ▲ D) ▲ (d (d (d K ▲ (K ▲ K)) ▲ (K ▲ Δ)) ▲ (K ▲ Δ))
 
-theorem sizes28 : [comp28, exch28].map treeSize = [28, 28] := rfl
-example : S = d (K ▲ D) ▲ T := rfl
+example : D = d Δ ▲ (K ▲ Δ) := rfl                      -- D arises as d{Δ}(KΔ)
+theorem sizes28 : [M, swapComb, compStar].map treeSize = [12, 28, 28] := rfl
 
-theorem T_law (x : TreeTerm) : TreeSteps (T ▲ x) (d (K ▲ x)) :=
-  (d_law K (K ▲ D) x).trans ((TreeSteps.appL _ (K_t_steps D x)).trans (D_law (K ▲ x)))
+theorem M_law (x : TreeTerm) : TreeSteps (M ▲ x) (d (K ▲ x)) :=
+  (d_law _ (K ▲ Δ) x).trans (TreeSteps.app (K_t_steps Δ x)
+    ((d_law K (K ▲ Δ) x).trans (TreeSteps.appL _ (K_t_steps Δ x))))
 
-theorem exch28_law (x y z : TreeTerm) : TreeSteps (exch28 ▲ x ▲ y ▲ z) (x ▲ z ▲ y) := by
-  have h1 : TreeSteps (exch28 ▲ x) (d (K ▲ x) ▲ T) :=
-    (d_law (K ▲ T) T x).trans (TreeSteps.app (T_law x) (K_t_steps T x))
-  have h2 : TreeSteps (d (K ▲ x) ▲ T ▲ y) (d (K ▲ y) ▲ x) :=
-    (d_law (K ▲ x) T y).trans (TreeSteps.app (T_law y) (K_t_steps x y))
-  exact (TreeSteps.appL z ((TreeSteps.appL y h1).trans h2)).trans
-    ((d_law (K ▲ y) x z).trans (TreeSteps.appR _ (K_t_steps y z)))
+theorem swap_law (f x y : TreeTerm) : TreeSteps (swap f ▲ x ▲ y) (f ▲ y ▲ x) :=
+  (TreeSteps.appL y ((d_law (K ▲ f) M x).trans (TreeSteps.app (M_law x) (K_t_steps f x)))).trans
+    ((d_law (K ▲ x) f y).trans (TreeSteps.appR _ (K_t_steps x y)))
 
-theorem comp28_law (x y z : TreeTerm) : TreeSteps (comp28 ▲ x ▲ y ▲ z) (x ▲ (y ▲ z)) := by
-  have h0 : TreeSteps (d (d K ▲ (K ▲ K)) ▲ (K ▲ D) ▲ x) (d (K ▲ (K ▲ x))) :=
-    (d_law _ (K ▲ D) x).trans ((TreeSteps.app (K_t_steps D x)
-      ((d_law K (K ▲ K) x).trans (TreeSteps.appL _ (K_t_steps K x)))).trans (D_law _))
-  have h1 : TreeSteps (comp28 ▲ x) (d (K ▲ (K ▲ x)) ▲ D) :=
+theorem swapComb_swap (f : TreeTerm) : TreeSteps (swapComb ▲ f) (swap f) :=
+  (d_law (K ▲ M) M f).trans (TreeSteps.app (M_law f) (K_t_steps M f))
+
+theorem swapComb_law (x y z : TreeTerm) : TreeSteps (swapComb ▲ x ▲ y ▲ z) (x ▲ z ▲ y) :=
+  (TreeSteps.appL z (TreeSteps.appL y (swapComb_swap x))).trans (swap_law x y z)
+
+theorem compStar_law (x y z : TreeTerm) : TreeSteps (compStar ▲ x ▲ y ▲ z) (x ▲ (y ▲ z)) := by
+  have h0 : TreeSteps (d (d (d K ▲ (K ▲ K)) ▲ (K ▲ Δ)) ▲ (K ▲ Δ) ▲ x) (d (K ▲ (K ▲ x))) :=
+    (d_law _ (K ▲ Δ) x).trans (TreeSteps.app (K_t_steps Δ x)
+      ((d_law _ (K ▲ Δ) x).trans (TreeSteps.app (K_t_steps Δ x)
+        ((d_law K (K ▲ K) x).trans (TreeSteps.appL _ (K_t_steps K x))))))
+  have h1 : TreeSteps (compStar ▲ x) (d (K ▲ (K ▲ x)) ▲ D) :=
     (d_law (K ▲ D) _ x).trans (TreeSteps.app h0 (K_t_steps D x))
   have h2 : TreeSteps (d (K ▲ (K ▲ x)) ▲ D ▲ y) (d y ▲ (K ▲ x)) :=
     (d_law _ D y).trans (TreeSteps.app (D_law y) (K_t_steps (K ▲ x) y))
@@ -184,8 +192,9 @@ open T2LeastSizes
 #print axioms omega_law
 #print axioms S_law
 #print axioms sizes28
-#print axioms exch28_law
-#print axioms comp28_law
+#print axioms swap_law
+#print axioms swapComb_law
+#print axioms compStar_law
 #print axioms id_prog_least
 #print axioms id_prog_unique
 #print axioms snd_prog_least

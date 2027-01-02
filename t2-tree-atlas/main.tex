@@ -235,9 +235,9 @@ $\omega\,\omega\to I\omega(I\omega)\red\omega\,\omega$ uses stem and kernel step
 
 \emph{Notation and small facts.} The chains $\N^{k}\N$ as natural numbers
 \citep[p.~27]{jaybook}; the numerals $K^{n}\N$ \citep[p.~34]{jaybook}; $I=\N(\N\N)(\N\N)$ with
-$I x=x$ \citep[p.~29]{jaybook}; the trees $K\,I$, $d\{I\}$ and $S$ of
-Section~\ref{sec:remarks}, with their equations and the size of $K\,I$
-\citep[pp.~29, 30, 32, 40, 42]{jaybook}; the remark that $\N\N\N\N$ and $\N\N\N(\N\N)$ ``both reduce to
+$I x=x$ \citep[p.~29]{jaybook}; the trees $K\,I$, $d\{I\}$, $S$ and $\textit{swap}\{f\}$ of
+Section~\ref{sec:remarks}, with their equations, the size of $K\,I$ and star abstraction
+\citep[pp.~29, 30, 32, 40, 42, 43, 47]{jaybook}; the remark that $\N\N\N\N$ and $\N\N\N(\N\N)$ ``both reduce to
 $\N$'' \citep[p.~78]{jaybook}; and what each rule does: ``$(K)$ deletes the third argument,
 $(S)$ duplicates the third argument, and $(F)$ decomposes the first argument to expose its
 branches'' \citep[p.~28]{jaybook}.
@@ -892,7 +892,8 @@ $t\,x\,y\conv x\,y\,y$ & $d\{I\}=\N(\N I)$ & 7 & \lean{min\_W\_size\_7\_unique}\
 \end{tabular}
 \end{center}
 In each row no tree with fewer nodes has the law, and the tree shown is the only tree of its
-size that has it. Larger trees have the same laws; the uniqueness is at the least size only.
+size that has it. Larger trees have the same laws (for instance $I\,t$ for each tree $t$
+shown, since $I\,t\conv t$); the uniqueness is at the least size only.
 
 The three trees and their laws are Jay's. He defines $K$ and $I$ on p.~29
 of~\citep{jaybook}. The tree $K\,I$ is his \textit{false}, ``since $K I x y=I y=y$''
@@ -902,7 +903,10 @@ $d\{x\}=\N(\N x)$, and his equations for $D$ end with $\N(\N x)yz=yz(xz)$
 \citep[p.~29]{jaybook}; with $x=I$ and $I z=z$ this gives $d\{I\}\,y\,z=y\,z\,z$. He writes
 $d\{I\}$ in several programs, among them $\textit{self\_apply}=d\{I\}I$
 \citep[pp.~45, 46]{jaybook}; the equation $d\{I\}\,y\,z=y\,z\,z$ itself we did not find in his
-book. What we did not find in his book or Coq files is that these three trees are the least
+book, but it is near: he gives the star abstraction of $K x x$ over $x$ as $d\{I\}K$
+\citep[p.~43]{jaybook}, and by his rules the star abstraction of $x\,y\,y$ over $y$ and then
+$x$ is $d\{I\}$ (by hand; the step is his Coq lemma \lean{star\_occurs\_twice}). What we did
+not find in his book or Coq files is that these three trees are the least
 with their laws, or the only ones of their size.
 
 The proofs are censuses like that of Remark~\ref{rem:id}. For the second and third rows,
@@ -921,18 +925,26 @@ t\,x\,y\,z\conv x\,z\,y,\qquad t\,x\conv x\,x \]
 (\lean{no\_S\_le\_9}, \lean{no\_B\_le\_9}, \lean{no\_C\_le\_9}, \lean{no\_M\_le\_9}; one
 census for each law, with two or three choices of arguments and twenty steps). These are
 lower bounds and nothing more. The smallest trees known to us with these laws have 22, 28, 28
-and 12 nodes. The first is Jay's $S=d\{K D\}(d\{K\}(K D))$, his (3.1), built to satisfy
+and 12 nodes, and all four are Jay's or come from his constructions. The first is his
+$S=d\{K D\}(d\{K\}(K D))$, his (3.1), built to satisfy
 $S x y z=x z(y z)$ \citep[pp.~29, 30]{jaybook}. The last is his $\omega=\N(\N I)I$, which is
-his $\textit{self\_apply}=d\{I\}I$ \citep[pp.~46, 86]{jaybook}. For the second and third
-laws the trees are $d\{K D\}\,(d\{d\{K\}(K K)\}\,(K D))$ and $d\{K\,T\}\,T$, where
-$D=\N(\N\N)(\N\N\N)$ is his \citep[p.~29]{jaybook} and $T=d\{K\}(K D)$ is the right branch of
-his $S$. The sizes and the laws of these four trees are Lean proofs outside the modules, with
-no axiom. We made no search for smaller trees: for each law the least size is at least ten
-and at most the size given, and otherwise open.
+his $\textit{self\_apply}=d\{I\}I$ \citep[pp.~46, 86]{jaybook}. For the third law, he defines
+$\textit{swap}\{f\}=d\{K f\}M$ with $M=d\{d\{K\}(K\N)\}(K\N)$, ``so that
+$\textit{swap}\{f\}xy=fyx$'' \citep[p.~47]{jaybook}, and his Coq file abstracts $f$
+(\lean{swap\_comb}, with \lean{swap\_comb\_red}); by his rules for star abstraction
+\citep[p.~43]{jaybook} the result is $d\{K M\}M$. For the second law, his star abstraction
+applied to $g\,(f\,x)$, the $C$ of his (4.2), over $x$, $f$ and $g$ in turn gives
+$d\{K D\}\,(d\{d\{d\{K\}(K K)\}(K\N)\}(K\N))$, where his $D=\N(\N\N)(\N\N\N)$
+\citep[p.~29]{jaybook} arises as $d\{\N\}(K\N)$. The two expansions of star abstractions are
+by hand; we did not compile his Coq files. The sizes of the four trees and their laws for all
+trees are Lean proofs outside the modules, with no axiom. We did not find a size stated for
+any of the four in his book or Coq files. We made no search for smaller trees: for each law the least size is at least ten and at
+most the size given, and otherwise open.
 
-The laws are Jay's as well. His examples of combinators (4.2) include $S x y z=x z(y z)$,
-$B f x y=f y x$ and $C g f x=g(f x)$ \citep[p.~40]{jaybook}, and his exercises ask for $B$ and
-$C$ as trees \citep[p.~99]{jaybook}. The Lean names use the letters $B$ and $C$ the other way
+Jay states these laws too. His examples of combinators (4.2) include $S x y z=x z(y z)$,
+$B f x y=f y x$ and $C g f x=g(f x)$ \citep[p.~40]{jaybook}; the fourth is the law of his
+\textit{self\_apply}, the star abstraction of $w\,w$ \citep[p.~46]{jaybook}. His exercises
+ask for $B$ and $C$ as trees \citep[p.~99]{jaybook}. The Lean names use the letters $B$ and $C$ the other way
 round, and the $W$ in a Lean name is not his $W$, a program that waits for a third argument
 \citep[p.~45]{jaybook}; so we write each law out.
 \end{remark*}
@@ -1088,7 +1100,8 @@ Lean proofs; the accounts of the censuses and of the kernel-free checker rest on
 definitions and the statements, and their proofs rest on the kernel); the rules used in the
 five steps from $s$; Remark~\ref{rem:convplus}(iii); the inferences after
 Proposition~\ref{prop:four}; in Section~\ref{sec:remarks}, the accounts of the censuses and
-what is said of combinators in Jay's sense. No search or enumeration is used beyond the
+what is said of combinators in Jay's sense, the three expansions of star abstractions, and
+the example $I\,t$. No search or enumeration is used beyond the
 censuses of the modules.
 
 \textbf{Jay's work and other literature.} ``Did not find'' means the following. Of the book we
@@ -1099,7 +1112,7 @@ all nine Coq files by keyword: normalisation, termination, perpetual, erase, del
 duplicate, strategy, basis, generator, minimal, smallest, smaller, least, unique, convertible,
 identity, cycle and the like, and ``without F'', ``without the fork'', ``fork rule'', ``stem rule'', ``kernel rule''
 and ``only K and S''. Each quotation and page number printed here is checked against the text
-of the book, on pp.~26--30, 32, 34, 40, 42, 44--46, 64, 65, 68, 77, 78, 80, 81, 85--88, 95, 98
+of the book, on pp.~26--30, 32, 34, 40, 42--47, 64, 65, 68, 77, 78, 80, 81, 85--88, 95, 98
 and 99;
 pp.~93 and~114 are cited through~\citep{t1}. We compiled nothing of his, did not check his
 proofs, and read none of his other papers or repositories. We did not consult

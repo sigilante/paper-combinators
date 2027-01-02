@@ -1,8 +1,10 @@
 %% T2: second paper of the T-series (tree calculus).
-%% Source: lean-ski 4f1559d: Ski/TreeAtlas.lean (88 theorems, 28 definitions), Ski/TreeAtlas2.lean (87, 22) and
+%% Source: lean-ski 840b9ab: Ski/TreeAtlas.lean (88 theorems, 28 definitions), Ski/TreeAtlas2.lean (87, 22) and
 %%   Part 1 of Ski/SFTreeThresholds.lean (38, 19), on Ski/TreeDynamics.lean and Ski/TreeCalc.lean.
 %%   For Section sec:remarks also Part 2 of Ski/TreeMinSizes.lean (42, 10) and Parts 3-4 of Ski/SFExactPhase.lean (10, 3).
-%%   Part 2 of SFTreeThresholds (the SF-calculus), Part 1 of TreeMinSizes and Parts 1-2 of SFExactPhase are NOT reported here.
+%%   For Section sec:weak also four named theorems of Ski/TreeComputability.lean and Ski/IntensionalCodeDiagonal.lean.
+%%   Part 2 of SFTreeThresholds (the SF-calculus), Part 1 of TreeMinSizes, Parts 1-2 of SFExactPhase and the rest of
+%%   TreeComputability and IntensionalCodeDiagonal are NOT reported here.
 %% PAPER -> LEAN.  Written from the theorem statements (binders), never from the docstrings.
 %%   thm:table ........ SFTreeThresholds.tree_three_rule_phase_table
 %%   lem:perp ......... TreeAtlas.treeSN_headCtx_leaf, treeSN_headCtx_stem, treeSN_headCtx_fork  (headCtx_plug_step_inv)
@@ -18,6 +20,9 @@
 %%   thm:sf ........... TreeAtlas2.stepSF_le_11_SN, sf12_not_SF_SN, stepSF_divergence_threshold_12
 %%   thm:ls ........... SFTreeThresholds.stepLS_le_11_SN, ls12_c_not_LS_SN, stepLS_divergence_threshold_12
 %%   lem:tower ........ SFTreeThresholds.H_ls_F_iter_step_plus, H_ls_F_not_LS_SN  (F_ls_peel, H_ls_F_step, base_ls_step)
+%%   Section sec:weak, "No tree decides which" (Jay's Theorem 35 and two variants)
+%%                      TreeComputability.tree_wn_undecidable (HIS theorem), IntensionalCodeDiagonal.tree_wn_no_internal_decider_on_codes,
+%%                      tree_live_to_code_decider, tree_no_internal_sn_vs_not_wn_separator
 %%   rem:gen .......... TreeAtlas.delta3_is_basis, delta2_not_basis, min_nonatom_gen_size_3,
 %%                      SFExactPhase.tree_sz3_all_basis  (delta3_r_expr_eval)
 %%   rem:id ........... TreeAtlas2.no_identity_le_4, min_identity_size_5, SFExactPhase.tree_sz5_identity_unique
@@ -42,7 +47,7 @@
 \usetikzlibrary{patterns,decorations.pathreplacing}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{4f1559d}
+\newcommand{\leancommit}{840b9ab}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -130,7 +135,7 @@ Figure~\ref{fig:thresholds} and Theorem~\ref{thm:table} collect the least sizes 
 
 \textbf{Results.} The numbered statements are theorems of three modules of the lean-ski
 library~\citep{leanski}, in Lean~4~\citep{lean4}, and the remarks of
-Section~\ref{sec:remarks} cite two more; what lies outside the modules is marked
+Section~\ref{sec:remarks} and one paragraph of Section~\ref{sec:weak} cite four more; what lies outside the modules is marked
 where it occurs (labels in Section~\ref{sec:verif}). Sections~\ref{sec:sn}
 and~\ref{sec:eleven} treat the full calculus through eleven nodes, Section~\ref{sec:conv}
 conversion among the four trees without a normal form, Section~\ref{sec:weak} the 14-node
@@ -213,7 +218,9 @@ $\omega\,\omega$ reduces to itself, is not strongly normalizing and has no norma
 claim none of these: his Coq lemmas \lean{omega\_omega\_has\_no\_value} and
 \lean{omega\_omega\_doesn't\_halt} prove the last and more. The one statement about
 $\omega\,\omega$ that we did not find in his sources is
-$\dev^{3}(\omega\,\omega)=\omega\,\omega$ (\lean{omega24\_treedev3}).
+$\dev^{3}(\omega\,\omega)=\omega\,\omega$ (\lean{omega24\_treedev3}). From $\omega\,\omega$ he
+proves that no tree decides whether a tree has a normal form (Theorem~35,
+\citep[p.~86]{jaybook}); Section~\ref{sec:weak} says what lean-ski has of that theorem.
 
 \emph{Self-embedding.} His account of fixpoints reads: ``where $Y f$ evaluates to $f(Y f)$, means
 that there are always evaluation sequences that do not terminate, such as
@@ -257,7 +264,8 @@ standard fact of rewriting, and the head positions are Jay's. One module re-prov
 Jay's $\omega\,\omega$; they are his, as said above. We prove no bound on the length
 of a reduction. The module \lean{Ski/SFTreeThresholds.lean} has a second part, on the
 $SF$-calculus, which this paper does not report; nor does it report the other parts of the
-two modules cited in Section~\ref{sec:remarks}.
+two modules cited in Section~\ref{sec:remarks}, or more of the two cited in
+Section~\ref{sec:weak} than the four theorems named there.
 
 \section{The calculus}\label{sec:calc}
 
@@ -640,6 +648,24 @@ the modules). He makes no claim about size.
 \textbf{Twelve and thirteen.} By Corollary~\ref{cor:wnsn} no such tree has eleven nodes or
 fewer. The modules do not say whether such a tree exists with 12 or 13 nodes, so we have not
 shown 14 to be least.
+
+\textbf{No tree decides which.} Jay's Theorem~35 says that there is no \emph{halting
+function}, ``a combination $h$ such that, for each combination $x$, either $hx$ reduces to $K$
+and $x$ has a normal form or $hx$ reduces to $K I$ and $x$ does not have a normal form''
+\citep[p.~86]{jaybook} (Coq \lean{halting\_problem\_insoluble}). The lean-ski library has this
+theorem of his, by a diagonal argument like his and with conversion in place of reduction:
+no tree $h$ has $h\,x\conv K$ for every tree $x$ with a normal form and $h\,x\conv K\,I$ for
+every tree $x$ without one (\lean{tree\_wn\_undecidable}; the statement is as printed here,
+about trees that decide, whatever the name suggests). It has two variants that we did not find
+in his book or Coq files. No tree does this when it is applied to a quotation of $x$ in place
+of $x$ (\lean{tree\_wn\_no\_internal\_decider\_on\_codes}); the quotation is lean-ski's, which
+sends $\N$ to $\N\N$ and $M\,N$ to the fork of the quotations, where Jay's sends $\N$ to $\N$
+\citep[p.~68]{jaybook}, and this variant implies the theorem, because a tree takes the
+quotation of any $x$ back to $x$ (\lean{tree\_live\_to\_code\_decider}). And no tree $h$ has
+$h\,x\conv K$ for every strongly normalizing $x$ and $h\,x\conv K\,I$ for every $x$ without a
+normal form (\lean{tree\_no\_internal\_sn\_vs\_not\_wn\_separator}); this follows from the
+theorem in two lines, since a tree with a normal form is convertible to a program, and a
+program is strongly normalizing.
 
 \section{One rule removed}\label{sec:rules}
 
@@ -1041,10 +1067,16 @@ Remark~\ref{rem:id} & \lean{tree\_sz5\_identity\_unique} & \texttt{propext}, \te
 \multicolumn{3}{@{}l}{\emph{Namespace} \texttt{TreeMinSizes}, \emph{Part 2}}\\
 Least sizes & \lean{min\_KI\_size\_7\_unique}, \lean{min\_W\_size\_7\_unique} & \texttt{propext}, \texttt{Quot.sound}\\
 Lower bounds & \lean{no\_S\_le\_9}, \lean{no\_B\_le\_9}, \lean{no\_C\_le\_9}, \lean{no\_M\_le\_9} & \texttt{propext}, \texttt{Quot.sound}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespaces} \texttt{TreeComputability} \emph{and} \texttt{IntensionalCodeDiagonal}}\\
+Section~\ref{sec:weak}, Jay's Theorem~35 & \lean{TreeComputability.tree\_wn\_undecidable} & \texttt{propext}, \texttt{Quot.sound}\\
+Section~\ref{sec:weak}, variants & \lean{tree\_wn\_no\_internal\_decider\_on\_codes}, \lean{tree\_no\_internal\_sn\_vs\_not\_wn\_separator} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{tree\_live\_to\_code\_decider} & none\\
 \bottomrule
 \end{tabular}
 \smallskip
-\caption{The Lean theorems of the two further modules cited in Section~\ref{sec:remarks},
+\caption{The Lean theorems of the further modules cited in Sections~\ref{sec:weak}
+and~\ref{sec:remarks},
 with the axioms that \texttt{\#print axioms} reports for each.}\label{tab:lean2}
 \end{table}
 
@@ -1054,15 +1086,18 @@ definitions), \lean{Ski/TreeAtlas2.lean} (87 and 22), and Part~1 of
 \lean{Ski/SFTreeThresholds.lean} (38 and 19), which build on \lean{Ski/TreeDynamics.lean}, the
 module of~\citep{t1}, and \lean{Ski/TreeCalc.lean}. The remarks of Section~\ref{sec:remarks}
 also cite, at the same commit, Part~2 of \lean{Ski/TreeMinSizes.lean} (42 theorems, 10
-definitions) and Parts~3 and~4 of \lean{Ski/SFExactPhase.lean} (10 and 3).
+definitions) and Parts~3 and~4 of \lean{Ski/SFExactPhase.lean} (10 and 3). One paragraph of
+Section~\ref{sec:weak} cites four theorems by name, one of \lean{Ski/TreeComputability.lean}
+and three of \lean{Ski/IntensionalCodeDiagonal.lean}, and nothing else of those two modules.
 Tables~\ref{tab:lean} and~\ref{tab:lean2} give, for each
 theorem cited, the axioms that \texttt{\#print axioms} reports at that commit.
 
 Every theorem and definition of the three modules (116, 109 and 116 names, the last including
-Part~2), and of the parts cited of the other two, is in the library's
+Part~2), and of the parts cited of the other two, and each of the four theorems cited in
+Section~\ref{sec:weak}, is in the library's
 \texttt{\#audit\_clean} gate, which admits only \texttt{propext} and \texttt{Quot.sound}. No
-theorem uses \texttt{Classical.choice}, and the code of the five files uses neither
-\texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: 2057 jobs, exit
+theorem uses \texttt{Classical.choice}, and the code of the seven files uses neither
+\texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: 2058 jobs, exit
 code 0, no error and no \texttt{sorry} in the log. Statements here are taken from the theorem
 statements, not from the comments of the files. Part~2 of \lean{Ski/SFTreeThresholds.lean}, on
 the $SF$-calculus, is not reported and not used; nor are Part~1 of
@@ -1099,7 +1134,8 @@ By hand: the proof sketches (those of the lemmas and of the inconvertibility the
 Lean proofs; the accounts of the censuses and of the kernel-free checker rest on the
 definitions and the statements, and their proofs rest on the kernel); the rules used in the
 five steps from $s$; Remark~\ref{rem:convplus}(iii); the inferences after
-Proposition~\ref{prop:four}; in Section~\ref{sec:remarks}, the accounts of the censuses and
+Proposition~\ref{prop:four}; the comparison of the Lean statements of Section~\ref{sec:weak}
+with Jay's Theorem~35 and with his quotation; in Section~\ref{sec:remarks}, the accounts of the censuses and
 what is said of combinators in Jay's sense, the three expansions of star abstractions, and
 the example $I\,t$. No search or enumeration is used beyond the
 censuses of the modules.
@@ -1110,7 +1146,7 @@ of the nine Coq files, lines 1--455 and 560--930 of \texttt{Rewriting\_theorems.
 other definitions and statements cited. We searched the whole text of the book and
 all nine Coq files by keyword: normalisation, termination, perpetual, erase, delete,
 duplicate, strategy, basis, generator, minimal, smallest, smaller, least, unique, convertible,
-identity, cycle and the like, and ``without F'', ``without the fork'', ``fork rule'', ``stem rule'', ``kernel rule''
+identity, cycle, halting, insoluble, decide, quote and the like, and ``without F'', ``without the fork'', ``fork rule'', ``stem rule'', ``kernel rule''
 and ``only K and S''. Each quotation and page number printed here is checked against the text
 of the book, on pp.~26--30, 32, 34, 40, 42--47, 64, 65, 68, 77, 78, 80, 81, 85--88, 95, 98
 and 99;

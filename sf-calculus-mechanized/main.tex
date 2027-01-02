@@ -1,5 +1,5 @@
 %% The SF-calculus, mechanized.  Standalone paper (not in the S-, SI- or T-series).
-%% Source: lean-ski 55ff814: Ski/SFReify.lean (60 theorems, 49 definitions), Ski/SFConfluence.lean (41, 7),
+%% Source: lean-ski 840b9ab: Ski/SFReify.lean (60 theorems, 49 definitions), Ski/SFConfluence.lean (41, 7),
 %%   Ski/SFBasis.lean (50, 19), Ski/SFNonEmbed.lean (20, 5), Part 2 of Ski/SFTreeThresholds.lean (42, 17),
 %%   Parts 1-2 of Ski/SFAtlas7.lean (54, 18), Parts 1-2 of Ski/SFExactPhase.lean (22, 5).
 %% PAPER -> LEAN.  Written from the theorem statements (binders), never from the docstrings.
@@ -24,6 +24,8 @@
 %%   rem:omega ........ SFAtlas7.omegaSF22_pure_cycle, omegaSF22_not_SFSN, omegaSF22_not_SFWN (THEIRS), omegaSF22_SOnly_SN
 %%   rem:weak ......... SFAtlas7.sf_wn_not_sn_sz10, sf_le_7_wn_iff_sn
 %%   rem:fonly ........ SFExactPhase.stepFOnly_sfSize_lt, stepFOnly_SN
+%%   rem:nodecider .... TreeComputability.sf_wn_undecidable, IntensionalCodeDiagonal.sf_wn_no_internal_decider_on_codes,
+%%                      sf_live_to_code_decider, reQuoteSF_spec, sf_no_internal_sn_vs_not_wn_separator  (only these five are cited from the two modules)
 %%   fig:spiral ....... spiral_fig.py from terms.txt (terms printed from Lean: evalSF; astSF of S S S S S S S S)
 %% LEAN PROOFS OUTSIDE THE MODULES and EVALUATIONS: the two files of lean/ (SFSmallTerms, SFRemarks).
 %% NOT Lean statements: every attribution; the comparison with the no-quotation theorems; Section sec:open; the figures.
@@ -44,7 +46,7 @@
 \definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{55ff814}
+\newcommand{\leancommit}{840b9ab}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -732,7 +734,7 @@ on $F$ expanded, the rules are the seven of Figure~10.1 of~\citep{jaybook}, whos
 left-linear and do not overlap (by hand); Jay and Given-Wilson observe
 that the rules of the $SF$-calculus are orthogonal, in their proof of Theorem~4.2.
 
-\subsection{Three remarks}
+\subsection{Four remarks}
 
 \begin{remark}[$\Omega$]\label{rem:omega}
 Jay and Given-Wilson write that ``the combinator $\Omega=(SII)(SII)$ does not reduce to a
@@ -766,6 +768,29 @@ is what Jay's remark on $F$ leads one to expect: ``reduction of $F$ does not all
 duplication of any kind, as supported by the stem rule'' \citep[p.~114]{jaybook}, quoted
 in~\citep{t1}; and of the calculus whose only operator is $F$, Jay and Given-Wilson say ``As
 nothing can be duplicated, $S$ is not representable'' \citep[Lemma~8.1, p.~16]{jgw11}.
+\end{remark}
+
+\begin{remark}[no term decides having a normal form]\label{rem:nodecider}
+No term $h$ of the $SF$-calculus has $h\,t$ convertible to $\mathsf t$ for every term $t$ with a
+normal form and to $\mathsf f$ for every term $t$ without one
+(\lean{TreeComputability.sf\_wn\_undecidable}; the statement is as printed here, about terms
+that decide, whatever the name suggests). Nor does any term do this when it is given the
+quotation $\q t$ in place of $t$
+(\lean{IntensionalCodeDiagonal.sf\_wn\_no\_internal\_decider\_on\_codes}). The second statement
+implies the first, since $\mathit{eval}\,\q t\red t$ (\lean{sf\_live\_to\_code\_decider}); its
+proof uses a term that takes $\q M$ to $\q{\q M}$ for every term $M$
+(\lean{reQuoteSF\_spec}), where $\mathit{quote}$ is specified on normal terms only. And no term
+$h$ has $h\,t$ convertible to $\mathsf t$ for every strongly normalizing term $t$ and to
+$\mathsf f$ for every term $t$ without a normal form
+(\lean{sf\_no\_internal\_sn\_vs\_not\_wn\_separator}); this follows from the first statement,
+since a term with a normal form is convertible to a normal term, which is strongly
+normalizing. The argument is a diagonal one and is not ours. It is that of Jay's Theorem~35
+for tree calculus, that there is no halting function \citep[p.~86]{jaybook}, and of the
+``paradoxical combinator'' that ends Jay and Given-Wilson's proof of their Theorem~5.1
+\citep[p.~11]{jgw11}, where it is applied, in the calculus which that theorem supposes, to a
+term that ``decides whether its argument has a normal form''. We did not find the statement
+for the $SF$-calculus in those sources. These are statements about terms of the calculus;
+nothing is proved here about algorithms.
 \end{remark}
 
 \section{What is not proved}\label{sec:open}
@@ -851,6 +876,10 @@ Proposition~\ref{prop:eight} & \lean{fDiv8\_not\_SFWN}, \lean{fDiv8\_SOnly\_SN},
  & \lean{fDiv8\_size} & none\\
 Remark~\ref{rem:fonly} & \lean{stepFOnly\_sfSize\_lt}, \lean{stepFOnly\_SN} & \texttt{propext}, \texttt{Quot.sound}\\
 \midrule
+\multicolumn{3}{@{}l}{\emph{Namespaces} \texttt{TreeComputability} \emph{and} \texttt{IntensionalCodeDiagonal}}\\
+Remark~\ref{rem:nodecider} & \lean{TreeComputability.sf\_wn\_undecidable}, \lean{sf\_wn\_no\_internal\_decider\_on\_codes}, \lean{sf\_no\_internal\_sn\_vs\_not\_wn\_separator} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{sf\_live\_to\_code\_decider}, \lean{reQuoteSF\_spec} & none\\
+\midrule
 \multicolumn{3}{@{}l}{\emph{Other namespaces}}\\
 Section~\ref{sec:small} & \lean{SmallestDivergent.W\_no\_nf}, \lean{HnfS.no\_hnf\_of\_bot} & \texttt{propext}, \texttt{Quot.sound}\\
 \bottomrule
@@ -880,12 +909,16 @@ imports \lean{Ski/QuoteTwo.lean} and \lean{Ski/Conv.lean}, and its proofs use th
 theorems for $S$, $K$, $I$ and for the $\lambda$-calculus proved elsewhere in the repository;
 the proofs of Section~\ref{sec:small} use \lean{Ski/HnfS.lean}, which holds the table
 of~\citep{s1}. One theorem, \lean{sf\_no\_quote\_all}, is cited from \lean{Ski/QuoteTwo.lean}; it is in the gate too.
+Remark~\ref{rem:nodecider} cites five theorems by name, one of \lean{Ski/TreeComputability.lean}
+and four of \lean{Ski/IntensionalCodeDiagonal.lean}, and nothing else of those two modules;
+the five are in the gate, and the code of the two files uses neither \texttt{sorry} nor
+\texttt{native\_decide}.
 
 Every theorem and definition of the seven files ($109$, $48$, $69$, $25$, $116$, $82$ and $40$
 names, the last three counting all parts) is in the library's \texttt{\#audit\_clean} gate,
 which admits only \texttt{propext} and \texttt{Quot.sound}. No theorem uses
 \texttt{Classical.choice}, and the code of the seven files uses
-neither \texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: $2055$
+neither \texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: $2058$
 jobs, exit code~$0$, no error and no \texttt{sorry} in the log. Tables~\ref{tab:map} and~\ref{tab:small} give the
 axioms of each theorem cited.
 
@@ -967,7 +1000,7 @@ of Theorem~\ref{thm:noski}(1) (\texttt{propext}, \texttt{Quot.sound}).
 the run of $D$, of $A$, $B$ and $\Omega$; the leaves $16$ and $66$ of the terms of
 Proposition~2$'$(1), $200$ of \lean{sizeSF}, $107$ of \lean{caseSF}, and $161$ and $395$ of the
 two terms of Figure~\ref{fig:spiral}.
-\item \emph{By hand}: every attribution; Section~\ref{sec:intro}; the remarks on what the
+\item \emph{By hand}: every attribution, and in Remark~\ref{rem:nodecider} the comparison with the two sources; Section~\ref{sec:intro}; the remarks on what the
 statements do not imply, and the other remarks after the statements of Section~\ref{sec:sf}
 that name no Lean theorem and carry no label; that $F\,\Omega\,F\,F$ has no normal form; that the seven
 expanded rules are left-linear and do not overlap; the number $132$, taken from~\citep{s18};
@@ -977,13 +1010,13 @@ terms printed from Lean and checked against that printout.
 
 \textbf{Jay and Given-Wilson's paper.} We read~\citep{jgw11} whole, in the copy from the
 authors' university repository, which may differ from the journal's; page numbers are those of
-that copy. The attributions to its Theorems~2.3, 3.2, 4.2, 4.3 and~4.4, its Lemmas~3.1, 4.1
+that copy. The attributions to its Theorems~2.3, 3.2, 4.2, 4.3, 4.4 and~5.1, its Lemmas~3.1, 4.1
 and~8.1 and its Sections~5 and~6 are from that reading, and each quotation and page number
-printed here is checked against that text, on pp.~2, 7, 8, 10, 12, 13 and~16. The rules and
+printed here is checked against that text, on pp.~2, 7, 8, 10, 11, 12, 13 and~16. The rules and
 factorable forms of its Section~4 were compared with \lean{SFStep}, \lean{SFAtom} and
 \lean{SFCompound}: they agree. We also searched the text by keyword: basis, single, size,
 normalis-, terminat-, strongly, diverg-, infinite, loop, smallest, minimal, duplicat-, head,
-leftmost. Its statements about normalization are mainly in Section~3 (pp.~7--8), Section~5,
+leftmost, halting, decid-, insolub-, paradox. Its statements about normalization are mainly in Section~3 (pp.~7--8), Section~5,
 Section~6 (pp.~12--13) and the proof of Lemma~8.1, where a calculus with $S$ as its only
 operator and the added rule $S\to S$ has no normal forms.
 
@@ -1003,7 +1036,7 @@ out its value on larger terms or compare it with his numerals. Of~\citep{jaytree
 all statements and definitions of its files on the $SF$-calculus and on $S$ and $K$, and the
 names of the statements in the other seven; its repository is not the older one named
 \texttt{Tree-calculus} below. Of the book~\citep{jaybook} we read Chapter~10 (pp.~113--121)
-and pp.~68, 81, 87, 96, 97, 99, 125, 129, 131, 135, 143 and 147--148, and located every occurrence of
+and pp.~68, 81, 86, 87, 96, 97, 99, 125, 129, 131, 135, 143 and 147--148, and located every occurrence of
 ``SF-calculus'' in its text; each quotation and page number printed here is checked against
 that text.
 
@@ -1016,7 +1049,11 @@ term of that name; and \texttt{rank} as the measures \texttt{rank} and
 \texttt{numerical\_rank}. The same keywords, apart from the last three, occur in the file
 of~\citep{jaytreecoq} on the $SF$-calculus once, in a comment on a tactic, and in its file on
 $S$ and $K$ in the definitions of normalisable terms; the other seven files are about tree
-calculus and a calculus with abstraction. We compiled nothing of his and checked none of his
+calculus and a calculus with abstraction. A further search of the seventeen files for decid-,
+insolub- and paradox finds only lemmas that equality of terms and of numbers, and normality,
+are decidable in Coq's logic (\texttt{decidable\_term\_equality}, \texttt{decidable\_nats},
+\texttt{normal\_decidable}); the file of~\citep{jaytreecoq} on the $SF$-calculus has none of
+halt, insolub-, undecid- or paradox. We compiled nothing of his and checked none of his
 proofs.
 
 \textbf{``Did not find''.} Where this paper says that we did not find something, it means by

@@ -1,6 +1,6 @@
 /-
 T1, status (ii) and (iii): the eleven-node tree T11 = omega11_a, its head cycle, and omega omega.
-Run with `lake env lean Eleven.lean` from a built lean-ski at 51e4154.  Not part of lean-ski.
+Run with `lake env lean Eleven.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.TreeDynamics
 set_option autoImplicit false

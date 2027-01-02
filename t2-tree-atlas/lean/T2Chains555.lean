@@ -1,6 +1,6 @@
 /-
 T2, Lean proofs and evaluations outside the modules: the chains 4 4 4 and 5 5 5 without the fork rule.
-Run with `lake env lean T2Chains555.lean` from a built lean-ski at 4f1559d.  Not part of lean-ski.
+Run with `lake env lean T2Chains555.lean` from a built lean-ski at 840b9ab.  Not part of lean-ski.
 -/
 import Ski.SFTreeThresholds
 open TreeCalc TreeIntensional TreeDynamics TreeAtlas TreeAtlas2 SFTreeThresholds

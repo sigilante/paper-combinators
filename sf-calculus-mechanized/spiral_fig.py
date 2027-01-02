@@ -1,6 +1,6 @@
 """spiral_fig.py: draws fig_spiral.tex for the SF paper.
 
-Run (from ~/Code/ski):  notes/checks/s4/gcert/guard.sh 1000 python3 -I <this dir>/spiral_fig.py
+Run:  python3 -I spiral_fig.py
 
 Input: terms.txt, lines "NAME term", the terms printed from Lean (Ski/SFReify.lean: evalSF, quoteSF,
 Theta_sf, and astSF of the eight-fold application S S S S S S S S) in the form S | F | (fa).  Drawn: EVAL, QSPINE.  Convention of Barendregt, Endrullis, Klop and Waldmann ("Dance of

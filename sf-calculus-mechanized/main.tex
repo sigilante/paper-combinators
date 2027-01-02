@@ -1,13 +1,15 @@
-%% The SF-calculus, mechanized.  STANDALONE paper (not in the S- or SI-series), by the user's decision 2026-12-31.
-%% DRAFT 2026-12-31 (skiadj).  Neutral amsart shell.
-%% Source: lean-ski master ae18f54: Ski/SFReify.lean (#256), Ski/SFConfluence.lean (#258), Ski/SFBasis.lean (#261), Ski/SFNonEmbed.lean (#263), all kiri.  Built by skiadj at 01bf4e2, whose tree is that of ae18f54 (2047 jobs).
-%% PAPER -> LEAN (binders read by skiadj; proofs NOT read):
+%% The SF-calculus, mechanized.  Standalone paper (not in the S-, SI- or T-series).
+%% Source: lean-ski 55ff814: Ski/SFReify.lean (60 theorems, 49 definitions), Ski/SFConfluence.lean (41, 7),
+%%   Ski/SFBasis.lean (50, 19), Ski/SFNonEmbed.lean (20, 5), Part 2 of Ski/SFTreeThresholds.lean (42, 17),
+%%   Parts 1-2 of Ski/SFAtlas7.lean (54, 18), Parts 1-2 of Ski/SFExactPhase.lean (22, 5).
+%% PAPER -> LEAN.  Written from the theorem statements (binders), never from the docstrings.
 %%   thm:sfnorm ....... SFReify.sfNorm_iff_normal
+%%   Theorem 1' ....... SFConfluence.sfsteps_confluent, sfconv_iff_join, sfconv_normal_eq, sfconv_to_normal
 %%   prop:sfdef ....... SFReify.K_sf_steps, I_sf_steps, B_sf_steps, C_sf_steps, W_sf_steps, Theta_sf_steps
 %%   prop:sks ......... SFReify.SKS_sf_ext, I_sf_steps, discSKS_sep
 %%   thm:eq ........... SFReify.eqSF_spec
-%%   thm:sfquote ...... SFReify.quoteSF_spec, evalSF_spec, evalSF_quoteSF_roundtrip
-%%   Theorem 1' ....... SFConfluence.sfsteps_confluent, sfconv_iff_join, sfconv_normal_eq, sfconv_to_normal
+%%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
+%%   thm:sfquote ...... SFReify.quoteSF_spec, evalSF_spec, evalSF_quoteSF_roundtrip; remark after it: sf_no_quote_all (root namespace, Ski/QuoteTwo.lean)
 %%   Proposition 5' ... SFConfluence.not_sfconv_true_false, not_sfconv_SKS_SKK, eqSF_eq_true_iff, eqSF_eq_false_iff,
 %%                      quoteSF_conv_inj, diagQuoteSF_spec, evalSF_diagQuoteSF_spec (selfQuoteSF_spec, evalFP_sf_spec in the text)
 %%   Proposition 2' ... (1) SFBasis.single_combinator_SF_complete_steps, single_combinator_SF_complete; (2) X3_complete, eS3_gen, eS3_steps_S, eF3_gen, eF3_steps_F;
@@ -15,11 +17,16 @@
 %%   Proposition 3' ... (1) SFBasis.isCompoundSF_atom, isCompoundSF_comp; (2) leftSF_spec, rightSF_spec; (3) sizeSF_spec, sizeSF_sep_SKS_SKK
 %%   prop:embed ....... (1) SFNonEmbed.trSKI_wstep, trSKI_wsteps, trSKI_conv; (2) caseSF_S, caseSF_F, caseSF_comp
 %%   thm:noski ........ (1) SFNonEmbed.no_disc_SKS_SKK_in_SKI, no_disc_SKS_I_in_SKI; (2) no_right_destructor_in_SKI; (3) no_F_in_SKI; (4) no_size_in_SKI
-%%   quotation ........ SFReify.astSF, astS_steps, astF_steps, mkAstApp_steps, astSF_inj
+%%   thm:seven ........ (1) SFExactPhase.min_F_using_div_8 (first half); (2) SFTreeThresholds.sf_le_6_SN, SFAtlas7.sf_sz7_exact_SN_dichotomy,
+%%                      SFTreeThresholds.sf7_not_SFWN, SFAtlas7.sf7_b_not_SFWN  (sf7_size, sf7_b_size, mem_enumSF, snFuelSFCalc_sound, sf_sz7_other_SN)
+%%   prop:eight ....... SFExactPhase.fDiv8_size, fDiv8_not_SFWN, fDiv8_SOnly_SN, min_f_essential_div_8  (fDiv8_lo9, fDiv8_not_pureS)
+%%   lem:head ......... SFAtlas7.sfSN_headCtx_S, sfSN_headCtx_F_atom, sfSN_headCtx_F_comp  (sfHeadCtx_plug_step_inv, snPerpSFCalc_sound)
+%%   rem:omega ........ SFAtlas7.omegaSF22_pure_cycle, omegaSF22_not_SFSN, omegaSF22_not_SFWN (THEIRS), omegaSF22_SOnly_SN
+%%   rem:weak ......... SFAtlas7.sf_wn_not_sn_sz10, sf_le_7_wn_iff_sn
+%%   rem:fonly ........ SFExactPhase.stepFOnly_sfSize_lt, stepFOnly_SN
 %%   fig:spiral ....... spiral_fig.py from terms.txt (terms printed from Lean: evalSF; astSF of S S S S S S S S)
-%% NOT Lean statements: every attribution; the comparison with the no-quotation theorems; "What is not proved".
-%% The calculus is Jay and Given-Wilson's (JSL 2011).  Read 2027-01-01 from the UTS repository copy: abstract, start of Section 1,
-%%   parts of Section 2 (definitions, Thm 2.3), start of Section 3, Thm 3.2 and remark, Section 4 through Thm 4.4.  Rules compared: they agree.
+%% LEAN PROOFS OUTSIDE THE MODULES and EVALUATIONS: the two files of lean/ (SFSmallTerms, SFRemarks).
+%% NOT Lean statements: every attribution; the comparison with the no-quotation theorems; Section sec:open; the figures.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -29,13 +36,15 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{bm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{tikz}
+\usetikzlibrary{patterns}
 \definecolor{treegreen}{HTML}{2F7D32}
 \definecolor{treeblue}{HTML}{26418F}
 \definecolor{treered}{HTML}{C02626}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{ae18f54}
+\newcommand{\leancommit}{55ff814}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -69,20 +78,23 @@ Structural Equality, Quotation and an Unquoter}
 \setlength{\emergencystretch}{3em}
 \begin{document}
 \begin{abstract}
-The $SF$-calculus of Jay and Given-Wilson has two combinators: $S$, and a factorization
-combinator $F$ that branches on whether its first argument is an atom or a compound and, in the
-second case, hands over the two parts. We report Lean~4 proofs of statements about it. The
-terms without a step are exactly those built from $S$, $F$ and their partial applications to
-such terms. The combinators $K$, $I$, $B$, $C$, $W$ and a fixed-point combinator are definable.
-Reduction is confluent, so normal forms are unique. The single term $S\,F$ generates every term, and no other term with at most two leaves does. One term counts the leaves of a normal term. No term over $S$, $K$ and $I$ counts leaves, factorizes, or sends $S\,K\,S$ to $K$ and $S\,K\,K$ to $K\,I$; the second of these is the non-representability half of their Theorem~3.2, for $S$, $K$ and $I$. One term tells $S\,K\,S$ from $S\,K\,K$, although both act as the identity, and the two are not convertible. One term decides
-whether two normal terms are the same. One term sends every normal term to its quotation, and
-another recovers every term, normal or not, from its quotation. The calculus, its confluence, the description of its normal terms, the definitions of $K$ and $I$, the separation of $S\,K\,S$ from $S\,K\,K$, the compound test and the two projections, the definability of the equality of normal terms and, up to conversion, the existence of a quoting term for normal terms are theirs, and we claim none of the mathematics as new. Nor is this the first mechanization: a Coq development by Jay already proves confluence, the description of the normal terms and the equality of closed normal terms, and has terms for pattern matching and for size; his later Coq proofs for tree calculus also cover the $SF$-calculus, and show for $S$ and $K$ that no term separates two identities. What
-we contribute is a Lean~4 development that also covers, for the $SF$-calculus, a quotation, an unquoter and a one-term generator, which we did not find in either; for tree calculus the later proofs do have a quotation and self-evaluators. It uses no axiom beyond propositional extensionality, except that the uniqueness of $S\,F$ and the five theorems on $S$, $K$, $I$ also use the soundness of quotients; most of the theorems cited use none.
-Each statement names the Lean theorems it rests on, and
-Section~\ref{sec:verif} gives the table and says what was read.
+The $SF$-calculus of Jay and Given-Wilson adds to $S$ a combinator $F$ that
+tests whether its first argument is an atom or a compound and returns a compound's parts.
+We report Lean~4 proofs. The calculus, its confluence and normal terms, $K$ and $I$, the
+separation of $S\,K\,S$ from $S\,K\,K$, the compound test and projections and the equality of
+normal terms are theirs, and their Theorem~4.4 gives, up to conversion, a quoting term and an unquoter; Jay's Coq
+developments prove confluence, the normal terms and that equality. The Lean development covers
+these, with explicit quoting and unquoting terms, and the one-term generator $S\,F$, which we
+did not find there; it proves that no term over $S$, $K$, $I$ factorizes (the second half of
+their Theorem~3.2, there for $S$ and $K$). Every term with up to seven leaves is strongly
+normalizing, except two known terms in $S$ alone without normal forms; an eight-leaf term
+containing $F$ has no normal form although strongly normalizing under the $S$ rule alone,
+and no smaller term has both properties. By our reading, those sources state nothing like this
+beyond their $\Omega$ and $F\,\Omega\,F\,F$. The only axioms are propositional
+extensionality and quotient soundness.
 \end{abstract}
 
-\keywords{combinatory logic, factorization calculus, SF-calculus, quotation, self-interpreter, structural equality, Lean~4}
+\keywords{combinatory logic, factorization calculus, SF-calculus, quotation, structural equality, strong normalization, Lean~4}
 \subjclass[2020]{03B40, 68V15}
 \maketitle
 
@@ -92,18 +104,37 @@ In combinatory logic with $S$ and $K$ a term cannot inspect the structure of its
 can only apply it. Jay and Given-Wilson~\citep{jgw11} add a combinator $F$ that can. Their
 $SF$-calculus defines the equality of normal forms and, more generally, the pattern-matching
 functions whose patterns are normal forms, not all of which $S$ and $K$ define. This paper reports a Lean~4
-development~\citep{leanski} of part of that calculus. One of the authors wrote the development,
-and another wrote the paper from the statements of its theorems; Section~\ref{sec:verif} says
-what that means.
+development~\citep{leanski} of part of that calculus. Section~\ref{sec:sf} treats its normal terms,
+confluence, definability, equality, quotation, generators and the comparison with $S$, $K$ and $I$;
+Section~\ref{sec:small} treats normalization of small terms; Section~\ref{sec:open} lists what is
+not proved; and Section~\ref{sec:verif} gives the status of every statement and says what was read.
 
-We claim none of the mathematics as new. We read part of~\citep{jgw11}, in the copy held by the authors' university repository: its abstract, the opening of its Section~1, the definitions of truth, falsehood, symbolic functions and representation and the mention of a fixed-point combinator in its Section~2, the statement of its Theorem~2.3, the definition of symbolic computation that opens its Section~3, its Theorem~3.2 with the remark that follows it, and its Section~4 through Theorem~4.4. We did not read the rest. Their rules are those of the Lean module, and their six factorable forms are its two atoms and four compounds. That paper proves that reduction is confluent (Theorem~4.2); it says that all normal forms are partially applied operators and that these are the factorable forms (Section~1 and Lemma~4.1), from which Theorem~\ref{thm:sfnorm} below follows by induction on the term, though the equivalence itself is not stated there; it sets $K=F\,F$ and $I=S\,K\,K$, takes $K$ and $K\,I$ for truth and falsehood, and uses a fixed-point combinator; $B$, $C$ and $W$ are not named in the parts we read, and follow from the combinatory completeness it states as Theorem~2.3. It opens with the pair $S\,K\,K$, $S\,K\,S$ and the remark that a computable function tells them apart; it shows that factorization of $SK$-combinators is not representable in the $SK$-calculus (Theorem~3.2; Theorem~\ref{thm:noski}(3) below is a Lean proof of the analogue of its second half for $S$, $K$ and $I$); it defines terms \emph{isComp}, \emph{car} and \emph{cdr} that test for a compound and return its two parts; it defines a term \emph{equal} for the equality of normal forms, with the answers $K$ and $K\,I$ (Theorem~4.3); and it states that every symbolic computation restricted to normal forms is representable (Theorem~4.4).
+\textbf{What is theirs.} We claim none of the mathematics of Section~\ref{sec:sf} as ours. We read~\citep{jgw11} in the copy held by the authors' university repository, and page numbers are those of that copy. Their rules are those of the Lean module, and their six factorable forms are its two atoms and four compounds. That paper proves that reduction is confluent (Theorem~4.2); it says that all normal forms are partially applied operators and that these are the factorable forms (Section~1, p.~2, and Lemma~4.1), from which Theorem~\ref{thm:sfnorm} below follows by induction on the term, though the equivalence itself is not stated there; it sets $K=F\,F$ and $I=S\,K\,K$, takes $K$ and $K\,I$ for truth and falsehood, and uses a fixed-point combinator; $B$, $C$ and $W$ are not named there, and follow from the combinatory completeness it states as Theorem~2.3. It opens with the pair $S\,K\,K$, $S\,K\,S$ and the remark that a computable function tells them apart; it shows that factorization of $SK$-combinators is not representable in the $SK$-calculus (Theorem~3.2; Theorem~\ref{thm:noski}(3) below is a Lean proof of the analogue of its second half for $S$, $K$ and $I$); it defines terms \emph{isComp}, \emph{car} and \emph{cdr} that test for a compound and return its two parts; it defines a term \emph{equal} for the equality of normal forms, with the answers $K$ and $K\,I$ (Theorem~4.3); and it states that every symbolic computation restricted to normal forms is representable (Theorem~4.4).
 
-We found no explicit quoting term or unquoter there. The proof of its Theorem~4.4 says how the encoding of a normal argument is obtained, by factoring it and testing the atoms, and that theorem gives a term $Q$ with $Q\,M$ convertible to the quotation of $M$ for normal $M$, representation being defined there by equality; Theorem~\ref{thm:sfquote}(1) below gives a reduction, for an explicit term. Its Section~3 already remarks that encoding a combinator onto the tape of a Turing machine, as a list of operators, is not representable by an $SK$-combinator.
+We found no explicit quoting term or unquoter there. The proof of its Theorem~4.4 says how the encoding of a normal argument is obtained, by factoring it and testing the atoms, and that theorem gives a term $Q$ with $Q\,M$ convertible to the quotation of $M$ for normal $M$, representation being defined there by equality; Theorem~\ref{thm:sfquote}(1) below gives a reduction, for an explicit term. Every quotation $\q M$ reduces to a normal term (a Lean proof outside the modules), and the map from the normal form of $\q M$ to $M$ is also a symbolic computation restricted to normal forms, so the same theorem gives an unquoter up to conversion. Its Section~3 already remarks that encoding a combinator onto the tape of a Turing machine, as a list of operators, is not representable by an $SK$-combinator.
+
+Appendix~A of Jay's book~\citep{jaybook}, by Jay and Jose Vergara (p.~131), says that the
+$SF$-calculus ``can G\"odelise its own closed normal forms'' (p.~135). Its Theorem~77 states
+that the normal model of computability for the $SF$-calculus is equivalent to the recursive
+model; the proof describes the recoding of $SF$-combinators, through G\"odel numbers and Church
+numerals, by a pattern-matching function represented by an $SF$-combinator, and says that the
+recodings are computably invertible, and Figure~A.3 is captioned ``Recoding is $SF$-definable but not $\lambda$-definable''
+(p.~148). In Chapter~11 Jay says that the $SF$-calculus is program-complete, ``since the
+translation from programs to natural trees can be defined by pattern-matching'', where
+program-completeness asks for ``an invertible function from programs to binary natural trees''
+(p.~125). So a quotation of closed normal forms is stated there to be definable in the calculus and to have a computable inverse, for other encodings; that a term computes the inverse is not said in those words.
+The appendix also says that the approach supports ``typed self-interpreters'',
+citing Jay and Palsberg~\citep{jaypalsberg}, and that in the $\lambda SF$-calculus of~\citep{jaylsf}
+``G\"odelisation of arbitrary closed normal forms, including $\lambda$-abstractions, is
+definable within the calculus'' (p.~148). By the account in~\citep{davis-si}, Jay and Palsberg build a typed self-interpreter in a combinatory calculus with a factorisation operator, and distinguish self-recognisers, which recover a term from its representation, from self-enactors, which execute it. A self-recogniser is an unquoter in the sense used here. Jay also has a paper on self-quotation in a typed, intensional $\lambda$-calculus~\citep{jay2017}, which~\citep{davis-si} cites with~\citep{jaylsf}. We did not consult these three papers for this one, and they may have explicit
+terms of this kind. What Theorem~\ref{thm:sfquote} adds is explicit terms for the encoding
+$\q{\cdot}$, with reductions proved in Lean; we make no claim that such terms are absent from the
+literature.
 
 \textbf{An earlier mechanization.} Jay has a Coq development of the $SF$-calculus~\citep{jaysfcoq},
 dated 2015 in its file headers and published as a repository in 2017. We read the statements of
-the theorems named below and the definitions they use, and compiled nothing; of its proofs only
-that of confluence was read, by a reviewing session. Section~\ref{sec:verif} says which files.
+the theorems named below and the definitions they use, and of its proofs only that of
+confluence, apart from those in \texttt{SF\_Eval.v}; we compiled nothing. Section~\ref{sec:verif} says which files.
 Its terms have variables as well as $S$ and $F$; its compounds and its three rules are those of
 Section~\ref{sec:sf}. Apart from confluence and the normal terms, its statements are for the
 closure of a parallel reduction, which it proves has the same reductions as the one-step
@@ -165,10 +196,14 @@ include files on self-interpretation.
 \textbf{A later development by the same author.} The Coq proofs for Jay's book on tree
 calculus~\citep{jaytreecoq}, of 2020 and 2021, have a chapter on the $SF$-calculus and one on
 combinatory logic. We read the statements named here and the definitions they use, not the
-proofs, and not yet the book. In \texttt{Divide\_and\_Conquer\_in\_SF\_Calculus.v} the
+proofs; of the book~\citep{jaybook} we read Chapter~10, on the $SF$-calculus (pp.~113--121),
+and the other pages cited in this paper. In \texttt{Divide\_and\_Conquer\_in\_SF\_Calculus.v} the
 $SF$-calculus, on terms with variables, is given by the same rules, written out case by case,
 and its programs are defined by the six clauses of Theorem~\ref{thm:sfnorm}; we found in that
-file no proof that these are the closed terms without a step, and none of confluence. The file
+file no proof that these are the closed terms without a step, and none of confluence. The book
+says that the programs of the $SF$-calculus are its irreducible terms and states confluence as
+its Theorem~63 \citep[p.~114]{jaybook}; it defines the terms \emph{isComp}, \emph{left} and
+\emph{right} (p.~115) and \emph{size}, \emph{isF}, \emph{eqatom} and \emph{equal} (p.~116). The file
 has equality of programs again, with the answers $K$ and $K\,I$, which is
 Theorem~\ref{thm:eq} (\texttt{equal\_sf\_programs}, \texttt{unequal\_sf\_programs}); a term
 \texttt{size} with its value at $F$ and its recursion on compounds (\texttt{size\_Fop},
@@ -184,7 +219,7 @@ variables, send a step to a reduction, and send a program to a term that reduces
 repository has a quotation and a term that quotes every program (\texttt{meta\_quote},
 \texttt{quote\_red}), an evaluator that acts on quotations (\texttt{rb\_eval\_iff\_rb}) and
 self-evaluators that act on programs (\texttt{branch\_first\_eval\_iff\_bf},
-\texttt{root\_first\_eval\_iff\_rf}). We found no such term there for the $SF$-calculus, and no
+\texttt{root\_first\_eval\_iff\_rf}). We found no such term for the $SF$-calculus in its Coq files, and no
 one-term generator of it. In
 \texttt{Incompleteness\_of\_Combinatory\_Logic.v}, for the calculus of $S$ and $K$ with
 variables, it proves that no term separates any two closed normal terms that both act as the
@@ -195,10 +230,48 @@ common reduct and the normalizability of programs (\texttt{no\_translation\_tree
 The first of these covers every pair of closed normal identities, but only results that select
 the first or the second of two variables, as $K$ and $K\,I$ do; Theorem~\ref{thm:noski}(1)
 below is about $S\,K\,S$ against $S\,K\,K$ and against $I$, for any two results with different
-$\beta$-normal forms. The second and the third this paper does not state. So
+$\beta$-normal forms. A comment in that file says ``Combinatory logic cannot distinguish SKS and SKK'', and the book names ``the separator of SKK and SKS'' among the functions not definable in combinatory logic (p.~99). The second and the third this paper does not state. So
 Theorem~\ref{thm:noski}(1) comes after a mechanized result of his of the same kind, in a
-calculus without the constant $I$. For parts~(2) to~(4), on the right projection,
-factorization and the count of leaves, we found no corresponding statement in that repository.
+calculus without the constant $I$. The book states that $F$ is not definable from $S$ and $K$
+(pp.~115, 148), with the remark that $S\,K\,K$ and $S\,K\,(K\,I)$, which combinators cannot
+distinguish, ``are easily separated by \emph{right}'' (p.~115); its Appendix~A says of
+$S\,K\,K$ and $S\,K\,S$ that no $SK$-combinator distinguishes them, by the translation to the
+$\lambda$-calculus (p.~143), and the proof of its Theorem~49 uses the same pair (p.~97). So
+parts~(1) and~(3) of Theorem~\ref{thm:noski} are stated in the book for $S$ and $K$, and part~(2) is close to its remark on \emph{right}.
+In the Coq files we found no statement of parts~(2) to~(4), and in neither the book nor
+the files a statement of part~(4).
+
+\textbf{Small terms.} Section~\ref{sec:small} asks which small terms have a normal form, with
+the size of a term taken to be its number of leaves. Every term with at most seven leaves in
+which $F$ occurs is strongly normalizing, and the only terms with at most seven leaves that are
+not are $S\,S\,S\,(S\,S)\,S\,S$ and $S\,(S\,S)\,S\,S\,S\,S$, which have no normal form
+(Theorem~\ref{thm:seven}). The term $S\,(S\,S\,F)\,F\,(S\,S\,S)$, with eight leaves, has no
+normal form and is strongly normalizing if only the $S$ rule may be used, and no term with
+fewer leaves has both properties (Proposition~\ref{prop:eight}).
+
+That section starts from facts that are not ours. Jay and Given-Wilson give a term of the
+$SF$-calculus without a normal form, their $\Omega=(S\,I\,I)(S\,I\,I)$, which ``does not reduce
+to a factorable form'' \citep[Section~5, p.~10]{jgw11}; Remark~\ref{rem:omega} says what the
+Lean modules prove of it. The two seven-leaf terms contain no $F$, and for terms in $S$ alone
+the statement of Theorem~\ref{thm:seven} is classical: Dubou\'e found the two terms by
+exhaustive search and Baron showed that they have no normal form~\citep[p.~76]{dots}, as~\citep{s18} reports. The proof
+for seven leaves uses a lemma that contracts a redex at the positions of Jay's head reduction
+for tree calculus \citep[p.~87]{jaybook}, with $F$ in place of the node; the lemma is an
+instance of a standard fact about orthogonal rewriting (Lemma~\ref{lem:head}). Jay
+defines normalisable and strongly normalisable terms, with examples from tree calculus
+\citep[p.~81]{jaybook}, and he
+remarks that $F$ does not duplicate \citep[p.~114]{jaybook}; Remark~\ref{rem:fonly} quotes him.
+
+By the reading and the searches described in Section~\ref{sec:verif}, we did not find the
+following in~\citep{jgw11}, in the seventeen Coq files of~\citep{jaysfcoq}, or in Chapter~10 of
+the book and its Coq file: a term of the $SF$-calculus shown or said to have no normal form,
+other than $\Omega$ and $F\,\Omega\,F\,F$, named in the same sentence; a statement that some
+class of $SF$-terms is strongly normalizing; a
+statement relating the size of a term to normalization; the terms of the $SF$-calculus reduced
+by the $S$ rule alone. Two calculi with one operator are in~\citep{jgw11}, in the proof of its
+Lemma~8.1 (p.~16): one with $F$ alone (Remark~\ref{rem:fonly}), and one with $S$ alone and the
+added rule $S\to S$, of which it says ``there are no normal forms''. We made no search of the
+literature for the statements of Section~\ref{sec:small}.
 
 Theorem~\ref{thm:sfquote} needs a word. For $S$, $K$, $I$ no term computes the quotation of~\citep{davis-si}; for $\{S,B,I\}$ and $\{S,B,C,I\}$ none computes an encoding whose values at $B\,I\,I$ and $I$ have non-joinable $\lambda$-translations~\citep{si10}.
 The proofs use two different normal terms with joinable $\lambda$-translations:
@@ -225,8 +298,6 @@ $y$ are normal, so are $S\,x$, $S\,x\,y$, $F\,x$ and $F\,x\,y$.
 \textup{(\lean{SFReify.sfNorm\_iff\_normal}.)}
 \end{theorem}
 
-In Coq,~\citep{jaysfcoq} has the corresponding theorem for terms with variables, whose normal terms include further ones in which a variable blocks the reduction (\texttt{SF\_progress}, \texttt{normal\_is\_irreducible}); for closed terms it is Theorem~\ref{thm:sfnorm}.
-
 Two terms are \emph{convertible} if they are related by the equivalence generated by steps.
 
 \begin{theoremconf}
@@ -241,8 +312,8 @@ Two terms are \emph{convertible} if they are related by the equivalence generate
 \lean{sfconv\_normal\_eq}, \lean{sfconv\_to\_normal}.)}
 \end{theoremconf}
 
-Part~(1) is Theorem~4.2 of~\citep{jgw11}, proved there from orthogonality of the rules, and is proved in Coq in~\citep{jaysfcoq} (\texttt{diamond\_sf\_seqred}, from \texttt{diamond\_sf\_red}), also by parallel reduction, without complete developments; the Lean
-proof uses parallel reduction and complete developments, as its definitions \lean{SFPar} and \lean{sfdev} and its comments show; the author who wrote this paper did not read it.
+Part~(1) is Theorem~4.2 of~\citep{jgw11}, proved there from orthogonality of the rules; the Coq proof of~\citep{jaysfcoq} is described in Section~\ref{sec:intro}. The Lean
+proof uses parallel reduction and complete developments (\lean{SFPar}, \lean{sfdev}, with the triangle lemma \lean{sfpar\_dev}).
 
 \begin{proposition}[definability]\label{prop:sfdef}
 Let $K=F\,F$, $I=S\,K\,K$, $B=S\,(K\,S)\,K$ and $C=S\,(B\,B\,S)\,(K\,K)$. There are terms $W$ and $\Theta$ of the $SF$-calculus
@@ -272,8 +343,6 @@ $\mathit{eq}\,M\,N\red\mathsf f$ otherwise.
 \textup{(\lean{SFReify.eqSF\_spec}.)}
 \end{theorem}
 
-In Coq,~\citep{jaysfcoq} has Theorem~\ref{thm:eq} for closed normal terms (\texttt{equal\_programs}, \texttt{unequal\_programs}).
-
 The quotation $\q M$ of a term $M$ of the $SF$-calculus is defined by $\q S=B\,K\,K$, $\q F=K\,K$ and
 $\q{M\,N}=K\,(K\,(C\,(C\,I\,\q M)\,\q N))$ (\lean{astSF}). So $\q S\,s\,f\,a\red s$, $\q F\,s\,f\,a\red f$ and $\q{M\,N}\,s\,f\,a\red a\,\q M\,\q N$ for all terms $s$, $f$, $a$ (\lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}), and the map $M\mapsto\q M$ is injective (\lean{astSF\_inj}).
 
@@ -288,7 +357,7 @@ There are terms $\mathit{quote}$ and $\mathit{eval}$ of the $SF$-calculus such t
 \end{theorem}
 
 Part~(1) is stated for normal $M$ only: applied to a term that is not normal, $\mathit{quote}$
-is not claimed to return its quotation, and no statement here says what it does. Part~(2) has no such
+is not claimed to return its quotation, and no statement here says what it does. No term quotes every term (\lean{sf\_no\_quote\_all} in \lean{Ski/QuoteTwo.lean}): $I\,S$ reduces to $S$, and by confluence a term that quoted both would identify their quotations. Part~(2) has no such
 restriction.
 
 \begin{propositionconv}
@@ -314,9 +383,9 @@ two terms agree on every argument and are not convertible. That much holds in th
 the terms $\Theta\,\mathit{quote}$ and $\Theta\,\mathit{eval}$ reduce to
 $\mathit{quote}\,(\Theta\,\mathit{quote})$ and $\mathit{eval}\,(\Theta\,\mathit{eval})$
 (\lean{selfQuoteSF\_spec}, \lean{evalFP\_sf\_spec}); these are instances of
-Proposition~\ref{prop:sfdef} and say nothing more. In particular Theorem~\ref{thm:sfquote}(1) does not apply to $\Theta\,\mathit{quote}$, which is not normal.
+Proposition~\ref{prop:sfdef} and say nothing more. In particular Theorem~\ref{thm:sfquote}(1) does not apply to $\Theta\,\mathit{quote}$, which is not normal (a Lean proof outside the modules).
 
-A third module adds two groups of statements. Say that a term $X$ \emph{generates} a term $t$ if
+The module \lean{Ski/SFBasis.lean} has two groups of statements. Say that a term $X$ \emph{generates} a term $t$ if
 some term built by application from copies of $X$ alone is convertible to~$t$, and that $X$ is a
 \emph{generator} if it generates every term. Write $\lvert t\rvert$ for the number of leaves
 of~$t$, so that $\lvert S\,K\,S\rvert=4$ and $\lvert S\,K\,K\rvert=5$, since $K=F\,F$.
@@ -335,7 +404,7 @@ of~$t$, so that $\lvert S\,K\,S\rvert=4$ and $\lvert S\,K\,K\rvert=5$, since $K=
 \lean{sf\_unique\_min\_single\_basis}. The proofs are in Lean only.)}
 \end{propositiongen}
 
-In part~(1) the terms of Lean that reduce to $F$ and to $S$ have $16$ and $66$ leaves, that is,
+In part~(1) the terms of Lean that reduce to $F$ and to $S$ have $16$ and $66$ leaves (evaluated in Lean), that is,
 $8$ and $33$ copies of $S\,F$; in part~(2) they are $X\,X\,(X\,X)$ and $X\,X\,X\,X\,X$ for
 $X=F\,(F\,S)$. Part~(2) follows from those two terms as part~(1) does from its own.
 Part~(3) covers more than the terms of part~(4): its first two clauses are about every term in which only $S$, or only $F$, occurs. Part~(4) is about terms with at most two leaves. Of the terms with three leaves we know only that $F\,(F\,S)$ is a generator and that, by part~(3), those in $S$ alone or in $F$ alone are not.
@@ -360,13 +429,13 @@ those of~\citep{jgw11}, which defines $\mathit{isComp}=\lambda x.F\,x\,(K\,I)\,(
 $\mathit{car}=\lambda x.F\,x\,I\,K$ and $\mathit{cdr}=\lambda x.F\,x\,I\,(K\,I)$ and gives the
 reductions of part~(1); Lean writes them with $C$ in place of the abstraction, as
 $C\,(C\,F\,\mathsf f)\,(K\,(K\,\mathsf t))$, $C\,(C\,F\,I)\,\mathsf t$ and
-$C\,(C\,F\,I)\,\mathsf f$; applied to any $x$ they reduce to the same bodies. We found no generator, and no term for the number of leaves, in the
-parts of~\citep{jgw11} we read; a text search of the whole copy for ``basis'' and ``size'' finds nothing, and for ``single'' only a remark on encoding constructors by one
+$C\,(C\,F\,I)\,\mathsf f$; applied to any $x$ they reduce to the same bodies. We found no generator, and no term for the number of leaves,
+in~\citep{jgw11}; a text search of the whole copy for ``basis'' and ``size'' finds nothing, and for ``single'' only a remark on encoding constructors by one
 universal constructor. The function that sends a normal form to the Church numeral of its number of leaves is a symbolic computation
 restricted to normal forms, so by their Theorem~4.4 some term represents it, up to conversion. We make no claim
-that parts~(1) to~(4) of Proposition~2$'$ are new: we did not search the later literature on factorization calculi beyond the two web searches reported in Section~\ref{sec:verif}. For the count of leaves,~\citep{jaysfcoq} defines a term \texttt{size} in Coq and proves its recursion on compounds (\texttt{size\_compound}); it has the functions \texttt{left\_component} and \texttt{right\_component} of Coq, a definition \texttt{is\_atom}, and a definition \texttt{predecessor}, $F\,i\,i\,(K\,I)$, which on a compound returns its right part as $\mathit{cdr}$ does. We found no separate lemma there stating the reductions of parts~(1) and~(2), though both projections are instances of its \texttt{extensions\_by\_matching}. \citep{jaytreecoq} has the recursion again, with the value at $F$.
+about the place of parts~(1) to~(4) of Proposition~2$'$ in the literature: we did not search the later literature on factorization calculi beyond the two web searches reported in Section~\ref{sec:verif}. Section~\ref{sec:intro} says what Jay's Coq developments and book have for the count of leaves and the right projection; \citep{jaysfcoq} also has the Coq functions \texttt{left\_component} and \texttt{right\_component} and a definition \texttt{is\_atom}, and we found no separate lemma there stating the reductions of parts~(1) and~(2), though both projections are instances of its \texttt{extensions\_by\_matching}.
 
-A fourth module compares the $SF$-calculus with the calculus of $S$, $K$ and $I$, in which $K$
+The module \lean{Ski/SFNonEmbed.lean} compares the $SF$-calculus with the calculus of $S$, $K$ and $I$, in which $K$
 and $I$ are constants with the rules $K\,x\,y\to x$ and $I\,x\to x$, a step may contract a redex
 at any position, and conversion is the equivalence the steps generate. Translate its terms into
 the $SF$-calculus by $[\![ S]\!]=S$, $[\![ K]\!]=F\,F$,
@@ -387,11 +456,11 @@ $[\![ M\,N]\!]=[\![ M]\!]\,[\![ N]\!]$.
 \end{proposition}
 
 Part~(1) is the remark of~\citep{jgw11} that the $SF$-calculus subsumes the $SK$-calculus
-because $K$ is $F\,F$. The converse fails: $I$ and $S\,K\,K$ are not convertible, and their translations are the same term. The
-term of part~(2) has $107$ leaves and is not printed; it joins the factorization to a test of whether an atom is $S$ (Lean's \lean{isS\_atom}), where~\citep{jgw11} separate the two atoms by a test for $F$.
+because $K$ is $F\,F$. The converse fails: $I$ and $S\,K\,K$ are not convertible, and their translations are the same term (Lean proofs outside the modules). The
+term of part~(2) has $107$ leaves (evaluated in Lean) and is not printed; it joins the factorization to a test of whether an atom is $S$ (Lean's \lean{isS\_atom}), where~\citep{jgw11} separate the two atoms by a test for $F$.
 The module also gives the name \lean{matchSF} to the equality term
 of Theorem~\ref{thm:eq}, with its two answers applied to two branches
-(\lean{matchSF\_eq}, \lean{matchSF\_ne}); that adds nothing to Theorem~\ref{thm:eq}. In Coq,~\citep{jaysfcoq} has the general construction, matching against any normal pattern (\texttt{extensions\_by\_matching}, \texttt{extensions\_by\_matchfail}); the case term is of that kind, and its test for $S$ has the counterparts \texttt{S\_not\_F\_S} and \texttt{S\_not\_F\_F} there.
+(\lean{matchSF\_eq}, \lean{matchSF\_ne}); that adds nothing to Theorem~\ref{thm:eq}. The case term is an instance of the matching of~\citep{jaysfcoq} (Section~\ref{sec:intro}), and its test for $S$ has the counterparts \texttt{S\_not\_F\_S} and \texttt{S\_not\_F\_F} there.
 
 \begin{theorem}[what no term over $S$, $K$, $I$ does]\label{thm:noski}
 In the calculus of $S$, $K$, $I$:
@@ -412,13 +481,13 @@ In the calculus of $S$, $K$, $I$:
 \lean{no\_size\_in\_SKI}. The proofs are in Lean only.)}
 \end{theorem}
 
-None of this is new, and Jay's Coq proofs for his book~\citep{jaytreecoq} already have, for $S$ and $K$, that no term separates two identities and that equality of normal terms is not definable (Section~\ref{sec:intro}); we found there no statement of parts~(2) to~(4). Part~(3) is the second half of Theorem~3.2 of~\citep{jgw11}, that factorization is not representable, transferred from $SK$-combinators to the calculus with $I$ a constant. We ask nothing of $\Phi\,I\,y\,z$, although $I$ would be an atom there, so the statement is the stronger for that. We do not mechanize the first half, that factorization is a symbolic computation.
-Part~(1) makes precise the observation that opens their paper and, for $I$, the remark in their Section~2 that every $S\,K\,X$ represents the identity; part~(2) is what their proof of Theorem~3.2 refutes; part~(4) we did not find in the parts we read, and it follows from part~(1). Their proof of Theorem~3.2 argues from $S\,K\,X$
+None of this is ours. Section~\ref{sec:intro} says where Jay's book states parts~(1) to~(3), or statements close to them, and what his Coq proofs have for $S$ and $K$; a statement of part~(4) we found in neither. Part~(3) is the second half of Theorem~3.2 of~\citep{jgw11}, that factorization is not representable, transferred from $SK$-combinators to the calculus with $I$ a constant. We ask nothing of $\Phi\,I\,y\,z$, although $I$ would be an atom there, so the statement is the stronger for that. We do not mechanize the first half, that factorization is a symbolic computation.
+Part~(1) makes precise the observation that opens their paper and, for $I$, the remark in their Section~2 that every $S\,K\,X$ represents the identity; part~(2) is what their proof of Theorem~3.2 refutes; part~(4) we did not find there, and it follows from part~(1). Their proof of Theorem~3.2 argues from $S\,K\,X$
 and the $\lambda$-calculus in
 the same way. What Theorem~\ref{thm:noski} contributes is a Lean mechanization for $S$, $K$ and $I$ of these particular statements. Together with
 Propositions~\ref{prop:sks} and~3$'$ it gives, in Lean, both sides of their comparison: the
 $SF$-calculus has terms that send $S\,K\,S$ and $S\,K\,K$ to $\mathsf t$ and $\mathsf f$, extract the right part of a compound, factorize and count
-leaves, and the calculus of $S$, $K$, $I$ has none. The condition on $r_1$, $r_2$ in part~(1) cannot be dropped: $D=I$ sends the two terms to themselves, and they are not convertible. Parts~(1) to~(4) are about the terms named in
+leaves, and the calculus of $S$, $K$, $I$ has none (for the answers $\mathsf t$ and $\mathsf f$, by a Lean proof outside the modules that they are a case of part~(1)). The condition on $r_1$, $r_2$ in part~(1) cannot be dropped: $D=I$ sends the two terms to themselves, and they are not convertible (a Lean proof outside the modules). Parts~(1) to~(4) are about the terms named in
 them; the proof of part~(4), for instance, uses the supposed term only at $I$ and $S\,K\,S$, so part~(4) says nothing about a
 term that counts leaves on a smaller class of normal terms.
 
@@ -431,132 +500,543 @@ parts and blue edges to arguments; edges shrink and turn, green to the left and 
 right, so distances are not depths. Red dots are occurrences of $S$ and black squares are
 occurrences of $F$, which that paper does not have. The ring is the root. (a) The unquoter
 $\mathit{eval}$ of Theorem~\ref{thm:sfquote}, with $161$ leaves. (b) The quotation
-$\q{S\,S\,S\,S\,S\,S\,S\,S}$ of the eight-fold application of $S$, with $395$ leaves; inside $\q{M\,N}$ the term $\q M$ is reached by four argument edges and one function edge, so the nested quotations wind to the right. The edges shrink by $0.86$ and turn by $34^\circ$ in (a), by $0.93$ and $24^\circ$ in (b). Both terms were printed from
-Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
+$\q{S\,S\,S\,S\,S\,S\,S\,S}$ of the eight-fold application of $S$, with $395$ leaves; inside $\q{M\,N}$ the term $\q M$ is reached by four argument edges and one function edge, so the nested quotations wind to the right. The edges shrink by $0.86$ and turn by $34^\circ$ in (a), by $0.93$ and $24^\circ$ in (b). Both terms are printed from
+Lean, and their numbers of leaves are evaluated in Lean; the figure is generated and checked by \texttt{spiral\_fig.py}.}
 \label{fig:spiral}
 \end{figure}
+
+\section{Small terms without a normal form}\label{sec:small}
+
+A term \emph{has a normal form} if it reduces to a normal term, and is \emph{strongly
+normalizing} if every reduction sequence from it ends. In Lean these are
+\begin{align*}
+\lean{SFWN}\;t \;&:=\; \exists M,\ t\red M \wedge M \text{ is normal},\\
+\lean{SFSN}\;t \;&:=\; \lean{Acc}\;(\lambda\,u\,t.\ t\to u)\;t,
+\end{align*}
+the second being accessibility of $t$ for the converse of the step relation, the usual
+constructive form of strong normalization. A strongly normalizing term has a normal form
+(\lean{sfSN\_imp\_SFWN}). Jay calls such terms normalisable and strongly normalisable
+\citep[p.~81]{jaybook}.
+
+The \emph{size} of a term is its number of leaves $\lvert t\rvert$ (Lean \lean{sfSize}), as in
+Section~\ref{sec:sf}. This is the size that Jay's book gives to a normal form of the
+$SF$-calculus: ``the size of an atom is 1 and the size of a compound $M\,N$ is the sum of the
+sizes of $M$ and $N$'' \citep[p.~116]{jaybook}. On closed terms it is the function
+\texttt{term\_size} of his Coq file for that chapter~\citep{jaytreecoq}; the measure
+\texttt{rank} of~\citep{jaysfcoq}, which counts applications as well as leaves, is
+$2\lvert t\rvert-1$ on closed terms. A term is \emph{in $S$ alone} if $F$ does not occur in it
+(Lean \lean{PureS\_SF}).
+
+\subsection{Terms with at most seven leaves}
+
+Let
+\[ W=S\,S\,S\,(S\,S)\,S\,S,\qquad W'=S\,(S\,S)\,S\,S\,S\,S. \]
+Both are in $S$ alone and have seven leaves; their Lean names are \lean{sf7} and \lean{sf7\_b}.
+
+\begin{theorem}[terms with at most seven leaves]\label{thm:seven}
+\begin{enumerate}
+\item Every term with at most seven leaves in which $F$ occurs is strongly normalizing.
+\item A term with at most seven leaves is strongly normalizing if and only if it is neither
+  $W$ nor $W'$. The terms $W$ and $W'$ have no normal form.
+\end{enumerate}
+\textup{((1) \lean{min\_F\_using\_div\_8}, first half, in \lean{SFExactPhase}; (2)
+\lean{sf\_le\_6\_SN} and \lean{sf7\_not\_SFWN} in \lean{SFTreeThresholds},
+\lean{sf\_sz7\_exact\_SN\_dichotomy} and \lean{sf7\_b\_not\_SFWN} in \lean{SFAtlas7}.)}
+\end{theorem}
+
+So a term with at most seven leaves has a normal form exactly when it is strongly normalizing
+(\lean{sf\_le\_7\_wn\_iff\_sn}), and the least size of a term without a normal form is seven, as
+it is for $S$ alone (\lean{sf\_divergence\_threshold\_7}). The terms $W$ and $W'$ differ (a Lean
+proof outside the modules), so exactly two terms with seven leaves are not strongly normalizing.
+
+\textbf{What is classical.} For terms in $S$ alone the theorem is known. Marcel Dubou\'e found
+$W$ and $W'$ by an exhaustive computer search, which showed that all shorter terms in $S$ alone
+and all other such terms of size~$7$ have normal forms, and Monique Baron showed that $W$ and
+$W'$ have none~\citep[p.~76]{dots}, citing~\citep{barendregt84,bbkv76}; see
+also~\citep{wolfram-comb} and, for the head run of $W$,~\citep{s18}. Since the $S$ rule erases
+nothing, a term in $S$ alone that has a normal form is strongly normalizing; we state this
+standard fact without a reference. The lean-ski library already proves that $W$ has no normal
+form in the calculus of $S$, $K$ and $I$ (\lean{SmallestDivergent.W\_no\_nf}, in the module
+of~\citep{s18}). There the fact that $B$ has no normal form comes from the closed form of its
+infinite head run. The proof for the $SF$-calculus has the same outline, from $W$ to $S\,A\,B$
+and then confluence, but takes that fact from the table of~\citep{s1}. It uses the map that
+sends a term in $S$ alone to the same term over $S$, $K$, $I$. Reducts of a term in $S$ alone
+are in $S$ alone, and the map sends their steps to steps (\lean{sfStep\_pureS\_to\_wstep}); so a
+normal form of $B$ in the $SF$-calculus would give a reduct of its image of the form $S$,
+$S\,a$ or $S\,a\,b$, which the table excludes. The map sends $W$ to the term \lean{W} of that
+module (a Lean proof outside the modules). What Theorem~\ref{thm:seven} adds to the classical statement is part~(1),
+on the terms in which $F$ occurs.
+
+\begin{figure}[t]
+\centering
+\input{fig_small}
+\caption{The terms of each size, shaded by what is proved of them
+(Theorem~\ref{thm:seven} and Proposition~\ref{prop:eight}). The two terms without a normal form
+at size~7 are $W$ and $W'$, in $S$ alone. The census does not run at size~8: two terms of that
+size without a normal form are $D$ and $F\,W$, which contain $F$, and the modules do not say how many
+there are. The counts are evaluated list lengths, not theorems;
+$16894=16896-2$.}\label{fig:small}
+\end{figure}
+
+\textbf{The census.} The proof is a census that the Lean kernel checks. A function
+\lean{enumSF}~$n$ lists the terms with $n$ leaves, and the module proves the list complete:
+every term with $n$ leaves is in it (\lean{mem\_enumSF}). For terms with at most six leaves a
+function \lean{allStepsSFCalc} lists the one-step reducts of a term, and misses none
+(\lean{allStepsSFCalc\_complete}); a checker \lean{snFuelSFCalc}~$k$ answers true only if every
+reduction path stops within $k$ steps, and a term on which it answers true is strongly
+normalizing (\lean{snFuelSFCalc\_sound}). The kernel evaluates it on every listed term, with
+$k\le5$. For terms with seven leaves the checker is that of Lemma~\ref{lem:head} below,
+\lean{snPerpSFCalc}. The kernel evaluates it on every pair $(f,a)$ from the lists
+\lean{enumSF}~$i$ and \lean{enumSF}~$(7-i)$; every term $f\,a$ with seven leaves is such a pair.
+Both $W$ and $W'$ are an application of a term with six leaves to $S$; in that split the checker
+passes those two terms by name, and the theorem \lean{sf\_sz7\_other\_SN} excludes them by
+hypothesis. The census takes sixteen kernel evaluations, ten through six leaves and six at
+seven.
+
+The lists \lean{enumSF}~$n$ for $n=1,\dots,7$ have $2$, $4$, $16$, $80$, $448$, $2688$ and
+$16896$ entries: $3238$ through six leaves and $20134$ through seven
+(Figure~\ref{fig:small}). These lengths are evaluated in Lean. They are not theorems: the
+module proves each list complete, not free of repetition, and the theorem does not depend on a
+count. Of the $16896$ at size~7, $132$ are in $S$ alone~\citep{s18}.
+
+\textbf{The two terms.} $W\red S\,A\,B$
+(\lean{sf7\_to\_S\_A\_B}; its proof gives eight steps of the $S$ rule, a number the statement does not record), where $A$ and $B$ are in $S$ alone, with $9$ and $15$ leaves (evaluated
+in Lean); they are the terms so named in~\citep{s18}. The table of~\citep{s1}, in the lean-ski
+module \lean{Ski/HnfS.lean}, assigns $B$ the block that certifies that no reduct of $B$ has the
+form $S$, $S\,a$ or $S\,a\,b$ (\lean{sf7B\_fold\_36}, a kernel evaluation, with
+\lean{HnfS.no\_hnf\_of\_bot}). A normal term in $S$ alone has one of those forms, so $B$ has no
+normal form (\lean{pureS\_bot\_not\_SFWN}). A reduct of $S\,A\,B$ is $S\,A'\,B'$ with $B'$ a reduct of
+$B$, and by confluence (Theorem~1$'$) a normal form of $W$ would be one. For $W'$: one step of
+the $S$ rule takes $W'$ to $W$ (\lean{sf7\_b\_step\_sf7}), and confluence again applies.
+
+\subsection{A term with eight leaves}
+
+Say that a term is \emph{strongly normalizing under the $S$ rule alone} if every sequence of
+steps of the rule $S\,x\,y\,z\to x\,z\,(y\,z)$, applied at any position, ends; in such a
+sequence $F$ is a constant with no rule. In Lean the step relation is \lean{StepSOnly}, and
+the property, \lean{SOnlySN}, is accessibility for its converse. Let
+\[ D=S\,(S\,S\,F)\,F\,(S\,S\,S), \]
+a term with eight leaves in which $F$ occurs twice (Lean \lean{fDiv8}).
+
+\begin{proposition}[a term with eight leaves]\label{prop:eight}
+The term $D$ has no normal form, and it is strongly normalizing under the $S$ rule alone. No
+term with at most seven leaves has both properties.
+\textup{(\lean{SFExactPhase.fDiv8\_size}, \lean{fDiv8\_not\_SFWN}, \lean{fDiv8\_SOnly\_SN},
+\lean{min\_f\_essential\_div\_8}.)}
+\end{proposition}
+
+By Theorem~\ref{thm:seven}(1), eight is also the least size of a term in which $F$ occurs and
+that has no normal form (\lean{min\_F\_using\_div\_8}). The term $D$ is not the only such term
+with eight leaves: $F\,W$ is another, since a normal form of $F\,W$ would be $F$ applied to a
+normal form of $W$. But $F\,W$ is not strongly normalizing under the $S$ rule alone (Lean proofs
+outside the modules); what is special to $D$ is that property. The proposition gives a least
+size. It does not say that $D$ is the only term with eight leaves that has the two properties,
+or how many there are. For a term with at most seven leaves, strong normalization under the $S$
+rule alone is the same as strong normalization (a Lean proof outside the modules, from
+Theorem~\ref{thm:seven} and the proposition).
+
+\textbf{The run.} Write $g=F\,(S\,S\,S)$. The leftmost, outermost reduction of $D$ begins
+\begin{align*}
+D=S\,(S\,S\,F)\,F\,(S\,S\,S)
+&\xrightarrow{\;S\;} S\,S\,F\,(S\,S\,S)\,g
+ \xrightarrow{\;S\;} S\,(S\,S\,S)\,g\,g\\
+&\xrightarrow{\;S\;} S\,S\,S\,g\,(g\,g)
+ \xrightarrow{\;S\;} S\,g\,(S\,g)\,(g\,g)\\
+&\xrightarrow{\;S\;} g\,(g\,g)\,\bigl(S\,g\,(g\,g)\bigr)
+ \xrightarrow{\;F\;} S\,g\,(g\,g)\,(S\,S)\,S\\
+&\xrightarrow{\;S\;} g\,(S\,S)\,\bigl(g\,g\,(S\,S)\bigr)\,S
+ \xrightarrow{\;F\;} g\,g\,(S\,S)\,(S\,S)\,S\,S\\
+&\xrightarrow{\;F\;} S\,S\,(S\,S)\,S\,(S\,S)\,S\,S .
+\end{align*}
+The module proves that nine leftmost, outermost steps take $D$ to the last term
+(\lean{fDiv8\_lo9}, a kernel evaluation). The eight terms between, and the rule used at each
+step, are Lean proofs outside the modules: six steps use the $S$ rule and three the $F$ rule.
+Each $F$ step is an instance of $F\,(S\,S\,S)\,y\,z\to z\,(S\,S)\,S$: it takes the compound
+$S\,S\,S$ apart into $S\,S$ and $S$ and erases $y$, which is $g\,g$, then $S\,S$, then $g$. No
+step uses the $F$ rule for an atom. The terms of the run have $8$, $10$, $12$, $15$, $18$, $25$,
+$16$, $17$, $14$ and $9$ leaves (evaluated in Lean). The sixth term, $g\,(g\,g)\,(S\,g\,(g\,g))$,
+has no step of the $S$ rule (a Lean proof outside the modules).
+
+The last term is in $S$ alone. The table of~\citep{s1} assigns it the block that certifies that
+no reduct has the form $S$, $S\,a$ or $S\,a\,b$ (\lean{fDiv8\_pureS9\_fold\_36}, a kernel
+evaluation), so it has no normal form, and by confluence neither has $D$. So the three $F$
+steps assemble a term in $S$ alone, and the reduction that does not end is a reduction of that
+term, by the $S$ rule. That $D$ is strongly normalizing under the $S$ rule alone is a kernel
+evaluation of a checker that follows every path of that rule (\lean{snFuelSOnly},
+\lean{snFuelSOnly\_sound}). Figure~\ref{fig:run} draws the first and the last term.
+
+\begin{figure}[t]
+\centering
+\input{fig_run}
+\caption{The term $D$ of Proposition~\ref{prop:eight} and the term in $S$ alone that it reaches.
+Application nodes are unmarked, a green edge leads to the function part and a blue edge to the
+argument, and the ring is the root, as in Figure~\ref{fig:spiral}; a circle is $S$ and a square
+is $F$, as in Figure~10.2 of~\citep{jaybook}. The dashed box holds the compound $S\,S\,S$ that
+the three $F$ steps take apart. Theorems of the modules: the leaves of $D$, and that nine
+leftmost, outermost steps lead from the left term to the right. Lean proofs outside the
+modules: the rule used at each step. Evaluated in Lean: the $9$ leaves.}\label{fig:run}
+\end{figure}
+
+\subsection{Head positions}
+
+The census of the terms with seven leaves rests on a lemma about \emph{head contexts} (Lean
+\lean{SFHeadCtx}),
+\[ C ::= [\,\cdot\,]\;\mid\;C\,a\;\mid\;F\,C\,y\,z, \]
+where $C[r]$ is $C$ with $r$ in the hole. The hole is reached from the root by passing to
+function parts and, at a subterm $F\,M\,y\,z$, entering the first argument $M$ of $F$.
+
+\begin{lemma}[head positions]\label{lem:head}
+Let $C$ be a head context and $a,u,v,x,y,z$ terms.
+\begin{enumerate}
+\item[$(S)$] If $C[x\,z\,(y\,z)]$ is strongly normalizing, then so is $C[S\,x\,y\,z]$.
+\item[$(F_1)$] If $a$ is an atom and $C[y]$ and $z$ are strongly normalizing, then so is
+  $C[F\,a\,y\,z]$.
+\item[$(F_2)$] If $u\,v$ is a compound and $C[z\,u\,v]$ and $y$ are strongly normalizing, then
+  so is $C[F\,(u\,v)\,y\,z]$.
+\end{enumerate}
+\textup{(\lean{SFAtlas7.sfSN\_headCtx\_S}, \lean{sfSN\_headCtx\_F\_atom},
+\lean{sfSN\_headCtx\_F\_comp}.)}
+\end{lemma}
+
+The $S$ rule erases nothing; the $F$ rule for an atom erases $z$, and the $F$ rule for a
+compound erases $y$. The hypothesis is on the whole term $C[r']$, not on the contractum $r'$
+alone, and it cannot be weakened to the contractum. Let $M=S\,I\,I$. In $K\,M\,S\,M$ the head
+redex $K\,M\,S=F\,F\,M\,S$ has contractum $M$ and erased argument $S$, both strongly
+normalizing, and the whole term reduces in one step to $M\,M$, which is the term $\Omega$ of
+Remark~\ref{rem:omega} (a Lean proof outside the modules).
+
+A checker \lean{snPerpSFCalc}~$k$ is built on the lemma. On an atom it answers true (for $k\ge1$; at $k=0$ it answers false on every term); on
+$S\,x$, $F\,x$, $S\,x\,y$ and $F\,x\,y$ it checks the arguments; on any other term it takes the
+step at the head position, checks the argument that the step erases, if any, and checks the
+result. A term on which it answers true is strongly normalizing (\lean{snPerpSFCalc\_sound}).
+The module proves nothing about its completeness, and its fuel $k$ is not a count of steps.
+
+\textbf{Credit.} The positions are the $SF$ form of those of Jay's head reduction for tree
+calculus, whose one-step relation has, besides the three rules and the rule for function
+parts, the rule that a head step of $x$ is a head step of $\triangle\,x\,y\,z$
+\citep[p.~87]{jaybook}; the context $F\,C\,y\,z$ is its counterpart, since $F$ examines its
+first argument as the node does. The second paper of the series on tree calculus~\citep{t2}
+states the lemma for trees (its Lemma~2). In~\citep{jaysfcoq}
+the function \texttt{status} of \texttt{SF\_Normal.v} follows the same path through a term:
+into the function part and, at $F\,M\,y\,z$, into $M$. The evaluator \texttt{eval0} of
+\texttt{SF\_Eval.v}, proved there to be a reduction (\texttt{eval0\_from\_SF}), works at these
+positions: in the function part and in the first argument of $F$, also when $F$ has fewer than three arguments; one pass may contract several redexes. Jay and Given-Wilson define
+head normal forms for the $SF$-calculus (Section~5, p.~10) and compute factorization ``by
+leftmost reduction of its first argument to a partially applied operator'' (proof of Lemma~3.1,
+p.~7). We found no head-reduction relation for $SF$-terms defined in these sources, and no
+counterpart of Lemma~\ref{lem:head}. The lemma is an instance of a standard fact about orthogonal rewriting
+systems, those whose rules are left-linear and do not overlap: contracting a redex takes a term
+with an infinite reduction to a term with none only if the step erases an argument that itself
+has an infinite reduction. We state this fact without a reference. With the side conditions
+on $F$ expanded, the rules are the seven of Figure~10.1 of~\citep{jaybook}, whose left sides are
+left-linear and do not overlap (by hand); Jay and Given-Wilson observe
+that the rules of the $SF$-calculus are orthogonal, in their proof of Theorem~4.2.
+
+\subsection{Three remarks}
+
+\begin{remark}[$\Omega$]\label{rem:omega}
+Jay and Given-Wilson write that ``the combinator $\Omega=(SII)(SII)$ does not reduce to a
+factorable form, and so $F\Omega FF$ is a head normal form but not a partially applied
+operator'' \citep[Section~5, p.~10]{jgw11}, with $K=F\,F$ and $I=S\,K\,K$ as in their
+Section~4; their Section~6 uses $\Omega$ in the role of a constructor (pp.~12--13). A normal term is a
+factorable form, so $\Omega$ has no normal form; nor has $F\,\Omega\,F\,F$, since by their statement each of its reducts is $F\,\Omega'\,F\,F$ with $\Omega'$ a reduct of $\Omega$, which is not normal (by hand). The module \lean{Ski/SFAtlas7.lean} proves of
+this term, which has $22$ leaves, that it reduces to itself in at least one step, is not
+strongly normalizing and has no normal form (\lean{omegaSF22\_pure\_cycle},
+\lean{omegaSF22\_not\_SFSN}, \lean{omegaSF22\_not\_SFWN}). We claim none of these: the last is
+theirs, and that $(S\,I\,I)(S\,I\,I)$ reduces to itself is the classical fact about that term
+in the calculus of $S$ and $K$. The one statement about $\Omega$ that we did not find in their
+paper or in Jay's Coq developments is that it is strongly normalizing under the $S$ rule alone
+(\lean{omegaSF22\_SOnly\_SN}); so $\Omega$ too has the two properties of
+Proposition~\ref{prop:eight}.
+\end{remark}
+
+\begin{remark}[weak and strong]\label{rem:weak}
+Some term with ten leaves has a normal form and is not strongly normalizing
+(\lean{sf\_wn\_not\_sn\_sz10}, an existence statement; the term $K\,S\,W$, which reduces to $S$
+in one step, is one, by a Lean proof outside the modules), whereas no term with at most seven
+leaves is such a term (Theorem~\ref{thm:seven}); the modules do not say whether one exists with
+eight or nine leaves. The example follows Jay's $K\,\triangle\,(\textit{self\_apply}\;\textit{self\_apply})$
+for tree calculus \citep[p.~68]{jaybook}, as does the 14-node tree of~\citep{t2}.
+\end{remark}
+
+\begin{remark}[the $F$ rules alone]\label{rem:fonly}
+If only the two $F$ rules may be used, every step lowers the number of leaves, so every term is
+strongly normalizing (\lean{SFExactPhase.stepFOnly\_sfSize\_lt}, \lean{stepFOnly\_SN}). This
+is what Jay's remark on $F$ leads one to expect: ``reduction of $F$ does not allow for
+duplication of any kind, as supported by the stem rule'' \citep[p.~114]{jaybook}, quoted
+in~\citep{t1}; and of the calculus whose only operator is $F$, Jay and Given-Wilson say ``As
+nothing can be duplicated, $S$ is not representable'' \citep[Lemma~8.1, p.~16]{jgw11}.
+\end{remark}
 
 \section{What is not proved}\label{sec:open}
 
 \begin{itemize}
-\item Theorem~1$'$, Propositions~2$'$, 5$'$ and~\ref{prop:embed}(1) and Theorem~\ref{thm:noski} have statements about conversion; the other results are stated for reduction only.
-  We do not prove that conversion is decidable or undecidable, or that any particular term has no normal form.
+\item Theorem~1$'$, Propositions~2$'$, 5$'$ and~\ref{prop:embed}(1) and Theorem~\ref{thm:noski} have statements about conversion; the other results of Section~\ref{sec:sf} are stated for reduction only.
+  We do not prove that conversion is decidable or undecidable.
 \item We do not prove a general theorem on pattern-matching functions; \citep{jaysfcoq} has matching for any normal pattern in Coq. Of their results on what $S$ and $K$ cannot do we prove only Theorem~\ref{thm:noski}, for $S$, $K$ and $I$, and not that factorization is a symbolic computation.
 \item The unquoter recovers a term; it is not shown to compute a normal form.
 \item We do not say what $\mathit{quote}$ does on a term that is not normal.
 \item We do not say which terms with three or more leaves are generators, beyond the remarks after Proposition~2$'$, nor what $\mathit{size}$ does on a term that is not normal.
 \item We did not compare the terms $\mathit{eq}$ of the Lean module, \emph{equal} of~\citep{jgw11} and \texttt{equal\_comb} of~\citep{jaysfcoq}; only their specifications agree.
+\item For terms with eight leaves there is no census. We do not say how many of them have no normal form, whether $D$ is the only one that is also strongly normalizing under the $S$ rule alone, or whether some term with eight or nine leaves has a normal form and is not strongly normalizing.
+\item In the run of $D$ the $F$ rule is used three times and then no more. We prove nothing about terms whose reductions must use the $F$ rule again and again, and nothing about the least size of a term that reduces to itself; $\Omega$ has $22$ leaves.
+\item We prove no bound on the length of a reduction. The fuel given to the checkers is what the census used; no theorem says that it is needed.
 \end{itemize}
 
 \section{Verification}\label{sec:verif}
 
-The Lean~4~\citep{lean4} proofs are in lean-ski~\citep{leanski} at commit \lean{\leancommit} of
-\lean{master}, in four modules: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions), \lean{Ski/SFConfluence.lean} ($41$ and $7$), \lean{Ski/SFBasis.lean} ($50$ and $19$) and \lean{Ski/SFNonEmbed.lean} ($20$ and $5$), counting inductive types as definitions. The first
-module imports nothing else from the repository. Table~\ref{tab:map} maps the statements to them.
-
-\begin{table}[t]
-\caption{Statements and the Lean theorems that state them. ``Exact'' means the printed statement
-has the hypotheses and conclusion of the Lean theorems.}\label{tab:map}
-\footnotesize
-\begin{tabular}{@{}p{0.17\linewidth}p{0.5\linewidth}p{0.26\linewidth}@{}}
+\begin{table}[tp]
+\centering\scriptsize
+\begin{tabular}{@{}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
 \toprule
-Statement & Lean (\lean{SFReify}; for 1$'$ and 5$'$ \lean{SFConfluence}; for 2$'$ and 3$'$ \lean{SFBasis}; for 6 and 7 \lean{SFNonEmbed}) & Relation\\
+Statement & Lean names & Axioms\\
 \midrule
-Thm.~\ref{thm:sfnorm} & \lean{sfNorm\_iff\_normal} & exact\\
-Thm.~1$'$ & \lean{sfsteps\_confluent}, \lean{sfconv\_iff\_join}, \lean{sfconv\_normal\_eq}, \lean{sfconv\_to\_normal} & exact\\
-Prop.~\ref{prop:sfdef} & \lean{K\_sf\_steps}, \lean{I\_sf\_steps}, \lean{B\_sf\_steps}, \lean{C\_sf\_steps}, \lean{W\_sf\_steps}, \lean{Theta\_sf\_steps} & exact, for explicit terms\\
-Prop.~\ref{prop:sks} & \lean{SKS\_sf\_ext}, \lean{I\_sf\_steps}, \lean{discSKS\_sep} & exact, for an explicit term\\
-Thm.~\ref{thm:eq} & \lean{eqSF\_spec} & exact, for an explicit term\\
-Quotation & \lean{astSF}, \lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps}, \lean{astSF\_inj} & exact\\
-Thm.~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} & exact, for explicit terms\\
-Prop.~5$'$ & \lean{not\_sfconv\_true\_false}, \lean{not\_sfconv\_SKS\_SKK}, \lean{eqSF\_eq\_true\_iff}, \lean{eqSF\_eq\_false\_iff}, \lean{quoteSF\_conv\_inj}, \lean{diagQuoteSF\_spec}, \lean{evalSF\_diagQuoteSF\_spec} & exact, for explicit terms\\
-Prop.~2$'$ & \lean{single\_combinator\_SF\_complete\_steps}, \lean{single\_combinator\_SF\_complete}, \lean{X3\_complete}, \lean{eS3\_gen}, \lean{eS3\_steps\_S}, \lean{eF3\_gen}, \lean{eF3\_steps\_F}, \lean{pureS\_sf\_not\_complete}, \lean{pureF\_sf\_not\_complete}, \lean{FS\_not\_complete}, \lean{sf\_unique\_min\_single\_basis} & exact\\
-Prop.~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\_spec}, \lean{rightSF\_spec}, \lean{sizeSF\_spec}, \lean{sizeSF\_sep\_SKS\_SKK} & exact, for explicit terms\\
-Prop.~\ref{prop:embed} & \lean{trSKI\_wstep}, \lean{trSKI\_wsteps}, \lean{trSKI\_conv}, \lean{caseSF\_S}, \lean{caseSF\_F}, \lean{caseSF\_comp} & exact, for explicit terms\\
-Thm.~\ref{thm:noski} & \lean{no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_I\_in\_SKI}, \lean{no\_right\_destructor\_in\_SKI}, \lean{no\_F\_in\_SKI}, \lean{no\_size\_in\_SKI} & exact\\
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFReify}}\\
+Theorem~\ref{thm:sfnorm} & \lean{sfNorm\_iff\_normal} & none\\
+Proposition~\ref{prop:sfdef} & \lean{K\_sf\_steps}, \lean{I\_sf\_steps}, \lean{B\_sf\_steps}, \lean{C\_sf\_steps}, \lean{W\_sf\_steps}, \lean{Theta\_sf\_steps} & none\\
+Proposition~\ref{prop:sks} & \lean{SKS\_sf\_ext}, \lean{I\_sf\_steps}, \lean{discSKS\_sep} & none\\
+Theorem~\ref{thm:eq} & \lean{eqSF\_spec} & \texttt{propext}\\
+Quotation & \lean{astS\_steps}, \lean{astF\_steps}, \lean{mkAstApp\_steps} & none\\
+ & \lean{astSF\_inj} & \texttt{propext}\\
+Theorem~\ref{thm:sfquote} & \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} & none\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFConfluence}}\\
+Theorem~1$'$ & \lean{sfsteps\_confluent}, \lean{sfconv\_iff\_join}, \lean{sfconv\_normal\_eq}, \lean{sfconv\_to\_normal}, \lean{sfpar\_dev} & \texttt{propext}\\
+Theorem~\ref{thm:sfquote}, remark & \lean{sf\_no\_quote\_all} (root namespace, \lean{Ski/QuoteTwo.lean}) & \texttt{propext}\\
+Proposition~5$'$ & \lean{not\_sfconv\_true\_false}, \lean{not\_sfconv\_SKS\_SKK}, \lean{eqSF\_eq\_true\_iff}, \lean{eqSF\_eq\_false\_iff}, \lean{quoteSF\_conv\_inj} & \texttt{propext}\\
+ & \lean{diagQuoteSF\_spec}, \lean{evalSF\_diagQuoteSF\_spec}, \lean{selfQuoteSF\_spec}, \lean{evalFP\_sf\_spec} & none\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFBasis}}\\
+Proposition~2$'$ & \lean{single\_combinator\_SF\_complete\_steps}, \lean{single\_combinator\_SF\_complete}, \lean{X3\_complete}, \lean{eS3\_gen}, \lean{eS3\_steps\_S}, \lean{eF3\_gen}, \lean{eF3\_steps\_F} & none\\
+ & \lean{pureS\_sf\_not\_complete}, \lean{pureF\_sf\_not\_complete}, \lean{FS\_not\_complete} & \texttt{propext}\\
+ & \lean{sf\_unique\_min\_single\_basis} & \texttt{propext}, \texttt{Quot.sound}\\
+Proposition~3$'$ & \lean{isCompoundSF\_atom}, \lean{isCompoundSF\_comp}, \lean{leftSF\_spec}, \lean{rightSF\_spec} & none\\
+ & \lean{sizeSF\_spec}, \lean{sizeSF\_sep\_SKS\_SKK} & \texttt{propext}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFNonEmbed}}\\
+Proposition~\ref{prop:embed} & \lean{trSKI\_wstep}, \lean{trSKI\_wsteps}, \lean{trSKI\_conv}, \lean{caseSF\_S}, \lean{caseSF\_F}, \lean{caseSF\_comp} & none\\
+ & \lean{matchSF\_eq}, \lean{matchSF\_ne} & \texttt{propext}\\
+Theorem~\ref{thm:noski} & \lean{no\_disc\_SKS\_SKK\_in\_SKI}, \lean{no\_disc\_SKS\_I\_in\_SKI}, \lean{no\_right\_destructor\_in\_SKI}, \lean{no\_F\_in\_SKI}, \lean{no\_size\_in\_SKI} & \texttt{propext}, \texttt{Quot.sound}\\
 \bottomrule
 \end{tabular}
+\smallskip
+\caption{The Lean theorems behind the statements of Section~\ref{sec:sf}, with the axioms that
+\texttt{\#print axioms} reports for each at commit \texttt{\leancommit}.}\label{tab:map}
 \end{table}
 
+\begin{table}[tp]
+\centering\scriptsize
+\begin{tabular}{@{}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+Statement & Lean names & Axioms\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFTreeThresholds}, \emph{Part 2}}\\
+Theorem~\ref{thm:seven} & \lean{sf\_le\_6\_SN}, \lean{sf7\_not\_SFWN}, \lean{sf\_divergence\_threshold\_7}, \lean{mem\_enumSF}, \lean{allStepsSFCalc\_complete}, \lean{snFuelSFCalc\_sound}, \lean{pureS\_bot\_not\_SFWN} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{sfSN\_imp\_SFWN}, \lean{sf7B\_fold\_36} & \texttt{propext}\\
+ & \lean{sf7\_to\_S\_A\_B}, \lean{sf7\_size}, \lean{sfStep\_pureS\_to\_wstep} & none\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFAtlas7}, \emph{Parts 1 and 2}}\\
+Theorem~\ref{thm:seven} & \lean{sf\_sz7\_exact\_SN\_dichotomy}, \lean{sf\_sz7\_other\_SN}, \lean{sf7\_b\_not\_SFWN}, \lean{sf\_le\_7\_wn\_iff\_sn} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{sf7\_b\_step\_sf7}, \lean{sf7\_b\_size} & none\\
+Lemma~\ref{lem:head} & \lean{sfSN\_headCtx\_S}, \lean{sfSN\_headCtx\_F\_atom}, \lean{sfSN\_headCtx\_F\_comp}, \lean{snPerpSFCalc\_sound} & \texttt{propext}, \texttt{Quot.sound}\\
+Proposition~\ref{prop:eight} & \lean{snFuelSOnly\_sound} & \texttt{propext}, \texttt{Quot.sound}\\
+Remark~\ref{rem:omega} & \lean{omegaSF22\_pure\_cycle}, \lean{omegaSF22\_not\_SFSN} & none\\
+ & \lean{omegaSF22\_not\_SFWN}, \lean{omegaSF22\_SOnly\_SN} & \texttt{propext}, \texttt{Quot.sound}\\
+Remark~\ref{rem:weak} & \lean{sf\_wn\_not\_sn\_sz10} & \texttt{propext}, \texttt{Quot.sound}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{SFExactPhase}, \emph{Parts 1 and 2}}\\
+Theorem~\ref{thm:seven}(1) & \lean{min\_F\_using\_div\_8} & \texttt{propext}, \texttt{Quot.sound}\\
+Proposition~\ref{prop:eight} & \lean{fDiv8\_not\_SFWN}, \lean{fDiv8\_SOnly\_SN}, \lean{min\_f\_essential\_div\_8} & \texttt{propext}, \texttt{Quot.sound}\\
+ & \lean{fDiv8\_lo9}, \lean{fDiv8\_pureS9\_fold\_36} & \texttt{propext}\\
+ & \lean{fDiv8\_size} & none\\
+Remark~\ref{rem:fonly} & \lean{stepFOnly\_sfSize\_lt}, \lean{stepFOnly\_SN} & \texttt{propext}, \texttt{Quot.sound}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Other namespaces}}\\
+Section~\ref{sec:small} & \lean{SmallestDivergent.W\_no\_nf}, \lean{HnfS.no\_hnf\_of\_bot} & \texttt{propext}, \texttt{Quot.sound}\\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{The Lean theorems behind the statements of Section~\ref{sec:small}, with the axioms that
+\texttt{\#print axioms} reports for each at commit \texttt{\leancommit}.}\label{tab:small}
+\end{table}
+
+\textbf{Status labels.} Every statement of this paper has one of four statuses. (i)
+\emph{Theorem of the modules}: the Lean name is given, and Tables~\ref{tab:map} and~\ref{tab:small} list the names.
+(ii) \emph{Lean proof outside the modules}: proved in one of two short Lean files kept with the
+sources of this paper, in its directory \texttt{lean/}; they import the modules and are not
+part of lean-ski. (iii) \emph{Evaluated in Lean}: the value of a named term, computed in the
+same files by \texttt{\#eval}, which the kernel does not check; no theorem depends on these values. (iv) \emph{By hand}.
+
+\textbf{The modules and the gate.} The Lean~4~\citep{lean4} proofs are in
+lean-ski~\citep{leanski} at commit \texttt{\leancommit}, in seven modules. Four are cited
+whole: \lean{Ski/SFReify.lean} ($60$ theorems and $49$ definitions),
+\lean{Ski/SFConfluence.lean} ($41$ and $7$), \lean{Ski/SFBasis.lean} ($50$ and $19$) and
+\lean{Ski/SFNonEmbed.lean} ($20$ and $5$), counting inductive types as definitions. Three are
+cited in part, for Section~\ref{sec:small}: Part~2 of \lean{Ski/SFTreeThresholds.lean} ($42$
+and $17$), Parts~1 and~2 of \lean{Ski/SFAtlas7.lean} ($54$ and $18$) and Parts~1 and~2 of
+\lean{Ski/SFExactPhase.lean} ($22$ and $5$); their other parts are about tree calculus and are
+not used here. The first module imports nothing else from the repository; the fourth also
+imports \lean{Ski/QuoteTwo.lean} and \lean{Ski/Conv.lean}, and its proofs use the confluence
+theorems for $S$, $K$, $I$ and for the $\lambda$-calculus proved elsewhere in the repository;
+the proofs of Section~\ref{sec:small} use \lean{Ski/HnfS.lean}, which holds the table
+of~\citep{s1}. One theorem, \lean{sf\_no\_quote\_all}, is cited from \lean{Ski/QuoteTwo.lean}; it is in the gate too.
+
+Every theorem and definition of the seven files ($109$, $48$, $69$, $25$, $116$, $82$ and $40$
+names, the last three counting all parts) is in the library's \texttt{\#audit\_clean} gate,
+which admits only \texttt{propext} and \texttt{Quot.sound}. No theorem uses
+\texttt{Classical.choice}, and the code of the seven files uses
+neither \texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: $2055$
+jobs, exit code~$0$, no error and no \texttt{sorry} in the log. Tables~\ref{tab:map} and~\ref{tab:small} give the
+axioms of each theorem cited.
+
+\textbf{Statements.} Every theorem, proposition and lemma is written from the hypotheses and
+conclusion of the Lean theorems named with it, not from the comments of the files, which say
+more than the theorems state; this paper does not rely on them. The differences between the
+paper's words and Lean's are these. Where the paper says ``there is a term'', Lean has an
+explicit term (\lean{W\_sf}, \lean{Theta\_sf}, \lean{discSKS}, \lean{eqSF}, \lean{quoteSF},
+\lean{evalSF}, \lean{diagQuoteSF}, \lean{isCompoundSF}, \lean{leftSF}, \lean{rightSF},
+\lean{sizeSF}, \lean{caseSF}, and for Proposition~2$'$(1) \lean{eF2} and \lean{eS2}), which we
+do not print; $K$, $I$, $B$, $C$ and the quotation are printed as Lean defines them.
+Theorem~\ref{thm:eq} is stated in Lean with one conclusion, ``if $M=N$ then $\mathsf t$ else
+$\mathsf f$''. The normal terms are Lean's inductive predicate \lean{SFNorm}, a compound is
+\lean{SFCompound}, and the quotation $\q M$ is \lean{astSF}, defined on all terms.
+``Convertible'' is \lean{SFConv}, the reflexive, symmetric and transitive closure of the step
+relation. ``Built by application from copies of $X$'' is the inductive predicate \lean{SFGen X},
+and ``generates'' is stated with \lean{SFConv}; part~(1) of Proposition~2$'$ is also stated with
+reduction. ``Only $S$ occurs'' and ``only $F$ occurs'' in Proposition~2$'$ are \lean{PureS\_sf}
+and \lean{PureF\_sf}; the number of leaves is \lean{sfSize}, and $f^n\,x$ is \lean{iterApp}.
+The calculus of $S$, $K$, $I$ is lean-ski's \lean{Term} with \lean{WStep}; ``convertible''
+there is \lean{Convertible}, and the translation to the $\lambda$-calculus with its
+$\beta$-normal forms is that of \lean{Ski/Quote.lean} (\lean{tr}, \lean{LSteps},
+\lean{LNormal}). The translation $[\![\cdot]\!]$ is \lean{trSKI}. In
+Theorem~\ref{thm:noski}(1) Lean's hypothesis is that the translations of $r_1$ and $r_2$ reduce
+to two different normal $\lambda$-terms; in~(4), ``without a step'' is
+$\forall u,\ \neg\,\lean{WStep}\ M\ u$, the number of leaves is \lean{skiSize} and $f^n\,x$ is
+\lean{iterSki}. In Section~\ref{sec:small}, ``$F$ occurs in $t$'' is $\neg\,\lean{PureS\_SF}\ t$;
+Theorem~\ref{thm:seven}(2) combines \lean{sf\_le\_6\_SN} for at most six leaves with the
+equivalence \lean{sf\_sz7\_exact\_SN\_dichotomy} for seven; the second sentence of
+Proposition~\ref{prop:eight} is the first half of \lean{min\_f\_essential\_div\_8}, that a term
+with at most seven leaves that is strongly normalizing under the $S$ rule alone has a normal
+form. ``Not strongly normalizing'' is the negation of accessibility; the modules exhibit no
+infinite sequence.
+
+\textbf{The kernel computations.} The census and the other evaluated equations of
+Section~\ref{sec:small} are proved by \texttt{decide +kernel}: Lean's kernel evaluates a
+decidable proposition to \texttt{true}, and no compiled code is trusted. There are $22$ such
+evaluations in the three modules: $11$ in Part~2 of \lean{Ski/SFTreeThresholds.lean} (ten for the census through six
+leaves and one for the block of $B$), $8$ in \lean{Ski/SFAtlas7.lean} (six for the census at
+seven leaves and two for $\Omega$) and $3$ in \lean{Ski/SFExactPhase.lean} (the run of $D$, the
+block of its last term, and the checker for the $S$ rule alone). The lemma
+\lean{HnfS.no\_hnf\_of\_bot}, on which the statements that $W$, $W'$ and $D$ have no normal
+form rest, uses three more, in \lean{Ski/HnfS.lean}, which check the table. The census is over lists that
+the module proves complete; this paper contains no search or enumeration beyond it, except
+that the list of terms with eight leaves is formed once, to evaluate its length.
+
+\textbf{The accounts of proofs.} The accounts of the proof that $W$ and $W'$ have no normal
+form, of the run of $D$ and of the example after Lemma~\ref{lem:head} follow the Lean proofs.
+The accounts of the census and of the checkers rest on the definitions and the statements,
+and their proofs rest on the kernel. No account is given here of the proofs of
+Section~\ref{sec:sf}, beyond the method of Theorem~1$'$ and the remark after
+Theorem~\ref{thm:noski} on what the proof of its part~(4) uses; these rest on the kernel.
+
+\textbf{Outside the modules.}
 \begin{itemize}
-\item \emph{Authorship.} The Google Gemini 4 Neon author, running as a separate session of this
-  research program, wrote all four modules. The Claude Fable author wrote this paper from the
-  statements of the Lean theorems. The Lean commits name only the human committer, so this
-  attribution rests on the sessions' own records.
-\item \emph{Statements.} Every theorem and proposition was written from the hypotheses and
-  conclusion of the Lean theorems named with it, not from their comments. The main differences
-  between the paper's words and Lean's are these. (i) Where the paper says ``there is a term'',
-  Lean has an explicit term (\lean{W\_sf}, \lean{Theta\_sf},
-  \lean{discSKS}, \lean{eqSF}, \lean{quoteSF}, \lean{evalSF}, \lean{diagQuoteSF}, \lean{sizeSF}, \lean{caseSF}, and for Proposition~2$'$(1) \lean{eF2} and \lean{eS2}), which we do not print; $K$, $I$, $B$, $C$ and the quotation are printed as Lean defines them. (ii)
-  Theorem~\ref{thm:eq} is stated in Lean with one conclusion, ``if $M=N$ then $\mathsf t$ else
-  $\mathsf f$''. (iii) The normal terms of Theorem~\ref{thm:sfnorm} are Lean's inductive
-  predicate \lean{SFNorm}, and a compound is Lean's \lean{SFCompound}. (iv) The quotation $\q M$
-  is Lean's \lean{astSF}, defined on all terms.
-\item \emph{A comment that says more than the theorems.} At the first version's commit the Lean comments of the first module described
-  Theorem~\ref{thm:sfquote} as breaking the theorems that no term computes a quotation. That was
-  not a Lean statement, and the comments no longer say it at this commit: see the paragraph on Theorem~\ref{thm:sfquote} in
-  Section~\ref{sec:intro}.
-\item \emph{Proofs.} The author who wrote this paper read no proof in any of the four modules. Reviewing sessions read the proofs in \lean{Ski/SFConfluence.lean} and \lean{Ski/SFBasis.lean} and \lean{Ski/SFNonEmbed.lean} and compared the statements of all four modules with the paper.
-\item \emph{Axioms and gate.} Every theorem and definition of the first module is listed in the
-  repository's \lean{\#audit\_clean} gate ($109$ names), which admits only \lean{propext} and
-  \lean{Quot.sound}. The Claude Fable author built the package at \lean{f6ecd6a}, the commit of the first version, and
-  printed the axioms of seven theorems. \lean{sfNorm\_iff\_normal}, \lean{discSKS\_sep},
-  \lean{quoteSF\_spec}, \lean{evalSF\_spec}, \lean{evalSF\_quoteSF\_roundtrip} and
-  \lean{Theta\_sf\_steps} use no axiom, and \lean{eqSF\_spec} uses \lean{propext} only. A reviewing session printed the axioms of every theorem of the first module cited in this paper: none for all but \lean{eqSF\_spec} and \lean{astSF\_inj}, which use \lean{propext} only.
-\item \emph{The second module.} Theorem~1$'$ and Proposition~5$'$ are in
-  \lean{Ski/SFConfluence.lean} ($41$ theorems and $7$ definitions, all in the gate), added after
-  the first version of this paper; it imports the first module only. ``Convertible'' is Lean's
-  \lean{SFConv}, the reflexive, symmetric and transitive closure of the step relation. In
-  Proposition~5$'$ the terms are Lean's \lean{eqSF}, \lean{quoteSF}, \lean{evalSF} and, for
-  $\delta$, \lean{diagQuoteSF}. The Claude Fable
-  author built the package with it and printed the axioms of the thirteen theorems cited from it: the eight on
-  conversion and the confluence theorem use \lean{propext} only, and \lean{diagQuoteSF\_spec},
-  \lean{evalSF\_diagQuoteSF\_spec}, \lean{selfQuoteSF\_spec} and \lean{evalFP\_sf\_spec} use
-  none. The Lean comments call $\Theta\,\mathit{quote}$ a self-quoting fixed point; the theorem
-  about it is the unfolding printed after Proposition~5$'$, and we claim no more.
-\item \emph{The third module.} Propositions~2$'$ and~3$'$ are in \lean{Ski/SFBasis.lean}
-  ($50$ theorems and $19$ definitions, all in the gate), by the Google Gemini 4 Neon author,
-  added after the second version of this paper; it imports the second module. ``Built by
-  application from copies of $X$'' is Lean's inductive predicate \lean{SFGen X}, and
-  ``generates'' is stated with \lean{SFConv}; part~(1) of Proposition~2$'$ is also stated with
-  reduction. ``Only $S$ occurs'' and ``only $F$ occurs'' are \lean{PureS\_sf} and
-  \lean{PureF\_sf}. The number of leaves is \lean{sfSize}, and $f^n\,x$ is \lean{iterApp}. The
-  terms are \lean{isCompoundSF}, \lean{leftSF}, \lean{rightSF} and \lean{sizeSF}, which has $200$
-  leaves and which we do not print. The Claude Fable author read the statements of this module,
-  not its proofs, built the package with it, and printed the axioms of twenty of its
-  theorems, among them every one cited here: \lean{sf\_unique\_min\_single\_basis} uses
-  \lean{propext} and \lean{Quot.sound}; the three theorems of Proposition~2$'$(3),
-  \lean{sizeSF\_spec} and \lean{sizeSF\_sep\_SKS\_SKK} use \lean{propext} only; the others use no
-  axiom. Evaluated from the Lean terms, not proved: the numbers of leaves and of copies given after Proposition~2$'$, and the $200$ above.
-  The Lean comments give numbers of steps for the reductions of
-  Proposition~2$'$; no theorem states them and we do not repeat them.
-\item \emph{The fourth module.} Proposition~\ref{prop:embed} and Theorem~\ref{thm:noski} are in
-  \lean{Ski/SFNonEmbed.lean} ($20$ theorems and $5$ definitions, all in the gate), by the Google
-  Gemini 4 Neon author, added after the third version of this paper; it imports the third module, \lean{Ski/QuoteTwo.lean} and \lean{Ski/Conv.lean}, and its proofs use the confluence theorems for $S$, $K$, $I$ and for the $\lambda$-calculus proved elsewhere in the repository. The calculus of $S$, $K$,
-  $I$ is lean-ski's \lean{Term} with \lean{WStep}; ``convertible'' there is \lean{Convertible},
-  and the translation to the $\lambda$-calculus with its $\beta$-normal forms is that of
-  \lean{Ski/Quote.lean} (\lean{tr}, \lean{LSteps}, \lean{LNormal}). The translation
-  $[\![\cdot]\!]$ is \lean{trSKI}. In Theorem~\ref{thm:noski}(1) Lean's hypothesis is that the
-  translations of $r_1$ and $r_2$ reduce to two different normal $\lambda$-terms; in~(4),
-  ``without a step'' is $\forall u,\ \neg\,\lean{WStep}\ M\ u$, the number of leaves is
-  \lean{skiSize} and $f^n\,x$ is \lean{iterSki}. The term $\mathit{case}$ is \lean{caseSF}. The
-  Claude Fable author read the statements of this module, not its proofs, built the package at the branch commit \lean{01bf4e2}, whose files are identical to those of \lean{\leancommit},
-  and printed the axioms of thirteen of its theorems, among them every one cited here:
-  the five of Theorem~\ref{thm:noski} use \lean{propext} and \lean{Quot.sound}, \lean{matchSF\_eq}
-  and \lean{matchSF\_ne} use \lean{propext}, and the six of Proposition~\ref{prop:embed} use no
-  axiom. Evaluated, not proved: the $107$ leaves. The Lean comments call
-  Theorem~\ref{thm:noski} a strict non-embeddability of the $SF$-calculus in $SKI$; the theorems
-  are the four statements printed, and we claim no more.
-\item \emph{Not in Lean.} Section~\ref{sec:intro} from its second paragraph on, including everything said of~\citep{jaysfcoq} and~\citep{jaytreecoq}; the remarks after Theorem~1$'$ and Propositions~2$'$, 3$'$ and~5$'$ that are not statements of named theorems, among them that $\Theta\,\mathit{quote}$ is not normal; the remarks after Proposition~\ref{prop:embed} and Theorem~\ref{thm:noski}, among them that $I$ and $S\,K\,K$ are not convertible and that $K$, $K\,I$ is a case of part~(1) (both checked by a reviewing session outside the repository);
-  Section~\ref{sec:open}; the figure, which is drawn by a script from terms printed from Lean and checked only against that printout; and every attribution.
-\item \emph{Literature.} The Claude Fable author read the parts of~\citep{jgw11} listed in
-  Section~\ref{sec:intro}, in the copy from the authors' university repository, which may differ
-  from the journal's; the attributions to its Theorems~2.3, 3.2, 4.2, 4.3 and~4.4 and its Lemma~4.1 are from that
-  reading. The rest was not read. The rules and factorable forms of its Section~4
-  were compared with \lean{SFStep}, \lean{SFAtom} and \lean{SFCompound}: they agree. That no quoting term or
-  unquoter appears there rests on a text search of the whole copy, not on a reading. We did not
-  search systematically for earlier mechanizations of the $SF$-calculus, and we claim no priority; the two we know of are~\citep{jaysfcoq} and the chapter on the $SF$-calculus in~\citep{jaytreecoq}, described in Section~\ref{sec:intro}. Of the first the Claude Fable author read the definitions of terms, compounds, the two reduction relations, normal terms and programs (with \texttt{diamond} and \texttt{multi\_step} of \texttt{SF\_Tactics.v}) and the theorem statements in \texttt{SF\_Terms.v}, \texttt{SF\_reduction.v}, \texttt{SF\_Normal.v}, \texttt{SF\_Closed.v} and \texttt{Equal.v}; the statements named in Section~\ref{sec:intro} from \texttt{Star.v}, \texttt{Extensions.v}, \texttt{SF\_arithmetic.v} and \texttt{Substituting.v}, with the definitions they use; and the names of the theorems in its other files. Two reviewing sessions read the same files more fully, and found the terms for size, for pattern matching, for the right projection and for bracket abstraction that the first draft of this account had missed. All this is of the repository's seventeen Coq files as it stood at its last change of 2017-03-31; two of them import modules that the repository does not contain. The only proofs read were those leading to \texttt{diamond\_sf\_seqred}, by a reviewing session; nothing was compiled. That the size term counts leaves is our reading of its definition, not a lemma there: by that definition it gives $K$ at an atom, and we did not work out its value on larger terms or compare it with his numerals. The same account lists repositories named \texttt{lambdaSF}, \texttt{Intensional-computation} (which holds a later copy of an $SF$ development), \texttt{Tree-calculus} and \texttt{typed-lambdaFactor}; we read only their file names, among which are \texttt{Self\_Interpretation.v} and \texttt{Unstar.v}. Two web searches for a one-term generator of the $SF$-calculus, of which we read only the result summaries, found none; they report that a later paper of Jay on a calculus with $\lambda$, $S$ and $F$ states that its theorems were verified in Coq, and that Jay's later tree calculus has a single operator and a Coq library. By those summaries these are different calculi; we have not read that paper, and of the work on tree calculus only the Coq statements named in Section~\ref{sec:intro}. Of~\citep{jaytreecoq} the Claude Fable author read the statements named in Section~\ref{sec:intro} and the definitions they use; a reviewing session read all statements and definitions of its files on the $SF$-calculus and on $S$ and $K$, and searched the other seven. Nothing was compiled. Its repository is not the one named \texttt{Tree-calculus} in the list above, which is older.
+\item \emph{Lean proofs outside the modules.} In \texttt{SFSmallTerms.lean}: that $W\neq W'$,
+and that the embedding sends $W$, $W'$, $A$ and $B$ to the terms of \lean{Ski/SmallestDivergent.lean}
+(no axiom); that for a term with at most seven leaves strong normalization under the $S$ rule
+alone is strong normalization (\texttt{propext}, \texttt{Quot.sound}); the ten terms of the run of $D$ (\texttt{propext}) and the rule used at each of its
+nine steps (no axiom); that the sixth term has no step of the $S$ rule (\texttt{propext},
+\texttt{Quot.sound}); that
+the image of the last term reduces to no term $S$, $S\,a$, $S\,a\,b$ (\texttt{propext},
+\texttt{Quot.sound}); that $F\,W$ has eight leaves and contains $F$ (no axiom), has no normal
+form and is not strongly normalizing under the $S$ rule alone (\texttt{propext},
+\texttt{Quot.sound}); that the Lean term \lean{omegaSF22} is $(S\,I\,I)(S\,I\,I)$ with
+$I=S\,K\,K$ and $K=F\,F$ (no axiom); the example $K\,M\,S\,M$ after Lemma~\ref{lem:head}
+(\texttt{propext}, \texttt{Quot.sound} for the strong normalization of $M$, no axiom for the
+rest); and that $K\,S\,W$ has ten leaves and a normal form (no axiom) and is not strongly
+normalizing (\texttt{propext}, \texttt{Quot.sound}). In \texttt{SFRemarks.lean}: that every
+quotation $\q M$ reduces to a normal term, of the form $S\,(K\,K)\,K$, $K\,K$ or
+$K\,(K\,(S\,(S\,I\,(K\,q))\,(K\,r)))$, and that $\mathit{eval}$ applied to that normal term is
+convertible to $M$ (no axiom); that
+$\Theta\,\mathit{quote}$ is not normal (no axiom); that $I$ and $S\,K\,K$ are not convertible
+over $S$, $K$, $I$, and $S\,K\,S$ and $S\,K\,K$ are not (\texttt{propext}), and that $I$ and
+$S\,K\,K$ have the same translation (no axiom); and that the answers $K$ and $K\,I$ are a case
+of Theorem~\ref{thm:noski}(1) (\texttt{propext}, \texttt{Quot.sound}).
+\item \emph{Evaluated in Lean}, in the same two files: the lengths of the lists
+\lean{enumSF}~$n$ for $n\le8$ and their sums $3238$ and $20134$; the leaves of the ten terms of
+the run of $D$, of $A$, $B$ and $\Omega$; the leaves $16$ and $66$ of the terms of
+Proposition~2$'$(1), $200$ of \lean{sizeSF}, $107$ of \lean{caseSF}, and $161$ and $395$ of the
+two terms of Figure~\ref{fig:spiral}.
+\item \emph{By hand}: every attribution; Section~\ref{sec:intro}; the remarks on what the
+statements do not imply, and the other remarks after the statements of Section~\ref{sec:sf}
+that name no Lean theorem and carry no label; that $F\,\Omega\,F\,F$ has no normal form; that the seven
+expanded rules are left-linear and do not overlap; the number $132$, taken from~\citep{s18};
+Section~\ref{sec:open}; and the figures. Figure~\ref{fig:spiral} is drawn by a script from
+terms printed from Lean and checked against that printout.
 \end{itemize}
+
+\textbf{Jay and Given-Wilson's paper.} We read~\citep{jgw11} whole, in the copy from the
+authors' university repository, which may differ from the journal's; page numbers are those of
+that copy. The attributions to its Theorems~2.3, 3.2, 4.2, 4.3 and~4.4, its Lemmas~3.1, 4.1
+and~8.1 and its Sections~5 and~6 are from that reading, and each quotation and page number
+printed here is checked against that text, on pp.~2, 7, 8, 10, 12, 13 and~16. The rules and
+factorable forms of its Section~4 were compared with \lean{SFStep}, \lean{SFAtom} and
+\lean{SFCompound}: they agree. We also searched the text by keyword: basis, single, size,
+normalis-, terminat-, strongly, diverg-, infinite, loop, smallest, minimal, duplicat-, head,
+leftmost. Its statements about normalization are mainly in Section~3 (pp.~7--8), Section~5,
+Section~6 (pp.~12--13) and the proof of Lemma~8.1, where a calculus with $S$ as its only
+operator and the added rule $S\to S$ has no normal forms.
+
+\textbf{Jay's Coq developments and book.} Of~\citep{jaysfcoq} we read the definitions of terms,
+compounds, the two reduction relations, normal terms and programs (with \texttt{diamond},
+\texttt{multi\_step} and \texttt{rank} of \texttt{SF\_Tactics.v}, and \texttt{status} of
+\texttt{SF\_Normal.v}) and the theorem
+statements in \texttt{SF\_Terms.v}, \texttt{SF\_reduction.v}, \texttt{SF\_Normal.v},
+\texttt{SF\_Closed.v} and \texttt{Equal.v}; the whole of \texttt{SF\_Eval.v}; the statements named in Section~\ref{sec:intro} from
+\texttt{Star.v}, \texttt{Extensions.v}, \texttt{SF\_arithmetic.v} and \texttt{Substituting.v},
+with the definitions they use; and the names of the theorems in its other files. This is of
+the repository's seventeen Coq files as it stood at its last change of 2017-03-31; two of them
+import modules that the repository does not contain. The only proofs read, apart from those in \texttt{SF\_Eval.v}, are those leading to
+\texttt{diamond\_sf\_seqred}. That its term \texttt{size} counts leaves is our reading of its
+definition, not a lemma there: by that definition it gives $K$ at an atom, and we did not work
+out its value on larger terms or compare it with his numerals. Of~\citep{jaytreecoq} we read
+all statements and definitions of its files on the $SF$-calculus and on $S$ and $K$, and the
+names of the statements in the other seven; its repository is not the older one named
+\texttt{Tree-calculus} below. Of the book~\citep{jaybook} we read Chapter~10 (pp.~113--121)
+and pp.~68, 81, 87, 96, 97, 99, 125, 129, 131, 135, 143 and 147--148, and located every occurrence of
+``SF-calculus'' in its text; each quotation and page number printed here is checked against
+that text.
+
+We searched the seventeen files of~\citep{jaysfcoq} by keyword: quote, unquote, interpret,
+normalis-, strongly, terminat-, diverg-, infinite, halt, loop, leftmost, standard, head,
+smallest, shortest, minimal, duplicat-, eras-, omega, size and rank. Only the last three occur, apart from the arithmetic tactic of that name:
+\texttt{omega} in the fixed-point lemma \texttt{omega\_omega} of \texttt{Star.v}, where it
+names the auxiliary term of the fixed-point combinator and not $S\,I\,I$; \texttt{size} as the
+term of that name; and \texttt{rank} as the measures \texttt{rank} and
+\texttt{numerical\_rank}. The same keywords, apart from the last three, occur in the file
+of~\citep{jaytreecoq} on the $SF$-calculus once, in a comment on a tactic, and in its file on
+$S$ and $K$ in the definitions of normalisable terms; the other seven files are about tree
+calculus and a calculus with abstraction. We compiled nothing of his and checked none of his
+proofs.
+
+\textbf{``Did not find''.} Where this paper says that we did not find something, it means by
+the reading and the searches just described, and no more. We did not search systematically for
+earlier mechanizations of the $SF$-calculus, and we claim no priority; the two we know of
+are~\citep{jaysfcoq} and the chapter on the $SF$-calculus in~\citep{jaytreecoq}. The same
+account that holds~\citep{jaysfcoq} lists repositories named \texttt{lambdaSF},
+\texttt{Intensional-computation} (which holds a later copy of an $SF$ development),
+\texttt{Tree-calculus} and \texttt{typed-lambdaFactor}; we read only their file names, among
+which are \texttt{Self\_Interpretation.v} and \texttt{Unstar.v}. Two web searches for a
+one-term generator of the $SF$-calculus, of which we read only the result summaries, found
+none. We did not consult for this paper the papers of Jay and Palsberg~\citep{jaypalsberg} and of Jay~\citep{jaylsf,jay2017}; they are cited as the book and~\citep{davis-si} describe them.
+
+\textbf{Facts stated without a reference.} Four: that a term in $S$ alone with a normal form is
+strongly normalizing, because the $S$ rule erases nothing; the fact about orthogonal rewriting
+after Lemma~\ref{lem:head}; that $(S\,I\,I)(S\,I\,I)$ reduces to itself in the calculus of $S$
+and $K$; and that accessibility for the converse of the step relation is the usual constructive
+form of strong normalization. We state them from general knowledge and looked up no source.
+The credit to Dubou\'e and Baron is given as~\citep{s18} gives it; we did not
+consult~\citep{dots} at p.~76, or the works it cites, for this paper.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

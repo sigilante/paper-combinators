@@ -1,0 +1,35 @@
+%% Figure fig:equiv: (a), (b) the two simulations as commuting squares; (c) the two models, the two encodings and the
+%% two recodings, after Figure A.3 of Jay's book (p.148), which is drawn there for the SF-calculus and the lambda-calculus.
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,
+  tx/.style={font=\small,inner sep=3pt},
+  lb/.style={font=\footnotesize,inner sep=2pt,align=center},
+  md/.style={circle,draw,minimum size=1.4cm,inner sep=1pt,font=\small,align=center},
+  ar/.style={->,>=stealth,shorten >=1pt,shorten <=1pt}]
+\begin{scope}
+\node[lb,anchor=west] at (-1.9,0.75) {(a) numbers into programs};
+\node[tx] (a) at (0,0) {$(x_0,\dots,x_k)$}; \node[tx] (b) at (3.6,0) {$v$};
+\node[tx] (c) at (0,-1.4) {$\nm{x_0},\dots,\nm{x_k}$}; \node[tx] (d) at (3.6,-1.4) {$\nm{v}$};
+\draw[ar] (a)--node[lb,above]{$f$, $\mu$-recursive}(b);
+\draw[ar] (c)--node[lb,below]{a program $p$}(d);
+\draw[ar] (a)--node[lb,left]{$n\mapsto\nm{n}$}(c); \draw[ar] (b)--(d);
+\end{scope}
+\begin{scope}[xshift=6.35cm]
+\node[lb,anchor=west] at (-1.2,0.75) {(b) trees into numbers};
+\node[tx] (a) at (0,0) {$t_1,\dots,t_k$}; \node[tx] (b) at (3.8,0) {$M$};
+\node[tx] (c) at (0,-1.4) {$(\#t_1,\dots,\#t_k)$}; \node[tx] (d) at (3.8,-1.4) {$\#M$};
+\draw[ar] (a)--node[lb,above]{a tree $p$}(b);
+\draw[ar] (c)--node[lb,below]{$f$, $\mu$-recursive}(d);
+\draw[ar] (a)--node[lb,left]{$\#$}(c); \draw[ar] (b)--(d);
+\end{scope}
+\begin{scope}[yshift=-3.3cm,xshift=2.3cm]
+\node[lb,anchor=west] at (-4.2,0.75) {(c) the recodings};
+\node[md] (P) at (0,0) {programs};
+\node[md] (N) at (5.0,0) {$\mathbb{N}$};
+\draw[ar] (N) to[bend right=22] node[lb,above] {$n\mapsto\nm{n}$} (P);
+\draw[ar] (P) to[bend right=22] node[lb,below] {$p\mapsto\#p$} (N);
+\draw[ar] (P) to[out=215,in=145,looseness=5] (P);
+\draw[ar] (N) to[out=35,in=-35,looseness=5] (N);
+\node[lb] at (-0.9,-1.15) {$p\mapsto\nm{\#p}$, by a program};
+\node[lb] at (5.9,-1.15) {$n\mapsto\#\nm{n}=2^{n}-1$, $\mu$-recursive};
+\end{scope}
+\end{tikzpicture}

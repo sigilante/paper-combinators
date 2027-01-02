@@ -53,6 +53,26 @@ theorem uniq4 {u : TreeTerm} (h : TreeStep c4 u) : u = omega19 := by
   unfold c4 omega19Arg omega19Head K_t sfCoreA at h
   repeat' (first | rfl | cases h | (rename_i h; cases h))
 
+/-- every reduct of A X is one of the five trees -/
+theorem reducts {u : TreeTerm} (h : TreeSteps omega19 u) :
+    u = omega19 ∨ u = c1 ∨ u = c2 ∨ u = c3 ∨ u = c4 := by
+  have key : ∀ {t u : TreeTerm}, TreeSteps t u →
+      (t = omega19 ∨ t = c1 ∨ t = c2 ∨ t = c3 ∨ t = c4) →
+      (u = omega19 ∨ u = c1 ∨ u = c2 ∨ u = c3 ∨ u = c4) := by
+    intro t u h
+    induction h with
+    | refl => exact id
+    | step s _ ih =>
+      intro ht
+      apply ih
+      rcases ht with rfl | rfl | rfl | rfl | rfl
+      · exact .inr (.inl (uniq0 s))
+      · exact .inr (.inr (.inl (uniq1 s)))
+      · exact .inr (.inr (.inr (.inl (uniq2 s))))
+      · exact .inr (.inr (.inr (.inr (uniq3 s))))
+      · exact .inl (uniq4 s)
+  exact key h (.inl rfl)
+
 /-! ## A X is strongly normalizing without the kernel rule and without the fork rule -/
 theorem sfTree {t u : TreeTerm} (h : StepSF t u) : TreeStep t u := by
   induction h with
@@ -230,6 +250,7 @@ open T2SelfApply
 #print axioms uniq2
 #print axioms uniq3
 #print axioms uniq4
+#print axioms reducts
 #print axioms AX_SF_SN
 #print axioms AX_LS_SN
 #print axioms selfP_le_11

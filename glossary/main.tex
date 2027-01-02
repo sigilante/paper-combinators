@@ -5099,7 +5099,7 @@ Coq files, the question of least sizes or a statement that relates size to norma
 \par\smallskip\noindent
 Least sizes of trees with a given law (T2, the unnumbered remark of \S8). A tree has a law if the
 law holds for all trees as arguments, up to conversion. For each of four laws no tree with fewer
-nodes has the law than Jay's tree; for the first three, his tree is the only tree of its size
+nodes than Jay's tree has the law; for the first three, his tree is the only tree of its size
 that has it, and for the fourth this is not proved:
 \par\smallskip
 {\centering\begin{tabular}{@{}lll@{}}
@@ -5158,8 +5158,8 @@ lengths are evaluated in Lean, not theorems. \see{g:t-forms}, \see{g:t-calculus}
 \end{entry}
 
 \begin{entry}{g:t-omega}{$\omega\,\omega$}{2027-01-01}
-\src{T1, \S1 and \S4.3; T2, \S1 and \S7.1}
-\lean{\texttt{omega24}, \texttt{TreeAtlas2.omega24\_pure\_cycle}, \texttt{TreeAtlas2.omega24\_not\_SN}, \texttt{TreeAtlas2.omega24\_not\_WN}, \texttt{TreeAtlas2.omega24\_treedev3}}
+\src{T1, \S1 and \S4.3; T2, \S1, \S4.2 and \S7.1}
+\lean{\texttt{omega24}, \texttt{TreeAtlas2.omega24\_pure\_cycle}, \texttt{TreeAtlas2.omega24\_not\_SN}, \texttt{TreeAtlas2.omega24\_not\_WN}, \texttt{TreeAtlas2.omega24\_treedev3}, \texttt{TreeMinSizes2.omega19\_cycle\_steps}, \texttt{TreeMinSizes2.omega19\_not\_WN}}
 Jay's tree without a normal form \citep[pp.~44, 86]{jaybook}: $\omega=\triangle(\triangle I)I$ with
 $I=\triangle(\triangle\triangle)(\triangle\triangle)$, and
 $\omega\,\omega\to I\,\omega\,(I\,\omega)\red\omega\,\omega$. On p.~44 he writes it

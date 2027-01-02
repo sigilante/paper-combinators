@@ -4952,7 +4952,8 @@ $T_d\to T_c=\mathbf 2\,\mathbf 2\,\mathbf 4$; of these only $T_d\to T_c$ is a th
 $T_a$, $T_b$, $T_c$ are pairwise not convertible and $T_d\simeq T_c$, so the four form three
 conversion classes $\{T_a\}$, $\{T_b\}$, $\{T_c,T_d\}$; the theorem states the four facts, and the
 count of classes uses a Lean proof outside the modules. Each of the four is strongly normalizing
-in each calculus with one rule removed. T2 does not prove that none of the four reduces to itself.
+in each calculus with one rule removed. None of the four reduces to itself in one or more steps, and so no
+tree with at most eleven nodes does (a Lean proof outside the modules).
 That some tree has no normal form is Jay's result. \see{g:t-chain}, \see{g:t-head-cycle},
 \see{g:t-least}, \see{g:t-omega}
 \end{entry}
@@ -5162,7 +5163,10 @@ $\omega\,\omega\to I\,\omega\,(I\,\omega)\red\omega\,\omega$. On p.~44 he writes
 $(D\,I\,I)(D\,I\,I)$, where the letter $\omega$ names another tree, and it is his $\textit{self\_apply}\;\textit{self\_apply}$. His Coq lemmas
 \texttt{omega\_omega\_has\_no\_value} and \texttt{omega\_omega\_doesn't\_halt} prove that it has no
 value and that no reduct of it is a leaf, stem or fork. It has $24$ nodes and $\omega$ has $12$, by
-the papers' count, evaluated in Lean; Jay makes no claim about its size. The Lean theorems named
+the papers' count, evaluated in Lean; Jay makes no claim about its size. No tree with at most
+$11$ nodes reduces to itself in one or more steps (a Lean proof outside the modules); sizes $12$
+to $23$ are open. Jay names a second term that returns to itself, $Y_2\{I\}x$
+\citep[p.~47]{jaybook}. The Lean theorems named
 here, except \texttt{omega24\_treedev3}, restate his facts and the papers claim none of these; T2
 did not find in his sources the statement of that one,
 $\mathsf{dev}^{3}(\omega\,\omega)=\omega\,\omega$. By Lean proofs outside the
@@ -5208,7 +5212,10 @@ book. With $A=\triangle\,\mathbf 2\,\mathbf 2$, $B=\triangle A$ and $C=\triangle
 the tree $s=\triangle\,B\,\triangle\,C$ has $22$ nodes and $s\red\triangle\,C\,s$ by five leftmost,
 outermost kernel-free steps. The 16th kernel-free development of the 12-node tree
 $\triangle\,\mathbf 4\,\mathbf 2\,\mathbf 2$ contains $s$, so that tree is not strongly normalizing
-there. Whether $22$ is the least size of such an $s$ is open. \see{g:t-least},
+there. The tree $A\,C$, with $19$ nodes, reduces to $s$ in four kernel-free steps and to
+$\triangle\,C\,(A\,C)$ in five (a Lean proof outside the modules); so the least size of a tree
+$t$ that reduces in one or more kernel-free steps to some $c\,t$ is between $12$ and $19$.
+\see{g:t-least},
 \see{g:t-subsystems}, \see{g:t-dev}
 \end{entry}
 

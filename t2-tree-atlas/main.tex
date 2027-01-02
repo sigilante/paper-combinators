@@ -139,7 +139,7 @@ Section~\ref{sec:remarks} and one paragraph of Section~\ref{sec:weak} cite four 
 where it occurs (labels in Section~\ref{sec:verif}). Sections~\ref{sec:sn}
 and~\ref{sec:eleven} treat the full calculus through eleven nodes, Section~\ref{sec:conv}
 conversion among the four trees without a normal form, Section~\ref{sec:weak} the 14-node
-tree, and Section~\ref{sec:rules} the calculi with one rule removed;
+tree and Jay's Theorem~35, and Section~\ref{sec:rules} the calculi with one rule removed;
 Section~\ref{sec:remarks} adds remarks on generators, on the least size of an
 identity, and on the least sizes of trees with a few other laws. The least sizes for
 normalization are these.
@@ -655,16 +655,23 @@ and $x$ has a normal form or $hx$ reduces to $K I$ and $x$ does not have a norma
 \citep[p.~86]{jaybook} (Coq \lean{halting\_problem\_insoluble}). The lean-ski library has this
 theorem of his, by a diagonal argument like his and with conversion in place of reduction:
 no tree $h$ has $h\,x\conv K$ for every tree $x$ with a normal form and $h\,x\conv K\,I$ for
-every tree $x$ without one (\lean{tree\_wn\_undecidable}; the statement is as printed here,
-about trees that decide, whatever the name suggests). It has two variants that we did not find
-in his book or Coq files. No tree does this when it is applied to a quotation of $x$ in place
-of $x$ (\lean{tree\_wn\_no\_internal\_decider\_on\_codes}); the quotation is lean-ski's, which
-sends $\N$ to $\N\N$ and $M\,N$ to the fork of the quotations, where Jay's sends $\N$ to $\N$
-\citep[p.~68]{jaybook}, and this variant implies the theorem, because a tree takes the
-quotation of any $x$ back to $x$ (\lean{tree\_live\_to\_code\_decider}). And no tree $h$ has
+every tree $x$ without one (\lean{tree\_wn\_undecidable}). Since $K$ and $K\,I$ are programs, $h\,x\conv K$ holds
+exactly when $h\,x\red K$, and likewise for $K\,I$. This is a statement about trees; nothing
+is proved here about algorithms. Two variants of it we did not find stated in his book or Coq
+files, though both are close to what is there. No tree does this when it is applied to a
+quotation of $x$ in place of $x$ (\lean{tree\_wn\_no\_internal\_decider\_on\_codes}). The proof
+is the same diagonal argument on quotations, and needs besides it only a tree that takes each
+program to its quotation. Jay has one, his \textit{quote} \citep[p.~68]{jaybook} (Coq
+\lean{quote\_red}), and his quotations are programs
+(\lean{meta\_quote\_of\_combination\_is\_program}), so the argument works for his quotation
+too (a Lean proof outside the modules, for any tree with the property of his \textit{quote}).
+The quotation here is lean-ski's, which sends $\N$ to $\N\N$ and $M\,N$ to the fork of the
+quotations, where Jay's sends $\N$ to $\N$ \citep[p.~68]{jaybook}; this variant implies the
+theorem, because a tree takes the quotation of any $x$ back to $x$
+(\lean{tree\_live\_to\_code\_decider}). And no tree $h$ has
 $h\,x\conv K$ for every strongly normalizing $x$ and $h\,x\conv K\,I$ for every $x$ without a
-normal form (\lean{tree\_no\_internal\_sn\_vs\_not\_wn\_separator}); this follows from the
-theorem in two lines, since a tree with a normal form is convertible to a program, and a
+normal form (\lean{tree\_no\_internal\_sn\_vs\_not\_wn\_separator}); this follows at once
+from the theorem, since a tree with a normal form is convertible to a program, and a
 program is strongly normalizing.
 
 \section{One rule removed}\label{sec:rules}
@@ -1120,7 +1127,8 @@ Lemma~\ref{lem:perp}), \texttt{T2Conversion} (the remark after Theorem~\ref{thm:
 \texttt{T2KernelFreeIrreducible} (Remark~\ref{rem:sfirr}), \texttt{T2ForkFree} and
 \texttt{T2Chains555} (the fork-free calculus), \texttt{T2Theorem38} (Remark~\ref{rem:lsfull},
 the stems), \texttt{T2LeastSizes} (the last remark of Section~\ref{sec:remarks}: the laws on
-programs only, and the trees of 12, 22, 28 and 28 nodes). They import the modules at the
+programs only, and the trees of 12, 22, 28 and 28 nodes), \texttt{T2JayQuotation} (the
+quotation variant of Section~\ref{sec:weak} for Jay's quotation). They import the modules at the
 cited commit and are not part of lean-ski. None uses an
 axiom beyond \texttt{propext} and \texttt{Quot.sound}, and Remark~\ref{rem:lsfull} has one
 hypothesis, Jay's Theorem~38. They cover every statement so marked in the text, and the chain
@@ -1135,7 +1143,8 @@ Lean proofs; the accounts of the censuses and of the kernel-free checker rest on
 definitions and the statements, and their proofs rest on the kernel); the rules used in the
 five steps from $s$; Remark~\ref{rem:convplus}(iii); the inferences after
 Proposition~\ref{prop:four}; the comparison of the Lean statements of Section~\ref{sec:weak}
-with Jay's Theorem~35 and with his quotation; in Section~\ref{sec:remarks}, the accounts of the censuses and
+with Jay's Theorem~35 and with his quotation, and that conversion to a program is reduction
+to it, by confluence; in Section~\ref{sec:remarks}, the accounts of the censuses and
 what is said of combinators in Jay's sense, the three expansions of star abstractions, and
 the example $I\,t$. No search or enumeration is used beyond the
 censuses of the modules.

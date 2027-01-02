@@ -773,8 +773,7 @@ nothing can be duplicated, $S$ is not representable'' \citep[Lemma~8.1, p.~16]{j
 \begin{remark}[no term decides having a normal form]\label{rem:nodecider}
 No term $h$ of the $SF$-calculus has $h\,t$ convertible to $\mathsf t$ for every term $t$ with a
 normal form and to $\mathsf f$ for every term $t$ without one
-(\lean{TreeComputability.sf\_wn\_undecidable}; the statement is as printed here, about terms
-that decide, whatever the name suggests). Nor does any term do this when it is given the
+(\lean{TreeComputability.sf\_wn\_undecidable}). Nor does any term do this when it is given the
 quotation $\q t$ in place of $t$
 (\lean{IntensionalCodeDiagonal.sf\_wn\_no\_internal\_decider\_on\_codes}). The second statement
 implies the first, since $\mathit{eval}\,\q t\red t$ (\lean{sf\_live\_to\_code\_decider}); its
@@ -788,8 +787,8 @@ normalizing. The argument is a diagonal one and is not ours. It is that of Jay's
 for tree calculus, that there is no halting function \citep[p.~86]{jaybook}, and of the
 ``paradoxical combinator'' that ends Jay and Given-Wilson's proof of their Theorem~5.1
 \citep[p.~11]{jgw11}, where it is applied, in the calculus which that theorem supposes, to a
-term that ``decides whether its argument has a normal form''. We did not find the statement
-for the $SF$-calculus in those sources. These are statements about terms of the calculus;
+term that ``decides whether its argument has a normal form''. We did not find these three statements
+for the $SF$-calculus in~\citep{jaybook}, \citep{jgw11} or~\citep{jaysfcoq}. These are statements about terms of the calculus;
 nothing is proved here about algorithms.
 \end{remark}
 

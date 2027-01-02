@@ -1,10 +1,11 @@
 %% T2: second paper of the T-series (tree calculus).
-%% Source: lean-ski 840b9ab: Ski/TreeAtlas.lean (88 theorems, 28 definitions), Ski/TreeAtlas2.lean (87, 22) and
+%% Source: lean-ski 4a2b9a9: Ski/TreeAtlas.lean (88 theorems, 28 definitions), Ski/TreeAtlas2.lean (87, 22) and
 %%   Part 1 of Ski/SFTreeThresholds.lean (38, 19), on Ski/TreeDynamics.lean and Ski/TreeCalc.lean.
 %%   For Section sec:remarks also Part 2 of Ski/TreeMinSizes.lean (42, 10) and Parts 3-4 of Ski/SFExactPhase.lean (10, 3).
-%%   For Section sec:weak also four named theorems of Ski/TreeComputability.lean and Ski/IntensionalCodeDiagonal.lean.
+%%   For Section sec:weak also five named theorems of Ski/TreeComputability.lean and Ski/IntensionalCodeDiagonal.lean.
 %%   Part 2 of SFTreeThresholds (the SF-calculus), Part 1 of TreeMinSizes, Parts 1-2 of SFExactPhase and the rest of
-%%   TreeComputability and IntensionalCodeDiagonal are NOT reported here.
+%%   TreeComputability and IntensionalCodeDiagonal are NOT reported here.  Of Ski/TreeRepresentability.lean only the six
+%%   theorems named in the map are cited.
 %% PAPER -> LEAN.  Written from the theorem statements (binders), never from the docstrings.
 %%   thm:table ........ SFTreeThresholds.tree_three_rule_phase_table
 %%   lem:perp ......... TreeAtlas.treeSN_headCtx_leaf, treeSN_headCtx_stem, treeSN_headCtx_fork  (headCtx_plug_step_inv)
@@ -23,6 +24,9 @@
 %%   Section sec:weak, "No tree decides which" (Jay's Theorem 35 and two variants)
 %%                      TreeComputability.tree_wn_undecidable (HIS theorem), IntensionalCodeDiagonal.tree_wn_no_internal_decider_on_codes,
 %%                      tree_live_to_code_decider, tree_no_internal_sn_vs_not_wn_separator
+%%   Section sec:weak, "Numerical functions" (the Scott-Curry theorem for trees; classical, cited from Barendregt)
+%%                      TreeRepresentability.tree_scott_curry_murec, tree_wn_murec_undecidable, tree_conv_murec_undecidable,
+%%                      encTree_inj, astToNatT_spec, compileMu_sound; IntensionalCodeDiagonal.tree_no_internal_decider_on_codes
 %%   rem:gen .......... TreeAtlas.delta3_is_basis, delta2_not_basis, min_nonatom_gen_size_3,
 %%                      SFExactPhase.tree_sz3_all_basis  (delta3_r_expr_eval)
 %%   rem:id ........... TreeAtlas2.no_identity_le_4, min_identity_size_5, SFExactPhase.tree_sz5_identity_unique
@@ -47,7 +51,7 @@
 \usetikzlibrary{patterns,decorations.pathreplacing}
 
 %% The lean-ski commit this paper rests on.
-\newcommand{\leancommit}{840b9ab}
+\newcommand{\leancommit}{4a2b9a9}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -135,11 +139,11 @@ Figure~\ref{fig:thresholds} and Theorem~\ref{thm:table} collect the least sizes 
 
 \textbf{Results.} The numbered statements are theorems of three modules of the lean-ski
 library~\citep{leanski}, in Lean~4~\citep{lean4}, and the remarks of
-Section~\ref{sec:remarks} and one paragraph of Section~\ref{sec:weak} cite four more; what lies outside the modules is marked
+Section~\ref{sec:remarks} and two paragraphs of Section~\ref{sec:weak} cite five more; what lies outside the modules is marked
 where it occurs (labels in Section~\ref{sec:verif}). Sections~\ref{sec:sn}
 and~\ref{sec:eleven} treat the full calculus through eleven nodes, Section~\ref{sec:conv}
 conversion among the four trees without a normal form, Section~\ref{sec:weak} the 14-node
-tree and Jay's Theorem~35, and Section~\ref{sec:rules} the calculi with one rule removed;
+tree, Jay's Theorem~35 and its form for numerical functions, and Section~\ref{sec:rules} the calculi with one rule removed;
 Section~\ref{sec:remarks} adds remarks on generators, on the least size of an
 identity, and on the least sizes of trees with a few other laws. The least sizes for
 normalization are these.
@@ -241,7 +245,9 @@ $\omega\,\omega\to I\omega(I\omega)\red\omega\,\omega$ uses stem and kernel step
 \citep[p.~98]{jaybook}) gives more, since its images use no fork step~\citep{t1}.
 
 \emph{Notation and small facts.} The chains $\N^{k}\N$ as natural numbers
-\citep[p.~27]{jaybook}; the numerals $K^{n}\N$ \citep[p.~34]{jaybook}; $I=\N(\N\N)(\N\N)$ with
+\citep[p.~27]{jaybook}; the numerals $K^{n}\N$ \citep[p.~34]{jaybook}; that the
+$\mu$-recursive functions are definable in tree calculus \citep[p.~48]{jaybook}, and that it
+supports an invertible numbering of programs \citep[p.~125]{jaybook}; $I=\N(\N\N)(\N\N)$ with
 $I x=x$ \citep[p.~29]{jaybook}; the trees $K\,I$, $d\{I\}$, $S$ and $\textit{swap}\{f\}$ of
 Section~\ref{sec:remarks}, with their equations, the size of $K\,I$ and star abstraction
 \citep[pp.~29, 30, 32, 40, 42, 43, 47]{jaybook}; the remark that $\N\N\N\N$ and $\N\N\N(\N\N)$ ``both reduce to
@@ -257,15 +263,16 @@ eleven nodes without a normal form; a proof that two trees without normal forms 
 convertible; the calculus with the kernel rule or the fork rule removed (the nearest passages,
 on pp.~27, 93 and 114, are quoted in~\citep{t1}), or a size for either; a statement that a tree is the
 least, or the only one of its size, with a given law, or a lower bound on the size of such a
-tree; a statement on which compound trees generate all trees.
+tree; a statement on which compound trees generate all trees; a Scott--Curry statement for
+trees, or a statement that their convertibility is undecidable.
 
 \textbf{What we do not claim.} The lemmas behind Theorem~\ref{thm:sn10} are instances of a
 standard fact of rewriting, and the head positions are Jay's. One module re-proves facts about
 Jay's $\omega\,\omega$; they are his, as said above. We prove no bound on the length
 of a reduction. The module \lean{Ski/SFTreeThresholds.lean} has a second part, on the
 $SF$-calculus, which this paper does not report; nor does it report the other parts of the
-two modules cited in Section~\ref{sec:remarks}, or more of the two cited in
-Section~\ref{sec:weak} than the four theorems named there.
+two modules cited in Section~\ref{sec:remarks}, or more of the three cited in
+Section~\ref{sec:weak} than the theorems named there.
 
 \section{The calculus}\label{sec:calc}
 
@@ -656,8 +663,9 @@ and $x$ has a normal form or $hx$ reduces to $K I$ and $x$ does not have a norma
 theorem of his, by a diagonal argument like his and with conversion in place of reduction:
 no tree $h$ has $h\,x\conv K$ for every tree $x$ with a normal form and $h\,x\conv K\,I$ for
 every tree $x$ without one (\lean{tree\_wn\_undecidable}). Since $K$ and $K\,I$ are programs, $h\,x\conv K$ holds
-exactly when $h\,x\red K$, and likewise for $K\,I$. This is a statement about trees; nothing
-is proved here about algorithms. Two variants of it we did not find stated in his book or Coq
+exactly when $h\,x\red K$, and likewise for $K\,I$. This is a statement about what
+trees decide, not about algorithms; the next paragraph turns to numerical functions. Two
+variants of the theorem we did not find stated in his book or Coq
 files, though both are close to what is there. No tree does this when it is applied to a
 quotation of $x$ in place of $x$ (\lean{tree\_wn\_no\_internal\_decider\_on\_codes}). The proof
 is the same diagonal argument on quotations, and needs besides it only a tree that takes each
@@ -673,6 +681,36 @@ $h\,x\conv K$ for every strongly normalizing $x$ and $h\,x\conv K\,I$ for every 
 normal form (\lean{tree\_no\_internal\_sn\_vs\_not\_wn\_separator}); this follows at once
 from the theorem, since a tree with a normal form is convertible to a program, and a
 program is strongly normalizing.
+
+\textbf{Numerical functions.} For numerical functions the corresponding statement is the
+Scott--Curry theorem, in the form that no nontrivial set closed under conversion is
+recursive~\citep{barendregt}; lean-ski has it for trees. The module
+\lean{Ski/TreeRepresentability.lean} defines the $\mu$-recursive functions on lists of numbers
+by the usual clauses (\lean{MuRec}, \lean{MuEval}; the definition is its own, arities are not
+recorded, and the comparison with the usual one is by hand). Let $\#\N=0$ and
+$\#(M\,N)=2^{\#M}(2\,\#N+1)$; different trees have different numbers (\lean{encTree\_inj}).
+Let $P$ be a property of trees that is closed under conversion, holds of some tree and fails
+of another. Then no such function has the value $1$ at $\#t$ for every tree $t$ with $P$ and
+the value $0$ at $\#t$ for every tree $t$ without it (\lean{tree\_scott\_curry\_murec}); so
+for having a normal form (\lean{tree\_wn\_murec\_undecidable}) and, for each tree $u$, for
+being convertible to $u$ (\lean{tree\_conv\_murec\_undecidable}). Under the Church--Turing
+thesis, no algorithm decides $P$ from $\#t$. The proof reduces this to the quotation variant
+for such $P$ (\lean{tree\_no\_internal\_decider\_on\_codes}) by two trees: one takes the
+quotation of each tree $t$ to the numeral of $\#t$ (\lean{astToNatT\_spec}); the other,
+compiled from the function, takes the list of the numerals of the arguments to the numeral of
+the value, where there is one (\lean{compileMu\_sound}). It can also reach a numeral where
+there is none, and it need not be a program (Lean proofs outside the modules).
+
+Much of this is Jay's. The $\mu$-recursive functions ``are all definable in tree calculus
+too'' \citep[p.~48]{jaybook}; in his Coq files, with the numerals $K^{n}\N$,
+\lean{rf\_to\_tree\_preserves\_eval} says that a step of evaluation (\lean{pr\_eval}) becomes
+an equation of trees. The numerals here are his chains $\N^{n}\N$ \citep[p.~27]{jaybook}, and
+of ``an invertible function that converts programs to natural numbers'' he says ``Tree
+calculus supports such a function'' \citep[p.~125]{jaybook}. With these and the quotation
+variant, the case of normal forms is close (by hand). His introduction has the sentence ``there is no
+algorithm for deciding if a computation halts or not'', inside an argument that he goes on to
+answer at another point \citep[p.~8]{jaybook}. We did not find in his book or Coq files a
+Scott--Curry statement, or a statement that convertibility of trees is undecidable.
 
 \section{One rule removed}\label{sec:rules}
 
@@ -1079,6 +1117,10 @@ Lower bounds & \lean{no\_S\_le\_9}, \lean{no\_B\_le\_9}, \lean{no\_C\_le\_9}, \l
 Section~\ref{sec:weak}, Jay's Theorem~35 & \lean{TreeComputability.tree\_wn\_undecidable} & \texttt{propext}, \texttt{Quot.sound}\\
 Section~\ref{sec:weak}, variants & \lean{tree\_wn\_no\_internal\_decider\_on\_codes}, \lean{tree\_no\_internal\_sn\_vs\_not\_wn\_separator} & \texttt{propext}, \texttt{Quot.sound}\\
  & \lean{tree\_live\_to\_code\_decider} & none\\
+Numerical functions & \lean{IntensionalCodeDiagonal.tree\_no\_internal\_decider\_on\_codes} & none\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Namespace} \texttt{TreeRepresentability}}\\
+Numerical functions & \lean{tree\_scott\_curry\_murec}, \lean{tree\_wn\_murec\_undecidable}, \lean{tree\_conv\_murec\_undecidable}, \lean{encTree\_inj}, \lean{astToNatT\_spec}, \lean{compileMu\_sound} & \texttt{propext}, \texttt{Quot.sound}\\
 \bottomrule
 \end{tabular}
 \smallskip
@@ -1093,18 +1135,20 @@ definitions), \lean{Ski/TreeAtlas2.lean} (87 and 22), and Part~1 of
 \lean{Ski/SFTreeThresholds.lean} (38 and 19), which build on \lean{Ski/TreeDynamics.lean}, the
 module of~\citep{t1}, and \lean{Ski/TreeCalc.lean}. The remarks of Section~\ref{sec:remarks}
 also cite, at the same commit, Part~2 of \lean{Ski/TreeMinSizes.lean} (42 theorems, 10
-definitions) and Parts~3 and~4 of \lean{Ski/SFExactPhase.lean} (10 and 3). One paragraph of
-Section~\ref{sec:weak} cites four theorems by name, one of \lean{Ski/TreeComputability.lean}
-and three of \lean{Ski/IntensionalCodeDiagonal.lean}, and nothing else of those two modules.
+definitions) and Parts~3 and~4 of \lean{Ski/SFExactPhase.lean} (10 and 3). Two paragraphs of
+Section~\ref{sec:weak} cite eleven theorems by name, and nothing else, from three more
+modules: one theorem from \lean{Ski/TreeComputability.lean}, four from
+\lean{Ski/IntensionalCodeDiagonal.lean}, and six from the module
+\lean{Ski/TreeRepresentability.lean}.
 Tables~\ref{tab:lean} and~\ref{tab:lean2} give, for each
 theorem cited, the axioms that \texttt{\#print axioms} reports at that commit.
 
 Every theorem and definition of the three modules (116, 109 and 116 names, the last including
-Part~2), and of the parts cited of the other two, and each of the four theorems cited in
+Part~2), and of the parts cited of the other two, and each of the eleven theorems cited in
 Section~\ref{sec:weak}, is in the library's
 \texttt{\#audit\_clean} gate, which admits only \texttt{propext} and \texttt{Quot.sound}. No
-theorem uses \texttt{Classical.choice}, and the code of the seven files uses neither
-\texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: 2058 jobs, exit
+theorem uses \texttt{Classical.choice}, and the code of the eight files uses neither
+\texttt{sorry} nor \texttt{native\_decide}. The package builds at that commit: 2059 jobs, exit
 code 0, no error and no \texttt{sorry} in the log. Statements here are taken from the theorem
 statements, not from the comments of the files. Part~2 of \lean{Ski/SFTreeThresholds.lean}, on
 the $SF$-calculus, is not reported and not used; nor are Part~1 of
@@ -1128,7 +1172,8 @@ Lemma~\ref{lem:perp}), \texttt{T2Conversion} (the remark after Theorem~\ref{thm:
 \texttt{T2Chains555} (the fork-free calculus), \texttt{T2Theorem38} (Remark~\ref{rem:lsfull},
 the stems), \texttt{T2LeastSizes} (the last remark of Section~\ref{sec:remarks}: the laws on
 programs only, and the trees of 12, 22, 28 and 28 nodes), \texttt{T2JayQuotation} (the
-quotation variant of Section~\ref{sec:weak} for Jay's quotation). They import the modules at the
+quotation variant of Section~\ref{sec:weak} for Jay's quotation), \texttt{T2MuRecConverse}
+(the two statements on compiled trees in Section~\ref{sec:weak}). They import the modules at the
 cited commit and are not part of lean-ski. None uses an
 axiom beyond \texttt{propext} and \texttt{Quot.sound}, and Remark~\ref{rem:lsfull} has one
 hypothesis, Jay's Theorem~38. They cover every statement so marked in the text, and the chain
@@ -1144,25 +1189,31 @@ definitions and the statements, and their proofs rest on the kernel); the rules 
 five steps from $s$; Remark~\ref{rem:convplus}(iii); the inferences after
 Proposition~\ref{prop:four}; the comparison of the Lean statements of Section~\ref{sec:weak}
 with Jay's Theorem~35 and with his quotation, and that conversion to a program is reduction
-to it, by confluence; in Section~\ref{sec:remarks}, the accounts of the censuses and
+to it, by confluence; that the clauses of \lean{MuRec} are the usual ones for the $\mu$-recursive functions, with
+arities not recorded, the sentence on the Church--Turing thesis, and that the case of normal
+forms is close to Jay's text; in Section~\ref{sec:remarks}, the accounts of the censuses and
 what is said of combinators in Jay's sense, the three expansions of star abstractions, and
 the example $I\,t$. No search or enumeration is used beyond the
 censuses of the modules.
 
 \textbf{Jay's work and other literature.} ``Did not find'' means the following. Of the book we
 read the preface and pp.~5--10, 24--48, 54--55, 64--71, 76--90, 92--99, 108--116 and 124--127;
-of the nine Coq files, lines 1--455 and 560--930 of \texttt{Rewriting\_theorems.v} and the
+of the nine Coq files, lines 1--455 and 560--930 of \texttt{Rewriting\_theorems.v}, the
+definitions \texttt{recfun} and \texttt{rf\_to\_tree} and the statement of
+\texttt{rf\_to\_tree\_preserves\_eval} in \texttt{Extensional\_Programs.v} (lines 311--318,
+535--543, 636--650 and 691--693), and the
 other definitions and statements cited. We searched the whole text of the book and
 all nine Coq files by keyword: normalisation, termination, perpetual, erase, delete,
 duplicate, strategy, basis, generator, minimal, smallest, smaller, least, unique, convertible,
-identity, cycle, halting, insoluble, decide, quote and the like, and ``without F'', ``without the fork'', ``fork rule'', ``stem rule'', ``kernel rule''
+identity, cycle, halting, insoluble, decide, undecidable, Scott, quote and the like, and ``without F'', ``without the fork'', ``fork rule'', ``stem rule'', ``kernel rule''
 and ``only K and S''. Each quotation and page number printed here is checked against the text
-of the book, on pp.~26--30, 32, 34, 40, 42--47, 64, 65, 68, 77, 78, 80, 81, 85--88, 95, 98
-and 99;
+of the book, on pp.~8, 26--30, 32, 34, 40, 42--48, 64, 65, 68, 77, 78, 80, 81, 85--88, 95, 98,
+99 and 125;
 pp.~93 and~114 are cited through~\citep{t1}. We compiled nothing of his, did not check his
 proofs, and read none of his other papers or repositories. We did not consult
-Takahashi~\citep{takahashi}. Two facts are stated from general knowledge with no reference
-looked up: the fact about orthogonal rewriting in Section~\ref{sec:sn}, for which we checked
+Takahashi~\citep{takahashi}, nor Barendregt's book~\citep{barendregt} for the Scott--Curry
+theorem, which is cited from general knowledge. Two more facts are stated from general
+knowledge with no reference looked up: the fact about orthogonal rewriting in Section~\ref{sec:sn}, for which we checked
 by hand that the three left sides are left-linear and do not overlap, and the analogue for
 $\lambda$-terms in Section~\ref{sec:conv}. We made no search of the wider literature.
 
